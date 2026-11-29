@@ -839,6 +839,13 @@ const CONFIG = {
     // The entrance room DG starts in (rule 2: an outer court, never a school hall; the full plan has no gate room, so the south-east garden:
     // 5 rooms from the core, and its wing burns second (80 s), not first like the south-west garden). A plan without it starts in its own start room.
     startRoom: 'garden_se',
+    // The court against the intruder (batch PX4, owner 29 Nov 14:57: champions target DG, they no longer fight each other).
+    court: {
+      // Champions target DG as their only suit; DG in sight comes before a guard, rebel or giant (those stay targets while DG is not in sight).
+      focus: true,
+      // Champions are one side: no off-screen fights between them, and a champion's blow on another champion lands nothing (no damage, no effects).
+      allies: true,
+    },
   },
   // Dynamic combat framing (owner 24 Nov 19:33): wide while exploring, a two-shot of the player and the threat in a fight, damped spring
   // transitions, hysteresis, a weighted look point, zoom-in capped by the foes' spread, edge markers for foes off screen.
@@ -2410,6 +2417,8 @@ function boonOn(s, i) { return s.bT[i] > 0 && s.sealT <= 0; }
 function hitTarget(by, d, n, basic, sk) {
   // 名甲's shadow (ticket 05) is not a body: a blow on it does nothing.
   if (d.kind === 'shadow') return false;
+  // PX4: in DG's run champions are one side (court.allies): a champion's blow on another lands nothing.
+  if (d.kind === 'suit' && courtAllies(by, d)) return false;
   // Attacking ends the unseen state (batch 16). 法甲's first hit from 术 (W) exposes a suit it hits.
   breakUnseen(by);
   // 非攻 (墨甲): the hitter attacked someone now.
@@ -3831,7 +3840,7 @@ function palSimMove(rec) {
   if (to.group.parent) { palLive(rec, d); return; }
   for (let i = 0; i < PSIM.recs.length; i++) {
     const o = PSIM.recs[i];
-    if (o !== rec && o.st === 'sim' && o.room === to && !o.foe && srnd() < PS.engageP) { rec.foe = o; o.foe = rec; rec.fightT = o.fightT = PS.fightS; break; }
+    if (o !== rec && o.st === 'sim' && o.room === to && !o.foe && palCanFight(rec, o) && srnd() < PS.engageP) { rec.foe = o; o.foe = rec; rec.fightT = o.fightT = PS.fightS; break; }
   }
 }
 // Live enemies inside room r: rivals in sight and guard units (ticket 02).
@@ -3919,8 +3928,10 @@ function stepPalRivals(dt) {
 // Rival bots in sight (bot brain hook): the nearest suit or guard unit they see, else a walk to a free point in their own room.
 function palBotDecide(b) {
   let best = null, bd = 1e9;
+  // PX4: in DG's run a champion's only suit target is DG (court.focus).
+  const focus = G.dgOn && CONFIG.DG_KIT.court.focus;
   for (let i = 0; i < SUITS.length; i++) {
-    const s = SUITS[i]; if (s === b || s.dead) continue;
+    const s = SUITS[i]; if (s === b || s.dead || (focus && s !== P)) continue;
     const d = Math.hypot(s.x - b.x, s.z - b.z); if (d < bd && botSees(b, s, PC.fowR)) { bd = d; best = s; }
   }
   let u = palGuardFoe(b), ud = u ? Math.hypot(u.x - b.x, u.z - b.z) : 1e9;
@@ -3930,7 +3941,7 @@ function palBotDecide(b) {
     const g = P2.giants[i]; if (!g.alive || Math.abs(b.y) > 1.5 || !palSight(b.x, b.z, g.x, g.z)) continue;
     const d = Math.hypot(g.x - b.x, g.z - b.z); if (d < ud && d <= PC.fowR) { ud = d; u = g; }
   }
-  if (u && ud < bd) { if (b.tgt !== u) b.tgtT = 0; b.tgt = u; b.mode = 'creature'; b.direct = true; b.path.n = 0; return; }
+  if (u && ud < bd && !(focus && best)) { if (b.tgt !== u) b.tgtT = 0; b.tgt = u; b.mode = 'creature'; b.direct = true; b.path.n = 0; return; }
   if (best) { if (b.tgt !== best) b.tgtT = 0; b.tgt = best; b.mode = 'fight'; b.direct = true; b.path.n = 0; return; }
   b.tgt = null; b.direct = false;
   if (b.mode !== 'roam' || b.goalT > CONFIG.BOT.goalHoldS || b.path.i >= b.path.n) palBotRoam(b);
@@ -4709,6 +4720,8 @@ function updateHp() {
 // src = the cub or hunt unit that dealt a blow (墨甲's 九距之 pushes it away).
 function hurtSuit(s, n, cause, by, src) {
   if (s.dead) return 0;
+  // PX4: damage from one champion to another (direct effects that skip hitTarget too) is none in DG's run.
+  if (by && by.kind === 'suit' && courtAllies(by, s)) return 0;
   // 墨甲's 九距之 (R): a blow from a suit, cub or hunt unit does no damage and is turned back while defences are left.
   if (cause === 'hit' && s.jiuT > 0 && n > 0) { turnBack(s, by, src); return 0; }
   if (cause === 'hit' || cause === 'bleed') n *= armorKOf(s) * takenK(s);
@@ -7577,6 +7590,10 @@ function assignSchools() {
   if (DGK.btn) DGK.btn.style.display = G.dgOn ? 'flex' : 'none';
   PCAM.atkKit = null; barNames();
 }
+// PX4: may two rivals out of sight start a fight? Never in DG's run with court.allies (champions are one side).
+function palCanFight(a, b) { return a !== b && !(G.dgOn && CONFIG.DG_KIT.court.allies); }
+// PX4: two champions in DG's run are allies (CONFIG.DG_KIT.court.allies): neither is the player.
+function courtAllies(a, b) { return G.dgOn && CONFIG.DG_KIT.court.allies && a !== b && a !== P && b !== P && a.kind === 'suit' && b.kind === 'suit'; }
 // ----- DG's champion skill pick (batch PX2, docs/DG-KIT.md rules 5-6).
 // New run: the pick closed, no champion waiting, no credit, dash ready.
 function dgReset() {
@@ -9265,6 +9282,12 @@ Object.assign(window.__game, {
     rec.foe = null; palDoorLocks(); palSimSync();
   },
   palHunter(k) { PSIM.hunter = PSIM.recs[k]; PSIM.recs[k].moveT = 0; },
+  // PX4 (read): the court against DG: each champion's target ('dg', 'suit' = another suit, a unit kind, or null), mode, health and sim state;
+  // whether two champions may fight out of sight and may hurt each other; off-screen fights now; champion-on-champion kills in the run's log.
+  court: () => ({ on: G.dgOn, focus: CONFIG.DG_KIT.court.focus, allies: CONFIG.DG_KIT.court.allies,
+    champs: BOTLIST.slice(0, G.botN).map((b, i) => ({ tgt: b.tgt === P ? 'dg' : !b.tgt ? null : b.tgt.kind === 'suit' ? 'suit' : b.tgt.kind || 'unit', mode: b.mode, hp: b.hp, st: PSIM.recs[i] ? PSIM.recs[i].st : '' })),
+    simFight: PSIM.recs.length > 1 ? palCanFight(PSIM.recs[0], PSIM.recs[1]) : null, hurtOk: G.botN > 1 ? !courtAllies(BOTLIST[0], BOTLIST[1]) : null,
+    fights: PSIM.recs.filter((r) => !!r.foe).length, champKills: PSIM.log.filter((l) => { const f = l.split('|'); return f[0] === 'kill' && f[1] !== '' && f[1] !== 'P'; }).length }),
 });
 // Batch PX2 hooks: dg (read: DG's run, slots, credit, the pick and its cards, champions, HUD), dgChoose (take card i, as a click does),
 // dgDash (DG's dash now, as Space does), setDg (checks only: the next reset plays DG or a suit).
