@@ -1,1 +1,1 @@
-{"mode": "cmd", "cmd": "node tests/probe-dg-duel.mjs 3 45", "label": "dg-duel3-strike"}
+{"mode": "shard", "shards": 6, "label": "px6-suite-3e28485"}

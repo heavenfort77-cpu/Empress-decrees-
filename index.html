@@ -801,6 +801,9 @@ const CONFIG = {
     dgFrameS: 0.83,
     // The sprite's depth is pulled this many metres toward the camera so a wall right behind DG does not cut the top of the sprite.
     depthBias: 1.2,
+    // Radius of the player's ground shadow (playerBlob) under DG's sprite, m (PX3: one contact shadow about his sprite's width, as in the approved
+    // style scene; the box suit's blob is 0.6).
+    blobR: 0.32,
     // Room textures in the Qin Court Pixel style (owner 29 Nov 14:57: style approved; batch PX3): on = the listed palace images load from dir as
     // PNG (exact study colours, 96 texels = 4 m = 24 texels per metre on every 4 m world tiling), magnified with NearestFilter; a file that fails
     // falls back to the image it replaces (the approved painted set), never to a box colour. off = the painted set as before PX3.
@@ -8065,8 +8068,8 @@ function dgBuild() {
   };
   m.customProgramCacheKey = () => 'dgBias';
   DG.spr = new THREE.Sprite(m); DG.spr.center.set(0.5, 0); DG.spr.visible = false;
-  // No ground shadow of his own: the player's blob (playerBlob) is his shadow (PX3: DG.shadow drew a second one).
-  scene.add(DG.spr);
+  // No ground shadow of his own: the player's blob (playerBlob) is his shadow (PX3: DG.shadow drew a second one), sized to his sprite (blobR).
+  scene.add(DG.spr); playerBlob.scale.set(C.blobR / 0.6, 1, C.blobR / 0.6);
   renderer.initTexture(DG.tex);
   const tmp = new THREE.Scene(); const a = new THREE.Sprite(m); tmp.add(a);
   renderer.compile(tmp, camera, scene);
@@ -9196,7 +9199,7 @@ window.__game = {
     }
     // PX3: ground shadows under the player (DG's own is gone; playerBlob stays) and the room textures per material (index materials and the art kit's).
     let blobIn = false; for (let q = playerBlob; q; q = q.parent) if (q === scene) blobIn = true;
-    o.dg.ownShadow = 'shadow' in DG; o.dg.blob = playerBlob.visible && blobIn;
+    o.dg.ownShadow = 'shadow' in DG; o.dg.blob = playerBlob.visible && blobIn; o.dg.blobR = playerBlob.scale.x * 0.6;
     const kit = LD.art && LD.art.kit, tm = (m) => (m && m.map ? { w: m.map.image.width, h: m.map.image.height, mag: m.map.magFilter === THREE.NearestFilter, compressed: !!m.map.isCompressedTexture } : null);
     o.tex = { palFloor: tm(M.palFloor), palWall: tm(M.palWall), palPillar: tm(M.palPillar), palDoor: tm(M.palDoor) };
     for (const k of ['palStone', 'palTiles', 'palEarth', 'palEarthCore', 'palMural', 'palTimber']) o.tex[k] = tm(kit && kit.mats[k]);
@@ -9336,6 +9339,10 @@ Object.assign(window.__game, {
     hud: el.school.textContent, bar: SK.map((st) => (st.lb ? st.lb.textContent : '')), empty: SK.map((st) => !!st.btn && st.btn.classList.contains('is-empty')),
     dashBtn: DGK.btn ? DGK.btn.style.display : '', cd: SK.map((st) => st.cdT) }),
   dgChoose: (i) => dgChoose(i), dgDash: () => dgDash(), setDg(on) { G.dg = !!on; },
+  // PX6: the Map Dagger toward (x, z) as E does with the cursor there (checks aim by facing; the cursor is ignored for this call); strike (read).
+  dgStrike(x, z) { const l = Math.hypot(x - P.x, z - P.z) || 1, c = ORD.cursorOn; P.faceX = (x - P.x) / l; P.faceZ = (z - P.z) / l; ORD.cursorOn = false; const r = dgStrike(); ORD.cursorOn = c; return r; },
+  strike: () => ({ t: DGK.strikeT, n: DGK.strikeN, cd: CONFIG.DG_KIT.strike.cd, btn: DGK.sBtn ? DGK.sBtn.style.display : '', cdText: DGK.sCdEl ? DGK.sCdEl.textContent : '',
+    name: DGK.sBtn ? DGK.sBtn.textContent : '', want: T('dg_strike'), dashLeft: P.dashLeft, slot: P.dashSlot }),
 });
 // Palace camera and room minimap hooks (ticket 10): palCam (read; sets the view for the current state first), palFits (read; every room of the
 // current plan fitted at the current screen shape; the cache is cleared so the next step refits), palMiniTick (runs the minimap's per-frame

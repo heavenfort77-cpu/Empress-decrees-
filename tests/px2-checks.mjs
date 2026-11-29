@@ -191,3 +191,30 @@ export async function px4Checks(g, check, page) {
     b.on && b.simFight === false && b.fights === 0 && b.champKills === 0, JSON.stringify(b));
   await g(() => { const G = __game; G.setMode('rumble'); G.setSeed(12345); G.reset(); });
 }
+
+// Batch PX6 check (1963): DG's Map Dagger 图穷匕见 (CONFIG.DG_KIT.strike; docs/DG-KIT.md PX6).
+export async function px6Checks(g, check, page) {
+  const start = () => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); };
+  await g(start); await idle(page);
+  // 1963 The button shows in DG's run (its name from TEXT). E toward 农甲 (High armour; no damage-taken passive, unlike 儒 and 墨) 3 m ahead, before it targets DG: the lunge stops short of it
+  // and the stab takes dmg x ambushK (armour does not cut it); at once again: nothing (cooldown, shown on the button). Once 农甲 targets DG and
+  // the cooldown is over: the stab takes exactly dmg (pierce, no ambush) where its own armour tier would cut a plain blow.
+  const a = await g(() => {
+    const G = __game, d = G.dg(), s = G.state(), S = G.config.DG_KIT.strike, k = d.champions.findIndex((c) => c.school === 'nong'), o = { k };
+    G.setHp(1e9);
+    for (let i = 0; i < d.botN; i++) if (i !== k) G.palSimSet(i, 'hall_' + d.champions[i].school, 100, 0);
+    G.palSimSet(k, d.room, 100, 0); G.placeBot(k, s.x + 3, s.z);
+    const c0 = G.court().champs[k]; o.tgt0 = c0.tgt; o.btn = G.strike();
+    o.r1 = G.dgStrike(s.x + 3, s.z); G.step(20);
+    const c1 = G.court().champs[k], s1 = G.state(); o.hit1 = c0.hp - c1.hp; o.gap = Math.hypot(s.x + 3 - s1.x, s.z - s1.z); o.moved = s1.x - s.x;
+    o.r2 = G.dgStrike(s.x + 3, s.z); o.cd = G.strike();
+    let n = 0; while (n < 600 && (G.court().champs[k].tgt !== 'dg' || G.strike().t > 0)) { G.step(10); n += 10; }
+    const b = G.state(), c2 = G.court().champs[k]; o.tgt2 = c2.tgt; o.n = n;
+    o.r3 = G.dgStrike(b.x + 1, b.z); G.step(20); o.hit2 = c2.hp - G.court().champs[k].hp;
+    o.want1 = S.dmg * S.ambushK; o.want2 = S.dmg; return o;
+  });
+  check('1963 Map Dagger: button shown (TEXT name); lunge stops short of the foe; stab = dmg x ambushK on an unaware High-armour champion, cooldown blocks a 2nd; = dmg (pierce) once it targets DG',
+    a.btn.btn === 'flex' && a.btn.name.startsWith(a.btn.want) && a.tgt0 !== 'dg' && a.r1 === true && Math.abs(a.hit1 - a.want1) < 0.01 && a.moved > 0.5 && a.moved < 3 && a.gap < 2
+    && a.r2 === false && a.cd.t > 0 && a.cd.cdText !== '' && a.tgt2 === 'dg' && a.r3 === true && Math.abs(a.hit2 - a.want2) < 0.01, JSON.stringify(a));
+  await g(() => { const G = __game; G.setMode('rumble'); G.setSeed(12345); G.reset(); });
+}
