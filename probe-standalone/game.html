@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/dbfb999/">
-<!-- single-file build of dbfb999; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/dbfb999/ -->
+<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/323667d/">
+<!-- single-file build of 323667d; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/323667d/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Empress Decrees - box prototype (batch 8)</title>
@@ -16773,7 +16773,7 @@ var CHR = {
   // Suit clip facts per suit (floor_y, run_v), produced by the SUITANIM builder; loaded with the models.
   suitInfo: "art/suits/anim/suits_info.json",
   // Suit file id per school key (CONFIG.SCHOOLS order).
-  suitIds: { ru: "ru", dao: "dao", fa: "fa", mo: "mo", yinyang: "yy", za: "za", ming: "ming", zongheng: "zh", nong: "nong" },
+  suitIds: { ru: "ru", dao: "dao", fa: "fa", mo: "mo", yinyang: "yy", za: "za", ming: "ming", zongheng: "zh", nong: "nong", dg: "dg" },
   // 皇家 guard unit types (files guard/{id}.glb).
   guardTypes: ["zu", "nu", "dun", "che", "wz"],
   // 反贼 rebel unit types (files rebels/{id}.glb).
@@ -17122,6 +17122,8 @@ function charMaterials(tex) {
   const T4 = {
     sLam: () => std({ map: tex("suit_lamellar_qin"), metalness: 0, roughness: 0.5 }),
     sBronze: () => std({ map: tex("suit_bronze"), metalness: 0.5, roughness: 0.45 }),
+    // DG's own flat colour sheet (PX9: DG as a 3D model; art/tools/dg_sheet.py).
+    sDG: () => std({ map: tex("dg_sheet"), metalness: 0, roughness: 0.85 }),
     gdBronze: () => std({ map: tex("bronze_trim_brass"), metalness: 0.4, roughness: 0.6 }),
     gdLacquer: () => std({ map: tex("fodder_trim"), metalness: 0.05, roughness: 0.8 }),
     treadBelt: (s2) => std({ map: tex("tread_belt"), color: s2 === "dormant" ? 9079418 : 16777215, metalness: 0.4, roughness: 0.6 }),
@@ -22544,6 +22546,9 @@ var CONFIG2 = {
     // cover them; it stops just short of the nearest foe ahead) then a stab of radius m where he lands: damage, cooldown s; pierce = the target's
     // armour tier does not reduce it; botNear = the test autopilot casts it when its target is this close, m.
     strike: { key: "KeyE", type: "dash", range: 4, radius: 1.2, dmg: 35, cd: 8, delay: 0, dash: true, dashS: 0.18, pierce: true, botNear: 4 },
+    // DG's body (PX9, owner 29 Nov 19:14, option A: everything 3D in the pixel view): 'sprite' = the pixel sprite (DG v4), '3d' = his 3D model
+    // (assets/models/suits/dg.glb from art/tools/suit_blender.py, on the suits' skeleton and clips). 'sprite' until the owner approves the model.
+    model: "sprite",
     // Touch Map Dagger button position: right, bottom px (left of the dash button).
     strikeBtnPos: [252, 22],
     // Credit window (owner 29 Nov 13:1x, docs/DG-KIT.md rule 5): a champion that dies within this many seconds of DG's last damage on it gives a pick.
@@ -23454,6 +23459,7 @@ function T3(key, vars) {
   return s2.replace(/\{(\w+)\}/g, (m2, k2) => vars[k2]);
 }
 var params = new URLSearchParams(location.search);
+if (params.has("dg3d")) CONFIG2.DG_KIT.model = "3d";
 var DEBUG = params.has("debug");
 var LOCK_TIER = params.has("lock");
 var PERF = { on: params.has("perf"), ring: new Float64Array(4096 * 8), i: 0, n: 0 };
@@ -34681,8 +34687,8 @@ function reset() {
   }
   ldNeed();
 }
-var CHRS = { drawN: 0, rigN: 0, fxN: 0, tex: {}, gl: null, info: null, mat: null, tpl: {}, gi: [], steps: null, si: 0, suit: {}, units: [], giants: [], crowd: null, ready: false, failed: [], rigs: [] };
-var CHR_SHEETS = ["suit_lamellar_qin", "suit_bronze", "suit_cloth", "bronze_trim_brass", "bronze_trim_patina", "fodder_trim", "tread_belt", "apex_patina"];
+var CHRS = { dgRig: null, drawN: 0, rigN: 0, fxN: 0, tex: {}, gl: null, info: null, mat: null, tpl: {}, gi: [], steps: null, si: 0, suit: {}, units: [], giants: [], crowd: null, ready: false, failed: [], rigs: [] };
+var CHR_SHEETS = ["suit_lamellar_qin", "suit_bronze", "suit_cloth", "dg_sheet", "bronze_trim_brass", "bronze_trim_patina", "fodder_trim", "tread_belt", "apex_patina"];
 var CHR_HIDE = new en({ visible: false });
 var PCS = { gl: {}, failed: [], hosts: [], one: {}, warm: null, km: null, built: false };
 var PCS_FILE = { crab: "crab", wanderer: "wanderer", plate: "plate", crown: "leader_crown", moWall: "mo_wall", decree: "decree_mark", kaymuse: "kaymuse" };
@@ -34993,7 +34999,10 @@ function chrSpawn() {
   } catch (e2) {
     PCS.failed.push("build");
   }
-  if (CONFIG2.PIXEL.on && CONFIG2.PIXEL.dg) {
+  if (CONFIG2.DG_KIT.model === "3d" && T4.suit_dg) {
+    CHRS.dgRig = spawnRig(T4.suit_dg, { lodK: k2 });
+    CHRS.rigs.push(CHRS.dgRig);
+  } else if (CONFIG2.PIXEL.on && CONFIG2.PIXEL.dg) {
     try {
       dgBuild();
     } catch (e2) {
@@ -35049,9 +35058,12 @@ function chrBodies(on2) {
   P22.dorm.material = on2 ? CHR_HIDE : M2.bronze;
   P22.wake.material = on2 ? CHR_HIDE : p2GlowMat;
 }
+function dg3d() {
+  return G3.dgOn && !!CHRS.dgRig;
+}
 function chrSuitClip(s2, name) {
   if (!CHRS.ready) return;
-  const r2 = CHRS.suit[s2.school];
+  const r2 = s2 === P2 && dg3d() ? CHRS.dgRig : CHRS.suit[s2.school];
   if (r2) r2.play(name);
 }
 function chrUnitClip(u3, k2) {
@@ -35096,7 +35108,7 @@ function chrFrame(dt2) {
   if (!CHRS.ready) return;
   beginFrame(camera);
   for (let i2 = 0; i2 < SUITS.length; i2++) {
-    const s2 = SUITS[i2], r2 = CHRS.suit[s2.school];
+    const s2 = SUITS[i2], r2 = s2 === P2 && dg3d() ? CHRS.dgRig : CHRS.suit[s2.school];
     if (s2 === P2 && DG.on) {
       if (r2 && r2.on && !G3.dgOn) r2.hide();
       dgPlace(playerGroup, s2, dt2, !!playerGroup.parent && playerGroup.visible !== false);

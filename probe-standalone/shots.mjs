@@ -6,7 +6,7 @@ const FILE = path.resolve(process.argv[2]);
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-await page.goto('file://' + FILE, { timeout: 120000 });
+await page.goto('file://' + FILE + (process.argv[3] ? '?' + process.argv[3] : ''), { timeout: 120000 });
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
 await page.waitForFunction(() => __game.modes().open, null, { timeout: 60000 });
 await page.evaluate(() => __game.setSeed(12345));
