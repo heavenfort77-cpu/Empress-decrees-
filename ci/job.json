@@ -1,1 +1,1 @@
-{"mode": "shard", "shards": 6, "label": "px1-final-ca79562"}
+{"mode": "mut", "muts": [{"name": "px-ceil-width", "want": "1900", "a": "PXV.w = Math.max(1, Math.floor(innerWidth / k));", "b": "PXV.w = Math.max(1, Math.ceil(innerWidth / k));"}], "label": "px1-mut1-ca79562"}
