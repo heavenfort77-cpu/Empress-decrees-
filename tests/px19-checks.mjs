@@ -53,3 +53,30 @@ export async function px19Checks(g, check, page) {
   const moved = await page.waitForFunction((f0) => __game.px().dg.f !== f0, f0, { timeout: Math.max(10000, C.dgFrameS * 6000) }).then(() => true, () => false);
   check('1904 DG idle frame advances on drawn time', moved, JSON.stringify({ f0, f1: (await g(() => __game.px())).dg.f }));
 }
+
+// Batch PX3 check (1960): the Qin Court Pixel room textures (owner 29 Nov 14:57: style approved) and one ground shadow under DG.
+export async function px3Checks(g, check, page) {
+  const toRumble = () => { const G = __game; G.setSeed(12345); G.pickMode('rumble'); G.pickSchool(0); };
+  const toPalace = () => { const G = __game; G.setSeed(12345); G.pickMode('palace'); G.pickSchool(0); };
+  // 1960 With CONFIG.PIXEL.tex on, a fresh palace set maps the hall floor and wall (index materials) and the court/corridor floors, rammed earth and
+  // corridor walls (art kit) to the 96 x 96 pixel PNGs (24 texels per metre over the 4 m tiling), NearestFilter, not compressed, all loaded
+  // ('px' in the card's log); pillars and doors keep the painted set (not 96 px); DG has no ground shadow of his own and playerBlob is in the scene.
+  // Then the floor file is blocked: the hall floor falls back to the painted image (never a box colour), the rest stay pixel.
+  await g(toRumble); await g(toPalace);
+  await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  const a = await g(() => { const G = __game, x = G.px(), l = G.load(); return { tex: x.tex, own: x.dg.ownShadow, blob: x.dg.blob, palace: l.palace, fmt: l.led.fmt, failed: l.led.failed, map: G.config.PIXEL.tex.map }; });
+  const pxK = ['palFloor', 'palWall', 'palStone', 'palTiles', 'palEarth', 'palEarthCore', 'palMural'];
+  const isPx = (t) => !!t && t.w === 96 && t.h === 96 && t.mag && !t.compressed;
+  check('1960 pixel room textures: hall floor/wall + kit floors, earth, corridor walls = 96 px PNG, nearest, all loaded; pillar/door painted; one ground shadow (playerBlob, no DG.shadow)',
+    a.palace === 'ready' && a.failed.length === 0 && pxK.every((k) => isPx(a.tex[k])) && !isPx(a.tex.palPillar) && !isPx(a.tex.palDoor) && !!a.tex.palPillar
+    && a.fmt.includes('hall_floor:px') && a.fmt.includes('hall_wall:px') && !a.own && a.blob, JSON.stringify(a));
+  await page.route('**/assets/px/tex/floor_red.png', (r) => r.abort());
+  await g(toRumble); await g(toPalace);
+  await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  const b = await g(() => { const x = __game.px(), l = __game.load(); return { floor: x.tex.palFloor, wall: x.tex.palWall, palace: l.palace, fmt: l.led.fmt, failed: l.led.failed }; });
+  await page.unroute('**/assets/px/tex/floor_red.png');
+  check('1960b pixel floor file blocked: hall floor falls back to the painted image (not box, not px), the wall stays pixel, set ready',
+    b.palace === 'ready' && b.failed.length === 0 && !!b.floor && !isPx(b.floor) && isPx(b.wall) && !b.fmt.includes('hall_floor:px'), JSON.stringify(b));
+  await g(toRumble);
+  await g(() => { const G = __game; G.setMode('rumble'); G.setSeed(12345); G.reset(); });
+}
