@@ -9,7 +9,7 @@ const idle = (page) => page.waitForFunction(() => !__game.loadBusy(), null, { ti
 // A palace run through the player's own path: the mode menu pick, then the school pick (which starts the run; a set it needs starts its card).
 const toPalace = () => { const G = __game; G.setSeed(12345); G.pickMode('palace'); G.pickSchool(0); };
 const toRumble = () => { const G = __game; G.setSeed(12345); G.pickMode('rumble'); G.pickSchool(0); };
-const memNow = () => { const r = __game.render(true), l = __game.load(); return { geoms: r.geoms, texs: r.texs, programs: r.programs, palace: l.palace, ptex: l.ptex }; };
+const memNow = () => { const r = __game.render(true), l = __game.load(); return { geoms: r.geoms, texs: r.texs, programs: r.programs, palace: l.palace, ptex: l.ptex, pset: l.pset }; };
 
 export async function load17Checks(g, check, page, browser, URL0) {
   const errs0 = [];
@@ -17,16 +17,18 @@ export async function load17Checks(g, check, page, browser, URL0) {
   const C = await g(() => ({ fmt: __game.config.LOAD.fmt, files: __game.config.TEX.files, cap: __game.config.LOAD.capS, mode: __game.config.PALACE.saveKey, school: __game.config.SELECT.saveKey }));
 
   // 1701 The palace set: picking the palace loads the five images from assets/c (KTX2, desktop set 1024 px, top-first rows, v flipped by the texture transform), all or
-  // none; the card ran its warm draw (draws > 0 under it) and ended within the cap; five textures more on the GPU; the card was shown while it ran.
+  // none; the card ran its warm draw (draws > 0 under it) and ended within the cap; the card was shown while it ran. Textures more on the GPU:
+  // exactly the palace set's (prototype, game changed on purpose: the set = the five images plus the art kit's textures; load().pset counts its
+  // distinct GPU textures, at least the five; before the art it was + 5).
   await g(toRumble);
   await g(() => { __game.pickMode('palace'); __game.pickSchool(0); });
   const shown = await page.waitForFunction(() => __game.load().shown || !__game.loadBusy(), null, { timeout: 120000 }).then(() => page.evaluate(() => __game.load().shown || __game.load().led.kind));
   await idle(page);
   const l1 = await g(() => __game.load());
-  check('1701 palace set: 5 images from assets/c as KTX2 (flipped v), all on, warm draw under the card, within the cap, +5 textures',
+  check('1701 palace set: 5 images from assets/c as KTX2 (flipped v), all on, warm draw under the card, within the cap, + the palace set textures (load().pset)',
     l1.palace === 'ready' && l1.led.kind === 'palace' && l1.led.failed.length === 0 && l1.led.fmt.length === 5 && l1.led.fmt.every((f) => f.endsWith(':ktx2'))
     && l1.maps.every((m) => m.map && m.compressed && m.flipV === -1 && m.w === 1024) && l1.led.n === 1 && l1.led.draws > 0 && !l1.led.capped && l1.led.ms <= C.cap * 1000
-    && l1.led.tex1 - l1.led.tex0 === 5 && l1.ptex === 5 && (shown === true || shown === 'palace'), JSON.stringify({ shown, led: l1.led, maps: l1.maps, palace: l1.palace }));
+    && l1.pset >= 5 && l1.led.tex1 - l1.led.tex0 === l1.pset && l1.ptex === 5 && (shown === true || shown === 'palace'), JSON.stringify({ shown, led: l1.led, maps: l1.maps, palace: l1.palace, pset: l1.pset }));
 
   // 1702 No shader program and no texture built in play after the card: 600 steps of a palace run (walking the start hall, the HUD and pieces
   // live), drawn every 20 steps, against the counts the card left.
@@ -41,7 +43,7 @@ export async function load17Checks(g, check, page, browser, URL0) {
     JSON.stringify(p2));
 
   // 1703 Memory flat over mode switches: 5 cycles of Royal Rumble then the palace (each with 2 new runs); in Royal Rumble the palace images are gone
-  // (textures down by 5, maps off); cycle 1 and cycle 5 counts equal on both sides.
+  // (textures down by the palace set's count, load().pset; maps off); cycle 1 and cycle 5 counts equal on both sides.
   const cyc = [];
   for (let c = 0; c < 5; c++) {
     await g(toRumble); const r = await g(memNow);
@@ -50,13 +52,17 @@ export async function load17Checks(g, check, page, browser, URL0) {
   }
   const eq = (a, b) => a.geoms === b.geoms && a.texs === b.texs && a.programs === b.programs;
   check('1703 memory flat over 5 Rumble/palace cycles (geometries, textures, programs); Rumble holds no palace image',
-    eq(cyc[0].r, cyc[4].r) && eq(cyc[0].p, cyc[4].p) && cyc.every((x) => x.r.palace === 'none' && x.r.ptex === 0 && x.p.palace === 'ready' && x.p.texs - x.r.texs === 5),
+    eq(cyc[0].r, cyc[4].r) && eq(cyc[0].p, cyc[4].p) && cyc.every((x) => x.r.palace === 'none' && x.r.ptex === 0 && x.r.pset === 0 && x.p.palace === 'ready' && x.p.pset >= 5 && x.p.texs - x.r.texs === x.p.pset),
     JSON.stringify(cyc));
 
   // 1704 A missing file (in its own page, so the blocked requests' console lines stay out of the main page's log): door.ktx2 blocked = the door
   // falls back to its PNG source (the rest stay KTX2); door.ktx2 and door.png both blocked = the whole set keeps its box colours (never half
   // textured), the ledger names the file; unblocked again = the set loads; no page error.
+  // Harness (25 Nov, control run 45558098194): the main page is paused in its options menu while the fresh page loads. With the main page
+  // drawing a live palace run on the runner's software GPU (6 fps, one shared GPU process) the fresh page got under 1 frame a second and its
+  // card hit the game's 15 s cap (ready at 45-50 s, capped); with the main page not drawing it loads in 3.6 s. The cap itself is not changed.
   const f4 = {};
+  f4.paused = await g(() => __game.openOptions());
   {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }), pg = await ctx.newPage(), e = [];
     // Expected here, and only here: the browser's console line for each deliberately blocked request, by exact text. Any other console error
@@ -65,7 +71,7 @@ export async function load17Checks(g, check, page, browser, URL0) {
     f4.blocked = 0;
     pg.on('pageerror', (x) => e.push(String(x).slice(0, 160)));
     pg.on('console', (m) => { if (m.type() !== 'error') return; if (m.text() === BLOCKED) f4.blocked++; else e.push(m.text().slice(0, 160)); });
-    await pg.goto(URL0); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+    await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
     await pg.route('**/assets/c/desk/door.ktx2', (r) => r.abort());
     await pg.evaluate(toPalace); await idle(pg); f4.f1 = await pg.evaluate(() => __game.load());
     await pg.route('**/assets/tex/door.png', (r) => r.abort());
@@ -74,12 +80,13 @@ export async function load17Checks(g, check, page, browser, URL0) {
     await pg.evaluate(toRumble); await pg.evaluate(toPalace); await idle(pg); f4.f3 = await pg.evaluate(() => __game.load());
     f4.errs = e; await ctx.close();
   }
+  await g(() => __game.closeOptions());
   const { f1, f2, f3 } = f4;
   check('1704 fallback: blocked KTX2 -> its PNG; KTX2 and PNG blocked -> the whole set on box colours, ledger names it; recovers after; no page error',
     f1.palace === 'ready' && f1.led.fmt.includes('door:png') && f1.led.fmt.filter((x) => x.endsWith(':ktx2')).length === 4
     && f2.palace === 'failed' && f2.led.failed.join() === 'door' && f2.maps.every((m) => !m.map) && f2.ptex === 0
-    && f3.palace === 'ready' && f3.maps.every((m) => m.map) && f4.errs.length === 0 && f4.blocked > 0,
-    JSON.stringify({ f1: [f1.palace, f1.led.fmt], f2: [f2.palace, f2.led.failed, f2.maps.map((m) => m.map)], f3: f3.palace, errs: f4.errs, blocked: f4.blocked }));
+    && f3.palace === 'ready' && f3.maps.every((m) => m.map) && f4.errs.length === 0 && f4.blocked > 0 && f4.paused === true,
+    JSON.stringify({ f1: [f1.palace, f1.led.fmt, f1.led.capped, f1.led.ms, f1.led.kind, f1.visS], f2: [f2.palace, f2.led.failed, f2.maps.map((m) => m.map)], f3: f3.palace, errs: f4.errs, blocked: f4.blocked }));
 
   // 1711 The page's load event fires before the boot's warm-up (a top-level yield): load event start < the boot's end mark, in a fresh page.
   {
@@ -129,16 +136,17 @@ export async function load17Checks(g, check, page, browser, URL0) {
   // 1708 Saves from before batch 17 (mode, school, the audio key) and garbage in the same keys: the page loads with no error and runs a palace set.
   const saves = [{ [C.mode]: 'rumble', [C.school]: '3', 'empressDecrees.audio': '{"mode":"fx","reduce":true,"vol":{"music":0.5}}' },
     { [C.mode]: 'zzz', [C.school]: '{bad', 'empressDecrees.audio': '{bad json' }];
-  const s8 = [];
+  const s8 = [], paused8 = await g(() => __game.openOptions());
   for (const sv of saves) {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const pg = await ctx.newPage(); const e = [];
     pg.on('pageerror', (x) => e.push(String(x).slice(0, 160)));
     await pg.addInitScript((sv) => { for (const k in sv) localStorage.setItem(k, sv[k]); }, sv);
-    await pg.goto(URL0); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+    await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
     await pg.evaluate(toPalace); await idle(pg);
-    s8.push({ errs: e, palace: await pg.evaluate(() => __game.load().palace) }); await ctx.close();
+    s8.push({ errs: e, palace: await pg.evaluate(() => __game.load().palace), led: await pg.evaluate(() => { const l = __game.load(); return [l.led.kind, l.led.capped, l.led.ms, l.led.failed.join(), l.led.fmt.length]; }) }); await ctx.close();
   }
-  check('1708 old saves and garbage saves: page loads with no error, the palace set loads', s8.every((x) => x.errs.length === 0 && x.palace === 'ready'), JSON.stringify(s8));
+  await g(() => __game.closeOptions());
+  check('1708 old saves and garbage saves: page loads with no error, the palace set loads', paused8 === true && s8.every((x) => x.errs.length === 0 && x.palace === 'ready'), JSON.stringify(s8));
 
   // 1709 The encode manifest is fresh: every file in assets/c/manifest.json exists with its hash, its source has the hash it was encoded from, and
   // every palace image has a desktop and a phone file.

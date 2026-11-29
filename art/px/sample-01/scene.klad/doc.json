@@ -1,0 +1,427 @@
+{
+  "format": "klad/9",
+  "canvas": {
+    "width": 640,
+    "height": 360
+  },
+  "timeline": {
+    "fps": 12,
+    "frames": 20,
+    "clips": [
+      {
+        "name": "scene",
+        "from": 0,
+        "to": 19,
+        "loop": true
+      }
+    ]
+  },
+  "palette": [
+    {
+      "color": "#bfb39c",
+      "name": "hall-c97",
+      "id": "p32"
+    },
+    {
+      "color": "#b0a48d",
+      "name": "hall-c98",
+      "id": "p28"
+    },
+    {
+      "color": "#9c907b",
+      "name": "hall-c99",
+      "id": "p25"
+    },
+    {
+      "color": "#857a68",
+      "name": "hall-c100",
+      "id": "p24"
+    },
+    {
+      "color": "#6c6355",
+      "name": "hall-c101",
+      "id": "p31"
+    },
+    {
+      "color": "#c8af8f",
+      "name": "hall-c70",
+      "id": "p33"
+    },
+    {
+      "color": "#b9a084",
+      "name": "hall-c71",
+      "id": "p29"
+    },
+    {
+      "color": "#cfa77c",
+      "name": "hall-c102",
+      "id": "p34"
+    },
+    {
+      "color": "#bd9068",
+      "name": "hall-c103",
+      "id": "p30"
+    },
+    {
+      "color": "#a07656",
+      "name": "hall-c104",
+      "id": "p26"
+    },
+    {
+      "color": "#d8cfb9",
+      "name": "hall-c105",
+      "id": "p14"
+    },
+    {
+      "color": "#c2b79f",
+      "name": "hall-c106",
+      "id": "p11"
+    },
+    {
+      "color": "#a99d86",
+      "name": "hall-c107",
+      "id": "p18"
+    },
+    {
+      "color": "#40302a",
+      "name": "hall-c108",
+      "id": "p4"
+    },
+    {
+      "color": "#2a1e19",
+      "name": "hall-c109",
+      "id": "p5"
+    },
+    {
+      "color": "#18110f",
+      "name": "hall-c110",
+      "id": "p3"
+    },
+    {
+      "color": "#c4492f",
+      "name": "hall-c111",
+      "id": "p13"
+    },
+    {
+      "color": "#96322a",
+      "name": "hall-c112",
+      "id": "p10"
+    },
+    {
+      "color": "#64221f",
+      "name": "hall-c113",
+      "id": "p15"
+    },
+    {
+      "color": "#d2b678",
+      "name": "hall-c114",
+      "id": "p6"
+    },
+    {
+      "color": "#a8884f",
+      "name": "hall-c115",
+      "id": "p7"
+    },
+    {
+      "color": "#7b633c",
+      "name": "hall-c116",
+      "id": "p8"
+    },
+    {
+      "color": "#4f3f27",
+      "name": "hall-c117",
+      "id": "p9"
+    },
+    {
+      "color": "#5d8a7c",
+      "name": "hall-c118",
+      "id": "p17"
+    },
+    {
+      "color": "#3c5f57",
+      "name": "hall-c119",
+      "id": "p16"
+    },
+    {
+      "color": "#fff4c0",
+      "name": "hall-c120",
+      "id": "p22"
+    },
+    {
+      "color": "#ffd25a",
+      "name": "hall-c121",
+      "id": "p21"
+    },
+    {
+      "color": "#f2892a",
+      "name": "hall-c122",
+      "id": "p23"
+    },
+    {
+      "color": "#5a525a",
+      "name": "hall-c65",
+      "id": "p51"
+    },
+    {
+      "color": "#433d47",
+      "name": "hall-c66",
+      "id": "p27"
+    },
+    {
+      "color": "#2d2832",
+      "name": "hall-c67",
+      "id": "p20"
+    },
+    {
+      "color": "#1c1820",
+      "name": "hall-c68",
+      "id": "p19"
+    },
+    {
+      "color": "#120d10",
+      "name": "hall-c69",
+      "id": "p12"
+    },
+    {
+      "color": "#1e1620",
+      "name": "ink",
+      "id": "p62"
+    },
+    {
+      "color": "#9aa8bd",
+      "name": "robe-4",
+      "id": "p52"
+    },
+    {
+      "color": "#6e7c95",
+      "name": "robe-3",
+      "id": "p53"
+    },
+    {
+      "color": "#4d5772",
+      "name": "robe-2",
+      "id": "p54"
+    },
+    {
+      "color": "#343a52",
+      "name": "robe-1",
+      "id": "p69"
+    },
+    {
+      "color": "#e6dcc4",
+      "name": "cream-2",
+      "id": "p67"
+    },
+    {
+      "color": "#b8aa8e",
+      "name": "cream-1",
+      "id": "p68"
+    },
+    {
+      "color": "#c4492f",
+      "name": "sash-3",
+      "id": "p55"
+    },
+    {
+      "color": "#96322a",
+      "name": "sash-2",
+      "id": "p56"
+    },
+    {
+      "color": "#64221f",
+      "name": "sash-1",
+      "id": "p57"
+    },
+    {
+      "color": "#4a4558",
+      "name": "hair-3",
+      "id": "p58"
+    },
+    {
+      "color": "#2e2a38",
+      "name": "hair-2",
+      "id": "p59"
+    },
+    {
+      "color": "#201c28",
+      "name": "hair-1",
+      "id": "p60"
+    },
+    {
+      "color": "#f0d2b4",
+      "name": "skin-3",
+      "id": "p61"
+    },
+    {
+      "color": "#d8ae90",
+      "name": "skin-2",
+      "id": "p63"
+    },
+    {
+      "color": "#b8876c",
+      "name": "skin-1",
+      "id": "p66"
+    },
+    {
+      "color": "#d6907e",
+      "name": "blush"
+    },
+    {
+      "color": "#2a1c22",
+      "name": "iris",
+      "id": "p64"
+    },
+    {
+      "color": "#f4f0e6",
+      "name": "catch",
+      "id": "p65"
+    },
+    {
+      "color": "#e2c98e",
+      "name": "scroll-3",
+      "id": "p70"
+    },
+    {
+      "color": "#bc9a5e",
+      "name": "scroll-2",
+      "id": "p72"
+    },
+    {
+      "color": "#7b633c",
+      "name": "scroll-1",
+      "id": "p71"
+    },
+    {
+      "color": "#dfe4ec",
+      "name": "steel-2",
+      "id": "p73"
+    },
+    {
+      "color": "#8f99aa",
+      "name": "steel-1",
+      "id": "p74"
+    },
+    {
+      "color": "#4a4656",
+      "name": "cloth-2",
+      "id": "p76"
+    },
+    {
+      "color": "#353240",
+      "name": "cloth-1",
+      "id": "p75"
+    },
+    {
+      "color": "#3a3040",
+      "name": "boot-2",
+      "id": "p78"
+    },
+    {
+      "color": "#2a2230",
+      "name": "boot-1",
+      "id": "p77"
+    }
+  ],
+  "layers": [
+    {
+      "id": "l1",
+      "name": "pixel 1",
+      "kind": "paint",
+      "cels": [
+        {
+          "id": "c2",
+          "frame": 0
+        }
+      ],
+      "pixel": true,
+      "opacity": 1.0,
+      "blend": "normal",
+      "visible": true
+    },
+    {
+      "id": "l35",
+      "name": "fire",
+      "kind": "paint",
+      "cels": [
+        {
+          "id": "c36",
+          "frame": 0
+        },
+        {
+          "id": "c41",
+          "frame": 2
+        },
+        {
+          "id": "c42",
+          "frame": 4
+        },
+        {
+          "id": "c43",
+          "frame": 6
+        },
+        {
+          "id": "c44",
+          "frame": 8
+        },
+        {
+          "id": "c45",
+          "frame": 10
+        },
+        {
+          "id": "c46",
+          "frame": 12
+        },
+        {
+          "id": "c47",
+          "frame": 14
+        },
+        {
+          "id": "c48",
+          "frame": 16
+        },
+        {
+          "id": "c49",
+          "frame": 18
+        }
+      ],
+      "pixel": true,
+      "opacity": 1.0,
+      "blend": "normal",
+      "visible": true
+    },
+    {
+      "id": "l37",
+      "name": "shadow",
+      "kind": "paint",
+      "cels": [
+        {
+          "id": "c38",
+          "frame": 0
+        }
+      ],
+      "pixel": true,
+      "opacity": 1.0,
+      "blend": "normal",
+      "visible": true
+    },
+    {
+      "id": "l39",
+      "name": "hero",
+      "kind": "paint",
+      "cels": [
+        {
+          "id": "c40",
+          "frame": 0
+        },
+        {
+          "id": "c50",
+          "frame": 10
+        }
+      ],
+      "pixel": true,
+      "opacity": 1.0,
+      "blend": "normal",
+      "visible": true
+    }
+  ]
+}

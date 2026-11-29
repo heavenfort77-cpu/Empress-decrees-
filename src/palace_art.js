@@ -172,8 +172,12 @@ export const PAL_ART = {
   // Floor material per room type drawn by this module ('' = keep the game's box floor: hall and core keep the approved A1 floor).
   floors: { hall: '', core: '', court: 'palStone', corridor: 'palTiles', garden: 'palGround', bridge: 'palTimber' },
   // Box part keys (index.html palPart) the art replaces per room type; the integration skips building those box meshes.
-  replaces: { hall: ['palWall', 'palPillar'], core: ['palWall', 'palPillar', 'pillar', 'gold'], court: ['palWall', 'floor:court'],
-    corridor: ['palWall', 'floor:bridge'], garden: ['palWall', 'floor:court'], bridge: ['palWall', 'floor:bridge'] },
+  replaces: { hall: ['palWall', 'palPillar', 'stone', 'spawn'], core: ['palWall', 'palPillar', 'pillar', 'gold'], court: ['palWall', 'floor:court', 'stone'],
+    corridor: ['palWall', 'floor:bridge'], garden: ['palWall', 'floor:court', 'pillar'], bridge: ['palWall', 'floor:bridge'] },
+  // Stone plinths (terrace family: the kit's stone paving on a slab with world UVs) drawn where index.html's plain stone blocks stand (the
+  // hall's long bench block, the court's two blocks, the garden's three): material, and tile size of its texture in metres. The box blocks
+  // and the hall's plain spawn disc are hidden with the art on (replaces above); their solids stay.
+  plinth: { mat: 'palStone', tileM: 4 },
   // Tile ends per eave segment and their place on the eave (arch viewer: x0 + i * step along, y, z outward), m.
   tileEnds: { n: 8, x0: 0.3867, step: 0.5, y: 4.09, z: -1.26 },
   // Bridge bays: deck lowered under the module's plain deck slab (the deck slab carries the burn tint), m; rail centre inside the edge, m.
@@ -189,7 +193,8 @@ export const PAL_ART = {
   // 阙 pairs: room id and side of the gate they mark, distance outside the edge, m (owner 25 Nov 02:2x: north, flanking the bridge entrance).
   // The model's passage (8 m) is narrower than the 12 m approach bridge, so each tower is moved out sideways until its inner face stands
   // clear m beyond the bridge's edge (the towers flank the entrance, never on the deck); the towers keep their shape (no scaling).
-  que: { at: [{ room: 'fore', side: 'n' }], out: 3.2, clear: 0.6 },
+  // body = the material of the tower bodies: the passage's inner faces are measured on it (the roof eaves and the footing reach further in).
+  que: { at: [{ room: 'fore', side: 'n' }], out: 3.2, clear: 0.6, body: 'palEarth' },
   // Star-map inlay cell size and margins (x from the core centre, z from the dais front and the south edge), m.
   inlay: { cell: 4, halfW: 12, zFromDais: 5, zSouth: 1, y: 0.003 },
   // Lamps: inset from the north corners of halls, offset beside the core dais, m; solid half size, m.
@@ -211,6 +216,8 @@ export const PAL_ART = {
   lod: { focalPx: 1158, nearPx: 200, farPx: 70, phoneK: 0.6 },
   // A LOD level whose floor is further than this from LOD0's is not used (it would float or sink), m.
   lodFloorM: 0.1,
+  // Radius each kit geometry is scaled to on the warm rack (m): small enough to sit inside the warm camera's view 2 m ahead.
+  warmGeoM: 0.05,
   // Props shorter than this cast no shadow (small props castShadow off), m.
   shadowMinH: 2.0,
   // Pieces that never cast shadows (small or below the floor).
@@ -570,11 +577,13 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 16807) % 21
 // Returns art { group, floorMeshes, floorMats, solids [{ x0, x1, z0, z1 }] (new props only), replaces [box part keys], burn, inst, geos, props }.
 export function buildRoom(kit, r, rooms, spots) {
   const C = PAL_ART, art = { room: r, group: new THREE.Group(), floorMeshes: [], floorMats: [], solids: [], replaces: (C.replaces[r.type] || []).slice(),
-    burn: [], inst: [], geos: [], props: [], doors: [], skipped: 0, counts: { inst: 0, meshes: 0 } };
+    burn: [], inst: [], cut: [], cutOn: false, geos: [], props: [], doors: [], skipped: 0, counts: { inst: 0, meshes: 0, plinths: 0 } };
   art.group.name = 'palArt_' + r.id; kit.rooms++;
   if (!C.arch) { art.replaces.length = 0; finish(art); return art; }
   const acc = {}, blocked = (spots && spots.blocked) || [];
-  const put = (piece, mats, over) => { if (!mats.length || !kit.pieces[piece]) return; (acc[piece] || (acc[piece] = { mats: [], over })).mats.push(...mats); };
+  // cut true = the north wall's pieces (wall, eave, tile ends): kept in batches of their own (art.cut), because seen from a room further
+  // north they stand between the camera and the player and the game lowers them (index.html palOcclude).
+  const put = (piece, mats, over, cut) => { if (!mats.length || !kit.pieces[piece]) return; const k = cut ? piece + '|cut' : piece; (acc[k] || (acc[k] = { piece, mats: [], over, cut: !!cut })).mats.push(...mats); };
   const tall = r.type === 'bridge' ? C.walls.bridge : C.walls[r.type] || C.walls.hall;
   const doorGaps = (side) => { const g = []; for (const d of r.doors) if (sideOf(r, d) === side) g.push([d.c - d.w / 2, d.c + d.w / 2]); return g; };
   // Walls exactly where index.html's box walls stand (north, west, east tall; south low; bridges low all round, long sides drawn by the bays).
@@ -583,16 +592,22 @@ export function buildRoom(kit, r, rooms, spots) {
     if (r.type === 'bridge' && ((longX && (side === 'n' || side === 's')) || (!longX && (side === 'w' || side === 'e')))) continue;
     const piece = side === 's' ? C.walls.low : tall, [lo, up] = edgeSpan(r, side), runs = free(lo, up, doorGaps(side));
     for (const [a, b] of runs) {
-      const ms = runMats(side, r, a, b, C.wallIn, C.segM); put(piece, ms);
+      const ms = runMats(side, r, a, b, C.wallIn, C.segM), cut = side === 'n'; put(piece, ms, undefined, cut);
       if (C.on.eaves && side !== 's' && (r.type === 'hall' || r.type === 'corridor')) {
-        put('eave_seg', ms);
-        if (r.type === 'hall') put('tile_end', tileEndMats(ms));
+        put('eave_seg', ms, undefined, cut);
+        if (r.type === 'hall') put('tile_end', tileEndMats(ms), undefined, cut);
       }
     }
   }
   if (C.on.terrace && r.type !== 'bridge') for (const side of ['n', 'w', 'e', 's']) for (const [a, b] of lakeRuns(r, side, rooms)) put('terrace_edge', runMats(side, r, a, b, 0, C.segM));
   // Pillars on the game's pillar spots.
   if (spots && spots.pillars) put('pillar', spots.pillars.map(([x, z]) => mat4(x, 0, z, 0)));
+  // Stone plinths on the game's block footprints [x0, x1, z0, z1, height] (same place and size as the solids).
+  if (spots && spots.blocks && kit.mats[C.plinth.mat]) for (const [bx0, bx1, bz0, bz1, bh] of spots.blocks) {
+    const g = slabGeo(bx0, bx1, bz0, bz1, bh, C.plinth.tileM), m = new THREE.Mesh(g, kit.mats[C.plinth.mat]);
+    m.position.y = bh; m.castShadow = true; m.receiveShadow = true; still(art, m); art.geos.push(g); art.counts.plinths++;
+    if (kit.burnt[C.plinth.mat]) art.burn.push(m, kit.mats[C.plinth.mat], kit.burnt[C.plinth.mat]);
+  }
   // Floors drawn here (court, corridor, garden, bridge); hall and core keep the approved box floor.
   const fm = C.floors[r.type];
   if (fm && kit.mats[fm]) {
@@ -618,12 +633,12 @@ export function buildRoom(kit, r, rooms, spots) {
     }
   }
   // Instanced pieces: one InstancedMesh per piece and material for this room; matrices frozen; shared geometry from the kit.
-  for (const piece in acc) {
-    const P = kit.pieces[piece], ms = acc[piece].mats, cast = !C.noShadow.some((p) => piece.startsWith(p));
+  for (const key in acc) {
+    const piece = acc[key].piece, P = kit.pieces[piece], ms = acc[key].mats, cast = !C.noShadow.some((p) => piece.startsWith(p));
     for (const part of P.parts) {
       const im = new THREE.InstancedMesh(part.geo, kit.mats[part.mat] || kit.mats.palStone, ms.length);
       for (let i = 0; i < ms.length; i++) im.setMatrixAt(i, ms[i]);
-      im.castShadow = cast; im.receiveShadow = true; im.computeBoundingSphere(); still(art, im); art.inst.push(im);
+      im.castShadow = cast; im.receiveShadow = true; im.computeBoundingSphere(); still(art, im); art.inst.push(im); if (acc[key].cut) art.cut.push(im);
       if (kit.burnt[part.mat]) art.burn.push(im, kit.mats[part.mat], kit.burnt[part.mat]);
     }
   }
@@ -652,9 +667,7 @@ function still(art, o) { o.matrixAutoUpdate = false; o.updateMatrix(); art.group
 // +-innerM: built once per width at load (its geometries join kit.geos, disposed with the kit). Returns the prop kind to place.
 function queWide(kit, innerM) {
   const P = kit.props['arch/que_pair'];
-  let inner = Infinity;
-  for (const p of P.levels[0]) { const a = p.geo.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), x = Math.abs(a.getX(i)); if (y > 0.6 && y < 6.9 && x > 0.05 && x < inner) inner = x; } }
-  const shift = inner === Infinity ? 0 : innerM - inner;
+  const inner = queInnerOf(P), shift = inner === Infinity ? 0 : innerM - inner;
   if (!(shift > 0.01)) return 'arch/que_pair';
   const key = 'arch/que_pair_w' + innerM.toFixed(2);
   if (kit.props[key]) return key;
@@ -666,6 +679,12 @@ function queWide(kit, innerM) {
   })) });
   W.queInner = innerM; W.queShift = shift; kit.props[key] = W;
   return key;
+}
+// The passage's half width: the tower bodies' vertex nearest the centre line in LOD0 (Infinity if the model has no body part).
+export function queInnerOf(P) {
+  let inner = Infinity;
+  for (const p of P.levels[0]) if (p.mat === PAL_ART.que.body) { const a = p.geo.attributes.position; for (let i = 0; i < a.count; i++) { const x = Math.abs(a.getX(i)); if (x < inner) inner = x; } }
+  return inner;
 }
 function addProp(art, h) { if (!h) return null; art.group.add(h.root); art.props.push(h); return h; }
 // Floor slab: top at 0, world UVs (top faces x / tile, -z / tile; sides along / tile, height / tile), one float geometry.
@@ -887,6 +906,15 @@ export function tick(kit, dt) {
 // Card P warm draw: the warm rack (every material, plain and instanced) in front of the camera, and every prop state shown, for one draw.
 export function warmOn(kit, scene, camera, arts) {
   const g = kit.warm; camera.updateMatrixWorld();
+  // Every kit geometry (each LOD level, state, pose and door part) joins the rack once, scaled to warmGeoM, so its buffers upload under the
+  // card: THREE.LOD shows one level per draw, so the levels the warm camera does not pick used to upload in play (check 401, diag 45551102363).
+  if (!kit.warmGeo) { kit.warmGeo = new THREE.Group(); kit.warmGeo.matrixAutoUpdate = false; kit.warmGeoN = 0; g.add(kit.warmGeo); }
+  for (; kit.warmGeoN < kit.geos.length; kit.warmGeoN++) {
+    const ge = kit.geos[kit.warmGeoN]; if (!ge.attributes.position) continue;
+    if (!ge.boundingSphere) ge.computeBoundingSphere();
+    const m = new THREE.Mesh(ge, kit.mats.palDark || kit.matList[0]), k = PAL_ART.warmGeoM / Math.max(ge.boundingSphere.radius, 1e-3), c = ge.boundingSphere.center;
+    m.scale.setScalar(k); m.position.set(-c.x * k, -c.y * k, -c.z * k); m.castShadow = false; m.updateMatrix(); m.matrixAutoUpdate = false; kit.warmGeo.add(m);
+  }
   _v.set(0, 0, -2).applyMatrix4(camera.matrixWorld); g.position.copy(_v); g.quaternion.copy(camera.quaternion); g.updateMatrix(); g.updateMatrixWorld(true);
   scene.add(g);
   for (const a of arts || []) {
@@ -920,7 +948,7 @@ export function disposeRoom(art) {
   for (const g of art.geos) g.dispose();
   for (const p of art.props) if (p.geos) for (const g of p.geos) g.dispose();
   if (art.group.parent) art.group.parent.remove(art.group);
-  art.inst.length = 0; art.geos.length = 0; art.props.length = 0; art.doors.length = 0; art.burn.length = 0;
+  art.inst.length = 0; art.cut.length = 0; art.geos.length = 0; art.props.length = 0; art.doors.length = 0; art.burn.length = 0;
 }
 // The palace set leaves (Royal Rumble picked): every kit geometry, material and texture clone this module made.
 export function disposeKit(kit) {
