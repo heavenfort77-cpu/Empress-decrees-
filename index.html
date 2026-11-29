@@ -848,8 +848,9 @@ const CONFIG = {
     // armour tier does not reduce it; botNear = the test autopilot casts it when its target is this close, m.
     strike: { key: 'KeyE', type: 'dash', range: 4, radius: 1.2, dmg: 35, cd: 8, delay: 0, dash: true, dashS: 0.18, pierce: true, botNear: 4 },
     // DG's body (PX9, owner 29 Nov 19:14, option A: everything 3D in the pixel view): 'sprite' = the pixel sprite (DG v4), '3d' = his 3D model
-    // (assets/models/suits/dg.glb from art/tools/suit_blender.py, on the suits' skeleton and clips). 'sprite' until the owner approves the model.
-    model: 'sprite',
+    // (assets/models/suits/dg.glb from art/tools/suit_blender.py, on the suits' skeleton and clips). Owner 29 Nov 21:04: the 3D model approved as the
+    // in-game DG (PX10 sample). If his model file fails to load, the sprite is drawn instead (the fallback).
+    model: '3d',
     // Touch Map Dagger button position: right, bottom px (left of the dash button).
     strikeBtnPos: [252, 22],
     // Credit window (owner 29 Nov 13:1x, docs/DG-KIT.md rule 5): a champion that dies within this many seconds of DG's last damage on it gives a pick.
