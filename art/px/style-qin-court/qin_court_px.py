@@ -186,10 +186,10 @@ def tex_floor_red(n=48):
             c = 'r3'
             if u == 23 or v == 23: c = 'r1'
             elif u == 0 or v == 0: c = 'r4'
-            elif (x // 24) == 0 and (y // 24) == 0 and (u == v or u + v == 22 or u == 11 or v == 11) and 4 <= u <= 18 and 4 <= v <= 18 and (u + v) % 3: c = 'r2'
+            elif (x // 24) % 2 == 0 and (y // 24) % 2 == 0 and (u == v or u + v == 22 or u == 11 or v == 11) and 4 <= u <= 18 and 4 <= v <= 18 and (u + v) % 3: c = 'r2'
             elif rng.random() < 0.05: c = 'r4' if rng.random() < 0.6 else 'r2'
             g[y][x] = c
-    for _ in range(10):
+    for _ in range(10 * (n // 48) ** 2):
         x, y = rng.integers(2, n - 6), rng.integers(2, n - 3)
         for k in range(rng.integers(2, 5)): g[y][(x + k) % n] = 'r5'
     return g
@@ -205,7 +205,7 @@ def tex_floor_stone(n=48):
             elif u == 23: c = 's2'
             elif v == 0 or u == 0: c = 's4'
             g[y][x] = c
-    for _ in range(9):
+    for _ in range(9 * (n // 48) ** 2):
         x, y = rng.integers(0, n), rng.integers(1, n - 2)
         for k in range(rng.integers(2, 4)): g[y][(x + k) % n] = 's2'
     return g
@@ -249,7 +249,7 @@ def tex_earth(w=48, h=48):
             for x in range(w):
                 g[yy][x] = 'e2' if yy == y else ('e4' if (yy == y + 1 and rng.random() < 0.2) else 'e3')
         y += t; band += 1
-    for x in (0, 24):
+    for x in range(0, w, 24):
         for yy in range(h):
             if g[yy][x] != 'e2': g[yy][x] = 'e1' if yy % 6 < 3 else g[yy][x]
     return g

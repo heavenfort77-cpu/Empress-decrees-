@@ -800,10 +800,18 @@ const CONFIG = {
     dgFrameS: 0.83,
     // The sprite's depth is pulled this many metres toward the camera so a wall right behind DG does not cut the top of the sprite.
     depthBias: 1.2,
-    // Ground shadow under DG: radius, m.
-    shadowR: 0.28,
-    // Ground shadow opacity.
-    shadowA: 0.25,
+    // Room textures in the Qin Court Pixel style (owner 29 Nov 14:57: style approved; batch PX3): on = the listed palace images load from dir as
+    // PNG (exact study colours, 96 texels = 4 m = 24 texels per metre on every 4 m world tiling), magnified with NearestFilter; a file that fails
+    // falls back to the image it replaces (the approved painted set), never to a box colour. off = the painted set as before PX3.
+    tex: {
+      // Switch for the pixel room textures.
+      on: true,
+      // Folder of the pixel room textures (generator art/px/style-qin-court/game_tex.py).
+      dir: 'assets/px/tex/',
+      // Palace image name -> pixel texture: hall floor = 涂朱 red, hall and corridor walls = white-ground plaster, court and corridor floors = stone
+      // paving, rammed earth (terraces, core walls) = earth. Pillars, doors, the lion stone and every other image keep the approved painted set.
+      map: { hall_floor: 'floor_red', hall_wall: 'wall_plaster', mural_wall: 'wall_plaster', stone_paving: 'floor_stone', floor_tiles: 'floor_stone', rammed_earth: 'earth', rammed_earth_core: 'earth' },
+    },
   },
   // The assassin run (batch PX2, docs/DG-KIT.md; owner 29 Nov 13:01: the menu shows only the Burning Palace, DG is not one of the nine suits).
   ASSASSIN: {
@@ -7983,7 +7991,7 @@ function fxTick() { CHRS.fxN++; }
 // The sheet loads with the characters; the sprite and its ground shadow are built, uploaded and compiled under the same card (never in play).
 // A missing sheet leaves DG off and the suit model in use (DG.failed names it). The sprite has a fixed size in buffer pixels (one sheet pixel =
 // one buffer pixel at every camera distance) and its anchor (the feet) is snapped to whole buffer pixels each drawn frame.
-const DG = { tex: null, spr: null, shadow: null, on: false, failed: '', t: 0, f: 0, flip: 1, v: new THREE.Vector3(), shown: 0 };
+const DG = { tex: null, spr: null, on: false, failed: '', t: 0, f: 0, flip: 1, v: new THREE.Vector3(), shown: 0 };
 function dgFetch() {
   const C = CONFIG.PIXEL;
   return fetch(C.dgSheet).then((r) => { if (!r.ok) throw new Error(C.dgSheet); return r.blob(); })
@@ -8004,26 +8012,24 @@ function dgBuild() {
   };
   m.customProgramCacheKey = () => 'dgBias';
   DG.spr = new THREE.Sprite(m); DG.spr.center.set(0.5, 0); DG.spr.visible = false;
-  const sg = new THREE.CircleGeometry(C.shadowR, 12); sg.rotateX(-Math.PI / 2);
-  DG.shadow = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: C.shadowA, depthWrite: false }));
-  DG.shadow.visible = false; DG.shadow.matrixAutoUpdate = true;
-  scene.add(DG.spr); scene.add(DG.shadow);
+  // No ground shadow of his own: the player's blob (playerBlob) is his shadow (PX3: DG.shadow drew a second one).
+  scene.add(DG.spr);
   renderer.initTexture(DG.tex);
-  const tmp = new THREE.Scene(); const a = new THREE.Sprite(m), b = new THREE.Mesh(sg, DG.shadow.material); tmp.add(a); tmp.add(b);
+  const tmp = new THREE.Scene(); const a = new THREE.Sprite(m); tmp.add(a);
   renderer.compile(tmp, camera, scene);
   DG.on = true;
 }
 // PERFRAME-BEGIN
 // Once per drawn frame for the player (chrFrame): idle frame, facing (the sheet faces left; facing right mirrors it), size and pixel snap.
 function dgPlace(g, s, dt, vis) {
-  const spr = DG.spr, sh = DG.shadow;
-  if (!vis) { if (spr.visible) { spr.visible = false; sh.visible = false; } return; }
-  if (!spr.visible) { spr.visible = true; sh.visible = true; DG.shown++; }
+  const spr = DG.spr;
+  if (!vis) { if (spr.visible) spr.visible = false; return; }
+  if (!spr.visible) { spr.visible = true; DG.shown++; }
   const C = CONFIG.PIXEL, n = C.dgFrames, map = spr.material.map;
   DG.t += dt; while (DG.t >= C.dgFrameS) { DG.t -= C.dgFrameS; DG.f = (DG.f + 1) % n; }
   if (s.faceX > 0.2) DG.flip = -1; else if (s.faceX < -0.2) DG.flip = 1;
   map.repeat.x = DG.flip / n; map.offset.x = DG.flip > 0 ? DG.f / n : (DG.f + 1) / n;
-  spr.position.copy(g.position); sh.position.set(g.position.x, g.position.y + 0.02, g.position.z);
+  spr.position.copy(g.position);
   const k = 2 / (camera.projectionMatrix.elements[5] * PXV.h);
   spr.scale.set(k * C.dgW, k * C.dgH, 1);
   camera.updateMatrixWorld(); DG.v.copy(spr.position).project(camera);
@@ -8277,6 +8283,17 @@ function ldWait(p) {
 // One palace image: the encoded file (KTX2, or the PNG the 17a manifest ships when no KTX2 mode kept it within the gates), then the PNG source.
 // Every route reads rows top-first; each try is repeated CONFIG.LOAD.retry times before the next route.
 function ldOne(name) {
+  // Pixel room textures (PX3, CONFIG.PIXEL.tex): the mapped name loads as its exact-colour PNG with NearestFilter; if it fails, the image it replaces loads below.
+  const PT = CONFIG.PIXEL, px = PT.on && PT.tex.on ? PT.tex.map[name] : null;
+  if (px) {
+    const u = PT.tex.dir + px + '.png', once = () => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.blob(); }).then((b) => createImageBitmap(b))
+      .then((bm) => { const t = new THREE.Texture(bm); t.flipY = false; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapNearestFilter; t.needsUpdate = true; return t; });
+    const again = (n) => once().catch((e) => (n > 0 ? again(n - 1) : Promise.reject(e)));
+    return again(CONFIG.LOAD.retry).then((t) => ({ t, how: 'px' })).catch(() => ldOneSet(name));
+  }
+  return ldOneSet(name);
+}
+function ldOneSet(name) {
   const C = CONFIG.LOAD, dir = TOUCH ? C.dirPhone : C.dirDesk, man = LD.man && LD.man.files, pg = dir + name + '.png';
   const enc = C.fmt !== 'ktx2' ? null : man && man[pg] ? pg : dir + name + '.ktx2';
   const tries = (f, n) => f().catch((e) => (n > 0 ? tries(f, n - 1) : Promise.reject(e)));
@@ -9124,6 +9141,12 @@ window.__game = {
       o.dg.hPx = sp.scale.y * P11 * PXV.h / 2; o.dg.wPx = sp.scale.x * P11 * PXV.h / 2;
       o.dg.left = (v.x * 0.5 + 0.5) * PXV.w - sp.center.x * CONFIG.PIXEL.dgW; o.dg.bottom = (v.y * 0.5 + 0.5) * PXV.h - sp.center.y * CONFIG.PIXEL.dgH;
     }
+    // PX3: ground shadows under the player (DG's own is gone; playerBlob stays) and the room textures per material (index materials and the art kit's).
+    let blobIn = false; for (let q = playerBlob; q; q = q.parent) if (q === scene) blobIn = true;
+    o.dg.ownShadow = 'shadow' in DG; o.dg.blob = playerBlob.visible && blobIn;
+    const kit = LD.art && LD.art.kit, tm = (m) => (m && m.map ? { w: m.map.image.width, h: m.map.image.height, mag: m.map.magFilter === THREE.NearestFilter, compressed: !!m.map.isCompressedTexture } : null);
+    o.tex = { palFloor: tm(M.palFloor), palWall: tm(M.palWall), palPillar: tm(M.palPillar), palDoor: tm(M.palDoor) };
+    for (const k of ['palStone', 'palTiles', 'palEarth', 'palEarthCore', 'palMural', 'palTimber']) o.tex[k] = tm(kit && kit.mats[k]);
     return o;
   },
 };
