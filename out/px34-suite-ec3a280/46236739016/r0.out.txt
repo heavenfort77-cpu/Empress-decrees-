@@ -1,0 +1,605 @@
+SHARD 0 of 6: statements 500, prelude 13, always 18, valid cuts 56, cuts at lines 4098; weight ms
+FAIL 42 bot sweep 9 runs: 0 broken invariants, every run ends, never-dodge always loses, 0.3 s and 0.15 s reaction each win at least once :: 99/012:lost 7s hp0 demon905 | 99/120:lost 8s hp0 demon915 | 99/210:lost 8s hp0 demon915 | 0.3/012:lost 16s hp0 demon745 | 0.3/120:lost 19s hp0 demon845 | 0.3/210:lost 50s hp0 demon245 | 0.15/012:lost 24s hp0 demon570 | 0.15/120:won 68s hp65 demon0 | 0.15/210:won 64s hp100 demon0
+FAIL 1705 context lost and restored in the palace: restore card ran (one draw under it), frames draw again, textures equal, no page error :: {"led":{"kind":"restore","draws":1842,"prog0":0,"prog1":47,"tex0":0,"tex1":95,"fmt":[],"failed":[],"capped":false,"ms":681,"t0":167893.3,"n":1},"calls":45,"texs":[94,95],"errs":[]}
+FAIL 1738 cut-away: north wall of the room south of the player and its door are lowered when near, full height once passed; solids unchanged :: {"near":{"attached":"hall,court","cut":[],"doors":[],"rooms":0},"past":{"cut":[],"doors":[]},"lowK":0.15,"inSolids":true}
+FAIL 1739 no plain block or spawn disc in halls and courts with the art on (stone plinths: 1 per hall, 2 per court); garden leftovers listed :: {"bad":[],"halls":[1],"courts":[2],"garden":["silk+wall"],"ding":[true,true,true,true,true,true,true,true,true]}
+RUNTIME 318 of 322 pass
+SIM leader win share (longest leader wins) 1 of 12; player >=1 plate 3 of 12; decided 193.1,210.6,198.7,192,187.6,179,208,189.5,181.8,180.4,225.8,215.5
+SIM per seed decided/place/player out/winner spawn: 12345 193.1/9/hit@130/8; 2 210.6/5/hit@154/7; 3 198.7/2/bleed@199/6; 4 192/1/won/2; 5 187.6/9/hit@123/0; 6 179/2/hit@179/5; 7 208/8/hit@113/6; 8 189.5/4/hit@168/3; 9 181.8/9/hit@129/3; 10 180.4/6/hit@134/8; 11 225.8/9/hit@125/8; 12 215.5/6/hit@143/4
+SIM bounties 0,0,0,1,1,1,2,1,0,0,1,0 paid 0,0,0,0,1,1,2,1,0,0,1,0; fight share on 0.85 off 0.19; bounty-on-player ticks 1896, cap max off 1 on 1
+SIM kennel autopilot (P5 proxy): player >=1 plate 12 of 12 (old autopilot 3 of 12); reached camp 19 of 26 free warnings; leader win share 2 of 12; decided 193.8,191.6,215.3,210.1,181.1,189.4,165.1,198.4,180.9,188.7,172.1,189.3; player out 181,142,139,139,won,171,148,128,145,124,won,144
+SIM decrees per match 3,3,3,3,3,2,2,2,3,3,3,3; order 12345:heights,silence,nodash | 2:nodash,heights,silence | 3:ult2x,heights,dry | 4:heights,dry,bounty,nodash | 5:heights,dry,bounty,ult2x | 6:heights,nodash,bounty | 7:ult2x,bounty,heights,bounty | 8:nodash,dry,bounty | 9:silence,heights,dry | 10:nodash,dry,heights | 11:nodash,dry,ult2x,bounty | 12:silence,ult2x,nodash; breaks player 0,0,2,0,0,0,0,0,0,0,0,0 bots 0,1,0,0,0,0,1,0,0,0,0,0; player marked ticks 422, cap max 2; bots on heights max 0.02 s
+ok   01 load without errors 
+ok   02 budget follow view (calls<500, tris<500k) :: calls 29, tris 3128
+ok   03 budget overview, all sections (calls<500, tris<500k) :: calls 85, tris 9539
+ok   04 every floor (both layers) reachable from the spawn 
+ok   04b void points are not standable (8 points) :: []
+ok   04c terrace and ramp sides are walls from below (4 points) :: []
+ok   05 bot walk spawn -> bridge -> core hall :: {"reached":6,"of":6,"steps":1143,"x":0,"y":0,"z":-48.96,"zone":"CORE","falling":false,"hp":100}
+ok   06 roof route up and down :: {"up":{"reached":2,"of":2,"steps":264,"x":0,"y":4,"z":32.4,"zone":"ROOF","falling":false,"hp":100},"down":{"reached":2,"of":2,"steps":509,"x":-50.43,"y":0,"z":27,"zone":"W2","falling":false,"hp":100}}
+ok   06b drop from terrace to courtyard (lands, takes drop damage) :: {"y":0,"zone":"W2","hp":92,"falling":false}
+ok   06c courtyard ramp up to the terrace :: {"reached":1,"of":1,"steps":190,"x":-64.5,"y":4,"z":-4,"zone":"W1","falling":false,"hp":100}
+ok   06d sloped bridge centre -> terrace :: {"reached":1,"of":1,"steps":264,"x":-44.4,"y":4,"z":-18,"zone":"W1","falling":false,"hp":100}
+ok   07 edge clamp (6 edges incl. 3 broken-rail gaps) :: [{"x":-30,"z":3.5,"falling":false,"ok":true},{"x":-30,"z":8.5,"falling":false,"ok":true},{"x":-68.5,"z":-15,"falling":false,"ok":true},{"x":-54,"z":-29.5,"falling":false,"ok":true},{"x":0,"z":41.5,"fa
+ok   08 collapse warning and removal per wave :: {"warnS":5,"out":[{"i":0,"ok":true},{"i":1,"ok":true},{"i":2,"ok":true},{"i":3,"ok":true},{"i":4,"ok":true}]}
+ok   09 final arena = CORE + C1, reachable :: {"left":["C1","CORE"],"reachCore":true}
+ok   11 fall at collapse then respawn :: {"fellAtCollapse":true,"respawnZone":"C1","fallingAfter":false}
+ok   12 new run x3: restored, memory flat :: [{"restored":true,"geoms":547,"texs":61},{"restored":true,"geoms":547,"texs":61},{"restored":true,"geoms":547,"texs":61}]
+ok   18 statue: tell, strike, knockback, idle out of range :: {"windup":0.6,"idle":0,"tellState":1,"tellRing":true,"midHp":100,"midRing":true,"hpAfter":70,"pushed":true,"ringAfter":false}
+ok   19 stone lion: tell then strike :: {"windup":0.6,"tell":1,"hp":80}
+ok   20 knockback: broken gaps (z and x) drop into void, rail holds :: {"gapFell":true,"gapRespawn":"C1","railFell":false,"railZone":"ROOF","xStart":"W1","xFell":true}
+ok   21 altar: heal, hit pause, empty, refill :: {"h1":66,"h2":61,"h3":61,"h4":64.1,"emptyOn":false,"emptyCharge":0,"refilledOn":true}
+ok   22 death then respawn at full health :: {"d":true,"dead":false,"hp":100,"zone":"C1"}
+ok   23 vision: seen inside radius, hidden outside, fog follows player :: {"nearSeen":true,"nearVis":true,"farSeen":false,"farVis":false,"fow":true}
+ok   24 auto-target: nearest visible in range, none beyond :: {"inRange":1,"beyond":-1}
+ok   25 attack: chase, hit on interval, dummy stands again :: {"hp3":60,"dist":2.9,"deadHp":100,"back":100}
+ok   26 skills: hit, cooldown, delayed ultimate, no hit on hidden :: {"q1":true,"afterQ":75,"q2":false,"cdQ":6,"q3":true,"afterQ2":50,"w":true,"afterW":30,"r":true,"pendNow":true,"beforeR":30,"afterR":0,"pendAfter":false,"hidden":100}
+ok   27 pathfinding: core hall, terrace (y 4), roof (y 4); void target ends near it :: [{"found":true,"n":5,"x":-0.1,"z":-49.1,"y":0,"zone":"CORE","d":0.41},{"found":true,"n":1,"x":-44.5,"z":-15.1,"y":4,"zone":"W1","d":0.47},{"found":true,"n":4,"x":-0.1,"z":32.6,"y":4,"zone":"ROOF","d":
+ok   28 cursor ground pick: roof, ramp, courtyard (error < 0.1 m) :: [{"ok":true,"err":0},{"ok":true,"err":0},{"ok":true,"err":0}]
+ok   29 desktop key aim: indicators, release casts at cursor :: {"q":[true,true,false],"hpQ":75,"w":[true,false,true],"hpW":55}
+ok   30 minimap: size, player, seen dummy only, fallen roof cleared :: {"size":[200,169],"you":[58,155,255],"dum":[255,64,64],"dumHidden":[102,97,90],"roofBefore":[244,141,55],"roofAfter":[12,10,16],"want":200}
+ok   31 desktop: ability bar, no overview for players :: {"bar":3,"btnMap":"none","touch":false,"view":"follow"}
+ok   32 phone: MLBB buttons, tap auto-aim hits, cancel zone, drag aim casts :: {"bar":4,"mini":140,"touch":true,"tapHp":75,"cancelShown":true,"cdW":0,"hpAfterCancel":75,"chBefore":100,"chR":0,"pend":true} 
+ok   44 phone: Hunt button 44 px, tap starts the hunt :: {"shown":true,"w":135.09375,"h":44,"phase":"wake","hidden":true}
+ok   33 hunt start: collapse called off, statue wakes, gate sealed, wake is safe :: {"warned":1,"blockedBefore":true,"phase0":"wake","roofAfter":0,"wave0":0,"statue":false,"solid":false,"openNow":true,"seal":true,"atEntry":true,"hp0":100,"canTarget":false,"hpWake":1000,"full":1000,"b
+ok   34 tell before the hit (claw): ring for the whole windup >= 0.4 s, stand = hit, step out = no hit :: {"stand":{"wait":1,"move":"claw","look":"D","windupS":0.4666666666666667,"early":false,"shownAll":true,"hp":88,"hits":1,"minTell":0.4666666666666666},"dodge":{"wait":1,"move":"claw","look":"D","windup
+ok   35 player attack and skill hit hunt units; unseen unit cannot be ordered :: {"far":false,"near":true,"afterAtk":90,"afterQ":65,"cast":true,"full":120,"q":25}
+ok   36 skill transfer: plate flight shown, demon gains 2 skills per minion (6 total), stolen tell keeps the minion colour :: {"deadNow":true,"plateFlying":true,"before":"pounce,roar","platesBefore":0,"afterA":"pounce,roar,lunge,rend","plateGone":true,"textA":"Skills: Claw swipe, Swift as Wind (其疾如风), Thunder Roar (动如雷震), Lu
+ok   37 status: roar slow, flank stun (no move, no cast), rend bleed with a stack cap, HUD text :: {"slowK":0.4,"slowText":"Slowed","slowDx":1.8000000000000003,"flankShape":"spot","stun":0.6,"stunText":"Stunned","stunDx":0,"stunCast":false,"freeDx":0.9999999999999999,"bleed1":1,"bleedText":"Bleedin
+ok   38 demon ultimate: told, frenzy lasts its length, single use :: {"before":0,"n1":1,"voice":"It raideth like fire. It standeth like the mountain.","tellS":0.8,"f0":8,"lasted":8.016666666666666,"again":-0.016666666666643248,"dur":8,"windup":0.8,"mode":"once50"}
+ok   39 gate seal: no way out in the hunt (walk, path order), open after a new run :: {"z1":-39.99999999999995,"z2":-39.99999999999995,"z3":-23.499999999999716,"gz":-39.900000000000006}
+ok   40 win: frozen, closing line, retry gives a clean hunt :: {"phase":"won","voice":"Heaven chose thee. We chose what thou wouldst become.","rule":"Victory. The Tiger Demon fell in 1 s. H: hunt again · N: new run","btn":"block","btnText":"Retry hunt","boss":"bl
+ok   41 loss, new run x3: defeat frozen, royale state back, statue hazard live, memory and shaders flat :: {"out":[{"n":101,"lost":true,"back":true,"geoms":547,"texs":61,"programs":23},{"n":101,"lost":true,"back":true,"geoms":547,"texs":61,"programs":23},{"n":101,"lost":true,"back":true,"geoms":547,"texs":
+FAIL 42 bot sweep 9 runs: 0 broken invariants, every run ends, never-dodge always loses, 0.3 s and 0.15 s reaction each win at least once :: 99/012:lost 7s hp0 demon905 | 99/120:lost 8s hp0 demon915 | 99/210:lost 8s hp0 demon915 | 0.3/012:lost 16s hp0 demon745 | 0.3/120:lost 19s hp0 demon845 | 0.3/210:lost 50s hp0 demon245 | 0.15/012:lost 
+ok   43 hunt budget (calls<500, tris<500k) and no shader compile, units and tells drawn :: {"tells":3,"calls":40,"tris":13978,"programs":23,"geoms":547} base calls 29
+ok   45 text keys for every move 
+ok   200 兵家 names: 其疾如风, 动如雷震, 侵掠如火，不动如山, 奇正相生, 正/奇 minions; boss name stays Tiger Demon; boss panel lists them :: {"pounce":"Swift as Wind (其疾如风)","roar":"Thunder Roar (动如雷震)","frenzy":"Fire and Mountain (侵掠如火，不动如山) for {s} s: faster, hits harder.","plate":"Straight and surprise beget each other (奇正相生): the plate
+ok   201 攻其无备 (demon claw): normal damage with the dash ready, x(1 + bonus) with it on cooldown; boss note only while unprepared :: {"hits":[12,14.4],"un0":false,"note0":"none","un30":true,"note30":"block","want":12,"k":1.2,"noteText":"Unprepared (攻其无备): your escape is on cooldown, it hits 20% harder"}
+ok   202 攻其无备 (Stalker bite): normal damage with the dash ready, x(1 + bonus) with it on cooldown; boss note only while unprepared :: {"hits":[5,6],"un0":false,"note0":"none","un30":true,"note30":"block","want":5,"k":1.2,"noteText":"Unprepared (攻其无备): your escape is on cooldown, it hits 20% harder"}
+ok   203 攻其无备 under frenzy: capped at BONUS_CAP together with the frenzy :: {"hits":[15.6,16.8],"frenzy":5.633333333333342,"wantReady":15.600000000000001,"wantUn":16.799999999999997,"capBites":true}
+ok   204 攻其无备 escape per kit (dash; 墨甲 wall; 阴阳 step back; 道 flow); 墨甲 unprepared only with his wall on cooldown; statue and royale cubs unchanged :: {"esc":{"ru":0,"dao":1,"fa":0,"mo":0,"yinyang":0,"za":1,"ming":0,"zongheng":1,"nong":1},"moSlot":0,"moWReady":false,"moQcd":true,"statueHit":30,"statueWant":30,"cubHit":3,"cubWant":3} built {"ru":true
+ok   46 kennel wave: warning with zone, Stalker at the camp, rests outside aggro; switch off = none :: {"early":false,"warned":true,"banner":"block","voiceOk":true,"rule":"Cubs appear in 5 s at: West courtyard, north. Kill one to take its plate.","noneYet":true,"n":1,"kind":"stalker","atCamp":true,"hp"
+ok   47 cub rules: aggro, told bite (>= 0.4 s) at scaled damage, leash home and heal, no flank over a drop :: {"hot":true,"move":"bite","windupS":0.4166666666666667,"early":false,"hp":97,"wantHp":97,"minTell":0.41666666666666663,"home":true,"back":true,"healed":true,"flank":"flank","edge":{"z":-0.8,"y":4,"flo
+ok   48 plate: flight shown, buff slot, ultimate charge, bleed on hits, speed, oldest slot replaced, expiry :: {"dead":true,"flying":true,"takenBefore":0,"slot0":"stalker","t0":44.96666666666667,"status":"Stalker plate 45s","rule":"Stalker plate: your hits cause bleeding for 45 s. +30 ultimate charge.","plateG
+ok   49 collapse: cub lost with its section, no plate; fallen camp spawns nothing and is not announced :: {"onRoof":1,"lost":true,"taken":0,"slots":"","wave":2,"noSpawn":true,"banner2":false}
+ok   50 wake: live cubs fly home as plates and are gone by the hunt, new run restarts waves; 7 cubs with tells inside budget, no shader compile, memory flat :: {"before":3,"cleared":true,"fusing":3,"fusePlates":3,"noneInHunt":true,"reset":true,"best":{"tells":3,"alive":7,"calls":62,"tris":10950,"programs":23,"geoms":547}}
+ok   51 bot farms the west camp 170 s: 0 broken invariants, takes plates, never dies :: {"viol":[],"taken":2,"minHp":100,"deaths":0,"hits":0,"wave":3}
+ok   52 marble bags: full cycles without repeats, seeded, all spots standable; cubs and minions faster than the suit :: {"cycles":true,"same":true,"differs":true,"spotsOk":true,"speeds":[6.6,6.6,6]}
+ok   53 buff creature: bag-drawn time, place, boon and size; announced; passive; next time drawn at the kill :: {"first":[35,45],"noneAt0":true,"kind":"crab","alive":true,"rule":"A crab is in: Centre courtyard, south. Kill it for a boon.","voice":"Something scuttleth in Our courts.","atSpot":true,"boon":"ult","
+ok   54 boons: ultimate charge, heal, power, regen, vision, speed at the drawn size; under the cap; they end; HUD text :: {"ult":30,"wantUlt":30,"ultRule":"Boon: +30 ultimate charge.","heal":10,"wantHeal":10,"powerHit":27.5,"wantHit":27.500000000000004,"status":"Power 40s","regen":1.9999999999998863,"wantRegen":2,"visR":
+ok   55 buff creatures: lost with a fallen section (no boon, drawn again), cleared by the wake, switch off, memory and shaders flat :: {"lost":true,"boons":0,"redrawn":true,"backOnLiveGround":true,"geoms":547,"programs":23,"wake":true,"off":true}
+ok   56 bots: 8 at the other spawns, roam 230 s: on a floor every tick, never stuck > 3 s, <= 1 path search per step, seen only in vision, every out has a cause :: {"n":8,"distinct":true,"inScene":true,"navPeak":1,"navPerStep":0.0427,"stuck":0.77,"out":["bleed","hit","hit","hit","hit","hit"],"noCause":0,"navMs":{"median":0,"max":2.3},"viol":[]}
+ok   57 budget: 9 suits + 7 cubs + tells drawn (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":3,"bots":8,"cubs":7,"calls":118,"tris":179350,"programs":23,"geoms":547}
+ok   58 new run x3 with bots: fresh bots, memory and shaders flat :: [{"fresh":true,"geoms":547,"texs":61,"programs":23},{"fresh":true,"geoms":547,"texs":61,"programs":23},{"fresh":true,"geoms":547,"texs":61,"programs":23}]
+ok   59 bot target: answers its attacker, switches to the player on sight, keeps the player while seen, lets go out of sight :: {"first":2,"onSight":0,"kept":true,"away":2}
+ok   60 bots take plates and boons: plate to the bot that broke the cub (slot, ultimate charge), boon to the last hitter, none to the player :: {"plates":1,"slot":"stalker","gain":30,"playerPlates":0,"boons":1,"power":true,"playerBoons":0}
+ok   61 dodge: bot by a stone lion 8 s, lion tells at least twice, bot takes no damage :: {"tells":2,"hp":100,"dead":false}
+ok   62 flee: two bots fighting on the roof leave it within the 5 s warning and live :: {"start":["ROOF","ROOF"],"fight":["fight","fight"],"dead":[false,false],"zone":["C2","C2"]}
+ok   63 heal: a bot at 30 health walks to a charged altar and heals past 60 :: {"mode":"heal","hp":70,"near":32.4}
+ok   64 royale end: H off in a match, broken player = frozen loss with place and New run, New run restores bots, void fall = loss, last suit standing starts the hunt :: {"btnHidden":true,"hNoop":true,"lost":true,"place":"Your suit is broken. Place 9 of 9. N: new run","voice":"Broken before Our eyes. We shall not trouble to remember thy school.","btn":"block","btnText
+ok   65 whole matches x12: decided in 150-255 s, 0 broken invariants, every out has a cause, bots take plates and boons, no spawn wins more than 3 of 6 :: {"out":[{"seed":12345,"decided":193.1,"winner":8,"player":"hit@130","place":9,"playerFirst":true,"nocause":0},{"seed":2,"decided":210.6,"winner":7,"player":"hit@154","place":5,"playerFirst":false,"noc
+ok   67 hunter slot: at most maxHunters bots switch to the player at any tick over 6 matches (3+ bots seeing the player happened) :: {"hv":[],"see3":18683,"maxOnP":5,"maxHunt":1} places 9,5,2,1,9,2,8,4,9,6,9,6
+ok   68 hunter slot: one of 3 switches; frees on hunter death and another claims it; held until hunterLoseS out of sight, then freed; claimed again in sight :: {"before":{"slots":0,"flagged":0,"huntOnP":0,"capOnP":0,"onP":0,"seeP":0,"id":-1,"claims":0,"frees":0,"max":1,"bountyP":false,"markP":false},"one":{"slots":1,"flagged":1,"huntOnP":1,"capOnP":1,"onP":1
+ok   69 leader: matches the rule every tick over 6 matches, no flip on a tie, none before the first plate or kill, crown on the leader only :: {"lv":[],"lchanges":44,"leadersSeen":64276,"preLeadBad":0}
+ok   72 cap and bounty in matches: player cap holds every tick (1, or 3 under a bounty on the player), bots fight a seen leader more under the bounty :: {"cv":[],"capOff":1,"capOn":1,"bountyPTicks":1896,"capMark":2,"markPTicks":422} share on 0.85 (591) off 0.19 (8327) controlled {"bounty":{"on":true,"t":117,"share":0.249},"control":{"on":true,"t":117,
+ok   70 crown and HUD: none at start; plate = leader with crown shown only in vision; tie keeps; kill breaks the tie; player leader; HUD written only on change :: {"start":{"id":-1,"leadT":0,"changes":0,"writes":1,"hud":"Leader: Dao suit  (bounty 40 s)","hudShown":"none","crownOn":false,"crownId":-1,"crownShown":false,"mini":false,"dec":0,"decKey":"","decT":0,"
+ok   71 bounty: queued off collapse banners, told >= 5 s after 25 s of lead, lasts 40 s, pays only for breaking the leader in force, ends on leader out and at the wake, none in the hunt, new run x3 resets, keys :: {"queued":1,"warn":{"at":60.01666666666454,"voice":"A bounty lieth upon the leader.","rule":"Bounty on the leader (Dao suit) in 5 s: break them for a full ultimate.","shown":"block","sinceLead":33.02}
+ok   84 bounty paced like a decree: due during the gap it waits for it; a drawn gap follows it before the next decree :: {"due":86,"early":-1,"warnAt":100.02,"key":"bounty","endAt":145.03,"why":"time","next":160.03,"nextWarn":160.03,"gapMin":5}
+ok   73 player cap: 1 bot by any rule but hitting back, 2 answer the player's hits, up to 3 under a bounty on the player and back to 1 after :: {"near":0,"nearMax":1,"hitMax":2,"onMax":3,"afterMax":1,"afterBad":0,"onP":true}
+ok   74 budget with the crown: 9 suits + cubs + tells + crown (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":3,"crown":true,"cubs":7,"calls":122,"tris":179590,"programs":23,"geoms":547}
+ok   75 decree bags: full cycles without repeats, seeded, gone places skipped (no bridge, heights or fallen zone after their collapse) :: {"cycles":true,"same":true,"differs":true,"picks":"dry nodash:C1 nodash:C2 nodash:CORE ult2x","goneOk":true}
+ok   76 decrees: dry, ultimates 2x, bridge silence, heights, no dash each do what their line says and only while in force :: {"warnHeal":true,"dryHeal":0,"dryLook":true,"hud":"Decree: altars do not heal (2 s)","hudShown":"block","endSt":0,"afterHeal":true,"afterLook":true,"hudGone":"none","ultWarn":1,"ultOn":2,"botWarn":1,"
+ok   77 penalty and mark: 30% slow 2 s, mark 5 s seen by every bot and by the player, marker hides at the end, cap 2 while the player is marked and 1 after :: {"capMax":2,"afterBad":0,"seesBefore":false,"slow":[2,0.3],"mark":5,"marker":true,"seesAfter":true,"cap":2,"dx":2.1,"want":2.1,"botSeen":true,"botVis":true,"botMini":true,"markEnd":0,"markerEnd":false
+ok   78 decrees in 12 matches: told >= 5 s, not under a collapse banner, never two at once, HUD only on change, bots off the heights, decrees every match :: {"dv":[],"hiStay":0.02,"dsum":[{"seed":12345,"told":3,"w":[47.03,102.07,150.02],"n":3,"keys":"heights,silence,nodash","brkP":0,"brkB":0,"writes":106},{"seed":2,"told":3,"w":[45.02,105.05,155.07],"n":3
+ok   83 decree pacing: 3-4 decrees told (bounty included) in each of 12 matches, about one a minute (mean warning to warning <= 60 s), no banner over a decree warning, no heights break near a warned section :: told 12345:3,2:3,3:3,4:4,5:4,6:3,7:4,8:3,9:3,10:3,11:4,12:3; mean warning to warning 53.0 s (28 gaps); bannerOv 0; heights breaks 4, near warned 0
+ok   85 kennel autopilot (test proxy): reaches an announced camp in at least half of its free warnings and takes a plate in more of 12 matches than the old autopilot :: {"out":[{"seed":12345,"decided":193.8,"pPlates":3,"out":181,"topLeader":0,"winId":7},{"seed":2,"decided":191.6,"pPlates":3,"out":142,"topLeader":0,"winId":8},{"seed":3,"decided":215.3,"pPlates":2,"out
+ok   86 kennel autopilot fixed scene: walks to the announced camp, fights the cub there and takes its plate before 75 s :: {"modes":{"":1440,"roam":102,"camp":336,"creature":309,"dodge":87},"plates":1,"dead":false,"t":37.9}
+ok   79 W dash: 4 m on open ground, stops at a rail and a wall without falling, never off a sloped bridge, burst lands on landing :: {"open":4,"openZone":"C1","rail":{"z":8.5,"falling":false,"zone":"WB2","hp":1000000000},"wall":{"x":-19.5,"zone":"CORE","falling":false},"slope":{"z":-15.67,"falling":false,"zone":"WB1"},"burst":[100,
+ok   80 wake ends the decree, tint, marks and HUD; none in the hunt; new run x3 resets slot, bags and counts; zone named; text keys :: {"dryOn":true,"wake":{"st":0,"zone":null,"tint":false,"marks":0,"hud":"none","altars":true},"hunt":{"st":0,"n":0},"runs":[{"st":0,"n":0,"next":35,"brk":0,"log":0,"marks":0,"hud":"none"},{"st":0,"n":0,
+ok   81 budget with 9 marks, the crown and the zone tint: 9 suits + cubs + tells (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":3,"marks":9,"crown":true,"calls":158,"tris":181714,"programs":23,"geoms":547}
+ok   82 replay: a run starts from the same state and one seed played twice in a row gives the same match :: [0,35,0,-60,18,-1,-99,-99,0,0,false,false,false] vs [208.03,112.62,[5,37.03,42.03,-1,82.05,0,4,127.63,132.63,-1,177.65,0],0,1] vs [0,35,0,-60,18,-1,-99,-99,0,0,false,false,false] vs [208.03,112.62,[5,
+ok   87 charge sources: passive per second, per health dealt and taken (capped at health lost), kill bonus, player and bot, nothing while broken (CONFIG.ULT) :: {"passive":[1.9999999999999953,1.9999999999999953,1.9999999999999953],"wantPassive":2,"pDealt":2.5,"bTaken":1,"bDealt":2,"pTaken":0.8,"pTakenNoHitter":0.6000000000000001,"bKill":21.25,"bKillWant":21.2
+ok   88 charge wording: boon, plate and 2x decree lines say charge, not cooldown :: [["boon_ult","Boon: +{v} ultimate charge."],["rule_plate_s","Stalker plate: your hits cause bleeding for {s} s. +{c} ultimate charge."],["rule_plate_h","Howler plate: +{p}% speed for {s} s. +{c} ultim
+ok   89 meter gate: no R under a full meter (player and bot); the cast empties it and starts no cooldown in the royale :: {"pUnder":false,"pUnderCh":99.9,"pUnderN":0,"pFull":true,"pAfterCh":0,"pCd":0,"pN":1,"pAgain":false,"bFought":true,"bUnderN":0,"bUnderCd":0,"bTgt":2,"bN":1,"bCastCh":0,"bCd":0,"ok":true}
+ok   90 wake and hunt: the wake fills the meter; in the hunt R keeps its 30 s cooldown, the meter does not gate or gain, ring hidden :: {"wake":{"p":100,"ultN":0,"meter":false,"ready":true,"writes":4791,"text":"0","cover":"block","ring":"conic-gradient(rgb(255, 208, 96) 0%, rgba(0, 0, 0, 0) 0deg)","ringShown":"block","bots":[]},"hunt"
+ok   91 new run x3: every suit's meter and ultimate count reset (after a charged royale and after a hunt) :: [{"p":0.008333333333333333,"n":0,"bots":[0,0.008333333333333333,0.008333333333333333,0,0.008333333333333333,0.008333333333333333,0.008333333333333333,0.008333333333333333],"bn":[0,0,0,0,0,0,0,0],"text
+ok   92 HUD charge: written only on change (0 writes while full, one per whole number gained), text and ring match the meter; budget, programs and geometry flat :: {"fullWrites":0,"fullText":"","fullCover":"none","writes":3,"changes":3,"text":"12","ring":"conic-gradient(rgb(255, 208, 96) 12%, rgba(0, 0, 0, 0) 0deg)","ringShown":"block","p":12.199999999999886,"ca
+ok   93 suit stats: armor on hits and bleed (Low takes more, High less, Mid unchanged), statue/lion, drop and test damage fixed, speed tiers in m/s, a new run back to its kit :: {"mid":true,"low":29.1667,"high":20.5882,"midHit":25,"wantLow":29.1667,"wantHigh":20.5882,"testFixed":10,"bleed":3.294,"wantBleed":3.294,"lion":20,"drop":8,"vLow":2.8,"vMid":3,"vHigh":3.2,"want":[2.8,
+ok   94 school select: 9 schools + random (44 px), frozen while open, keys 1-9 / 0 / Enter, pick stored, bots take the other eight with names and colours, HUD line, New run opens it :: {"open":true,"n":10,"small":0,"last0":true,"frozen":true,"keysIgnored":true,"pick":2,"closed":true,"hud":"Your school: Fa suit","player":"fa","bots":"ru,dao,mo,yinyang,za,ming,zongheng,nong","wantBots
+ok   95 unseen: hidden from the player and bots beyond 3 m, shimmer within it, mark wins, ends on being hit, casting and its timer, new run clears it; programs and geometry flat :: {"before":{"seen":true,"sees":true},"on":{"t":2,"shimmer":true},"far":{"seen":false,"vis":false,"sees":false},"near":{"seen":true,"vis":true},"programs":23,"geoms":547,"hit":{"t":0,"seen":true,"shimme
+ok   96 kit framework: nine schools in order with their stat tiers, all on the placeholder kit at Mid until built, default pick keeps the bots' order, skill tags, text keys :: {"order":"ru,dao,fa,mo,yinyang,za,ming,zongheng,nong","tiers":true,"unbuilt":true,"placeholder":true,"player":"ru","bots":"Dao suit,Fa suit,Mo suit,Yinyang suit,Za suit,Ming suit,Zongheng suit,Nong su
+ok   97 法甲 passive: +bonus on the leader and on a marked suit, no stacking, only 法甲 gets it :: {"player":"fa","plain":10,"leaderId":2,"leader":12,"marked":12,"both":12,"other":10,"bonus":0.2}
+ok   98 法甲 Q: pursuit dash of range m (no hit at 8 m), longRange against the leader, a marked suit or under half health (lands and hits) :: {"plain":{"ok":true,"travel":5,"lost":0},"leader":{"ok":true,"travel":7.2,"lost":30},"half":{"ok":true,"travel":7.2,"lost":25},"marked":{"ok":true,"travel":7.2,"lost":30},"range":5,"long":7.5,"dmg":25
+ok   99 法甲 W: unseen dur s (shimmer within 3 m), first hit (also after a cast from it) exposes the target to every suit for exposeS s, no mark, cap unchanged; late or after being hit no exposure :: {"before":true,"cast":true,"unseen":1.98,"far":false,"near":true,"expT":3,"seenFar":true,"mark":0,"cap":1,"endUnseen":0,"after":false,"late":0,"hitFirst":0,"combo":2.63,"dur":2,"exposeS":3}
+ok   100 法甲 R: ring dur s drawn and in the scene, slows and holds suits inside (no dash, player status Held), not outside; hits grow with missing health under the cap; demon held in the hunt :: {"cast":true,"ch":0,"ring":{"in":true,"vis":true,"r":6,"auraN":1},"inside":{"held":true,"slowK":0.3},"outside":{"held":false,"slowT":0},"half":12,"low":13.2,"capped":14,"at59":true,"end":{"in":false,"
+ok   101 法甲 signature: exposure shows a far suit through the fog (body and minimap) for exposeS s; a decree breaker takes the passive bonus :: {"before":{"seen":false,"vis":false,"mini":[102,97,90]},"exposed":{"seen":true,"vis":true,"mini":[255,122,58]},"after":{"seen":false,"vis":false},"markedLost":12,"bonus":0.2}
+ok   102 法甲 in whole matches: on a floor and never stuck > 3 s, hunter cap every tick, the 法甲 bot casts Q, W and R (player 法甲 autopilot reported) :: {"viol":[],"casts":{"q":4,"w":3,"r":2},"player":{"q":3,"w":1,"r":1}}
+ok   103 budget with 法甲 effects: every suit + cubs + tells + 势 ring + exposed suit (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":3,"ring":true,"exposed":true,"calls":112,"tris":149928,"programs":23,"geoms":547}
+ok   104 儒甲 passive: +bonus on the suit that last hit him only within lastS s; takes duelK of a blow with one enemy near, full with two; High armor :: {"kit":"ru","armorK":0.8235294117647058,"last":11.5,"other":10,"late":10,"duel2":1,"duel1":0.85,"takenDuel":14,"takenTwo":16.4706,"wantDuel":14,"wantTwo":16.4706,"wantLast":11.5}
+ok   105 儒甲 attack: sword within closeR, arrow beyond to range (an order shoots without walking in), every 6th hit a volley at mid or a heavy cut that pushes close :: {"atk0":0,"close":[10,10,10,10,10,20],"pushed":10,"mid":[8,8,8,8,8,24],"atkN":6,"order":{"hp":92,"moved":0}}
+ok   106 儒甲 Q: chariot dash of range m, hits every suit along its path and drives it sideways off the path; off-path and beyond-end suits untouched; cooldown :: {"cast":true,"hit":22,"off":0,"beyond":0,"travel":5,"side":-1.19,"cd":6.35}
+ok   107 儒甲 W: seal shot hits and turns the target's plates and boons off for seal s (Howler speed gone, back after); the player's status says Sealed, then not :: {"boon":true,"spdPlate":7.128000000000001,"cast":true,"dmg":15,"sealT":4,"spdSealed":6,"sealEnd":0,"spdAfter":7.128000000000001,"base":6,"status":"Sealed: plates and boons off","statusEnd":""}
+ok   108 儒甲 R: three rings, each told >= 0.4 s on the ground (radius m) before it lands, dmg + slow each, stun on the last, outside untouched, heals per suit hit, meter emptied, ring removed :: {"gaps":[],"on":{"lost":[18,36,54],"at":[0.6,1.3,2.017],"cast":true,"ring":{"in":true,"r":4.5,"n":1},"ch":0,"slow":[1.5,1.5,1.5],"stun":[0,0,0.6],"vis":[true,true,true,true,true,true,true,true,true,tr
+ok   109 儒甲 signature: 正名 on the leader turns its plates off for seal s while it keeps the lead; plates work again after :: {"leader0":1,"spd0":6.6000000000000005,"cast":true,"leader1":1,"spd1":6,"sealT":3.97,"leader2":1,"spd2":6.6000000000000005}
+ok   110 儒甲 in whole matches: on a floor and never stuck > 3 s, hunter cap every tick, the 儒甲 bot casts Q, W and R (player 儒甲 autopilot reported) :: {"viol":[],"casts":{"q":4,"w":4,"r":1},"player":{"q":1,"w":2,"r":1},"decided":[202.6,202.4,181.1,234.9]}
+ok   111 budget with 儒甲 effects: every suit + cubs + tells + 编钟 ring (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":3,"ring":true,"calls":119,"tris":196054,"programs":23,"geoms":547}
+ok   112 墨甲 passive: +bonus on a suit that attacked someone within aggroS s only; takes stillK after standing still stillS s, full after moving; High armor; no dash skill :: {"kit":"mo","noDash":true,"aggr":8.4,"calm":7,"late":7,"stillK":0.8,"takenStill":13.1765,"movedK":1,"takenMoved":16.4706,"wantStill":13.1765,"wantMoved":16.4706,"wantAggr":8.4}
+ok   113 墨甲 attack: crossbow bolts of dmg every interval s out to range m without walking in; beyond range he walks :: {"inRange":{"hp":79,"moved":0},"far":{"moved":2.613}}
+ok   114 墨甲 Q: wall at the aim point, len x thick across the aim, drawn, cooldown; stops walking and bolts through it, not around it; not over a body; down after dur s :: {"onBody":false,"cdBody":0,"cast":true,"wall":{"up":true,"mesh":true,"dx":0.6,"dz":4,"cx":18,"n":1},"cd":10,"bolt":0,"cut":true,"clear":false,"walkX":17.17,"after":{"up":false,"mesh":false,"n":0},"bol
+ok   115 墨甲 W: lever shown for delay s (>= 0.4) with no damage before, then dmg and a fling away from him; off the plate untouched; through a broken-rail gap only :: {"cast":true,"pend":true,"tellS":0.6,"early":false,"dmg":8,"kx":23.99,"flung":1.97,"off":0,"gap":{"fell":true,"dead":true,"zone":"ROOF"},"rail":{"fell":false,"dead":false,"zone":"ROOF"}}
+ok   116 墨甲 R: meter emptied; the next nine blows do no damage and push the attacker away, status counts 9 to 0 and clears; the tenth hurts; unused ones end after dur s :: {"lost":[0,0,0,0,0,0,0,0,0,8.235],"left":[8,7,6,5,4,3,2,1,0,0],"text":["Nine defences 8","Nine defences 7","Nine defences 6","Nine defences 5","Nine defences 4","Nine defences 3","Nine defences 2","Ni
+ok   117 墨甲 vs the apex: the wall stops the demon's Pounce before it (player behind not hit; control without wall is hit) and refuses a minion's Flank through it :: {"cast":true,"wall":{"demonZ":-60.5,"hp":100,"hits":0},"open":{"demonZ":-55.5,"hp":88.14117647058823,"hits":1},"flankCast":true,"flankTells":0,"flankCut":true}
+ok   118 墨甲 vs the apex: lever flings a minion about unitM m but the demon only about demonM m; 九距之 turns the demon's claw back (no damage, 8 left, demon shoved) :: {"minion":3.78,"demon":0.85,"claw":{"hp":100,"left":8,"shove":0.75}}
+ok   119 墨甲 in whole matches: on a floor, nobody stuck > 3 s, walls down after dur, hunter cap every tick, the 墨甲 bot casts Q, W and R (player 墨甲 autopilot reported) :: {"viol":[],"casts":{"q":12,"qFlee":0,"w":9,"r":2},"player":{"q":1,"qFlee":0,"w":1,"r":0},"decided":[202.6,202.4,181.1,196.6],"wallMax":4.017}
+ok   120 budget with 墨甲 effects: every suit + cubs + tells + wall + lever tell + status count (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":3,"wall":true,"pend":true,"status":"Nine defences 9","calls":127,"tris":196416,"programs":23,"geoms":547}
+ok   121 名甲 passive: hits in a row on one target climb 0, max/2, 3max/4 ... toward max (never reached), restart on another target or after gapS s, only 名甲; Low armor :: {"kit":"ming","row":[10,12,13,13.5,13.75,13.875,13.9375,13.9688,13.9844,13.9922,13.9961,13.998],"other":10,"back":10,"back2":12,"late":10,"want":[10,12,13,13.5,13.75,13.875,13.9375,13.9688,13.9844,13.
+ok   122 名甲 attack: the wheel is thrown without walking in, drawn while out, flies out to range and back, hits once out and once back (dmg, then with the passive); a wall turns it back :: {"moved":0,"seenOut":true,"maxGone":8.27,"hpOut":94,"hp":86.8,"back":true,"want":86.8,"wall":true,"wallHp":100,"wallGone":0.8}
+ok   123 名甲 Q: blink of range m (no hit), shadow drawn where he stood for shadowS s; a bot fighting him acts on the shadow only for those s (no blow lands), then on him; the auto-target takes a 名甲 bot's shadow for it :: {"before":0,"cd":9,"shadow":{"t":0.98,"x":14,"z":-20,"in":true,"vis":true},"during":"shadow0","blink":6,"at0":true,"hpDuring":0,"botHp":0,"after":0,"gone":true,"mingBot":"ming","pickBefore":6,"pickSha
+ok   124 名甲 W: line of range x width shown hang s (>= 0.4) with no damage before; a suit touching it is slowed; then dmg to a suit in it, none off it; cooldown :: {"cd":8,"line":{"len":8,"w":1.2,"vis":true},"slow":true,"toldS":0.983,"early":false,"hit":20,"off":0,"offSlow":false}
+ok   125 名甲 R: only on a full meter (emptied); the long line is shown hang s (>= 0.4) with no damage before; then dmg to every suit along it, none off it :: {"empty":false,"cast":true,"ch":0,"len":30,"toldS":0.983,"early":false,"hits":[45,45,0]}
+ok   126 名甲 signature: a bot reads the hanging line and steps out of it (no damage); held in it, it is hit :: {"fight":0,"free":{"hp":0,"dx":1.4},"held":{"hp":20,"dx":0}}
+ok   127 名甲 in whole matches: on a floor, nobody stuck > 3 s, shadows and lines end on time, hunter cap every tick, the 名甲 bot casts Q, W and R (player 名甲 autopilot reported) :: {"viol":[],"casts":{"q":4,"w":6,"r":2},"player":{"q":1,"w":3,"r":0},"decided":[189.4,233.8,191.9,164],"shadowMax":1,"hangMax":1,"clean":true}
+ok   128 budget with 名甲 effects: every suit + cubs + tells + wheel + shadow + both hanging lines (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":5,"calls":122,"tris":199040,"programs":23,"geoms":547}
+ok   129 阴阳甲 lock: R locked until both halves; 阴 fills dark, 阳 light, a full half gains nothing; R empties both and starts its cooldown (no meter); taiji symbol on status and R button, written only on change; Low armor :: {"armor":20,"mode":"lock","start":[false,false,false],"text0":["Taiji ○","○","block"],"rLocked":false,"afterQ":[true,false,false],"text1":["Taiji ◐","◐"],"rOne":false,"quiet":0,"again":[true,false],"a
+ok   130 阴阳甲 attack: the orb is fired without walking in, drawn while it flies, lands for dmg; shots alternate dark and light; no half filled; a wall stops it :: {"moved":0,"flying":true,"looks":[true,false],"dealt":14,"halves":[false,false],"clear":true,"wall":true,"wallHp":0,"wallOrb":false}
+ok   131 阴阳甲 Q: an orb that hits nothing fills nothing; he steps back back m as it leaves; it lands about distance / speed s later: dmg, slow on the suit, drain to him, dark half filled; cooldown :: {"empty":[false,false],"cast":true,"back":1.2,"cd":true,"landS":0.783,"wantS":0.771,"dmg":14,"slow":[true,1.5],"hp":85,"dark":true}
+ok   132 阴阳甲 W: a sunburst on nothing fills nothing; at a suit it is shown delay s (>= 0.4) with no damage before, then dmg inside its radius, none outside; light half filled; cooldown :: {"empty":[false,false],"cast":true,"cd":true,"toldS":0.8,"early":false,"hit":24,"off":0,"light":true}
+ok   133 阴阳甲 R: locked without both halves; the disk is shown in full tellS s (>= 0.4) with no burn or pull; then dark half pulls and slows, light half burns; the halves swap; gone after; lock emptied, cooldown :: {"tellHit":false,"steps":[59,90,90],"pullD":[0,90,0],"pullL":[0,0,90],"slowD":[0,90,12],"locked":false,"cast":true,"lock":[false,false,30],"disk":{"in":true,"vis":true,"r":5},"toldS":1,"seg":3,"dmg":[
+ok   134 阴阳甲 lock rules: "Ultimates 2x" runs only the cooldown after use 2x (1x in the warning) and R stays locked at cooldown 0; no meter; a 阴 landing while he stands silenced on a bridge fills nothing, off the bridge it fills :: {"warnRate":1,"onRate":2,"cd0Locked":false,"ch":0,"silOk":true,"bridge":{"cast":true,"hit":14,"zone":"WB2","yin":false},"ground":{"cast":true,"hit":14,"zone":"C2","yin":true}}
+ok   135 阴阳甲 in the hunt: the wake fills the lock (R ready at the start); R empties it and starts its cooldown; 阴 on a minion fills the dark half :: {"start":[true,true,true,"hunt"],"cast":true,"after":[false,false,30],"dark":true,"minion":true}
+ok   136 阴阳甲 in whole matches: on a floor, nobody stuck > 3 s, orbs and disks end on time, hunter cap every tick, the 阴阳甲 bot casts Q and W and unlocks and casts R (player 阴阳甲 autopilot reported) :: {"viol":[],"casts":{"q":10,"w":5,"r":2},"player":{"q":2,"w":1,"r":0},"decided":[202.6,202.4,181.1,165],"orbMax":1.117,"diskMax":4,"clean":true,"orbLife":1.111,"diskLife":4}
+ok   137 budget with 阴阳甲 effects: every suit + cubs + tells + both orbs + 太极 (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":4,"calls":123,"tris":214886,"programs":23,"geoms":547}
+ok   138 农甲 passive and attack: High armor, Low speed; plough-hoe melee dmg; a grown sprout he walks over heals him and feeds him (bonus, then gone); a seed is not eaten; a bot tramples one and gains nothing :: {"armorK":0.8235294117647058,"spd":5.6,"seeds":3,"seedEaten":0,"seedStill":3,"grown":3,"green":true,"hp":58,"eat":1,"feedT":4,"fedHit":11.5,"fedEnd":0,"plainHit":10,"trampled":[1,1,50],"dummy":10}
+ok   139 农甲 Q: seeds dark at a point (spread m), cooldown; green after growS s, gone lastS s later; the pool never exceeds pool and replaces the oldest; seeds over the void are lost :: {"maxPlanted":9,"cast":true,"cd":true,"planted":3,"ring":true,"growS":4.033,"lastS":20.017,"sproutN":0,"after4":9,"oldestGone":true,"sproutN4":9,"void":0}
+ok   140 农甲 W: the plough dashes range m and lays a furrow (width) along it; a bot on it is slowed, one beside it is not; seeds on it grow growK times as fast; no damage; the furrow ends after furrowS s :: {"cast":true,"dash":5,"furrow":{"t":3.9000000000000004,"inScene":true,"vis":true,"len":5,"ox":5,"oz":-24,"dx":1,"dz":0,"w":1.6},"hits":[0,0],"slow":[true,false,0.7],"onN":1,"grow":[2.02,4.02],"gone":t
+ok   141 农甲 R: locked without a full meter; seeds ripen, grown sprouts within radius eaten (heal each, a dmg pulse each within pulseR), those beyond stay grown; ring ringS s; meter emptied :: {"locked":false,"before":[9,3],"cast":true,"harvN":6,"hp":76,"left":[3,3],"bots":[72,0],"ring":[true,8],"ch":18,"ultN":1,"ringS":0.433}
+ok   142 农甲 plays with altars and collapses: under the dry decree an altar does not heal him but an eaten sprout does; a field on a section that falls is lost with it :: {"dry":true,"altar":50,"eat":58,"roof":[3,true],"roofAfter":[0,0,3]}
+ok   143 农甲 in the hunt: the wake clears the royale field; R ready at the start; it eats the grown sprouts near and pulses a minion within pulseR; then the 30 s cooldown :: {"royale":3,"wake":0,"cast":true,"harvN":3,"minion":36,"cd":30}
+ok   144 农甲 in whole matches: on a floor, nobody stuck > 3 s, pool <= pool, furrows and rings end on time, hunter cap every tick, the 农甲 bot sows, ploughs, harvests and eats (player 农甲 autopilot reported) :: {"viol":[],"casts":{"q":70,"w":5,"r":2},"player":{"q":18,"w":0,"r":0},"eat":40,"tramp":54,"decided":[202.6,202.4,181.1,181.1],"poolMax":9,"furrowMax":4.017,"ringMax":0.417,"clean":true}
+ok   145 budget with 农甲 effects: every suit + cubs + tells + seeds, sprouts, furrow and harvest ring (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":3,"planted":6,"grown":3,"ring":true,"calls":121,"tris":196384,"programs":23,"geoms":547}
+ok   146 道甲 passive and attack: Low armor, High speed; open-hand melee dmg; still stillS s without acting = unseen (a bot in vision beyond the shimmer does not see him), not before; an attack restarts the wait; a step ends it :: {"armorK":1.1666666666666667,"spd":6.4,"early":[false,true],"on":[true,true,false],"moved":[false,0,true],"afterAtk":false,"afterAtk2":true,"dummy":10}
+ok   147 道甲 Q 柔: stance and shimmer for stance s, cooldown; the first basic attack does him nothing, the attacker takes it and is pushed away, +1 counter, half the cooldown back; the next lands; a skill is not countered :: {"stance":[0.8,true,1.1,1,6],"first":{"lost":0,"botLost":10,"push":12,"daoN":1,"rouT":0,"ring":false,"cd":3},"second":11.666666626930237,"skill":[23.333333373069763,1,true],"last":[true,true,0,false]}
+ok   148 道甲 W 不争: the first skill misses (no damage), he flows to beside m short of the caster, +1 counter, half the cooldown back; flowMax m at most; a basic attack in it lands; no move without a counter :: {"stance":[0.8,true,8],"hit":{"lost":0,"daoN":1,"zhengT":0,"dash":4.8,"cd":4},"endX":18.8,"farZ":-20,"basic":[11.666666626930237,true],"quiet":[0,2]}
+ok   149 道甲 R 反: damage, speed and armor x (1 + step x counters) for dur s, counters to 0; capped at maxN (1.4x); 0 counters = nothing; R button shows the counters; cooldown 1x in the 2x warning, 2x in force :: {"btn":"3","three":{"k":1.24,"daoN":0,"fanT":8,"armorK":1.1217948717948718,"spd":7.936,"cd":30,"hit":12.4,"on":true,"after":[0,1,6.4,1.1666666666666667]},"cap":1.4,"zero":[1,6.4],"zeroHit":10,"keep":5
+ok   150 道甲 in the hunt: 柔 counters the claw (demon takes it, shoved), 不争 counters Pounce (he flows) and Roar (no slow; slowed without it); counters build R (ready at the start); a stone lion strikes through both stances, no counter :: {"claw":{"hp":100,"demonLost":12,"shove":0.75,"daoN":1},"pounce":{"hp":100,"daoN":2,"dash":true,"flowed":4.8},"roar":{"slow":0,"daoN":3},"roarPlain":true,"rReady":true,"rK":1.24,"lion":{"hp":80,"daoN"
+ok   151 道甲 the shimmer is the tell: a bot in reach holds its basic attack while 柔 has been up for its reaction time (no counter, no damage), and swings again after the stance; the shimmer is drawn :: {"ring":[true,true],"held":{"swing":false,"lost":0,"daoN":0,"react":0.3},"after":{"swing":true,"lost":11.6667}}
+ok   152 道甲 in whole matches: on a floor, nobody stuck > 3 s, no shimmer outlives its stance, 反 within the cap, hunter cap every tick; the 道甲 bot raises 柔 and makes counters (不争, R and the player autopilot reported) :: {"viol":[],"casts":{"q":4,"w":3,"r":1},"player":{"q":4,"w":1,"r":0},"counters":5,"playerCounters":3,"decided":[193.1,210.6,198.7,185.5],"ringMax":0,"fanMax":1.24,"clean":true}
+ok   153 budget with 道甲 effects: every suit + cubs + tells + stance shimmer + 反 (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":5,"ring":true,"fanK":1.4,"stanceN":1,"calls":121,"tris":221486,"programs":23,"geoms":547}
+ok   154 纵横甲 passive 事一强: a bot turns from him to the nearest other suit in reach (once per bot every everyS s); never the player without a hunter slot; with a slot, claimed within the cap; the player never steered :: {"noSlot":{"tgt":2,"why":"persuade","persN":1,"capOk":true},"back":7,"early":7,"late":[2,true],"slot":{"tgt":0,"hunter":true,"capOk":true},"player":[0,true]}
+ok   155 纵横甲 attack 符节 and stats: Mid armor and speed; a token shot hits 5 m away for dmg :: {"armorK":1,"spd":6,"ultMode":"zongheng","dummy":8,"dist":5}
+ok   156 纵横甲 Q 合纵: no second enemy = no cast, no cooldown; a cord for dur s, cooldown; half of the loss dealt to the other end (its armor), both ways, not passed back; snaps past snapM (both slowed) :: {"none":[false,0,0],"cast":true,"cord":{"t":5,"a":1,"b":2,"inScene":true,"len":2,"cd":10,"cordN":1,"linkN":1},"share1":[20,10,1],"share2":[5,10,1],"on":[true,true,true],"ended":[-1,false,0],"snap":{"t
+ok   157 纵横甲 W 连横: the player swaps into a warned section (positions traded, cooldown); 不争 counters it; the 纵横甲 bot swaps out of a warned section only with an enemy clear of it, never the player without a slot :: {"cast":true,"swap":{"p":[6,-8,"C2",1],"b":[6,-15],"cd":12,"n":1},"dao":{"cast":true,"p":[6,-15],"n":0,"cd":12,"daoN":1},"stay":{"n":0,"hunter":false},"bot":{"n":1,"z":-10.9,"zone":"C1","b0z":-4,"cd":
+ok   158 纵横甲 R 不攻自破: circle drawn for its whole dur s; bots inside turn on another suit (not him); damage between suits inside x (1 + bonus); HUD line; removed at the end :: {"cast":true,"circle":{"t":4.983333333333333,"r":6,"inScene":true,"vis":true,"status":true},"turned":[2,"persuade",1],"inside":26,"outside":20,"k1":1,"late":[true,true],"ended":[-1,false,0,false]}
+ok   159 纵横甲 in the hunt: a minion that sees him waits huntWaitS s (once per everyS s; not the demon); 合纵 ties the demon and a minion; 连横 swaps with a minion; in the circle the demon breaks the minion, whose plate still flies home :: {"wait":{"gap":1,"at":0,"demon":-99},"within":true,"after":true,"link":true,"share":["demon","stalker",20,10],"swap":true,"swapAt":[0,0,0,-50],"circle":true,"fight":{"tgtD":"stalker","pers":2,"stalker
+ok   160 纵横甲 in whole matches: on a floor, nobody stuck > 3 s, hunter cap every tick, no cord past snapM, counts never below 0; the 纵横甲 bot casts R (links, swaps, steers and the player autopilot reported) :: {"viol":[],"bot":{"q":6,"w":6,"r":1,"pers":38},"player":{"q":2,"w":3,"r":0},"decided":[193.1,210.6,198.7,200.2],"clean":true}
+ok   162 a 名甲 bot broken mid-strike by his own hanging line (share through the cord): no error, the next target in the line is still hit :: {"kit":"ming","cast":true,"tie":[1,7],"after":{"mingDead":true,"b0":20,"b1":20}}
+ok   161 budget with 纵横甲 effects: every suit + cubs + tells + cord + circle (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":3,"cord":true,"circle":true,"calls":104,"tris":141658,"programs":23,"geoms":547}
+ok   163 杂甲 passive 兼收并蓄: the skill that hit him is stored and named above R (written on change only); a basic attack changes nothing; a new run clears it :: {"empty":["","none"],"orb":["yinyang:0",true,"block"],"basic":"yinyang:0","again":["yinyang:0",0],"ru":["ru:0",true,1],"reset":["","none"]}
+ok   164 杂甲 attack 议 and stats: Mid armor and speed, charge ultimate; the orb hits 5 m away for dmg :: {"armorK":1,"spd":6,"kit":"za","ultMode":"charge","dummy":8,"dist":5}
+ok   165 杂甲 Q 兼儒墨: dmg and a seal of seal s (< 儒甲 W); 墨 slow only on a bot that attacked within aggroS s; cooldown cd; the sealed leader keeps the crown :: {"cast":true,"plain":{"lost":12,"seal":1.983,"slow":0,"cd":7.983},"aggro":{"seal":1.983,"slow":1.483},"old":{"seal":1.983,"slow":0},"leader0":4,"leader":[4,1.983]}
+ok   166 杂甲 W 合名法: blinks to the aimed point (at most range m); the nearest enemy within exposeM of the landing is exposed exposeS s, one farther is not; no shadow; cooldown cd :: {"cast":true,"near":{"moved":4,"e0":2.68,"e1":0,"cd":7.6,"expN":1,"shadow":0},"far":6}
+ok   167 杂甲 R 一字千金: nothing stored = no cast, no cost; a stored 儒甲 seal is cast at full strength (its dmg and seal), the meter empties, Q and W cooldowns reset :: {"none":[false,100,0],"cdBefore":[true,true],"cast":true,"after":{"copy":"ru:1","copyN":1,"ch":3.7583333333333333,"cd":[0,0],"lost":15,"seal":3.983}}
+ok   168 杂甲 copy table: 22 stored skills (8 kits, his own Q, 6 unit moves) cast through 一字千金 do what their own kit does; unit moves keep their tell and colour >= 0.4 s :: all ok
+ok   169 杂甲 in the hunt: stores Pounce (not the claw) and casts it back (demon colour, its windup, full dmg) and Roar (slowed); 正名 seals the demon's stolen skills (Pounce still starts), 墨 always slows it except in frenzy; on a minion one skill sealed, slowed only if it attacked :: {"pounce":"move:pounce","claw":[12,"move:pounce"],"castP":true,"tell":{"on":true,"mat":"D","t":0.5},"back":{"lost":18,"cdR":29.47},"roar":[1.98,0.4],"skills":"pounce,roar,lunge,rend","demon":{"seal":1
+ok   170 杂甲 in whole matches: on a floor, nobody stuck > 3 s, hunter cap every tick, counts never below 0; the 杂甲 bot casts R as a copy (stores, copies, exposures and the player autopilot reported) :: {"viol":[],"bot":{"copies":2,"ult":2,"exp":2,"stored":7},"player":{"copies":0,"exp":0},"decided":[193.1,210.6,198.7,186.5],"clean":true}
+ok   171 budget with 杂甲 effects: every suit + cubs + tells + a copied move tell (calls<500, tris<500k), no shader compile, geometry flat :: {"tells":3,"zm":true,"calls":121,"tris":192380,"programs":23,"geoms":547}
+ok   300 guard spawn API: pools fixed (zu 10, nu 6, dun 4, che 2, wz 2); one 伍长 leads; no 车 unless open; cap 12 per squad; unknown faction, full pools and the hunt refuse :: {"pool":{"zu":10,"nu":6,"dun":4,"che":2,"wz":2,"ls":12,"fs":2,"ss":4,"qs":2},"open":{"id":0,"n":12,"che":2},"closed":{"id":0,"n":11,"che":0,"wz":1,"lead":22,"leadType":"wz","broken":false},"badFaction
+ok   301 guard moves: 卒 thrust, 弩手 volley on a ground marker, 盾 shove, 车 line charge (open only), 伍长 cut; red tell for the whole windup (>= 0.4 s), exact damage :: {"zu":{"q":0,"move":"thrust","windup":0.5,"dmg":4,"tell":{"shape":"line","shown":true,"red":true,"x":-7,"z":-3.6200000000000023,"px":-7,"pz":-6,"left":0.5},"hp":96,"hitAt":78,"x0":-3.6200000000000023,
+ok   302 盾 block: front basic blow x block.k; from behind and skills full; 卒 full; one block counted :: {"front":2,"skill":10,"back":10,"zu":10,"blocks":1,"k":0.2}
+ok   303 方阵: slots (盾 ahead, 弩手 behind), 伍长 buff on dealt and taken, a buffed thrust; 伍长 down breaks it (no buff), note, charge, heal, boon; no own-unit damage :: {"form":true,"buff":true,"dunAhead":true,"nuBehind":true,"thrust":5,"want":5,"ownHurt":false,"after":{"broken":true,"breaks":1,"form":false,"buff":false,"n":7,"ch":15,"hp":56,"bT":11.983333333333333,"
+ok   304 guard rewards: player kills give charge and health per type, a bot kill gives the bot its charge, no plate; a fall gives nothing :: {"player":{"ch":19,"hp":58,"plates":0,"pk":["",""],"kills":3},"wantCh":19,"wantHp":58,"botCh0":0,"botDead":false,"botCh":5,"wantBot":5,"fall":{"alive":false,"ch":0.01666666666666572,"kills":0,"n":0}}
+ok   305 rival bots farm the 皇家 guard: a bot goes for a squad in sight and breaks guards (kills >= 1) :: {"modes":{"roam":28,"creature":165,"dodge":85},"q":0,"at":0.2,"kills":2,"hurt":2,"botDead":false,"t":4.6}
+ok   306 budget two full squads: calls<500, tris<500k, every draw beyond tells, crowd batches, rigs and cards equals the empty scene for 24 instanced guards, all seen drawn, no shader compile, geometry flat; none staged after :: {"q":[0,1],"best":{"calls":58,"tris":41718,"programs":23,"geoms":547,"tells":12,"seen":24,"counts":24,"alive":24,"extra":18,"batches":18,"rigs":0,"fx":3,"tellsDrawn":12,"other":25,"diff":[]},"empty":{
+ok   307 Royal Rumble spawns no guard (60 s bot match); a new run and the wake clear squads, meshes and tells :: {"match":{"mx":0,"staged":false},"reset":{"n":0,"staged":false,"tells":false,"squads":false},"wake":{"n":0,"staged":false,"tells":false,"squads":false}}
+ok   308 guard factions: a squad hits the other faction and never its own; a faction not hostile to suits leaves the player alone :: {"hurtA":0,"hurtB":3,"playerHp":100,"tgt":["",""]}
+ok   900 反贼 spawn: own four types only (皇家 none of them); 渠帅 leads; 力士 bootleg move and school colour; 死士 lurk (yellow), 符水 green; pools; cap 12; seeded school; switch :: {"pool":{"zu":10,"nu":6,"dun":4,"che":2,"wz":2,"ls":12,"fs":2,"ss":4,"qs":2},"q":0,"n":9,"types":"fs,ls,ls,ls,ls,ls,qs,ss,ss","lead":"qs","broken":false,"school":3,"ls":true,"ss":true,"fs":true,"wrong
+ok   901 力士 bootleg moves (9 schools): red tell of its shape for the whole windup (>= 0.8 s, longer than the 皇家 foot moves), then exactly its damage :: {"guardMax":0.5,"ru":{"q":0,"shape":"line","windup":0.8,"dmg":5,"tell":{"shape":"line","shown":true,"red":true,"move":"bl_ru"},"hp":95,"hitAt":48,"minTell":0.8000000000000008},"dao":{"q":0,"shape":"ci
+ok   902 bootleg 甲 stalls: after stallN moves the next waits cd + stallS (others about cd); a stall counted :: {"starts":[0,3.417,6.833,14.25,17.667],"gaps":[3.417,3.416,7.417,3.417],"stalls":1,"cd":3.4,"stallS":4,"N":3}
+ok   903 符水道人 mends a hurt ally (heal after a green tell at it), never a 皇家 unit beside it :: {"tell":{"shape":"mark","shown":true,"green":true,"atHurt":true},"ls":12,"zu":4,"heals":2,"want":12,"playerHp":100}
+ok   904 死士 lurks unseen (not drawn, not seen) outside lurkR, shows inside it; lunges at the bot leader over the nearer player (yellow glint >= 0.4 s first); no leader: the player :: {"far":{"hid":true,"seen":false,"count":0,"reveals":0,"st":0},"near":{"hid":false,"seen":true,"reveals":1},"lead":"b0","botTgt0":-1,"tell":{"at":0,"fx":1,"toBot":1,"yellow":true,"shown":true,"windup":
+ok   905 渠帅 down: squad broken, killer gets its school charge (note, charge, health, no boon); F button named; F casts once: yellow tell for the windup, then chargeK x damage; button hides :: {"kill":{"broken":true,"n":1,"sk":"bl_yinyang","charges":1,"ch":15,"hp":56,"bT":0,"voice":"Thou hast taken a rebel art. Use it, and become what they are.","rule":"渠帅 down: Yinyang suit bootleg move, o
+ok   906 three sides: 反贼 and 皇家 squads hurt each other; a bot with a bootleg charge uses it in a fight :: {"hurtA":4,"hurtB":4,"kills":0,"playerHp":100,"bot":{"casts":1,"n":0,"copy":"bl_fa","t":0.45}}
+ok   907 budget 皇家 + 反贼 full squads: calls<500, tris<500k, every draw beyond tells, crowd batches, rigs and cards equals the empty scene, seen units drawn, no shader compile, geometry flat; none staged after :: {"q":[0,1],"best":{"calls":61,"tris":33648,"programs":23,"geoms":547,"tells":13,"seen":22,"counts":22,"alive":24,"extra":20,"batches":20,"rigs":0,"fx":3,"tellsDrawn":13,"other":25,"diff":[]},"empty":{
+ok   908 new run and wake clear the rebels: no charges, no lurking or worn units, squads and meshes gone, button hidden; the drawn school replays per seed :: {"s1":6,"before":"flex","reset":{"n":false,"hid":false,"sq":false,"staged":false,"btn":false},"s2":6,"wake":{"n":false,"hid":false,"sq":false,"staged":false}}
+ok   66 idle player loses the royale (frozen loss, cause recorded) within 260 s :: {"phase":"lost","lostIn":"royale","at":141.1,"cause":"fall"}
+ok   10 no shader compile during play :: programs load 23, after 23
+ok   13 runtime text keys 
+ok   14 pause when tab hidden :: {"frozen":true,"resumed":true}
+ok   400 mode menu: The Burning Palace only (44 px, key 1, key 2 nothing, Enter last), frozen while open, palace starts DG (no select); Rumble (hook) = select then royale map; M returns; pick stored :: {"open":true,"n":1,"small":0,"texts":"1. The Burning Palace","frozen":true,"keysIgnored":true,"key2Nothing":true,"toSelect":true,"rumble":{"phase":"royale","on":false,"floors":true,"royaleIn":12,"abys
+ok   401 palace rooms attach/detach: start = hall only (doors shut, solid); door opens within reach and draws the room behind; shut behind you, old room out; calls follow; 5 round trips flat :: {"start":{"attached":"hall","doorsIn":1,"open":0,"inSolids":true},"far":false,"near":{"open":true,"solid":false,"panel":false,"attached":"hall,court"},"inCourt":{"cur":"court","attached":"hall,court",
+ok   402 door travel: hall > court > garden, and hall > court > corridor > bridge > core; the core hall wakes the apex (palace out, wake banner); H does nothing in the palace :: {"hNoop":true,"ok":true,"garden":"hall>court>garden","ok2":true,"core":"hall>court>corridor>bridge","end":{"phase":"wake","on":false,"n":5,"banner":"block","voice":true}}
+ok   403 door previews: the card names the room behind (type, decree, reward, stirs/quiet) near a door only; every room text key exists; hidden in Royal Rumble :: {"hallStart":"none","hall":true,"mid":"none","corridor":true,"cardC":"Corridor\nDecree: no dashing\nReward: ultimate charge\nAll is quiet.","garden":true,"cardG":"Garden\nDecree: none\nReward: a boon\
+ok   404 walls block sight in the palace: shut door blocks; open door in line sees; off the opening blocked; same room sees; palace fog radius :: {"shut":{"sight":false,"sees":false},"open":{"door":true,"sight":true,"sees":true},"off":{"sight":false,"sees":false},"same":{"sight":true,"sees":true},"fow":true}
+ok   405 context camera: wide idle, blends to the fight framing with an enemy within enterR (between at 0.2 s, >= 0.98 by 1.0 s, close..wide), Z = auto/wide/close, beyond exitR stays wide, Rumble at 1 :: {"start":{"b":0,"k":1.0303328051231802,"wd":14.424659271724522},"idle":{"b":0,"k":1.0303328051231802,"wd":14.424659271724522},"mid":{"b":0.4191935937754514,"k":0.9262167032866033,"wd":14.4246592717245
+ok   405b phone: a palace run starts wide with the phone floor (minPx / phone, player at least that), touch help, no page errors :: {"on":true,"px":167.45890190141586,"floor":141.1764705882353,"want":141.1764705882353,"b":0,"help":true} 
+ok   406 Royal Rumble unchanged after a palace run (floors, solids, sections, abyss, sun, fog, help, camera 1, same draw counts) :: {"palFloors":true,"palSolids":true,"floors":true,"solids":true,"on":false,"phase":"royale","attached":0,"doorsIn":0,"lake":false,"abyss":true,"royaleIn":12,"camK":1,"fow":true,"sun":true,"help":true,"
+ok   407 palace budget per room, tier medium (calls<500, tris<500k; one room drawn per room) :: {"rooms":{"hall+court":[74,15852,2],"hall":[39,9396,1],"court":[28,4712,1],"corridor":[33,7356,1],"garden":[52,13378,1],"bridge":[37,47358,1],"bridge+core":[53,48896,2]},"maxCalls":74,"maxTris":48896,
+ok   408 palace new run in the same page: start hall, doors shut, hall only, camera, Z and card reset; New run from the end screen starts again :: {"reset":{"cur":"hall","attached":"hall","shut":true,"man":0,"camK":true,"card":"none","n":1,"phase":"palace","banner":"none","x":true},"ended":"palend","again":{"phase":"palace","cur":"hall","banner"
+ok   600 burning waves: wings named at 40/80/120/160 s in order, each falls 5 s after its naming and leaves the scene; warned floors glow; her line + countdown; next-to-burn line on change; fallen door stays shut, card says so :: {"warn":[["outer",40.01666666666568],["court",80.03333333333008],["west",120.04999999999447],["east",160.0500000000195]],"fall":[["outer",45.03333333333206],["court",85.04999999999646],["west",125.066
+ok   601 no fall death without the 5 s warning: told at 40 s (banner, countdown to 1 s), falls only after 45 s (cause fall); a late entrant also dies only after the fall; monitor clean :: {"t40":{"voice":"Let the outer hall burn.","banner":"block","st":1,"alive":true},"t44":{"rule":"the outer hall falls into the lake in 1 s. Get out.","alive":true,"phase":"palace"},"a":{"phase":"palend
+ok   602 a locked room is never warned: the wave waits (HUD says so), is named when it unlocks, falls 5 s later; next wing 40 s after that naming; warned/fallen rooms may not lock :: {"canBefore":true,"locked":{"st":0,"waiting":true,"waits":1,"warned":false,"next":"Next to burn: the outer hall, when the fight there ends","bad":0},"named":{"st":1,"warnAt":60.04999999999787,"t0":60.
+ok   603 fairness monitor every tick: a warned room that gets locked is counted at once (locked / hall) :: {"clean":0,"after":{"bad":3,"why":"locked","room":"hall","ticks":3}}
+ok   604 Royal Rumble never burns; new run (twice) restores every room (standing, level, floors, materials, hall only, clock); Rumble counts/floors same after a burned palace :: {"rumble":{"i":0,"st":0,"checks":0,"rooms":true},"runs":[{"burned":4,"i":0,"st":0,"bad":0,"nextAt":40,"rooms":true,"attached":"hall","cur":"hall","next":"Next to burn: the outer hall in 40 s"},{"burne
+ok   605 burning budget (tier medium): warned hall + court, falling room in view under 500 calls / 0.5M tris; programs, geometries, textures flat after a full burn + new run :: {"warned":[61,13634,"hall,court",1],"fall":[44,5786,"court"],"prog":[48,48,48,48],"geo":[767,767],"tex":[95,95]}
+ok   700 full palace plan: default layout full; 25-30 rooms; 9 school halls, one per school; all room types; 6 wings, every room in one; hall names from TEXT :: {"cfg":"full","layout":"full","n":29,"halls":9,"schools":"dao,fa,ming,mo,nong,ru,yinyang,za,zongheng","want":"dao,fa,ming,mo,nong,ru,yinyang,za,zongheng","types":"bridge,core,corridor,court,garden,hal
+ok   701 full palace reachability: every room reaches the core; every school hall passes >= 5 rooms to the core; one wing burnt cuts no other hall off; depth = doors from the core :: {"reach":true,"depthOk":true,"passed":{"hall_ru":5,"hall_dao":5,"hall_yinyang":7,"hall_fa":7,"hall_ming":5,"hall_za":5,"hall_nong":5,"hall_zongheng":7,"hall_mo":7},"minPassed":5,"cfgMin":5,"cut":{"wes
+ok   702 a palace run starts in the player's own school hall (all nine schools): on its spawn, that hall alone drawn, doors shut :: {"bad":[]}
+ok   703 palace pieces: lions in pairs at hall/gate doors, mercury on bridges + forecourt, smoke in gardens, 华表 in courts, 鼎 in all 9 halls, a clock per burning wing, vats, giants 0-11 on the approach; all inside their rooms :: {"count":{"giant":12,"lion":20,"mercury":7,"huabiao":6,"vat":7,"clock":5,"ding":9,"smoke":6},"inside":true,"lionsAtDoors":true,"lionHalls":9,"ding":true,"clock":"east,south,southeast,southwest,west","
+ok   704 full palace walk: Ru hall > corridor > courtyard > bridge > forecourt > bridge > core (5 rooms between), only the current room + rooms behind its open doors drawn, the core wakes the apex :: {"bad":0,"maxAtt":2,"ok":true,"route":"hall_ru>corr_w>court_w>bridge_wf>fore>approach>","phase":"wake","n":7}
+ok   705 full palace budget per room, tier medium, each door open in turn (calls<500, tris<500k, at most 2 rooms drawn) :: {"maxCalls":28,"maxTris":4866,"worst":"core","maxAtt":2}
+ok   706 palace room minimap: shown; your dot; type colours; warned room red, fallen room an outline, back again; current room outlined; right-click walks there; Rumble minimap back :: {"shown":true,"you":true,"garden":true,"court":true,"warned":true,"fallen":true,"back":true,"curEdge":true,"walked":"corr_w","rumbleMini":true}
+ok   707 palace guard escalation: core 0 always; approach 2, forecourt 3 (cap 3 late); rim hall 1, 2 after lateAt[0], 3 after lateAt[1]; unit lists by depth band :: {"core":[0,0],"approach":2,"fore":[3,3],"hall":[1,2,3,3],"mix":["zu,zu,zu","dun,zu,zu,nu,nu,wz","dun,dun,zu,zu,nu,nu,che,wz"],"want":["zu,zu,zu","dun,zu,zu,nu,nu,wz","dun,dun,zu,zu,nu,nu,che,wz"]}
+ok   708 plan switch full > proto > full and back to Rumble: floors, solids, rooms drawn, lake as a fresh start of each; new full run in the start hall, doors shut; Rumble unchanged :: {"full1":{"layout":"full","rooms":29,"floors":29,"solids":365,"palSolids":323,"attached":"hall_ru","lake":true,"lakeW":368,"scene":14},"proto":{"layout":"proto","rooms":6,"floors":6,"solids":114,"palS
+ok   709 palace sun follows the room you enter (shadow box on the current room), largest room fits the shadow box :: {"bad":[],"fit":true}
+ok   800 palace pieces built in the BP01 rooms (2 lions, 1 华表, 3 mercury, 3 smoke, 1 鼎, 1 side list), at rest; Royal Rumble: own 5 hazards (4 lions) and 3 altars, pieces never stepped :: {"n":{"lions":2,"hb":1,"hbHaz":0,"merc":3,"smoke":3,"ding":1,"sides":3},"rest":true,"rooms":"bridge,court,garden,hall","rumbleStill":true,"rumbleHaz":5,"rumbleAltars":3,"rumbleLions":4}
+ok   801 palace lions: tell (ring) >= 0.4 s with nobody hurt; the strike hits player, bot and another side (damage, knockback out); cooldown :: {"tell":{"state":1,"ring":true},"mid":{"hp":100,"bot":100,"probe":100,"state":1},"after":{"state":2,"ring":false,"hp":80,"bot":{"hp":80,"dead":false,"markT":0,"marker":false,"kx":-9.432422182837987,"k
+ok   802 mercury: shimmer tell >= 0.4 s and harmless, then the burn hurts player, bot and another side in the channel (~dps x on); 2 m off the channel nothing; look follows state :: {"atBurn":{"warnHp":100,"hp":100,"bot":100,"probe":100},"warnLen":0.6000000000000002,"end":{"hp":85.5999999999998,"bot":85.5999999999998,"probe":85.5999999999998},"off":100,"looksOk":true}
+ok   803 smoke blocks sight both ways through a cloud (palSight, bot vision of the player); within revealM or beside the cloud sight is clear :: {"through":{"blocks":true,"sight":false,"back":false},"beside":{"blocks":false,"sight":true},"close":{"blocks":false,"sight":true},"hidden":false,"near":true,"clear":true}
+ok   804 华表 is scenery: beside it 10 s nobody is marked (player and bot), no hazard of its kind, the pillar stands and draws :: {"maxP":0,"maxB":0,"marker":false,"n":1,"haz":0,"stands":true,"art":true,"box":false,"rings":0,"text":true}
+ok   805 鼎 cauldron heals player, bot and another side at the altar rate from its charge; empty look; refills after emptyS; Royal Rumble altars untouched :: {"oneS":{"hp":57.99999999999997,"bot":57.99999999999997,"probe":57.99999999999997,"charge":16.000000000000085},"empty":{"room":"hall","x":405,"z":41.5,"charge":0,"on":false},"refill":{"room":"hall","x
+ok   806 bot danger from the pieces after its reaction time: lion tell (out away from the lion), mercury shimmer (out across the channel); none at rest or before reacting :: {"lionEarly":false,"lionLate":true,"lionOut":true,"rest":false,"shimEarly":false,"shimLate":true,"across":true}
+ok   807 pieces budget (every room and the busiest, calls<500, tris<500k), all mercury looks drawn with programs flat (warmed at load), new run back to rest :: {"rooms":{"hall":[39,9396],"court":[28,4712],"corridor":[33,7356],"garden":[52,13378],"bridge":[19,4574],"core":[28,4866]},"busy":[46,20794],"looks":"0,1,2","programs":[48,48],"rest":true,"maxCalls":5
+ok   808 full palace pieces built from the plan (counts match), every lion in a pair beside a door of its room, only the plan in use listed, guard is a side :: {"want":{"lion":20,"huabiao":6,"ding":9,"mercury":7,"smoke":6},"got":{"lion":20,"huabiao":6,"ding":9,"mercury":7,"smoke":6},"layout":"full","sides":3,"far":[],"protoLions":2}
+ok   1000 water clocks: one per wing in its room; level = time left to that wing's burning (the burning's clock, 40/80/120/160 s within 4 steps), same seconds as the next-to-burn line; written only on a level-step change :: {"bad":[],"hud":[],"n":700,"rooms":"hall:outer,court:court,corridor:west,garden:east","start":[48,48,48,48],"writes":[49,49,49,49]}
+ok   1001 vat in the burning wing: crack ring >= 0.4 s, splash pushes the player back, the wing falls warnS + douseS (9 s) after its warning; monitor clean :: {"room":"hall","crack":0.517,"ring":true,"push":1.82,"vat":{"st":2,"solidOff":true,"body":false,"flood":true},"douses":1,"rule":"the outer hall falls into the lake in 7 s. Get out.","fallGap":9.017,"b
+ok   1002 vat outside the burning wing: no douse, burn clock unchanged; flood shows 3 s then goes; solid off, body gone; new run (twice) restores every vat :: {"room":"court","st":1,"flood":true,"floodAfter":false,"floodS":3.017,"warnAt":[40.01666666666568,40.01666666666568],"douses":0,"after":{"solidOff":true,"body":false,"seen":false,"hp":0},"runs":[true,
+ok   1003 giants: one woken per fall (nearest the core first), wake tell >= 0.4 s before moving, her line per wake; never more than cap awake :: {"wakesAt":[[1,1],[2,2],[3,3],[4,4]],"wakeHold":[2,2,2,2],"firstHome":3,"firstWant":3,"awake":3,"wakes":4,"notes":4,"phase":"palace","pdead":false,"capAwake":4,"capLast":false,"cap":4}
+ok   1004 giant moves: routes through doors to the player's room (opens shut doors, they shut after); shape shown the whole windup (>= 0.4 s) and only a suit inside is hit; its blow breaks a vat :: {"hit":{"hits":1,"minTell":1.0000000000000013,"lost":30,"tellSeen":true},"dodge":{"shown":true,"hits":0,"lost":0},"route":{"rooms":"bridge,corridor,court","opened":true,"tReach":19.01666666666687,"vat
+ok   1005 pieces budget (tier medium): bridge with 8 dormant + 4 awake giants and tells < 500 calls / 0.5M tris; programs, geometries, textures flat; no instance writes while still; Rumble unchanged :: {"still":0,"dorm":12,"heavy":[34,38952,8,4,true],"prog":[48,48],"geo":[949,949],"tex":[95,95],"rIn":false,"rumble":[29,29,3128,3128]}
+ok   1006 pieces new run (twice): giants dormant at home, counters zero, clocks full and rewritten, vats whole, no tell or flood left :: {"runs":[{"home":true,"awake":0,"wakes":0,"douses":0,"notes":0,"clocks":true,"vats":true,"inScene":true},{"home":true,"awake":0,"wakes":0,"douses":0,"notes":0,"clocks":true,"vats":true,"inScene":true}
+ok   1200 palace camera at 4 sizes: the player is at least the floor (120 px at 1080p; phones /phone) in every room of the full plan (core: hands over to the apex), lens 50 and tilt 40 unchanged :: phoneP: core wake rooms 29 spots 140 minPx 156.5 floor 141.2 fit 0 shown 0 bad [] fitBad [] lens [] resets 0 errs  || phoneL: core wake rooms 29 spots 140 minPx 156.5 floor 141.2 fit 0 shown 0 bad [] 
+ok   1201 rooms that fit whole are shown whole: none fit at the 120 px floor (4 sizes, in the detail); with a 36 px fixture floor every room that fits is whole on screen, player >= floor, >= 1 fits :: phoneP fit@floor 0 shown 0 | phoneL fit@floor 0 shown 0 | laptop fit@floor 0 shown 0 | ultrawide fit@floor 0 shown 0 || fixture {"fitN":28,"shown":28,"bad":[],"low":[],"restored":true}
+ok   1202 big room revealed as you walk: smooth follow (no camera step over 0.5 m), player above the floor, framing leans ahead (> 0.5 m), lens fixed; Rumble camK 1 :: {"steps":240,"maxStep":0.40259344314283746,"minPx":134.9869035403674,"off":0,"ahead":[1.61,1.24],"lens":0,"room":"fore","floor":120,"rumbleK":1}
+ok   1203 room change pans (hall -> court through the door): no camera step over 0.5 m; with 03's real court squad too, and it closes on the squad :: {"steps":150,"maxStep":0.42346092321011497,"rooms":["hall","court"],"sq":{"maxStep":0.42346092321011497,"guards":6,"closeB":0.9952202717659583,"rooms":["hall","court"],"court":0}}
+ok   1204 fight framing for rival, guard, rebel and woken giant (enterR: b >= 0.9 in 0.6 s, >= 0.99 by 1.5 s; look point 30% to the foe; distance close..wide; held backS; back to wide); not between enterR and exitR, not a lurking 死士 :: {"kinds":{"rival":{"b0":0,"b06":0.907,"b15":0.999,"foc":1,"dIn":true,"at":6,"hold":1,"back":0.001},"guard":{"b0":0,"b06":0.907,"b15":0.999,"foc":1,"dIn":true,"at":6,"hold":1,"back":0.001},"rebel":{"b0
+ok   1205 Z override: wide stays wide with an enemy in reach, close stays close with none, auto returns to the enemy rule :: {"wide":{"man":1,"b":0},"close":{"man":2,"b":0.9989280419932106},"auto":{"man":0,"b":4.138963164251194e-9}}
+ok   1206 minimap room layout: centred and enlarged on the current room, its pieces as icons; no redraw on idle frames; one redraw per room change, warned, fallen, giant woken :: {"rooms":{"hall":{"cur":"hall","icons":3,"want":3,"scaleOk":true,"centred":true},"court":{"cur":"court","icons":4,"want":4,"scaleOk":true,"centred":true},"bridge":{"cur":"bridge","icons":14,"want":14,
+ok   1207 budget with the room-fit camera: every room of the full plan wide and close under 500 calls / 0.5M tris, programs flat, close adds no geometry over wide :: {"calls":30,"tris":43226,"prog":[],"geo":[],"base":{"programs":48,"geoms":949}}
+ok   1208 palace new run: camera snaps to the start framing (same position as the first run), wide, no hold, Z auto :: {"same":true,"b":0,"hold":0,"man":0}
+ok   1209 explore safe zone at 4 sizes (autopilot 40 s, full palace): exploring <= 0.55 of the half-screen, fighting <= 0.85, never off screen :: {"phoneP":{"ex":0.502,"fi":0,"exN":160,"fiN":0,"all":0.502,"n":160,"worst":[28,"hall_ru",0,0.5,-0.44],"errs":[]},"phoneL":{"ex":0.45,"fi":0,"exN":160,"fiN":0,"all":0.45,"n":160,"worst":[11,"hall_ru",0
+ok   1210 fight framing hysteresis: no start between enterR and exitR, start at 6 m, holds between the radii, <= 1 switch while crossing enterR back and forth, ends backS after leaving exitR :: {"mid0":false,"in":true,"held":true,"flips":0,"before":true,"after":false}
+ok   1211 zoom-in capped by the foes' spread: 3 foes framed, distance > close and <= wide, player and foes inside safeFight + 0.05 :: {"fn":3,"ftd":14.42,"close":10.5,"wd":14.42,"b":1,"ndc":[[0,-0.07984137248167404],[-0.6110622239848754,-0.07984137248167404],[0.6110622239848754,-0.07984137248167404],[0,0.49773640438041294]]} max 0.6
+ok   1212 edge markers: off-screen foe -> one marker at the right edge pointing right; on-screen foe -> none; Royal Rumble -> none :: {"off":{"n":1,"list":[[1331,335,1.52]],"W":1366},"on":0,"rumble":0}
+ok   1213 announcement and door card stacked at 4 sizes: no overlap, both on screen :: {"phoneP":{"overlap":false,"a":[219,288],"b":[296,356],"inside":true},"phoneL":{"overlap":false,"a":[101,152],"b":[160,220],"inside":true},"laptop":{"overlap":false,"a":[100,151],"b":[159,219],"inside
+ok   1007 full palace pieces II: a water clock per burning wing in its wing, the plan's vats, twelve giants on the approach, a wake works; the box keeps its own :: {"layout":"full","order":"southwest,southeast,west,east,south","clocks":"east,south,southeast,southwest,west","clockRoomsOk":true,"vatWant":7,"vats":7,"giants":12,"giantRooms":"fore,approach","woke":t
+ok   500 door locks: a rival comes into sight as the door opens; inside and clear of the doors the court locks (all doors shut + locked); no way out (door, route); a hunter waits outside; broken = open :: {"open":{"door":true,"st":"live","room":"court","inScene":true,"locked":""},"lock":{"locked":"court","doors":true,"n":3,"lockN":1},"atDoor":{"open":false,"cur":"court","card":true},"route":false,"hunt
+ok   501 off-screen simulation deterministic per seed: same seed same results log; another seed differs; rivals settled out of sight within 150 s :: {"same":true,"differs":true,"outA":6,"outC":6,"killsA":6,"farms":0,"a":"kill|fa|za|court|18.30;kill|dao|mo|corridor|18.82;kill|zongheng|yinyang|garden|19.73;kill|ming|zongheng|garden|32.77;kill|nong|d
+ok   502 every rival out is announced on the banner from TEXT keys (winner, loser, room; none dropped) and leaves a trace in its room; the hunter is announced :: {"outN":6,"shownOut":6,"drop":0,"qn":0,"traces":6,"hunt":true,"named":true,"sample":["Fa suit broke Za suit in the Courtyard.","Dao suit broke Mo suit in the Corridor.","Zongheng suit broke Yinyang su
+ok   503 rivals come into sight in their simulated state (hp, meter) on a free point of their room, keep it out of sight; a hunter walks in at the door it came by :: {"live":{"st":"live","hp":37,"ch":55.01,"room":"court","walk":true},"parked":{"st":"sim","hp":37,"inScene":false,"room":"court"},"walkIn":{"st":"live","room":"hall","hp":50,"atDoor":1.2,"s":0}}
+ok   504 core sealed while rivals stand: no route, door shut and locked at arm's length, walking in keeps you on the bridge, card says sealed (count); all out = open, announced; walking in wakes the apex :: {"route":false,"sealed":{"open":false,"locked":true,"cur":"bridge","card":true,"standing":8},"pushed":{"cur":"bridge","phase":"palace"},"opened":{"open":true,"locked":false,"door":true},"line":true,"a
+ok   505 the last two: one rival left is announced and tracks the player; it walks into the hall, which locks with both inside; broken = hall open and the core unsealed :: {"final":{"final":true,"hunter":0,"line":true},"duel":{"st":"live","room":"hall","locked":"hall","doors":true,"s":7.4},"after":{"open":true,"locked":"","core":false,"standing":0,"alive":1}}
+ok   506 rivals in sight fight each other with the bot brain inside the palace (one broken within 60 s), never off the palace floors :: {"off":0,"live":"live,live","outN":1,"s":5.9}
+ok   507 budget: court with every rival in sight fighting the player (locked): calls<500, tris<500k, no shader compile, geometry flat :: {"pre":48,"card":48,"cardKind":"palace","progNew":[],"live":8,"locked":"court","calls":88,"tris":83022,"programs":[48,48],"geoms":[949,949]}
+ok   508 palace new run after rivals: same seeded start, no locks, traces, hunter, queue or results left; core sealed again :: {"midOut":5,"same":true,"locked":"","traces":0,"hunter":-1,"qn":0,"outN":0,"final":false,"open":false,"core":true,"standing":8}
+ok   509 burning + rivals + guard, 3 seeds (autopilot player; one run sees >= 3 wings fall): burnState().bad 0 every tick, never a locked warned/fallen room, no rival left in a fallen room, nothing dropped from her queue :: {"viol":[],"runs":[{"seed":12345,"s":93,"phase":"wake","pcause":"","falls":2,"out":8,"fellLog":1,"bad":0,"drop":0},{"seed":2,"s":173,"phase":"wake","pcause":"","falls":4,"out":8,"fellLog":0,"bad":0,"d
+ok   510 rooms and the guard: a squad appears when the door opens (not in the start hall); locked in with it; all broken = open; a rival fights it; off-screen farming :: {"start":{"guards":0,"hallLeft":0},"spawn":{"court":6,"left":0},"lock":"court","open":{"locked":"","court":0},"fight":{"kills":1,"s":35.5},"farm":{"before":1,"after":0,"log":1}}
+ok   511 full palace: rivals start in their own halls, squads from the escalation table (none in the start hall or core), rebels in some rooms; bot run with the burning: bad 0, no locked warned/fallen room, no rival in a fallen room, nothing dropped, >= 3 wings fall :: {"viol":[],"layout":"full","home":8,"rivals":8,"startLeft":0,"coreLeft":0,"escOk":true,"rebelRooms":7,"run":{"s":260,"phase":"palace","pcause":"","falls":5,"out":8,"bad":0,"drop":0,"giantLog":0}}
+ok   1100 giants killable by a suit: dormant takes nothing; the player's order hurts an awake one; the kill collapses it (fallS), gives giant.charge, her line once, frees its slot; bar only while awake; never acts again; shaders flat :: {"dormHp":400,"bars1":1,"hpAfterOrder":350,"blow":50,"max":400,"kill":{"st":6,"hp":0,"alive":false,"seen":false,"killer":"P","kills":1,"awake":0,"gain":50.008,"bars":1},"fallSteps":48,"lying":7,"after
+ok   1101 bots: an awake giant in sight is a creature target; a bot's basic attack hurts it; bots dodge its shown slam (inside: danger, 12 m off: none; in play every slam with the bot inside ends with it outside) :: {"picks":1,"tries":1,"botHit":10,"slam":true,"inside":true,"outside":false,"play":{"live":"live","slams":3,"inside":3,"dodged":3,"d":[5,4.88,4.82]}}
+ok   1102 the 皇家 guard and the 反贼 hurt an awake giant (their moves; it is their foe); the palace is a guard phase in CONFIG :: {"huangjia":{"id":0,"dmg":12,"steps":33,"blow":0},"fanzei":{"id":0,"dmg":5,"steps":38,"blow":0},"phases":"royale,palace"}
+ok   1103 pieces hurt an awake giant: a burning mercury channel it stands in, and a vat's splash (vat.giantDmg) :: {"merc":{"dmg":0.2,"steps":78},"vat":{"st":2,"dmg":60,"hp":340}}
+ok   1104 giants new run (twice) after a kill: all dormant at home with full health, none lying, counters zero, no bar; a fresh wake has full health :: {"runs":[{"home":true,"kills":0,"downNotes":0,"dmg":0,"bars":0},{"home":true,"kills":0,"downNotes":0,"dmg":0,"bars":0}],"before":{"st":7,"kills":1},"fresh":400}
+ok   1220 text warm-up: every CJK character of TEXT laid out off screen at load in each CONFIG.FONT_WARM style :: {"want":28,"missing":"","kids":4,"styles":4,"right":-9328,"w":672}
+ok   15 context lost and restored :: calls 29, new errors 
+ok   1701 palace set: 5 images from assets/c as KTX2 (flipped v), all on, warm draw under the card, within the cap, + the palace set textures (load().pset) :: {"shown":true,"led":{"kind":"palace","draws":555,"prog0":19,"prog1":47,"tex0":60,"tex1":94,"fmt":["hall_floor:ktx2","hall_wall:ktx2","pillar:ktx2","door:ktx2","lion_stone:ktx2"],"failed":[],"capped":f
+ok   1702 no program or texture built in palace play after the card (600 steps drawn every 20) :: {"at0":{"geoms":653,"texs":94,"programs":47},"worst":null,"at1":{"geoms":653,"texs":94,"programs":47},"room":"hall","t":0.08333333333333333}
+ok   1703 memory flat over 5 Rumble/palace cycles (geometries, textures, programs); Rumble holds no palace image :: [{"r":{"geoms":440,"texs":60,"programs":23,"palace":"none","ptex":0,"pset":0},"p":{"geoms":659,"texs":94,"programs":47,"palace":"ready","ptex":5,"pset":34}},{"r":{"geoms":440,"texs":60,"programs":23,"
+ok   1704 fallback: blocked KTX2 -> its PNG; KTX2 and PNG blocked -> the whole set on box colours, ledger names it; recovers after; no page error :: {"f1":["ready",["hall_floor:ktx2","hall_wall:ktx2","pillar:ktx2","door:png","lion_stone:ktx2"],false,1809,"palace",1.6333000000000004],"f2":["failed",["door"],[false,false,false,false,false]],"f3":"re
+ok   1711 page load event before the boot warm-up (2560x1080): loadEventStart < boot end :: {"load":143.5,"ready":4722.600000000006}
+FAIL 1705 context lost and restored in the palace: restore card ran (one draw under it), frames draw again, textures equal, no page error :: {"led":{"kind":"restore","draws":1842,"prog0":0,"prog1":47,"tex0":0,"tex1":95,"fmt":[],"failed":[],"capped":false,"ms":681,"t0":167893.3,"n":1},"calls":45,"texs":[94,95],"errs":[]}
+ok   1706 tier changed in play: adjust card each time (one draw under it), programs back to the same count on the same tier :: [{"kind":"adjust","n":1,"draws":45,"programs":67},{"kind":"adjust","n":1,"draws":45,"programs":67},{"kind":"adjust","n":1,"draws":45,"programs":67},{"kind":"adjust","n":1,"draws":45,"programs":67}]
+ok   1707 tab hidden mid-load: card clock frozen while hidden (still busy), the set finishes after the tab shows :: {"h0":["busy",0],"h1":["busy",0],"h2":["idle","ready"]}
+ok   1708 old saves and garbage saves: page loads with no error, the palace set loads :: [{"errs":[],"palace":"ready","led":["palace",false,1615,"",5]},{"errs":[],"palace":"ready","led":["palace",false,1623,"",5]}]
+ok   1709 encode manifest fresh (file and source hashes), desktop and phone file for every palace image :: 138 files; 
+ok   1710 KTX2 look vs the PNG route in the start hall: mean dE2000 <= 2 (every 4th pixel) :: dE 0.704; png route hall_floor:png,hall_wall:png,pillar:png,door:png,lion_stone:png
+ok   1721 static rules: src modules (stricter list) and src/chars.js pass ::  || 
+ok   1722 fx event table vs the game: FX-MAP PASS with no check skipped :: FX-MAP PASS 13 of 13 checks (242 events, 97 items)
+
+ok   1723 shared card: fx table loaded (0 errors), 13 cards warm-drawn, ids for 9 kits, 0 unknown events :: {"fxOn":true,"errs":[],"drawn":13,"kits":9,"ready":true,"unknown":0,"items":242,"warm":45}
+ok   1724 every table event fires: 0 unknown, cards live, 0 new programs :: {"names":242,"fired":242,"unknown":0,"events":55151,"live":160,"p0":36,"p1":36} 
+ok   1725 play dispatches through fxEvent: events and cards from guard and player moves, 0 unknown :: {"events":76,"spawned":48,"unknown":0}
+ok   1726 Esc menu: opens in play and pauses (cards held, sound paused), Esc closes, Esc opens again :: {"a6":{"open":true,"paused":true,"fxPaused":true,"t0":21839.533333099676,"t1":21839.533333099676},"a6b":{"open":false,"paused":false,"fxPaused":false},"a6c":true,"a6d":false}
+ok   1727 sliders (master, music, effects, voice/ambience) and mute save to empressDecrees.audio; every control >= 44 px :: {"sliders":4,"buttons":2,"saved":{"mode":"on","reduce":false,"vol":{"sfx":1,"music":0.37,"amb":1,"voice":1,"master":1},"mute":true},"small":0,"mute":true,"after":false,"text":107}
+ok   1728 sound: unlocked by a gesture, buffers rendered, suspended while the menu is open, running after :: {"a8":{"ready":140,"ctx0":"suspended"},"a8b":"suspended","a8c":"running"}
+ok   1729 characters: loaded with no failed file, 34 rigs, boxes hidden, the player shown (DG sprite in the pixel look, else the animated model) :: {"ready":true,"failed":[],"rigs":34,"on":0,"crowd":0,"crowdMeshes":0,"crowdDrawn":0,"stats":{"mixers":0,"offscreen":0},"bodies":false,"px":{"on":true,"k":2,"w":683,"h":384,"bw":683,"bh":384,"cssW":136
+ok   1730 palace art: no failed file, all rooms built and doors dressed; start hall + 12 guards under 500 calls / 0.5M tris, 0 programs in play :: {"art":{"on":true,"rooms":6,"failed":[],"doors":6,"texN":51,"lodDropped":["que_pair:2 floor 0.50 m"],"que":[],"plain":[{"room":"hall","type":"hall","keys":[],"plinths":1},{"room":"court","type":"court
+ok   1731 new run: 0 live cards, intensity inputs reset, room type set for the music :: {"live":0,"room":"hall","since":99}
+ok   1733 fog of war per instance: instanceMatrix applied under USE_INSTANCING, then the model matrix :: #include <common>
+varying vec3 vFowPos;
+#include <worldpos_vertex>
+vec4 fowP = vec4(transformed, 1.0);
+#ifdef USE_INSTANCING
+fowP = instanceMatrix * fowP;
+#endif
+vFowPos = (modelMatrix * fowP).xyz;
+ok   1734 阙 pair north of the forecourt, centred on the north gate, passage clear of the bridge (inner face >= bridge half + 0.6 m), LOD2 left out :: {"que":[{"room":"fore","x":400,"z":-55.2,"z0":-52,"cx":400,"inner":6.599999904632568,"shift":2.5994525909423825,"levels":2}],"on":true,"dropped":["que_pair:2 floor 0.50 m"],"half":6}
+ok   1735 杂甲 counts start at 0 every run (copy cast = 1, new run = 0); the bot copies a line skill within its range, not beyond :: {"cast":true,"n1":1,"n2":0,"exp":0,"line":[true,false]}
+ok   1736 pieces art: no plain shape drawn for plate, crown, decree mark, 墨 wall, crab, wanderer; nothing failed; Kaymuse attached, empress box hidden :: {"on":{"crab":true,"wanderer":true,"plate":true,"crown":true,"moWall":true,"decree":true,"kaymuse":true},"built":true,"failed":[],"hosts":33,"plain":{"plate":0,"crown":0,"decree":0,"moWall":0},"neutra
+ok   1737 skill buttons show the skill names of the current kit (rewritten on a kit change), key letters only as hints; no aim pointer on the model :: {"a":{"touch":false,"btns":[{"nm":"Line","key":"Q"},{"nm":"Dash","key":"W"},{"nm":"Ultimate","key":"R"}],"want":["Line","Dash","Ultimate"],"aim":false,"body":false},"b":{"touch":false,"btns":[{"nm":"W
+FAIL 1738 cut-away: north wall of the room south of the player and its door are lowered when near, full height once passed; solids unchanged :: {"near":{"attached":"hall,court","cut":[],"doors":[],"rooms":0},"past":{"cut":[],"doors":[]},"lowK":0.15,"inSolids":true}
+FAIL 1739 no plain block or spawn disc in halls and courts with the art on (stone plinths: 1 per hall, 2 per court); garden leftovers listed :: {"bad":[],"halls":[1],"courts":[2],"garden":["silk+wall"],"ding":[true,true,true,true,true,true,true,true,true]}
+ok   1732 no page error during the 17c and prototype checks 
+ok   1900 pixel view: buffer = window / k (whole), canvas shown at k x, no antialias, camera aspect = buffer :: {"v":{"px":{"on":true,"k":2,"w":683,"h":384,"bw":683,"bh":384,"cssW":1366,"cssH":768,"aa":false,"aspect":1.7786458333333333,"dg":{"on":true,"failed":"","shown":1,"f":0,"flip":1,"vis":true,"rigOn":fals
+ok   1901 DG sprite on and shown, built under the card, the player suit rig hidden :: {"on":true,"failed":"","shown":1,"f":0,"flip":1,"vis":true,"rigOn":false,"hPx":48,"wPx":32,"left":326,"bottom":173,"ownShadow":false,"blob":true}
+ok   1902 DG exactly dgW x dgH buffer px with its corner on whole pixels, 24 drawn moves in 8 directions :: []
+ok   1903 DG faces the way it moves (right = mirrored, left = as drawn) :: {"fr":-1,"fl":1}
+ok   1904 DG idle frame advances on drawn time :: {"f0":1,"f1":0}
+ok   1960 pixel room textures: hall floor/wall + kit floors, earth, corridor walls = 96 px PNG, nearest, all loaded; pillar/door painted; one ground shadow (playerBlob, no DG.shadow) :: {"tex":{"palFloor":{"w":96,"h":96,"mag":true,"compressed":false},"palWall":{"w":96,"h":96,"mag":true,"compressed":false},"palPillar":{"w":1024,"h":1024,"mag":false,"compressed":true},"palDoor":{"w":10
+ok   1960b pixel floor file blocked: hall floor falls back to the painted image (not box, not px), the wall stays pixel, set ready :: {"floor":{"w":1024,"h":1024,"mag":false,"compressed":true},"wall":{"w":96,"h":96,"mag":true,"compressed":false},"palace":"ready","fmt":["hall_floor:ktx2","hall_wall:px","pillar:ktx2","door:ktx2","lion
+ok   1950 menu: one mode, The Burning Palace (44 px), one-mode rule line; Royal Rumble off the menu :: {"open":true,"n":1,"texts":["1. The Burning Palace"],"small":0,"rule":"Press 1 or Enter, or tap, to begin.","want":"Press 1 or Enter, or tap, to begin.","off":true}
+ok   1951 DG run from the menu without a school pick, in the entrance room (not a hall or the core, >= 5 rooms to the core, no champion there) :: {"on":true,"kit":"dg","school":"","selecting":false,"selShown":"none","mode":false,"phase":"palace","room":"garden_se","start":"garden_se","want":"garden_se","type":"garden","rs":null,"depth":6,"inSta
+ok   1952 Q/W/R empty at start (empty-slot names, greyed, no cast, no cooldown); DG's dash shown, moves him, then on cooldown :: {"slots":["","",""],"bar":["Empty","Empty","Empty"],"emptyCls":[true,true,true],"casts":[false,false,false],"cd":[0,0,0],"pending":false,"dashBtn":"flex","ds":true,"dashLeft":4,"again":false,"dashT":4
+ok   1953 nine champions (one per school, all nine, own kits), each in its own hall :: {"n":9,"schools":["ru","dao","fa","mo","yinyang","za","ming","zongheng","nong"],"kits":["ru","dao","fa","mo","yinyang","za","ming","zongheng","nong"],"all":true,"halls":true,"recs":[{"st":"sim","room"
+ok   1954 champion broken by DG opens the pick; time paused while open (steps and frames), N and Esc ignored; cards = its Q/W/R (name, slot, line), >= 44 px :: {"op":{"n":1,"open":true,"shown":"block","cur":"ru","t":0.4333333333333333,"x":461.97407275701414,"title":"Ru suit is broken. Take one of its arts.","cards":[{"head":"1. Q · Chariot","line":"Chariot c
+ok   1955 key 1 puts the Q card in Q (resumes, casts); next pick shows "replaces <name>" on Q; a click on W fills W only :: {"a":{"open":false,"slots":["sk_ru_q","",""],"bar":["Chariot","Empty","Empty"],"picks":1},"resumed":true,"cast":true,"cd":7,"b":{"open":true,"cur":"fa","rep":["Replaces Chariot","",""]},"c":{"open":fa
+ok   1956 no DG credit (or credit older than creditS) gives no pick; a break within creditS of DG's hit does (R card goes to R) :: {"none":{"open":false,"noCredit":1},"credit4":1.183333333333334,"alive4":true,"old":{"open":false,"noCredit":2},"alive5":true,"within":{"open":true,"cur":"za","opens":1},"after":["sk_ru_q","sk_fa_w","
+ok   1957 core sealed while a champion stands; opens when all nine are down :: {"start":true,"one":{"sealed":true,"open":false,"standing":1},"none":{"sealed":false,"open":true,"standing":0}}
+ok   1958 HUD shows DG (not the school line); a new run is DG again with empty slots, no select :: {"hud":"DG","want":"DG","re":{"on":true,"slots":["","",""],"bar":["Empty","Empty","Empty"],"hud":"DG","room":"garden_se","selecting":false,"open":false,"empty":"Empty"}}
+ok   1959 pick strings from TEXT: a line for all 27 champion skills plus the pick, slot, HUD and dash keys :: {"miss":[],"n":27}
+ok   1961 court in sight: champions target DG (not the nearer champion); champion blows on champions land nothing; DG's blows hurt :: {"n":1,"on":true,"t0":"dg","t1":"dg","st":["live","live"],"h1":100,"h2":100,"h3":88.33333333333333,"hurtOk":false}
+ok   1962 court out of sight: no off-screen fight may start; 3000 steps: 0 champion-on-champion kills, 0 fights held :: {"on":true,"simFight":false,"fights":0,"champKills":0,"standing":7}
+ok   16 resize across 5 OpenGame sizes 
+STMT 44 124
+STMT 45 532
+STMT 48 1701
+STMT 50 5
+STMT 52 3
+STMT 54 3
+STMT 55 4
+STMT 57 2
+STMT 59 1
+STMT 63 174
+STMT 83 6
+STMT 86 5
+STMT 102 3
+STMT 103 21
+STMT 107 3
+STMT 108 7
+STMT 109 10
+STMT 113 2
+STMT 114 7
+STMT 115 2
+STMT 118 2
+STMT 119 3
+STMT 122 2
+STMT 123 4
+STMT 127 19
+STMT 140 2
+STMT 141 122
+STMT 158 9
+STMT 168 2
+STMT 169 22
+STMT 178 312
+STMT 191 6
+STMT 204 5
+STMT 211 12
+STMT 226 18
+STMT 237 5
+STMT 240 3
+STMT 248 3
+STMT 256 8
+STMT 264 15
+STMT 280 41
+STMT 296 6
+STMT 307 3
+STMT 317 1570
+STMT 330 49
+STMT 331 25
+STMT 334 4579
+STMT 367 206
+STMT 376 96
+STMT 391 49
+STMT 409 61
+STMT 418 53
+STMT 431 61
+STMT 451 57
+STMT 463 30
+STMT 472 14
+STMT 485 33
+STMT 503 414
+STMT 555 38
+STMT 563 10
+STMT 568 6
+STMT 588 21
+STMT 593 32
+STMT 608 26
+STMT 622 10
+STMT 628 4
+STMT 631 41
+STMT 645 54
+STMT 667 83
+STMT 687 125
+STMT 698 136
+STMT 715 222
+STMT 746 13
+STMT 761 24
+STMT 775 36
+STMT 794 184
+STMT 810 1089
+STMT 839 234
+STMT 856 586
+STMT 865 27
+STMT 878 35
+STMT 880 77
+STMT 894 22
+STMT 905 129
+STMT 921 26
+STMT 932 16
+STMT 948 7987
+STMT 1059 20
+STMT 1084 328
+STMT 1113 103
+STMT 1126 2
+STMT 1135 966
+STMT 1185 310
+STMT 1204 257
+STMT 1231 210
+STMT 1250 5
+STMT 1256 157
+STMT 1273 187
+STMT 1320 69
+STMT 1352 7158
+STMT 1382 61
+STMT 1402 21
+STMT 1415 71
+STMT 1430 237
+STMT 1449 1096
+STMT 1463 22
+STMT 1481 6
+STMT 1486 16
+STMT 1504 24
+STMT 1516 298
+STMT 1532 19
+STMT 1549 21
+STMT 1577 330
+STMT 1600 13
+STMT 1618 8
+STMT 1643 2
+STMT 1650 2
+STMT 1664 9
+STMT 1679 26
+STMT 1697 44
+STMT 1725 164
+STMT 1740 2580
+STMT 1764 175
+STMT 1783 10
+STMT 1789 24
+STMT 1810 5
+STMT 1828 7
+STMT 1840 16
+STMT 1854 17
+STMT 1886 12
+STMT 1900 2663
+STMT 1925 173
+STMT 1944 9
+STMT 1950 28
+STMT 1968 5
+STMT 1980 12
+STMT 2000 15
+STMT 2023 16
+STMT 2040 23
+STMT 2057 27
+STMT 2075 2516
+STMT 2104 161
+STMT 2123 4
+STMT 2129 19
+STMT 2145 14
+STMT 2165 16
+STMT 2186 7
+STMT 2199 9
+STMT 2212 11
+STMT 2226 2302
+STMT 2260 155
+STMT 2278 8
+STMT 2286 36
+STMT 2306 15
+STMT 2325 14
+STMT 2340 21
+STMT 2355 15
+STMT 2389 48
+STMT 2411 13
+STMT 2424 2685
+STMT 2453 165
+STMT 2472 8
+STMT 2479 21
+STMT 2501 39
+STMT 2521 17
+STMT 2546 17
+STMT 2563 29
+STMT 2578 18
+STMT 2592 2594
+STMT 2624 158
+STMT 2650 3
+STMT 2657 16
+STMT 2676 10
+STMT 2696 9
+STMT 2715 17
+STMT 2743 17
+STMT 2768 6
+STMT 2783 2823
+STMT 2811 219
+STMT 2831 6
+STMT 2840 48
+STMT 2867 6
+STMT 2878 17
+STMT 2904 14
+STMT 2930 19
+STMT 2950 14
+STMT 2978 4213
+STMT 3005 26
+STMT 3020 285
+STMT 3040 10
+STMT 3049 12
+STMT 3066 4
+STMT 3076 24
+STMT 3094 15
+STMT 3109 5
+STMT 3131 278
+STMT 3182 23
+STMT 3217 3295
+STMT 3244 216
+STMT 3262 514
+STMT 3264 171
+STMT 3266 743
+STMT 3275 5
+STMT 3279 3
+STMT 3288 4493
+STMT 3302 9
+STMT 3307 188
+STMT 3337 1439
+STMT 3363 61
+STMT 3382 5
+STMT 3400 3
+STMT 3418 15
+STMT 3437 4154
+STMT 3447 112
+STMT 3461 34
+STMT 3477 13
+STMT 3494 5
+STMT 3498 142
+STMT 3522 14
+STMT 3536 77
+STMT 3553 12
+STMT 3563 120
+STMT 3580 22
+STMT 3589 41
+STMT 3603 238
+STMT 3623 8
+STMT 3632 138
+STMT 3655 10
+STMT 3670 4
+STMT 3691 10
+STMT 3706 4
+STMT 3730 108
+STMT 3747 59
+STMT 3765 2896
+STMT 3796 9
+STMT 3810 9
+STMT 3830 110
+STMT 3845 13
+STMT 3848 6
+STMT 3863 13
+STMT 3881 19
+STMT 3906 7
+STMT 3923 13
+STMT 3937 37
+STMT 3955 14
+STMT 3973 74
+STMT 3993 7
+STMT 4015 3
+STMT 4016 833
+STMT 4018 54416
+STMT 4021 128
+STMT 4039 2546
+STMT 4040 10
+STMT 4041 134
+STMT 4046 34
+STMT 4060 754
+STMT 4072 56843
+STMT 4074 7266
+STMT 4076 5898
+STMT 4077 3848
+STMT 4079 2183
+STMT 4080 100
+STMT 4084 2047
+STMT 4098 839
