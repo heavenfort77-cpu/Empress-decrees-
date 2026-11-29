@@ -1,0 +1,113 @@
+{
+ "approved_idle": {
+  "w": 29,
+  "h": 46,
+  "colours": 27,
+  "iso_pct": 3.5,
+  "semi": 0,
+  "pieces_ok": true,
+  "feet_row": 47,
+  "frame": [
+   32,
+   48
+  ]
+ },
+ "detail": {
+  "w": 29,
+  "h": 46,
+  "colours": 28,
+  "iso_pct": 7.8,
+  "semi": 0,
+  "pieces_ok": true,
+  "feet_row": 47,
+  "frame": [
+   32,
+   48
+  ]
+ },
+ "run": [
+  {
+   "w": 31,
+   "h": 46,
+   "colours": 28,
+   "iso_pct": 7.6,
+   "semi": 0,
+   "pieces_ok": true,
+   "feet_row": 47,
+   "frame": [
+    32,
+    48
+   ]
+  },
+  {
+   "w": 30,
+   "h": 45,
+   "colours": 28,
+   "iso_pct": 7.8,
+   "semi": 0,
+   "pieces_ok": true,
+   "feet_row": 47,
+   "frame": [
+    32,
+    48
+   ]
+  },
+  {
+   "w": 27,
+   "h": 45,
+   "colours": 28,
+   "iso_pct": 7.9,
+   "semi": 0,
+   "pieces_ok": true,
+   "feet_row": 45,
+   "frame": [
+    32,
+    48
+   ]
+  },
+  {
+   "w": 27,
+   "h": 46,
+   "colours": 28,
+   "iso_pct": 7.5,
+   "semi": 0,
+   "pieces_ok": true,
+   "feet_row": 47,
+   "frame": [
+    32,
+    48
+   ]
+  },
+  {
+   "w": 27,
+   "h": 45,
+   "colours": 28,
+   "iso_pct": 8.1,
+   "semi": 0,
+   "pieces_ok": true,
+   "feet_row": 47,
+   "frame": [
+    32,
+    48
+   ]
+  },
+  {
+   "w": 30,
+   "h": 45,
+   "colours": 28,
+   "iso_pct": 7.6,
+   "semi": 0,
+   "pieces_ok": true,
+   "feet_row": 45,
+   "frame": [
+    32,
+    48
+   ]
+  }
+ ],
+ "robe_vs_red_floor": {
+  "#6e7c95": 1.07,
+  "#4d5772": 1.59,
+  "#343a52": 2.48
+ }
+}
