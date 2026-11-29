@@ -1,0 +1,84 @@
+[
+ {
+  "i": 0,
+  "fails": [
+   "42",
+   "406",
+   "1705",
+   "1738",
+   "1739",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 321 of 327 pass"
+  ],
+  "s": 575,
+  "name": "reset-keeps-rigs",
+  "want": "406",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 1,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1901",
+   "1902",
+   "1903",
+   "1904",
+   "1964",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 317 of 327 pass"
+  ],
+  "s": 586,
+  "name": "dg-model-required",
+  "want": "1901",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 2,
+  "fails": [
+   "42",
+   "1705",
+   "1729",
+   "1738",
+   "1739",
+   "1960",
+   "1966",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 319 of 327 pass"
+  ],
+  "s": 350,
+  "name": "dg3d-no-rig",
+  "want": "1966",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 3,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1966",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 321 of 327 pass"
+  ],
+  "s": 459,
+  "name": "dg-face-hull-back",
+  "want": "1966",
+  "applied": true,
+  "caught_named": true
+ }
+]
