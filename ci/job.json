@@ -1,1 +1,1 @@
-{"mode":"cmd","label":"px9-shots-323667d","cmd":"node probe-standalone/shots.mjs probe-standalone/game.html dg3d; node probe-standalone/art.mjs probe-standalone/game.html results"}
+{"mode":"cmd","label":"px9-shots2-323667d","cmd":"node probe-standalone/shots.mjs probe-standalone/game.html dg3d"}
