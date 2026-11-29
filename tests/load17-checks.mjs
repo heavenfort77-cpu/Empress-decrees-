@@ -14,6 +14,9 @@ const memNow = () => { const r = __game.render(true), l = __game.load(); return 
 export async function load17Checks(g, check, page, browser, URL0) {
   const errs0 = [];
   page.on('pageerror', (e) => errs0.push(String(e).slice(0, 200)));
+  // PX3 (owner 29 Nov 14:57): with CONFIG.PIXEL.tex on, the hall floor and wall load as pixel PNGs (check 1960). These checks test the painted
+  // set's KTX2 route, which stays for pillars, doors, the lion, every unmapped image and the pixel files' fallback: pixel textures off here, restored at the end.
+  const pxTexOn = await g(() => { const o = __game.config.PIXEL.tex.on; __game.config.PIXEL.tex.on = false; return o; });
   const C = await g(() => ({ fmt: __game.config.LOAD.fmt, files: __game.config.TEX.files, cap: __game.config.LOAD.capS, mode: __game.config.PALACE.saveKey, school: __game.config.SELECT.saveKey }));
 
   // 1701 The palace set: picking the palace loads the five images from assets/c (KTX2, desktop set 1024 px, top-first rows, v flipped by the texture transform), all or
@@ -72,6 +75,8 @@ export async function load17Checks(g, check, page, browser, URL0) {
     pg.on('pageerror', (x) => e.push(String(x).slice(0, 160)));
     pg.on('console', (m) => { if (m.type() !== 'error') return; if (m.text() === BLOCKED) f4.blocked++; else e.push(m.text().slice(0, 160)); });
     await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+    // PX3: this page tests the painted set's KTX2/PNG fallback too, so its pixel room textures are off (as in the main page above).
+    await pg.evaluate(() => { __game.config.PIXEL.tex.on = false; });
     await pg.route('**/assets/c/desk/door.ktx2', (r) => r.abort());
     await pg.evaluate(toPalace); await idle(pg); f4.f1 = await pg.evaluate(() => __game.load());
     await pg.route('**/assets/tex/door.png', (r) => r.abort());
@@ -189,4 +194,5 @@ export async function load17Checks(g, check, page, browser, URL0) {
   check('1710 KTX2 look vs the PNG route in the start hall: mean dE2000 <= 2 (every 4th pixel)', de <= 2 && pngFmt.every((f) => f.endsWith(':png')), `dE ${de.toFixed(3)}; png route ${pngFmt.join(',')}`);
   await g(toRumble);
   await g(() => { const G = __game; G.setMode('rumble'); G.setSeed(12345); G.reset(); });
+  await g((o) => { __game.config.PIXEL.tex.on = o; }, pxTexOn);
 }

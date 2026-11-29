@@ -67,6 +67,16 @@ body.touch #school{left:auto;right:12px;top:124px}
 .sel__btn.is-last{border-color:#c9a040}
 .sel__btn--random{grid-column:1/-1;background:#3a2a1a}
 #mode{position:fixed;inset:0;display:none;background:#120d16;z-index:9;overflow:auto}
+/* Batch PX2: the champion skill pick (the game is paused under it; the last drawn frame stays behind the dimmed layer). Cards are 44 px or more. */
+#dgPick{position:fixed;inset:0;display:none;background:#120d16d9;z-index:9;overflow:auto}
+.dgp__list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.dgp__card{min-width:44px;min-height:44px;padding:12px;text-align:left;font:14px system-ui,sans-serif;color:#fff;background:#2a2030;border:2px solid #c9a040;border-radius:8px;cursor:pointer}
+.dgp__head{font:bold 16px system-ui,sans-serif;color:#ffd98a}
+.dgp__line{margin-top:6px;color:#ddd}
+.dgp__rep{margin-top:6px;color:#f0a070;display:none}
+.sk.is-empty .nm{color:#8a7f96;font-weight:normal}
+.sk.dgdash{position:fixed;left:calc(50% + 164px);bottom:10px}
+body.touch .sk.dgdash{left:auto}
 #load{position:fixed;inset:0;display:none;background:#120d16;z-index:9}
 .load__step{font:14px system-ui,sans-serif;color:#ddd;margin-top:10px}
 .load__spin{width:28px;height:28px;margin:18px auto 0;border:3px solid #6a5a7a;border-top-color:#c9a040;border-radius:50%;animation:loadspin 1s linear infinite}
@@ -115,6 +125,7 @@ body.touch .opts__hint{display:none}
 <div id="school"></div>
 <div id="select"><div class="sel__box"><div class="sel__title"></div><div class="sel__rule"></div><div class="sel__list"></div><button id="selMode" class="sel__btn sel__btn--mode"></button></div></div>
 <div id="mode"><div class="sel__box"><div class="sel__title"></div><div class="sel__rule"></div><div class="sel__list"></div></div></div>
+<div id="dgPick"><div class="sel__box"><div class="sel__title"></div><div class="sel__rule"></div><div class="dgp__list"></div></div></div>
 <div id="load"><div class="sel__box"><div class="sel__title"></div><div class="load__step"></div><div class="load__spin"></div></div></div>
 <button id="btnHunt"></button>
 <div id="err"></div>
@@ -794,6 +805,33 @@ const CONFIG = {
     // Ground shadow opacity.
     shadowA: 0.25,
   },
+  // The assassin run (batch PX2, docs/DG-KIT.md; owner 29 Nov 13:01: the menu shows only the Burning Palace, DG is not one of the nine suits).
+  ASSASSIN: {
+    // Feature switch: on = the player's flow is DG in the palace (no school pick) with the champion skill pick; off = the mode menu and school select as before PX2.
+    on: true,
+    // Royal Rumble on the mode menu (owner 29 Nov 13:01: off; the mode stays in the code and its checks run through the test hooks).
+    rumbleMenu: false,
+  },
+  // DG's kit (owner 29 Nov 13:1x: a basic attack and a dash; Q, W and R start empty; every champion he beats with credit gives one of its skills, his choice).
+  DG_KIT: {
+    // Armor tier (Low, Mid, High; Mid = the yardstick; balance against the nine kits is the next batch).
+    armor: 'Mid',
+    // Speed tier (Low, Mid, High).
+    speed: 'Mid',
+    // Basic dagger attack (short range, fast): range m, seconds between hits, damage, auto-target search range m.
+    attack: { range: 1.8, interval: 0.45, dmg: 7, acquire: 8 },
+    // Painted card and sound item of the dagger (an existing cut item until DG's own art).
+    fxItem: 'dao_atk',
+    // The dash: key, metres, seconds to cover them, cooldown s (a plain move: no hit on landing; walls, rails and the void stop it like every dash).
+    dash: { key: 'Space', type: 'dash', range: 4, radius: 0, dmg: 0, cd: 4, delay: 0, dash: true, plain: true, dashS: 0.15 },
+    // Touch dash button position on the screen: right, bottom px (just left of the ability bar's Q, clear of the attack button).
+    dashBtnPos: [184, 22],
+    // Credit window (owner 29 Nov 13:1x, docs/DG-KIT.md rule 5): a champion that dies within this many seconds of DG's last damage on it gives a pick.
+    creditS: 8,
+    // The entrance room DG starts in (rule 2: an outer court, never a school hall; the full plan has no gate room, so the south-east garden:
+    // 5 rooms from the core, and its wing burns second (80 s), not first like the south-west garden). A plan without it starts in its own start room.
+    startRoom: 'garden_se',
+  },
   // Dynamic combat framing (owner 24 Nov 19:33): wide while exploring, a two-shot of the player and the threat in a fight, damped spring
   // transitions, hysteresis, a weighted look point, zoom-in capped by the foes' spread, edge markers for foes off screen.
   PAL_FRAME: {
@@ -1056,6 +1094,43 @@ const TEXT = {
   mode_key: '{n}. {mode}',
   mode_palace: 'The Burning Palace',
   mode_rumble: 'Royal Rumble',
+  // Batch PX2 (docs/DG-KIT.md): the one-mode menu, DG's HUD line, slots and dash, and the champion skill pick.
+  mode_rule_one: 'Press 1 or Enter, or tap, to begin.',
+  hud_dg: 'DG',
+  dg_slot_empty: 'Empty',
+  dg_dash: 'Dash', dg_dash_key: 'Space',
+  dgp_title: '{who} is broken. Take one of its arts.',
+  dgp_rule: 'Choose one: click or tap a card, or press 1, 2 or 3.',
+  dgp_slot_0: 'Q', dgp_slot_1: 'W', dgp_slot_2: 'R',
+  dgp_head: '{n}. {slot} · {name}',
+  dgp_replaces: 'Replaces {name}',
+  skd_ru_q: 'Chariot charge: dash forward, hitting and shoving every suit in the path.',
+  skd_ru_w: 'Brush seal: a line shot that switches off the plates and boons of a suit it hits.',
+  skd_ru_r: 'Bronze bells: three rings around you damage and slow; the last stuns; each hit heals you.',
+  skd_dao_q: 'Yield stance: the next basic attack on you is turned back on the attacker.',
+  skd_dao_w: 'Flow stance: the next skill aimed at you misses and you flow to its caster.',
+  skd_dao_r: 'Return: your damage, speed and armor grow with the counters you made.',
+  skd_fa_q: 'Pursuit dash: dash and strike; it reaches farther against a weakened or marked target.',
+  skd_fa_w: 'Unseen: vanish for 2 s; your first hit then exposes the target.',
+  skd_fa_r: 'Authority: a ring around you slows foes, stops their dashes and sharpens your hits on the wounded.',
+  skd_mo_q: 'Wall: raise a short wall that blocks movement and shots.',
+  skd_mo_w: 'Lever: after a short tell, everyone on the plate is hurt and flung away.',
+  skd_mo_r: 'Nine defences: the next nine blows on you do no damage and push the attackers away.',
+  skd_yy_q: 'Yin moon: a slow orb that damages, slows and heals you.',
+  skd_yy_w: 'Yang sun: after a short tell, a sunburst damages everyone in it.',
+  skd_yy_r: 'Taiji: a disk that pulls suits in, then slows and burns them.',
+  skd_za_q: 'Two-school seal: a line shot that seals plates and boons and slows.',
+  skd_za_w: 'Names-law blink: blink to a point and expose the nearest enemy suit.',
+  skd_za_r: 'Not one word: cast the last skill that hit you as your own.',
+  skd_ming_q: 'Shadow blink: blink away, leaving your shadow behind for a moment.',
+  skd_ming_w: 'Arrowheads: hang a line of arrowheads that slows on touch, then strikes.',
+  skd_ming_r: 'Pointing: a very long line hangs, then a piercing strike runs its whole length.',
+  skd_zh_q: 'Alliance: tie two enemies together; they share damage and are slowed.',
+  skd_zh_w: 'Swap: trade places with the target nearest your aim.',
+  skd_zh_r: 'Breaks unattacked: suits inside a circle turn on each other and take more damage.',
+  skd_nong_q: 'Sow: plant seeds that grow into sprouts.',
+  skd_nong_w: 'Plough: charge forward, leaving a furrow that slows foes and speeds your sprouts.',
+  skd_nong_r: 'Harvest: ripen your seeds and eat nearby sprouts to heal and strike.',
   load_palace: 'The palace is being raised',
   load_restore: 'The view returns',
   // Batch 17c: the painted strike cards' load card (the loader builds 'load_' + kind and 'load_step_' + job key at runtime).
@@ -1353,6 +1428,7 @@ const el = {
   mini: $('mini'), bar: $('bar'), cancel: $('cancel'), boss: $('boss'), bossname: $('bossname'), bossfill: $('bossfill'),
   bossskills: $('bossskills'), status: $('status'), btnHunt: $('btnHunt'), leader: $('leader'), decree: $('decree'), school: $('school'), select: $('select'),
   door: $('door'), mode: $('mode'), selMode: $('selMode'), load: $('load'),
+  dgPick: $('dgPick'), dgpTitle: document.querySelector('#dgPick .sel__title'), dgpRule: document.querySelector('#dgPick .sel__rule'), dgpList: document.querySelector('#dgPick .dgp__list'),
   loadTitle: document.querySelector('#load .sel__title'), loadStep: document.querySelector('#load .load__step'),
   modeTitle: document.querySelector('#mode .sel__title'), modeRule: document.querySelector('#mode .sel__rule'), modeList: document.querySelector('#mode .sel__list'),
   selTitle: document.querySelector('#select .sel__title'), selRule: document.querySelector('#select .sel__rule'), selList: document.querySelector('#select .sel__list'),
@@ -1422,6 +1498,8 @@ const FXL = { p: null, errs: null, kitIds: 0 };
 function fxIdsAll(on) {
   const id = (item) => (on ? FX.fxIds(item) : FX_NONE);
   CONFIG.ATTACK.fx = FX_NONE; for (const sk of CONFIG.SKILLS) sk.fx = FX_NONE;
+  // Batch PX2: DG's dagger plays an existing cut item (CONFIG.DG_KIT.fxItem); his dash has none.
+  CONFIG.DG_KIT.attack.fx = id(CONFIG.DG_KIT.fxItem); CONFIG.DG_KIT.dash.fx = FX_NONE;
   for (const sc of CONFIG.SCHOOLS) {
     const k = CONFIG.KITS[sc]; if (!k || !k.attack) continue;
     k.attack.fx = id(FX_PRE[sc] + '_atk'); if (on) FXL.kitIds++;
@@ -1447,7 +1525,7 @@ if (OPT) OPT.openBtn.addEventListener('click', () => openOptions());
 function openOptions() { if (!OPT || OPT.isOpen()) return; OPT.open(); G.paused = true; clearInput(); FX.fxPause(true); }
 function closeOptions() { if (!OPT || !OPT.isOpen()) return; OPT.close(); G.paused = document.hidden; FX.fxPause(G.paused); }
 // The menu opens in play only (not on the mode or school menus, not under a loading card).
-function canOpenMenu() { return !!OPT && !G.selecting && !G.modeOpen && !LD.card; }
+function canOpenMenu() { return !!OPT && !G.selecting && !G.modeOpen && !G.dgPick && !LD.card; }
 // PERFRAME-BEGIN
 // One event through the dispatcher; '' (a phase the item lacks, or the table not loaded yet) does nothing.
 function fxE(name, x, z, school, o) { return name === '' ? -1 : FX.fxEvent(name, x, z, school, o); }
@@ -1918,7 +1996,9 @@ const BOON_IDX = { power: 0, regen: 1, vision: 2, speed: 3 };
 // Bot decisions draw from their own seeded generator, so the marble bags draw the same with or without bots.
 const BRNG = { s: 1 };
 const BOTLIST = [];
-for (let k = 0; k < CONFIG.BOTS.count; k++) {
+// Batch PX2: the assassin run fields one champion per school (nine bots); Royal Rumble and the suit-player checks keep CONFIG.BOTS.count (the extra bot stays out).
+const BOT_BUILD = Math.max(CONFIG.BOTS.count, CONFIG.ASSASSIN.on ? CONFIG.SCHOOLS.length : 0);
+for (let k = 0; k < BOT_BUILD; k++) {
   const m = new THREE.MeshStandardMaterial({ color: COL.schools[(k + 1) % COL.schools.length], roughness: 0.6 });
   const group = new THREE.Group(), body = new THREE.Mesh(playerBody.geometry, m), bar = new THREE.Mesh(dummyBarGeo, M.camp);
   bar.position.set(-0.5, 2.6, 0); group.add(body, bar);
@@ -1929,7 +2009,7 @@ for (let k = 0; k < CONFIG.BOTS.count; k++) {
     mat: m, group, body, bar, path: null, cd: [0, 0, 0], navWant: false, gx: 0, gz: 0, gy: 0, goalT: 0, stuckMax: 0, spawn: -1, flashT: 0,
     skill: CONFIG.BOT.skills[CONFIG.BOT.skillOf[k % CONFIG.BOT.skillOf.length]], thinkT: 0, tgt: null, mode: '', modeT: 0, seenP: false,
     pend: false, pendT: 0, pendS: 2, pendX: 0, pendZ: 0, pendDx: 0, pendDz: 0, pendAge: 0, ring: new THREE.Mesh(fxTele.geometry, M.ring), mx: 0, mz: 0, repathed: false, ax: 0, az: 0, anchorT: 0,
-    tgtT: 0, direct: false, heal: null, skip: null, castT: 0, lastBy: null, lastByT: -99, declined: null, declinedT: -99, flee: false, fleeGo: false, pathGen: 0, why: '', hunter: false, huntLostT: 0 });
+    tgtT: 0, direct: false, heal: null, skip: null, castT: 0, lastBy: null, lastByT: -99, declined: null, declinedT: -99, flee: false, fleeGo: false, pathGen: 0, why: '', hunter: false, huntLostT: 0, dgT: -99 });
 }
 for (let k = 0; k < BOTLIST.length; k++) SUITS.push(BOTLIST[k]);
 // Leader crown (batch 11): one small gold box crown built once at load, shared gold material; it rides on the leader's body group, so it is hidden whenever the leader is unseen.
@@ -1949,7 +2029,8 @@ function applyKit(s, school, kit) { const k = kit || kitFor(school); s.school = 
 function setStats(s, armorTier, speedTier) { const S = CONFIG.STATS; s.armor = S.armor[armorTier]; s.armorK = (S.K + S.armor[S.yard]) / (S.K + s.armor); s.spd = S.speed[speedTier]; }
 // The skill a suit has in a slot (common skill interface: player, bots and later kits all cast through this).
 // Slot 3 = the skill 杂甲's 一字千金 is casting as his own (ticket 10), so delayed hits, dashes and hanging lines read the copy.
-function skillOf(s, slot) { return slot === 3 ? s.copySk : s.kit.skills[slot]; }
+// Slot 4 = DG's own dash (batch PX2; not a Q/W/R slot, so a pick never replaces it).
+function skillOf(s, slot) { return slot === 3 ? s.copySk : slot === 4 ? CONFIG.DG_KIT.dash : s.kit.skills[slot]; }
 // Decrees (reusable): text keys and length per decree; the bounty is the first.
 // Batch 12: the five bagged decrees (bag: true); hud = the HUD line while in force; idx = HUD code.
 const DECREES = { bounty: { voice: 'voice_bounty', rule: 'rule_bounty', idx: 0 },
@@ -2070,6 +2151,14 @@ const ORD = { attack: null, atkHeld: false, aiming: -1, src: '', dirX: 0, dirZ: 
   nx: 0, ny: 0, cursorOn: false, rightHeld: false, repathT: 0, attackMove: false,
   drag: { id: -1, slot: -1, ox: 0, oy: 0, moved: false, cancel: false }, cancelRect: null };
 const SK = CONFIG.SKILLS.map(() => ({ cdT: 0, shown: -1, btn: null, cdEl: null }));
+// DG's kit and the champion skill pick (batch PX2, docs/DG-KIT.md). empty = the empty slot (its button does nothing); kit = DG's kit (skills are
+// filled by picks, emptied every run); dashT = dash cooldown left, s; q = champions waiting to offer a pick (fixed ring, qh head, qn count);
+// cur = the champion whose cards are shown; cards = the three card elements (built once); opens, picks, noCredit, dashN = counters for the checks.
+const DG_EMPTY = { empty: true, nameKey: 'dg_slot_empty', type: 'circle', range: 0, radius: 0, dmg: 0, cd: 0, delay: 0, maxN: 0 };
+const DGK = { empty: DG_EMPTY, kit: { id: 'dg', built: true, armor: CONFIG.DG_KIT.armor, speed: CONFIG.DG_KIT.speed, ultMode: 'charge', attack: CONFIG.DG_KIT.attack, skills: [DG_EMPTY, DG_EMPTY, DG_EMPTY] },
+  dashT: 0, shown: -1, btn: null, cdEl: null, q: [null, null, null, null, null, null, null, null, null, null], qh: 0, qn: 0, cur: null, cards: [],
+  opens: 0, picks: 0, noCredit: 0, dashN: 0, last: '', sp: [0, 0] };
+const DGP_VARS = { who: '', n: 0, slot: '', name: '' };
 const PEND = { on: false, slot: 0, x: 0, z: 0, dx: 0, dz: 0, t: 0 };
 function clearInput() {
   stick.id = -1; stick.x = stick.y = 0; setShow(el.stick, false); ORD.rightHeld = false; ORD.atkHeld = false;
@@ -2083,8 +2172,11 @@ addEventListener('keydown', (e) => {
   if (OPT && OPT.isOpen()) { if (e.code === 'Escape') { closeOptions(); e.preventDefault(); } return; }
   if (G.modeOpen) { modeKey(e); return; }
   if (G.selecting) { selectKey(e); return; }
+  // Batch PX2: the skill pick takes every key while open (1-3 pick; nothing else runs).
+  if (G.dgPick) { dgPickKey(e); return; }
   for (let i = 0; i < CONFIG.SKILLS.length; i++) if (e.code === CONFIG.SKILLS[i].key) { startAim(i, 'key'); e.preventDefault(); return; }
   if (e.code === CONFIG.FANZEI.key) { fzKey(); e.preventDefault(); return; }
+  if (e.code === CONFIG.DG_KIT.dash.key && G.dgOn) { dgDash(); e.preventDefault(); return; }
   if (e.code === 'KeyS') stopOrders();
   if (e.code === 'KeyA') ORD.attackMove = true;
   if (e.code === 'Escape') { if (ORD.aiming >= 0 || ORD.attackMove) { cancelAim(); ORD.attackMove = false; } else if (canOpenMenu()) openOptions(); }
@@ -2162,11 +2254,16 @@ function buildBar() {
     // 杂甲's stored skill (ticket 10): its name above the R button, shown only while he holds one.
     if (i === 2) { const zs = document.createElement('div'); zs.className = 'zs'; x.b.appendChild(zs); SK[i].zsEl = zs; }
   });
+  // DG's dash (batch PX2): a fourth button after R on desktop (display only, key hint), a tap button on phones; shown only in a DG run.
+  // Built beside the bar (like the 反贼 button), so the bar itself keeps its Q/W/R (and the phone's attack) buttons.
+  const dd = mk(T('dg_dash'), 'skill dgdash', T('dg_dash_key')); document.body.appendChild(dd.b); DGK.btn = dd.b; DGK.cdEl = dd.cd; dd.b.style.display = 'none';
+  if (TOUCH) { dd.b.style.right = CONFIG.DG_KIT.dashBtnPos[0] + 'px'; dd.b.style.bottom = CONFIG.DG_KIT.dashBtnPos[1] + 'px'; dd.b.addEventListener('pointerdown', (e) => { e.preventDefault(); dgDash(); }); }
   fzButton(); barNames();
 }
 // The skill buttons' names for the player's current kit (text keys; written only when a name changes): called when the bar is built and
 // whenever the player's kit is set.
-function barNames() { for (let i = 0; i < SK.length; i++) if (SK[i].lb) { const sk = skillOf(P, i); setText(SK[i].lb, sk.nameKey ? T(sk.nameKey) : sk.name); } }
+// Batch PX2: an empty DG slot shows the empty-slot name, greyed (class written here, on kit change only).
+function barNames() { for (let i = 0; i < SK.length; i++) if (SK[i].lb) { const sk = skillOf(P, i); setText(SK[i].lb, sk.nameKey ? T(sk.nameKey) : sk.name); if (SK[i].btn) SK[i].btn.classList.toggle('is-empty', !!sk.empty); } }
 // The 反贼 bootleg charge (ticket 07): F on desktop, a button on phones (beside the ability bar, not in it); hidden until a charge is held (fzHud).
 // Its name sits above it.
 function fzButton() {
@@ -2332,7 +2429,8 @@ function onMeter(s) { return (G.phase === 'royale' || G.phase === 'palace') && s
 // A suit's ultimate is unlocked (cooldown aside): on the meter it is full; 阴阳甲's lock (ultMode 'lock', batch 16) has both halves full.
 function ultUnlocked(s) { return s.ultMode === 'lock' ? s.yinF && s.yangF : !onMeter(s) || s.ch >= CONFIG.ULT.full; }
 // The player's skill in this slot can be cast now: its cooldown is over and, for R, it is unlocked.
-function playerReady(slot) { return SK[slot].cdT <= 0 && (slot !== 2 || ultUnlocked(P)); }
+// Batch PX2: an empty DG slot is never ready (its button does nothing).
+function playerReady(slot) { return !skillOf(P, slot).empty && SK[slot].cdT <= 0 && (slot !== 2 || ultUnlocked(P)); }
 // A suit casts its ultimate: the meter empties (no cooldown in the royale), else the cooldown starts; 阴阳甲's lock empties both halves.
 function spendUlt(s, sk) {
   if (onMeter(s)) s.ch = 0; else if (s === P) SK[2].cdT = sk.cd; else s.cd[2] = sk.cd;
@@ -2434,9 +2532,9 @@ function tryMove(s, x, z, kb) {
 // PERFRAME-END
 // ===================== Pathfinding: A* over a walk graph of (grid cell, floor) nodes, built once at load =====================
 // Every suit has its own path (x, z pairs) in one shared buffer allocated at load; SUITS[0]'s is PATH.
-const PATH_BUF = new Float32Array((CONFIG.BOTS.count + 2) * 1024);
+const PATH_BUF = new Float32Array((BOTLIST.length + 2) * 1024);
 function makePath(k) { return { pts: PATH_BUF.subarray(k * 1024, k * 1024 + 1024), n: 0, i: 0 }; }
-const PATH = makePath(0), NAV_SCRATCH = makePath(CONFIG.BOTS.count + 1);
+const PATH = makePath(0), NAV_SCRATCH = makePath(BOTLIST.length + 1);
 P.path = PATH;
 for (let k = 0; k < BOTLIST.length; k++) BOTLIST[k].path = makePath(k + 1);
 const NAV = { st: CONFIG.NAV_CELL, x0: -78, z0: -82, nx: 0, nz: 0, gen: 0, lastY: 0, V: 0, off: 0,
@@ -2752,6 +2850,8 @@ function palCamSnap() {
 }
 // Modes on the mode menu, in key order.
 const MODES = ['palace', 'rumble'];
+// Batch PX2 (owner 29 Nov 13:01): the modes on the menu; Royal Rumble leaves it while the assassin run is on (CONFIG.ASSASSIN.rumbleMenu), kept in the code.
+const MENU_MODES = CONFIG.ASSASSIN.on && !CONFIG.ASSASSIN.rumbleMenu ? ['palace'] : MODES;
 const DOOR_VARS = { room: '', decree: '', reward: '', stir: '' }, PAL_END = { s: 0, n: 0, room: '', retry: '' }, MODE_VARS = { mode: '' };
 function palPart(r, m, g) { const p = r.parts; (p[m] || (p[m] = [])).push(g); }
 function palSolid(r, x0, x1, z0, z1) { const b = { s: r, x0, x1, z0, z1 }; PAL.solids.push(b); return b; }
@@ -3128,7 +3228,9 @@ function palUseLayout(k) {
   PAL.q = S.q; PAL.from = S.from; PAL.stk = S.stk; PAL.cx = S.cx; PAL.cz = S.cz; PAL.bx0 = S.bx0; PAL.bx1 = S.bx1; PAL.bz0 = S.bz0; PAL.bz1 = S.bz1;
 }
 // A suit starts in its own school's hall (owner 24 Nov 13:18); a plan without school halls starts in its start room.
+// Batch PX2: DG starts in the entrance room (CONFIG.DG_KIT.startRoom; never a school hall or the core), else the plan's start room.
 function palStartRoom() {
+  if (G.dgOn) { const r = PAL.byId[CONFIG.DG_KIT.startRoom]; return r && !r.school && r.type !== 'core' ? r : PAL.sets[PAL.layout].start; }
   const k = CONFIG.SCHOOLS[G.school];
   for (const r of PAL.rooms) if (r.school === k) return r;
   return PAL.sets[PAL.layout].start;
@@ -3246,7 +3348,8 @@ function enterPalace() {
   PAL.cur = PAL.start; PAL.pv = null; PAL.man = 0; PAL.n = 1;
   palSimStart();
   palSync();
-  const sp = PAL.start.spawn;
+  // A room without a spawn point (DG's entrance room) starts at its centre.
+  const sp = PAL.start.spawn || DGK.sp; if (!PAL.start.spawn) { DGK.sp[0] = PAL.start.cx; DGK.sp[1] = PAL.start.cz; }
   P.x = P.px = sp[0]; P.z = P.pz = sp[1]; P.y = P.py = topY(sp[0], sp[1]); P.floor = null; P.zone = null; PATH.n = 0; PATH.i = 0;
   palCamSnap();
   palSunAt(PAL.start);
@@ -3490,7 +3593,7 @@ function srnd() {
 const PS = CONFIG.PAL_SIM, PL = CONFIG.PAL_LOCK;
 // recs = one per bot; hunter = the rival tracking the player; final = two suits left; open = the core hall unsealed; q = her announcement queue
 // (fixed ring); log = results for the checks (fixed ring, kind|winner|loser|room|time); outN, lockN, annN, liveN = counters for the checks.
-const PSIM = { on: false, recs: [], hunter: null, final: false, open: false, q: [], qh: 0, qn: 0, qDrop: 0, log: [], logN: 0, outN: 0, lockN: 0, annN: 0, liveN: 0,
+const PSIM = { on: false, recs: [], all: [], suitRecs: null, hunter: null, final: false, open: false, q: [], qh: 0, qn: 0, qDrop: 0, log: [], logN: 0, outN: 0, lockN: 0, annN: 0, liveN: 0,
   bq: new Int16Array(Math.max(PAL.sets.full.rooms.length, PAL.sets.proto.rooms.length)), bfrom: new Int16Array(Math.max(PAL.sets.full.rooms.length, PAL.sets.proto.rooms.length)),
   coreDoors: [], late: 0 };
 for (let i = 0; i < 16; i++) PSIM.q.push({ k: '', v: '', a: '', b: '', room: '', n: 0, wing: '', s: 0 });
@@ -3502,7 +3605,7 @@ const ANN_VARS = { a: '', b: '', room: '', n: 0, wing: '', s: 0 }, ANNX = { a: '
 const TRACES = [];
 {
   const g = new THREE.BoxGeometry(1.4, 0.08, 1.4);
-  for (let i = 0; i < CONFIG.BOTS.count; i++) { const m = new THREE.Mesh(g, M.bronze); m.matrixAutoUpdate = false; m.receiveShadow = true; TRACES.push(m); }
+  for (let i = 0; i < BOTLIST.length; i++) { const m = new THREE.Mesh(g, M.bronze); m.matrixAutoUpdate = false; m.receiveShadow = true; TRACES.push(m); }
 }
 // A palace run starts (enterPalace): rivals placed out of sight in seeded rooms (never the start hall or the core), guard squads per room,
 // locks off, the core sealed while rivals stand.
@@ -3518,7 +3621,10 @@ function palSimStart() {
     r.locked = false; r.guardLeft = PSIM.on && r !== PAL.start ? (full ? palEscSquads(r, 0) : PS.guard[r.type] || 0) : 0;
     r.rebelLeft = PSIM.on && full && r !== PAL.start && r.type !== 'core' && srnd() < PS.rebelP ? 1 : 0;
   }
-  while (PSIM.recs.length < BOTLIST.length) PSIM.recs.push({ idx: PSIM.recs.length, b: BOTLIST[PSIM.recs.length], st: 'out', room: null, hp: 0, ch: 0, plates: 0, moveT: 0, foe: null, fightT: 0, farmT: 0 });
+  while (PSIM.all.length < BOTLIST.length) PSIM.all.push({ idx: PSIM.all.length, b: BOTLIST[PSIM.all.length], st: 'out', room: null, hp: 0, ch: 0, plates: 0, moveT: 0, foe: null, fightT: 0, farmT: 0 });
+  // Batch PX2: a DG run has a record per champion (nine); a suit run keeps CONFIG.BOTS.count records as before (both lists built once).
+  if (!PSIM.suitRecs) PSIM.suitRecs = PSIM.all.slice(0, CONFIG.BOTS.count);
+  PSIM.recs = G.dgOn ? PSIM.all : PSIM.suitRecs;
   let nAllowed = 0;
   for (const r of PAL.rooms) if (r !== PAL.start && r.type !== 'core') nAllowed++;
   for (const rec of PSIM.recs) {
@@ -3667,6 +3773,8 @@ function palOut(rec, by, key) {
   palLog(key ? 'giant' : kill ? 'kill' : 'fell', kill ? (by === P ? 'P' : by.school) : '', b.school, r ? r.id : '');
   palDoorLocks();
   if (PAL.pv) palCard();
+  // Batch PX2: a champion out with DG's credit offers its skills (docs/DG-KIT.md rules 5-6).
+  dgOut(b);
 }
 // A rival out of sight broken by a bronze giant in its room: out like a fall, with her own line.
 function palGiantOut(rec) {
@@ -4331,6 +4439,10 @@ G.mode = !CONFIG.PALACE_ON ? 'rumble' : params.has('bots') ? (params.get('mode')
 // (__game.setPkitP). Players never use it.
 G.pkitP = params.get('pkit') === 'placeholder';
 G.botN = !CONFIG.BOTS.on ? 0 : params.has('bots') ? Math.max(0, Math.min(CONFIG.BOTS.count, parseInt(params.get('bots'), 10) || 0)) : CONFIG.BOTS.count;
+// Batch PX2: botWant = the bots asked for (address or setBots); a DG run fields every champion (one per school) when bots are on, a suit run at most
+// CONFIG.BOTS.count (reset sets botN from it). dg = the player is DG this run (the player's flow; the pickSchool hook plays a suit instead);
+// dgPick = the champion skill pick is open (the game is paused: no step runs).
+G.botWant = G.botN; G.dg = false; G.dgOn = false; G.dgPick = false;
 
 function warnSection(s) { G.miniDirty = true; G.warnGen++; s.state = 1; for (let i = 0; i < s.floorMeshes.length; i++) s.floorMeshes[i].material = warnMat; }
 function dropSection(s) {
@@ -4343,6 +4455,8 @@ function removeSection(s) { G.miniDirty = true; s.state = 3; scene.remove(s.grou
 function step(dt) {
   // End screens freeze the whole simulation.
   if (G.phase === 'won' || G.phase === 'lost' || G.phase === 'palend') return;
+  // Batch PX2: the skill pick pauses everything (dt 0: no step runs while it is open).
+  if (G.dgPick) return;
   G.time += dt;
   // Batch 17c: the card clock is game time in fixed steps (a paused frame never reaches step, so cards freeze).
   FX.fxStep(dt, false);
@@ -4547,8 +4661,9 @@ function stepCombat(dt) {
     // R on the meter (batch 15) shows its whole charge on the dark cover until full (code -2 - charge, so -1 never matches) and the gold ring; otherwise the cooldown seconds.
     // 阴阳甲's lock (batch 16): off cooldown, the R button shows the taiji symbol of the halves filled (code -1000 - halves) until both are full.
     // 道甲's counters (ticket 08): off cooldown, the R button shows the counters made since his last R (code -5000 - counters).
-    const meter = i === 2 && onMeter(P), lock = i === 2 && P.ultMode === 'lock', yy = (P.yinF ? 1 : 0) + (P.yangF ? 2 : 0), dao = i === 2 && P.ultMode === 'counters';
-    const c = meter ? (P.ch >= CONFIG.ULT.full ? 0 : -2 - Math.floor(P.ch)) : lock && st.cdT <= 0 ? (yy === 3 ? 0 : -1000 - yy) : dao && st.cdT <= 0 ? -5000 - P.daoN : Math.ceil(st.cdT);
+    // Batch PX2: an empty DG slot shows no cover, count or ring.
+    const emp = !!skillOf(P, i).empty, meter = !emp && i === 2 && onMeter(P), lock = !emp && i === 2 && P.ultMode === 'lock', yy = (P.yinF ? 1 : 0) + (P.yangF ? 2 : 0), dao = !emp && i === 2 && P.ultMode === 'counters';
+    const c = emp ? 0 : meter ? (P.ch >= CONFIG.ULT.full ? 0 : -2 - Math.floor(P.ch)) : lock && st.cdT <= 0 ? (yy === 3 ? 0 : -1000 - yy) : dao && st.cdT <= 0 ? -5000 - P.daoN : Math.ceil(st.cdT);
     if (c !== st.shown) {
       st.shown = c;
       if (st.cdEl) { CHARGE_VARS.n = c <= -5000 ? -5000 - c : -2 - c; setText(st.cdEl, c <= -5000 ? T('dao_n', CHARGE_VARS) : c <= -1000 ? T(YY_KEYS[yy]) : c < 0 ? T('ult_charge', CHARGE_VARS) : c > 0 ? String(c) : ''); setShow(st.cdEl, c !== 0); }
@@ -4556,8 +4671,11 @@ function stepCombat(dt) {
       if (i === 2) G.chWrites++;
     }
   }
+  // DG's dash cooldown (batch PX2): the seconds on its button, written on change.
+  if (DGK.dashT > 0) DGK.dashT = Math.max(0, DGK.dashT - dt);
+  if (DGK.cdEl) { const c = Math.ceil(DGK.dashT); if (c !== DGK.shown) { DGK.shown = c; setText(DGK.cdEl, c > 0 ? String(c) : ''); setShow(DGK.cdEl, c > 0); } }
   // 杂甲's 兼收并蓄 (ticket 10): the stored skill's name on the R button, written on change.
-  const zs = P.kit.passive === 'store' ? P.storeSk : null;
+  const zs = storesSkills(P) ? P.storeSk : null;
   if (zs !== G.zaShown) { G.zaShown = zs; if (SK[2].zsEl) { if (zs) setText(SK[2].zsEl, T(zs.nameKey)); setShow(SK[2].zsEl, !!zs); } G.zaWrites++; }
   fzHud();
   if (PEND.on) { PEND.t -= dt; if (PEND.t <= 0) { PEND.on = false; fxTele.visible = false; fxPendRel(P, skillOf(P, PEND.slot), PEND.x, PEND.z, PEND.dx, PEND.dz); applySkill(PEND.slot, PEND.x, PEND.z, PEND.dx, PEND.dz); } }
@@ -4596,6 +4714,8 @@ function hurtSuit(s, n, cause, by, src) {
   if (s.bot && n >= 1) { s.flashT = 0.12; s.body.material = M.hit; }
   if (n >= 1 && s.hp > 0) chrSuitClip(s, 'hit');
   if (by) { s.lastBy = by; s.lastByT = G.time; }
+  // Batch PX2: DG's credit on a champion (the time of his last damage on it; the pick window reads it).
+  if (by === P && lost > 0) s.dgT = G.time;
   if (s.hp <= 0) suitDown(s, cause, by);
   // 纵横甲's 合纵 (ticket 09): a share of what he lost goes to the enemy tied to him.
   if (lost > 0 && G.cordN > 0) linkShare(s, lost, by);
@@ -5145,7 +5265,9 @@ function stepZongheng(dt) {
 function zhGone(o) { return o.kind === 'suit' ? o.dead : !o.alive; }
 // ----- 杂甲 (batch 16 ticket 10): 兼收并蓄 (store), 兼儒墨 on units, 合名法's exposure, 一字千金 (copy) and copied unit moves.
 // Suit d (a 'store' kit, alive) keeps sk, the last enemy skill that touched it.
-function zaStore(d, sk) { if (d.kit.passive === 'store' && !d.dead) d.storeSk = sk; }
+// Batch PX2: DG holding 杂甲's 一字千金 stores like 杂甲 (otherwise the picked R would have nothing to cast).
+function storesSkills(s) { return s.kit.passive === 'store' || (s === P && G.dgOn && !!skillOf(P, 2).copy); }
+function zaStore(d, sk) { if (storesSkills(d) && !d.dead) d.storeSk = sk; }
 // 一字千金 by suit s toward tx, tz: the stored skill at full strength as his own (slot 3), the ultimate spent and his Q and W cooldowns reset.
 // ord = a player order (its hits follow the player's rule). False = no cast and no cost (nothing stored, held for a dash, no pick for a cord or swap).
 function zaCast(s, tx, tz, ord) {
@@ -5785,6 +5907,8 @@ function startDash(s, slot, dx, dz, ord, len) {
 // Dash over (full length or blocked): the burst lands around the suit (a line dash hits along its path from where it began).
 function dashLand(s) {
   s.dashLeft = 0;
+  // DG's own dash (batch PX2) is a plain move: no hit where it lands.
+  if (skillOf(s, s.dashSlot).plain) return;
   // A blink (名甲's Q) and 道甲's flow (W) land with no hit.
   if (skillOf(s, s.dashSlot).blink || skillOf(s, s.dashSlot).flow) return;
   // 杂甲 (ticket 10): 合名法 exposes the nearest enemy suit where he lands; a copied unit move hit before it dashed.
@@ -6586,6 +6710,8 @@ function botUseSkills(b, q, d, ultOnly) {
   if (!ultOnly && fzBot(b, q, d)) return;
   for (let slot = ultOnly ? 2 : 0; slot < 3; slot++) {
     const sk = S[slot];
+    // Batch PX2: an empty DG slot (the checks' autopilot driving DG) has nothing to cast.
+    if (sk.empty) continue;
     // 道甲's stances are raised by botStance (against a blow about to land), not at a target.
     if (sk.tag === 'stanceBasic' || sk.tag === 'stanceSkill') continue;
     // 纵横甲's 连横 (ticket 09) is its way out of a warned section or a tell (botSwapOut), not a fighting skill.
@@ -7418,18 +7544,96 @@ function clearHunt() {
 // Hunt button / H: after a royale loss it starts a new run; in a match the royale ends only by the last suit standing (H works with ?debug or without bots).
 // ----- Schools and the school select (batch 16).
 // New run: through the school select when it is on, else straight away.
-function newRun() { if (G.selectOn) openSelect(); else reset(); }
+// Batch PX2: a DG run starts the next DG run at once (no school pick).
+function newRun() { if (G.dg) reset(); else if (G.selectOn) openSelect(); else reset(); }
 // The player takes school G.school; the bots take the other eight in CONFIG.SCHOOLS order (kit, stats, colour, name). HUD and bar names written on change.
+// Batch PX2: a DG run gives DG his kit (dagger, dash, three empty slots) and the nine champions the nine schools in order; the HUD line says DG.
+// A bot left over in a suit run (the ninth) gets no school (placeholder kit; it stays out of the run).
 function assignSchools() {
   const L = CONFIG.SCHOOLS;
-  applyKit(P, L[G.school], G.pkitP && G.school === 0 ? PLACEHOLDER_KIT : null); P.nameKey = 'suit_0';
-  let k = 0;
-  for (let i = 0; i < L.length && k < BOTLIST.length; i++) {
-    if (i === G.school) continue;
-    const b = BOTLIST[k++]; applyKit(b, L[i]); b.nameKey = 'school_' + L[i]; b.mat.color.setHex(COL.schools[i]);
+  if (G.dgOn) {
+    for (let i = 0; i < DGK.kit.skills.length; i++) DGK.kit.skills[i] = DGK.empty;
+    applyKit(P, '', DGK.kit); P.nameKey = 'suit_0'; P.storeSk = null;
+    for (let i = 0; i < BOTLIST.length; i++) { const b = BOTLIST[i]; if (i < L.length) { applyKit(b, L[i]); b.nameKey = 'school_' + L[i]; b.mat.color.setHex(COL.schools[i]); } else applyKit(b, null); }
+    setText(el.school, T('hud_dg'));
+  } else {
+    applyKit(P, L[G.school], G.pkitP && G.school === 0 ? PLACEHOLDER_KIT : null); P.nameKey = 'suit_0';
+    let k = 0;
+    for (let i = 0; i < L.length && k < BOTLIST.length; i++) {
+      if (i === G.school) continue;
+      const b = BOTLIST[k++]; applyKit(b, L[i]); b.nameKey = 'school_' + L[i]; b.mat.color.setHex(COL.schools[i]);
+    }
+    for (; k < BOTLIST.length; k++) applyKit(BOTLIST[k], null);
+    SCHOOL_VARS.who = T('school_' + L[G.school]); setText(el.school, T('hud_school', SCHOOL_VARS));
   }
-  SCHOOL_VARS.who = T('school_' + L[G.school]); setText(el.school, T('hud_school', SCHOOL_VARS));
-  barNames();
+  if (DGK.btn) DGK.btn.style.display = G.dgOn ? 'flex' : 'none';
+  PCAM.atkKit = null; barNames();
+}
+// ----- DG's champion skill pick (batch PX2, docs/DG-KIT.md rules 5-6).
+// New run: the pick closed, no champion waiting, no credit, dash ready.
+function dgReset() {
+  G.dgPick = false; DGK.cur = null; DGK.qh = 0; DGK.qn = 0; DGK.dashT = 0; DGK.opens = 0; DGK.picks = 0; DGK.noCredit = 0; DGK.dashN = 0; DGK.last = '';
+  for (let i = 0; i < DGK.q.length; i++) DGK.q[i] = null;
+  for (const b of BOTLIST) b.dgT = -99;
+  setShow(el.dgPick, false);
+}
+// A champion is out (palOut): with DG's damage on it in the last creditS seconds it waits to offer its skills (one pick per champion); without, nothing.
+function dgOut(b) {
+  if (!G.dgOn || G.phase !== 'palace' || P.dead || !b.kit || !CONFIG.KITS[b.school]) return;
+  if (b.dgT < 0 || G.time - b.dgT > CONFIG.DG_KIT.creditS) { DGK.noCredit++; return; }
+  if (DGK.qn < DGK.q.length) { DGK.q[(DGK.qh + DGK.qn) % DGK.q.length] = b; DGK.qn++; }
+  if (!G.dgPick) dgOpen();
+}
+// Open the pick for the next waiting champion: the game pauses (no step runs), held keys and orders are released, the cards show its Q, W and R
+// (name, slot, one line, "replaces <name>" when DG holds that slot). Written here only (on open).
+function dgOpen() {
+  if (DGK.qn === 0) return;
+  const b = DGK.q[DGK.qh]; DGK.q[DGK.qh] = null; DGK.qh = (DGK.qh + 1) % DGK.q.length; DGK.qn--;
+  DGK.cur = b; G.dgPick = true; DGK.opens++;
+  clearInput(); cancelAim(); ORD.attack = null; ORD.atkHeld = false; ORD.rightHeld = false; ORD.attackMove = false; PATH.n = 0; PATH.i = 0;
+  if (ORD.drag.id >= 0) { ORD.drag.id = -1; setShow(el.cancel, false); }
+  FX.fxPause(true);
+  DGP_VARS.who = T(b.nameKey); setText(el.dgpTitle, T('dgp_title', DGP_VARS)); setText(el.dgpRule, T('dgp_rule'));
+  for (let i = 0; i < DGK.cards.length; i++) {
+    const c = DGK.cards[i], sk = b.kit.skills[i], held = DGK.kit.skills[i];
+    DGP_VARS.n = i + 1; DGP_VARS.slot = T('dgp_slot_' + i); DGP_VARS.name = T(sk.nameKey);
+    setText(c.head, T('dgp_head', DGP_VARS)); setText(c.line, T('skd_' + sk.nameKey.slice(3)));
+    if (!held.empty) { DGP_VARS.name = T(held.nameKey); setText(c.rep, T('dgp_replaces', DGP_VARS)); }
+    setShow(c.rep, !held.empty);
+  }
+  setShow(el.dgPick, true);
+}
+// Take card i (0 Q, 1 W, 2 R): the skill goes into its own slot, ready; the pick closes and play resumes (or the next waiting champion's pick opens).
+function dgChoose(i) {
+  if (!G.dgPick || !DGK.cur || i < 0 || i >= DGK.cards.length) return false;
+  const b = DGK.cur;
+  DGK.kit.skills[i] = b.kit.skills[i]; SK[i].cdT = 0; SK[i].shown = -1; DGK.picks++; DGK.last = b.school + ':' + i;
+  PCAM.atkKit = null; barNames();
+  G.dgPick = false; DGK.cur = null; setShow(el.dgPick, false); FX.fxPause(G.paused);
+  if (DGK.qn > 0) dgOpen();
+  return true;
+}
+// Keys on the pick: 1, 2, 3 (top row or keypad) take that card; nothing else (no closing without a pick).
+function dgPickKey(e) {
+  const c = e.code, n = c.startsWith('Digit') ? parseInt(c.slice(5), 10) : c.startsWith('Numpad') ? parseInt(c.slice(6), 10) : -1;
+  if (n >= 1 && n <= DGK.cards.length) { SND.unlock(); dgChoose(n - 1); }
+}
+// The three cards (built once at load; click or tap takes one; each at least 44 px by CSS).
+function buildDgPick() {
+  for (let i = 0; i < 3; i++) {
+    const b = document.createElement('button'), h = document.createElement('div'), l = document.createElement('div'), r = document.createElement('div');
+    b.className = 'dgp__card'; h.className = 'dgp__head'; l.className = 'dgp__line'; r.className = 'dgp__rep'; b.append(h, l, r);
+    b.addEventListener('click', () => { SND.unlock(); dgChoose(i); }); el.dgpList.appendChild(b); DGK.cards.push({ b, head: h, line: l, rep: r });
+  }
+}
+// DG's dash (Space; the phone button): toward the cursor on desktop, else his facing; walls, rails and the void stop it like every dash.
+function dgDash() {
+  if (!G.dgOn || G.dgPick || DGK.dashT > 0 || !canAct() || P.dashLeft > 0 || held(P)) return false;
+  let dx = P.faceX, dz = P.faceZ;
+  if (!TOUCH && ORD.cursorOn) { const hp = cursorGround(); if (hp.ok) { const ax = hp.x - P.x, az = hp.z - P.z, l = Math.hypot(ax, az); if (l > 0.1) { dx = ax / l; dz = az / l; } } }
+  breakUnseen(P); P.faceX = dx; P.faceZ = dz; DGK.dashT = CONFIG.DG_KIT.dash.cd; DGK.dashN++;
+  startDash(P, 4, dx, dz, true);
+  return true;
 }
 function loadSchool() { try { const v = parseInt(localStorage.getItem(CONFIG.SELECT.saveKey), 10); return v >= 0 && v < CONFIG.SCHOOLS.length ? v : 0; } catch (e) { return 0; } }
 function saveSchool(i) { try { localStorage.setItem(CONFIG.SELECT.saveKey, String(i)); } catch (e) { G.saveFail = true; } }
@@ -7451,7 +7655,7 @@ function openSelect() {
 }
 // Pick a school (-1 = let Heaven choose), remember it and start a new run with it.
 function pickSchool(i) {
-  SND.unlock();
+  SND.unlock(); G.dg = false;
   if (i < 0) i = (Date.now() >>> 0) % CONFIG.SCHOOLS.length;
   G.school = i; saveSchool(i); G.selecting = false; setShow(el.select, false); reset();
 }
@@ -7464,11 +7668,11 @@ function selectKey(e) {
   else if (e.code === 'KeyM' && CONFIG.PALACE_ON) openMode();
 }
 // ----- Mode menu (BP01, owner 24 Nov 13:44): The Burning Palace or Royal Rumble, before the school select; the last pick is remembered.
-function loadMode() { try { const v = localStorage.getItem(CONFIG.PALACE.saveKey); return MODES.indexOf(v) >= 0 ? v : 'palace'; } catch (e) { return 'palace'; } }
+function loadMode() { try { const v = localStorage.getItem(CONFIG.PALACE.saveKey); return MENU_MODES.indexOf(v) >= 0 ? v : 'palace'; } catch (e) { return 'palace'; } }
 function saveMode(m) { try { localStorage.setItem(CONFIG.PALACE.saveKey, m); } catch (e) { G.saveFail = true; } }
 function buildMode() {
-  setText(el.modeTitle, T('mode_title')); setText(el.modeRule, T('mode_rule'));
-  MODES.forEach((m, i) => {
+  setText(el.modeTitle, T('mode_title')); setText(el.modeRule, T(MENU_MODES.length === 1 ? 'mode_rule_one' : 'mode_rule'));
+  MENU_MODES.forEach((m, i) => {
     const b = document.createElement('button'); b.className = 'sel__btn'; b.textContent = T('mode_key', { n: i + 1, mode: T('mode_' + m) });
     b.addEventListener('click', () => pickMode(m)); el.modeList.appendChild(b); G.modeBtns.push(b);
   });
@@ -7477,20 +7681,22 @@ function buildMode() {
 // Open the mode menu: like the select, nothing steps or renders until a pick; the pick opens the school select.
 function openMode() {
   G.selecting = true; G.modeOpen = true; clearInput(); setShow(el.select, false); setShow(el.mode, true);
-  for (let i = 0; i < MODES.length; i++) G.modeBtns[i].classList.toggle('is-last', MODES[i] === G.mode);
+  for (let i = 0; i < MENU_MODES.length; i++) G.modeBtns[i].classList.toggle('is-last', MENU_MODES[i] === G.mode);
 }
 // Batch 17b: picking Royal Rumble disposes the palace set (geometry stays built; textures leave); picking the palace again after a failed load retries it.
 function pickMode(m) {
   SND.unlock();
   if (m !== 'palace' && LD.palace !== 'none') ldDispose();
   if (m === 'palace' && LD.palace === 'failed') LD.palace = 'none';
-  G.mode = m; saveMode(m); G.modeOpen = false; setShow(el.mode, false); openSelect();
+  G.mode = m; saveMode(m); G.modeOpen = false; setShow(el.mode, false);
+  // Batch PX2: the Burning Palace starts DG's run at once (no school pick); Royal Rumble (test hooks, or the menu with the assassin run off) opens the select.
+  if (m === 'palace' && CONFIG.ASSASSIN.on) { G.dg = true; G.selecting = false; setShow(el.select, false); reset(); } else { G.dg = false; openSelect(); }
 }
-// Keys on the mode menu: 1 The Burning Palace, 2 Royal Rumble, Enter the last pick.
+// Keys on the mode menu: 1 The Burning Palace (2 Royal Rumble when it is on the menu), Enter the last pick (the first mode if the last is not on the menu).
 function modeKey(e) {
   const n = e.code.startsWith('Digit') ? parseInt(e.code.slice(5), 10) : -1;
-  if (n >= 1 && n <= MODES.length) pickMode(MODES[n - 1]);
-  else if (e.code === 'Enter') pickMode(G.mode);
+  if (n >= 1 && n <= MENU_MODES.length) pickMode(MENU_MODES[n - 1]);
+  else if (e.code === 'Enter') pickMode(MENU_MODES.indexOf(G.mode) >= 0 ? G.mode : MENU_MODES[0]);
 }
 function huntButton() {
   SND.unlock();
@@ -7706,6 +7912,10 @@ function reset() {
   G.warnGen = 0; G.decNext = draw(DBAGS.first); G.decN = 0; G.decLog.length = 0; G.brkP = 0; G.brkB = 0; G.decWrites = 0; G.skips = 0; P.floor = null;
   for (const k in G.decCount) G.decCount[k] = 0;
   for (const s of SUITS) s.breaks = 0;
+  // Batch PX2: DG's run (palace only) fields one champion per school when bots are on; a suit run at most CONFIG.BOTS.count.
+  G.dgOn = CONFIG.ASSASSIN.on && G.dg && G.mode === 'palace' && CONFIG.PALACE_ON;
+  G.botN = G.dgOn ? (G.botWant > 0 ? BOTLIST.length : 0) : Math.min(G.botWant, CONFIG.BOTS.count);
+  dgReset();
   assignSchools();
   spawnBots();
   setShow(el.banner, false);
@@ -7939,9 +8149,11 @@ function chrFrame(dt) {
   if (!CHRS.ready) return;
   CHR.beginFrame(camera);
   for (let i = 0; i < SUITS.length; i++) {
-    const s = SUITS[i], r = CHRS.suit[s.school]; if (!r) continue;
+    const s = SUITS[i], r = CHRS.suit[s.school];
+    // DG (batch PX2: in his own run he has no school, so no rig; in a suit run his school's rig stays hidden under the sprite).
+    if (s === P && DG.on) { if (r && r.on && !G.dgOn) r.hide(); dgPlace(playerGroup, s, dt, !!playerGroup.parent && playerGroup.visible !== false); continue; }
+    if (!r) continue;
     const g = s === P ? playerGroup : s.group, vis = !!g.parent && g.visible !== false && (s === P || s.seen);
-    if (s === P && DG.on) { if (r.on) r.hide(); dgPlace(g, s, dt, vis); continue; }
     if (!vis) { if (r.on) r.hide(); continue; }
     if (!r.on) { r.show(scene); r.play(s.dead ? 'death' : 'idle'); }
     r.place(g.position.x, g.position.y, g.position.z, s.faceX, s.faceZ);
@@ -8425,11 +8637,11 @@ function frame(now) {
   try {
     const realMs = last ? now - last : 16; last = now;
     loadTick(realMs);
-    if (G.paused || G.ctxLost || G.selecting || LD.card) return;
+    if (G.paused || G.ctxLost || G.selecting || G.dgPick || LD.card) return;
     const dt = Math.min(realMs / 1000, CONFIG.MAX_DT);
     const pA = PERF.on ? performance.now() : 0;
     acc += dt;
-    while (acc >= CONFIG.STEP) { step(CONFIG.STEP); acc -= CONFIG.STEP; }
+    while (acc >= CONFIG.STEP) { step(CONFIG.STEP); acc -= CONFIG.STEP; if (G.dgPick) { acc = 0; break; } }
     const pB = PERF.on ? performance.now() : 0;
     // Batch 17c: following cards, the listener at the player, music intensity and ambience (sound.js is called only on a change).
     fxFollow();
@@ -8467,7 +8679,7 @@ function frame(now) {
 setText(el.help, T(TOUCH ? 'help_touch' : 'help_desktop'));
 if (TOUCH) document.body.classList.add('touch');
 setShow(el.btnMap, DEBUG);
-setupMini(); buildBar(); buildSelect(); buildMode();
+setupMini(); buildBar(); buildSelect(); buildMode(); buildDgPick();
 // Text warm-up (CONFIG.FONT_WARM): the CJK characters of every TEXT value, laid out off screen in each style, then left in place (static, never redrawn).
 if (CONFIG.FONT_WARM.on) {
   const cjk = new Set();
@@ -8550,6 +8762,9 @@ G.mode = mode0;
 if (G.mode === 'palace') reset();
 if (G.selectOn && CONFIG.PALACE_ON) openMode(); else if (G.selectOn) openSelect();
 
+// Batch PX2: the suits a run of this kind fields (the player and nine champions in DG's run; the player and CONFIG.BOTS.count bots in a suit run,
+// as before PX2), for the read hooks below.
+function runSuits() { return SUITS.slice(0, 1 + (G.dgOn ? BOTLIST.length : CONFIG.BOTS.count)); }
 // Test hooks (read-mostly). Batch 16 ticket 08: daoState (read), strikeBasic (a basic blow through hitTarget), daoN (set counters, checks only). Batch 16 ticket 07: nongState, nongSow (a sowing without a cast). Batch 16 ticket 05: mingState, autoPick (what the auto-target picks), actOf (what a bot acts on), botCast (a bot casts a slot now). Batch 16 ticket 04: moState, wallCut. Batch 16 ticket 02: kitState, strike (a hit through hitTarget), castSelfOf, placeholderKit (a suit back on the placeholder kit at Mid, checks only). Batch 16: openSelect, pickSchool, selectKey, setSelectOn, newRun, schools, setStats, bleed, unseen (set), unseenOf (read).
 function tellsOf(list) {
   return list.filter((u) => u.alive && u.st === 1 && u.cur !== 'ult').map((u) => { const m = MOVES[u.cur], mesh = m.shape === 'line' ? u.line : u.ring;
@@ -8637,11 +8852,11 @@ window.__game = {
   path: () => ({ n: PATH.n, i: PATH.i, pts: Array.from(PATH.pts.slice(0, PATH.n * 2)) }),
   navTime(ax, az, bx, bz, smooth) { const t0 = performance.now(); const ok = navSearch(ax, az, topY(ax, az), bx, bz, topY(bx, bz), NAV_SCRATCH, smooth); return { ms: performance.now() - t0, ok, n: NAV_SCRATCH.n }; },
   navNodes: () => NAV.V,
-  setBots(n) { G.botN = Math.max(0, Math.min(CONFIG.BOTS.count, n)); },
+  setBots(n) { G.botN = Math.max(0, Math.min(CONFIG.BOTS.count, n)); G.botWant = G.botN; },
   openSelect, pickSchool, selectKey(code) { selectKey({ code }); }, setSelectOn(on) { G.selectOn = !!on; }, newRun,
   schools: () => ({ pick: G.school, selecting: G.selecting, shown: el.select.style.display, hud: el.school.textContent, saveFail: G.saveFail,
     buttons: G.selBtns.map((b) => { const r = b.getBoundingClientRect(); return { text: b.textContent, w: r.width, h: r.height, last: b.classList.contains('is-last') }; }),
-    suits: SUITS.map((q) => ({ id: q.id, school: q.school, kit: q.kit.id || q.school, armor: q.armor, armorK: q.armorK, spd: q.spd, ultMode: q.ultMode, name: T(q.nameKey), color: q.mat ? q.mat.color.getHex() : -1 })) }),
+    suits: runSuits().map((q) => ({ id: q.id, school: q.school, kit: q.kit.id || q.school, armor: q.armor, armorK: q.armorK, spd: q.spd, ultMode: q.ultMode, name: T(q.nameKey), color: q.mat ? q.mat.color.getHex() : -1 })) }),
   setStats(i, a, sp) { setStats(i < 0 ? P : BOTLIST[i], a, sp); },
   strike(i, j, n) { return hitTarget(i < 0 ? P : BOTLIST[i], j < 0 ? P : BOTLIST[j], n); },
   castSelfOf(i, slot) { const q = i < 0 ? P : BOTLIST[i]; castSelf(q, skillOf(q, slot), i < 0); },
@@ -8807,7 +9022,7 @@ window.__game = {
   startState: () => JSON.stringify([G.warnGen, G.decNext, P.pathGen, P.gx, P.gz, P.declined ? P.declined.id : -1, P.declinedT, P.lastByT, P.castT, P.tgtT, !!P.heal, !!P.skip, P.direct]),
   setDecNext(t) { G.decNext = t; }, drawDecBag(name) { return draw(DBAGS[name]); },
   pickDec(n) { const out = []; for (let i = 0; i < n; i++) { endDecree('test'); out.push(pickBagged() ? DEC.key + (DEC.zone ? ':' + DEC.zone.id : '') : '-'); DEC.key = ''; DEC.zone = null; DEC.len = 0; } return out; },
-  suits: () => SUITS.map((s) => ({ id: s.id, x: s.x, y: s.y, z: s.z, markT: s.markT, breaks: s.breaks, marker: s.marker.visible, markerIn: onStage(s.marker), slowT: s.slowT, slowK: s.slowK, dash: s.dashLeft, air: s.air, dead: s.dead,
+  suits: () => runSuits().map((s) => ({ id: s.id, x: s.x, y: s.y, z: s.z, markT: s.markT, breaks: s.breaks, marker: s.marker.visible, markerIn: onStage(s.marker), slowT: s.slowT, slowK: s.slowK, dash: s.dashLeft, air: s.air, dead: s.dead,
     hi: onHeights(s), floor: s.floor ? s.floor.sec : null, wsT: s.wsT })),
   sees: (i, j) => botSees(BOTLIST[i], j < 0 ? P : BOTLIST[j], CONFIG.VISION_R), zoneTinted: (id) => SEC[id].floorMeshes.every((m) => m.material === zoneMat),
   breakBy(i) { breakDecree(i < 0 ? P : BOTLIST[i]); }, setFace(x, z) { P.faceX = x; P.faceZ = z; },
@@ -9027,6 +9242,18 @@ Object.assign(window.__game, {
     rec.foe = null; palDoorLocks(); palSimSync();
   },
   palHunter(k) { PSIM.hunter = PSIM.recs[k]; PSIM.recs[k].moveT = 0; },
+});
+// Batch PX2 hooks: dg (read: DG's run, slots, credit, the pick and its cards, champions, HUD), dgChoose (take card i, as a click does),
+// dgDash (DG's dash now, as Space does), setDg (checks only: the next reset plays DG or a suit).
+Object.assign(window.__game, {
+  dg: () => ({ on: G.dgOn, dg: G.dg, open: G.dgPick, shown: el.dgPick.style.display, t: G.time, phase: G.phase, slots: DGK.kit.skills.map((sk) => (sk.empty ? '' : sk.nameKey)),
+    kit: P.kit.id, school: P.school, creditS: CONFIG.DG_KIT.creditS, credit: BOTLIST.map((b) => b.dgT), opens: DGK.opens, picks: DGK.picks, noCredit: DGK.noCredit, queue: DGK.qn,
+    cur: DGK.cur ? DGK.cur.school : null, last: DGK.last, dashT: DGK.dashT, dashN: DGK.dashN, dashLeft: P.dashLeft, room: PAL.cur ? PAL.cur.id : null, start: PAL.start ? PAL.start.id : null,
+    botN: G.botN, champions: BOTLIST.slice(0, G.botN).map((b) => ({ school: b.school, dead: b.dead, kit: b.kit.id || b.school })),
+    title: el.dgpTitle.textContent, cards: DGK.cards.map((c) => { const r = c.b.getBoundingClientRect(); return { head: c.head.textContent, line: c.line.textContent, rep: c.rep.style.display === 'none' ? '' : c.rep.textContent, w: r.width, h: r.height }; }),
+    hud: el.school.textContent, bar: SK.map((st) => (st.lb ? st.lb.textContent : '')), empty: SK.map((st) => !!st.btn && st.btn.classList.contains('is-empty')),
+    dashBtn: DGK.btn ? DGK.btn.style.display : '', cd: SK.map((st) => st.cdT) }),
+  dgChoose: (i) => dgChoose(i), dgDash: () => dgDash(), setDg(on) { G.dg = !!on; },
 });
 // Palace camera and room minimap hooks (ticket 10): palCam (read; sets the view for the current state first), palFits (read; every room of the
 // current plan fitted at the current screen shape; the cache is cleared so the next step refits), palMiniTick (runs the minimap's per-frame
