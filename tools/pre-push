@@ -1,0 +1,13 @@
+#!/bin/bash
+# pre-push: no tracked .pyc, secret scan, runner branches need a job script with PREFLIGHT.
+fail=0
+while read lref lsha rref rsha; do
+  [ "$lsha" = 0000000000000000000000000000000000000000 ] && continue
+  br=${rref#refs/heads/}
+  if git ls-tree -r --name-only "$lsha" | grep -qE '\.pyc$'; then echo "PRE-PUSH FAIL $br: tracked .pyc"; fail=1; fi
+  if [ "$rsha" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$rsha" 2>/dev/null; then range="$lsha~1..$lsha"; git cat-file -e "$lsha~1" 2>/dev/null || range="$lsha"; else range="$rsha..$lsha"; fi
+  if git log -p --no-color "$range" 2>/dev/null | grep -E '^\+' | grep -qE 'gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._%+-]+@(gmail|yahoo|hotmail|outlook|icloud|proton)\.[a-z.]+'; then echo "PRE-PUSH FAIL $br: secret or personal email in pushed diff"; fail=1; fi
+  case "$br" in ci-out) ;; ci-*|prep-*|faces-*|suit-*)
+    if ! git grep -lq PREFLIGHT "$lsha" -- ci art/tools .github 2>/dev/null; then echo "PRE-PUSH FAIL $br: runner branch without a job script carrying PREFLIGHT"; fail=1; fi;; esac
+done
+exit $fail
