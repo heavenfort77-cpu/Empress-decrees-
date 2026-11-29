@@ -1,24 +1,29 @@
-# NEXT SESSION: read this first (written 25 Nov 2026 02:2xZ / 10:2x Brunei, lead session ended because it was too long)
+# NEXT SESSION: read this first (handover 29 Nov 2026 ~17:xx Brunei, lead session 5)
 
-Owner works from a phone. Short factual reports, pass/fail N of N, no deadline talk, no apologising. Owner is angry about slowness: be fast, verify, never break an agreed rule (rules in the Project instructions, CLAUDE.md, /home/claude/RUNNERS.md if present, else art/RUNNERS-overnight.md).
+READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.md (first bullet = PX3-PX8). Unsure of a standard = ASK the owner.
+Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 
-## Where things are (batches-3-5 head 5a5696c at writing)
-- Overnight art is all merged: palace surfaces/architecture, props, apex/cubs, guards/rebels, giants, school banners, painted VFX (assets/vfx, docs/VFX.md), audio (src/audio/sound.js, docs/AUDIO.md), suits FINAL at 303c726 (school-colour cloth, sash+cuffs on fa/ru/mo/nong, calm robes, run/hit/death clips; run 45529217658 all pass). Status per asset: art/ASSET-LIST.md (A, B, C, G, H). Owner decisions with dates: HANDOFF.md "Owner decisions".
-- (g) lag CLOSED: first CJK text loading the system font; fix d4a076c CONFIG.FONT_WARM.
-- Real-size map proof PASS (box only, needs grid collision): AFTER the assets are in (owner).
+## Branch and state
+- px-19, code 275f0fd (PX3-PX8), docs commit after it. NOT merged into int-17c or batches-3-5.
+- Build: empress-decrees-275f0fd.html (tools/single.mjs from batches-3-5, `npm i esbuild` beside it).
 
-## In flight when this session ended (workers stopped with it; restart from files)
-1. INT = the ONLY writer of index.html/tests/ and the consolidator. Plan docs/INTEGRATION.md (batches 17a-17i, owner GO 25 Nov). 17a DONE ab0473f (run 45523438520 15/15). 17b (loader, loading cards, dispose, KTX2 for the 4 approved textures, static-check extended to src/**, suite sharded on a GitHub matrix): round 3 read 02:14Z: sharded 45528753614 284 of 285 = unsharded 45528829496 (only 42, known balance); mutation 45528912792 11/11; Mac A/B 45529019503 0 FAIL. UNCOMMITTED work in /home/claude/empress-decrees- (index.html, tests/run.mjs, tests/static-check.mjs, tests/palace3-checks.mjs, probe17b/): check it, finish 17b (commit + report), then 17c-17i wiring the prep modules below. Suit encodes in assets/c are out of date: re-encode at 17f.
-2. PREP-AV (branch prep-av): fxEvent dispatcher + painted VFX card system + sound options menu (owner: "follow lol or dota" = sliders in the Esc/options menu, no hotkey) as src/ modules + docs/HOOKS-17c.md. Last: preflight run 45530525426 PASS, round 4 pushed db8878b.
-3. PREP-PAL (no branch pushed yet): src/palace_art.js v1 written locally 01:30Z in /home/claude/prepal-wt (palace + props assembly for 17d/17e; hooks docs/HOOKS-17de.md). Silent since 01:30Z: check the worktree first.
-4. PREP-CHR (branch prep-chr): src/chars.js (baked-animation instancing for guards/rebels; shared skeletons for suits/tiger/cubs/giants; suit 2 px inverted-hull outline; tread UV scroll; hit shapes: tiger, cubs, giant sweep 2.5 m / 120 deg). Round 2 run 45530508832 perf PASS (chr_wide 141 fps p95 15.7 ms vs ref 192); checks were still running.
-5. FACES (branch faces-sample): owner "i hate the face" (suits, guards/rebels, giants). Four options A bronze war mask, B closed visor, C painted terracotta face, D black lacquer mask, on suit fa, guard zu, giant g00, close-up + play size. CORRECTION 02:3xZ: run 45531089330 was only the 1-minute PREFLIGHT proof (passed); the build run was never pushed before the worker was stopped, so NO samples exist. Code: faces_kit.py + faces_sample.py on branch faces-sample (2975f46); zu head was fixed to budget locally. FIRST JOB: push the build run on faces-sample (the pre-push hook needs PREFLIGHT in ci_art/job.sh, already there), read it, send the owner the three A-D sheets and ask him to pick. Owner waited a long time for this.
+## OWNER DECISIONS 29 Nov (do NOT ask again)
+- 11:25 pixel sample approved, hero DG; 11:27 3D rooms + 2D pixel characters; 13:01 Burning Palace only, DG not a suit; 13:1x DG kit + skill pick.
+- 14:57 Qin Court Pixel style approved; yes to PX3 textures + shadow, PX4 champions target DG, PX5 frames; "if DG not balanced give him a skill based on the assassin of Qin" (= PX6 Map Dagger).
+- 16:18 DG detail option B (robe folds, sash knot, scarf edge, iso 7-9%, robe one step darker >= 1.5:1 on the red floor; approved idle + source kept). References to add to skills: Pixel ability-fx forge, 2D Camera Follow Lab, Shapeshift Labs Ink Studio (proposed as edits to pixel-vfx and game-pixel-art; licences: unnamed / not stated / UNLICENSED = reference only).
 
-## Rules made automatic today
-- Pre-push hook in /home/claude/empress-decrees-/.git/hooks/pre-push (session disk): refuses ci-*/prep-*/faces-*/vfx*/audio* pushes whose job script lacks a PREFLIGHT step or that track .pyc. Re-install it if the disk is fresh (copy below in HANDOFF "Working notes" or rewrite from RUNNERS.md RULE).
-- Every runner job: preflight (tools, imports, inputs, mkdir outputs, clean tree) failing in the first minute; gates fail on 0 measured; mutation targets checked.
-- Repeat scan: any failure cause seen 3 times becomes an automatic check at once.
+## Waiting for the owner
+- PX5 sample 1 (DG detail pass, art/px/sample-px5/dg_detail.png): approve as the base for run/attack/hit/death?
+- cocolito references proposed: approved idle (anchor), Han rubbings of 荆轲刺秦王 (Wu Family Shrines, Mahao; public domain) for attack/strike/death poses, Muybridge run plates (timing), saga study model rules (broken lit outline, 2x3 eyes), Saint11 cloth/run/hit/death.
 
-## Open owner items (not decided)
-- Face style (samples above).
-- Parked: signal flags (contrast lum sd 30.5 vs 30), throne still small at the wide camera, smoke faint (accepted).
+## Next
+1. PX5 round 2 after his verdict: the run cycle with drawn legs and skirt swing (round 1 sheared legs rejected by the lead), then attack (Map Dagger lunge), hit, death; one sample each; then wire frames into dgPlace (CONFIG frames per state) with checks.
+2. Watch the intermittent > 100 ms palace_heavy frame (HANDOFF open item): log palOut/palLive per frame in the perf probe; if it returns, profile the wing fall with several champions out in one frame.
+3. Open from earlier: 阴阳甲 R and 道甲 R in DG's hands use the charge meter only; DG loses 1v1 to 儒 and 阴阳 even with the Map Dagger; no real-phone run yet.
+
+## Session setup (disk is wiped between sessions)
+- add_repo heavenfort77-cpu/Empress-decrees- push; clone --depth 1 --no-single-branch; worktree for px-19; pre-push hook from batches-3-5 tools/pre-push.
+- CI: tools/ci_git.sh <label> <job.json> <worktree> (needs /home/claude/ci-wt worktree of origin/ci-run and the script in /home/claude/citools). Jobs: {"mode":"shard","shards":6} suite; {"mode":"mut","muts":[...]}; {"mode":"cmd","cmd":"node tests/probe-dg-duel.mjs 3 45"}. The lock serialises jobs; do not edit the tree until a queued job has pushed.
+- Perf: worktree of origin/ci-perf-int, copy the tree in, index_base.html = previous build's index, push (macOS run), read out/perf-int/<run>/gates.txt.
+- Exact file: worktree of origin/ci-run-standalone, probe-standalone/game.html = the single file, ci/job.json cmd art.mjs (+ shots.mjs for hall/court/corridor screenshots as IMG base64 lines), commit message must start "ci job".
+- Run status without auth: curl https://api.github.com/repos/heavenfort77-cpu/Empress-decrees-/actions/runs?branch=<branch>&per_page=1

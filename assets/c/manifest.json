@@ -2454,6 +2454,22 @@
     ]
    },
    "stale_metrics": true
+  },
+  "assets/c/desk/dg_sheet.png": {
+   "bytes": 724,
+   "sha256": "fc3496aee5bab317abc9ca8fcdbd5064a9a24ae7f010b31073bf1788972ec748",
+   "source": "assets/tex/dg_sheet.png",
+   "source_sha256": "fc3496aee5bab317abc9ca8fcdbd5064a9a24ae7f010b31073bf1788972ec748",
+   "mode": "png",
+   "note": "DG flat colour bands (PX9): kept as PNG, exact colours"
+  },
+  "assets/c/phone/dg_sheet.png": {
+   "bytes": 724,
+   "sha256": "fc3496aee5bab317abc9ca8fcdbd5064a9a24ae7f010b31073bf1788972ec748",
+   "source": "assets/tex/dg_sheet.png",
+   "source_sha256": "fc3496aee5bab317abc9ca8fcdbd5064a9a24ae7f010b31073bf1788972ec748",
+   "mode": "png",
+   "note": "DG flat colour bands (PX9): kept as PNG, exact colours"
   }
  }
 }

@@ -726,6 +726,8 @@ const CONFIG = {
     capS: 15, capPhoneS: 25,
     // Tries per file and route before its fallback (1 = one retry).
     retry: 1,
+    // Images that have no KTX2 encode and load from their PNG in dirDesk / dirPhone straight away (PX9: DG's flat colour sheet, exact colours).
+    pngOnly: ['dg_sheet'],
   },
   // Sound (batch 17c, owner 25 Nov: wire src/audio/sound.js in): on = sounds play; profile '' = by pointer (coarse = phone).
   SND: { on: true, profile: '' },
@@ -845,6 +847,10 @@ const CONFIG = {
     // cover them; it stops just short of the nearest foe ahead) then a stab of radius m where he lands: damage, cooldown s; pierce = the target's
     // armour tier does not reduce it; botNear = the test autopilot casts it when its target is this close, m.
     strike: { key: 'KeyE', type: 'dash', range: 4, radius: 1.2, dmg: 35, cd: 8, delay: 0, dash: true, dashS: 0.18, pierce: true, botNear: 4 },
+    // DG's body (PX9, owner 29 Nov 19:14, option A: everything 3D in the pixel view): 'sprite' = the pixel sprite (DG v4), '3d' = his 3D model
+    // (assets/models/suits/dg.glb from art/tools/suit_blender.py, on the suits' skeleton and clips). Owner 29 Nov 21:04: the 3D model approved as the
+    // in-game DG (PX10 sample). If his model file fails to load, the sprite is drawn instead (the fallback).
+    model: '3d',
     // Touch Map Dagger button position: right, bottom px (left of the dash button).
     strikeBtnPos: [252, 22],
     // Credit window (owner 29 Nov 13:1x, docs/DG-KIT.md rule 5): a champion that dies within this many seconds of DG's last damage on it gives a pick.
@@ -1488,6 +1494,8 @@ function T(key, vars) {
 
 // ===================== Renderer, scene, lights =====================
 const params = new URLSearchParams(location.search);
+// PX9 sample shots only: ?dg3d shows DG's 3D model before it is the default.
+if (params.has('dg3d')) CONFIG.DG_KIT.model = '3d';
 const DEBUG = params.has('debug');
 const LOCK_TIER = params.has('lock');
 // Measurement only (?perf=1, real-GPU probe): per-part frame times in a ring of the last 4096 frames: [t, frame ms, logic, fx and sound,
@@ -8003,8 +8011,8 @@ function reset() {
 // Characters: src/chars.js (docs/HOOKS-17fgh.md). One shared set for both modes, loaded once under the first card and kept: nine suit rigs (one per
 // school; the nine suits of a run have nine schools), the Tiger Demon and the two hunt minions, the royale cubs, twelve giant rigs (one per head) and
 // the guard and rebel crowd. Gameplay, timers, collision and hit areas stay in this file; the box bodies stay built (hidden while the models are on).
-const CHRS = { drawN: 0, rigN: 0, fxN: 0, tex: {}, gl: null, info: null, mat: null, tpl: {}, gi: [], steps: null, si: 0, suit: {}, units: [], giants: [], crowd: null, ready: false, failed: [], rigs: [] };
-const CHR_SHEETS = ['suit_lamellar_qin', 'suit_bronze', 'suit_cloth', 'bronze_trim_brass', 'bronze_trim_patina', 'fodder_trim', 'tread_belt', 'apex_patina'];
+const CHRS = { dgRig: null, drawN: 0, rigN: 0, fxN: 0, tex: {}, gl: null, info: null, mat: null, tpl: {}, gi: [], steps: null, si: 0, suit: {}, units: [], giants: [], crowd: null, ready: false, failed: [], rigs: [] };
+const CHR_SHEETS = ['suit_lamellar_qin', 'suit_bronze', 'suit_cloth', 'dg_sheet', 'bronze_trim_brass', 'bronze_trim_patina', 'fodder_trim', 'tread_belt', 'apex_patina'];
 const CHR_HIDE = new THREE.MeshBasicMaterial({ visible: false });
 // Pieces art (CONFIG.PIECES_ART): gl = parsed files, failed = keys whose file or build failed (their plain shape stays), hosts = the plain
 // meshes now carrying a model (their own draw hidden), warm = one mesh per model part for the card's warm draw, km = Kaymuse's rig.
@@ -8156,7 +8164,9 @@ function chrSpawn() {
   for (const u of NEUTRALS) if (T[u.kind]) { try { const r = CHR.spawnRig(T[u.kind], { lodK: k }); u.rig = r; u.chrSt = -1; u.chrMv = -1; CHRS.units.push(u); CHRS.rigs.push(r); } catch (e) { PCS.failed.push(u.kind); } }
   if (T.kaymuse) { try { PCS.km = CHR.spawnRig(T.kaymuse, { lodK: k }); CHRS.rigs.push(PCS.km); if (SEC.CORE.empressBox) SEC.CORE.empressBox.visible = false; } catch (e) { PCS.km = null; PCS.failed.push('kaymuse'); } }
   try { pcsBuild(); } catch (e) { PCS.failed.push('build'); }
-  if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg) { try { dgBuild(); } catch (e) { DG.on = false; DG.failed = 'build'; } }
+  // PX9: DG's 3D model (CONFIG.DG_KIT.model '3d') is one more suit rig; the sprite is then not built.
+  if (CONFIG.DG_KIT.model === '3d' && T.suit_dg) { CHRS.dgRig = CHR.spawnRig(T.suit_dg, { lodK: k }); CHRS.rigs.push(CHRS.dgRig); }
+  else if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg) { try { dgBuild(); } catch (e) { DG.on = false; DG.failed = 'build'; } }
 }
 // Warm-up under the card: every rig level and both material states drawn once, every crowd batch drawn, then all hidden again.
 function chrWarm() {
@@ -8192,7 +8202,12 @@ function chrBodies(on) {
   P2.dorm.material = on ? CHR_HIDE : M.bronze; P2.wake.material = on ? CHR_HIDE : p2GlowMat;
 }
 // Clip cues (events only): a suit attacks, is hit, breaks; a unit begins a move.
-function chrSuitClip(s, name) { if (!CHRS.ready) return; const r = CHRS.suit[s.school]; if (r) r.play(name); }
+// PX10 test hook helper (not per frame): a rig's meshes by outline state: face = sDGFace meshes, faceOl = their hulls (CHR.outline.skip: none),
+// ol = all hulls.
+function chrOlCount(r) { const n = { face: 0, faceOl: 0, ol: 0 }; r.root.traverse((o) => { if (/_sDGFace$/.test(o.name)) n.face++; if (/_sDGFace_ol$/.test(o.name)) n.faceOl++; if (/_ol$/.test(o.name)) n.ol++; }); return n; }
+// PX9: in DG's run with his 3D model, the player's rig is CHRS.dgRig.
+function dg3d() { return G.dgOn && !!CHRS.dgRig; }
+function chrSuitClip(s, name) { if (!CHRS.ready) return; const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
 function chrUnitClip(u, k) { if (!CHRS.ready || !u.rig) return; const a = u.rig.actions; u.rig.play(a[k] ? k : a.attack ? 'attack' : a.pounce ? 'pounce' : 'move'); }
 // PERFRAME-BEGIN
 // Once per drawn frame (palace art on): the cut-away of CONFIG.PAL_OCCL. Numbers only; a wall batch or door is written when its state changes.
@@ -8217,8 +8232,10 @@ function palOcclude() {
 function chrFrame(dt) {
   if (!CHRS.ready) return;
   CHR.beginFrame(camera);
+  // PX11: DG's 3D rig leaves the scene when his run ends (check 406 found it drawn in the Royal Rumble after a palace run).
+  if (CHRS.dgRig && CHRS.dgRig.on && !dg3d()) CHRS.dgRig.hide();
   for (let i = 0; i < SUITS.length; i++) {
-    const s = SUITS[i], r = CHRS.suit[s.school];
+    const s = SUITS[i], r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school];
     // DG (batch PX2: in his own run he has no school, so no rig; in a suit run his school's rig stays hidden under the sprite).
     if (s === P && DG.on) { if (r && r.on && !G.dgOn) r.hide(); dgPlace(playerGroup, s, dt, !!playerGroup.parent && playerGroup.visible !== false); continue; }
     if (!r) continue;
@@ -8358,7 +8375,7 @@ function ldOne(name) {
 }
 function ldOneSet(name) {
   const C = CONFIG.LOAD, dir = TOUCH ? C.dirPhone : C.dirDesk, man = LD.man && LD.man.files, pg = dir + name + '.png';
-  const enc = C.fmt !== 'ktx2' ? null : man && man[pg] ? pg : dir + name + '.ktx2';
+  const enc = C.fmt !== 'ktx2' ? null : (man && man[pg]) || C.pngOnly.indexOf(name) >= 0 ? pg : dir + name + '.ktx2';
   const tries = (f, n) => f().catch((e) => (n > 0 ? tries(f, n - 1) : Promise.reject(e)));
   const png = (u) => () => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.blob(); }).then((b) => createImageBitmap(b))
     .then((bm) => { const t = new THREE.Texture(bm); t.flipY = false; t.needsUpdate = true; return t; });
@@ -8869,7 +8886,7 @@ window.__game = {
   fxStepFrames(n, dt) { for (let i = 0; i < n; i++) { FX.fxStep(dt, false); fxFollow(); if (CONFIG.SND.on) { audInputs(); stepIntensity(dt, SND); } } },
   openOptions() { if (canOpenMenu()) openOptions(); return !!OPT && OPT.isOpen(); },
   closeOptions() { closeOptions(); return !!OPT && OPT.isOpen(); },
-  chars() { return { ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r) => r.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m) => m.visible && m.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: CHR.stats(), bodies: playerBody.visible }; },
+  chars() { return { dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: (CHRS.dgRig.once || CHRS.dgRig.base) ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : '', x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z, ol: chrOlCount(CHRS.dgRig) } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r) => r.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m) => m.visible && m.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: CHR.stats(), bodies: playerBody.visible }; },
   chrFrame(dt) { placeView(1); chrFrame(dt); },
   // Read-only: shader programs in use (name and the start of the cache key) and GPU memory counts, for the memory checks' diagnostics.
   progs() { return { p: renderer.info.programs.map((q) => q.name + '|' + q.usedTimes + '|' + String(q.cacheKey).slice(0, 60)), m: Object.assign({}, renderer.info.memory) }; },
