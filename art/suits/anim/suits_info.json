@@ -237,7 +237,7 @@
   "id": "dg",
   "title": "DG 刺客",
   "tris": null,
-  "glb_kb": 736,
+  "glb_kb": 726,
   "tell": 0.42,
   "travel": 0.368,
   "strike_travel": 1.02,
@@ -254,8 +254,8 @@
   "hit_k": 0.85,
   "death_s": 1.0,
   "death_fall": "front",
-  "death_lift_max": 0.069,
-  "death_lift_frame": 14,
+  "death_lift_max": 0.107,
+  "death_lift_frame": 15,
   "floor_y": -0.023,
   "sole_R": -0.0224
  }

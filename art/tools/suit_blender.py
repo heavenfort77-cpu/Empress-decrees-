@@ -199,7 +199,7 @@ SUITS = {
     # a red sash, the white mourning scarf, brown trousers, pale leg wraps, cloth shoes, a bare head with a topknot and red cord, and the
     # rolled map with the dagger's tip out of its end (his weapon). remap: the shared base parts in his own sheet (sDG) instead of plate.
     'dg': dict(eyes=(0.5, 0.5, 0.016, 0.008, False), title='DG 刺客', H=0.97, W=0.92, G=0.86, L=0.88, lac='brown', cord='mo', cloth='#9aa8bd', trim='silver',
-               helm=('dg', {}), shoulders=('none', {}), torso=('robe', {'rows': 0}), lower=('robe', {'hem': 0.27, 'flare': 0.12, 'nolam': True}),
+               helm=('dg', {}), shoulders=('none', {}), torso=('robe', {'rows': 0}), lower=('robe', {'hem': 0.36, 'flare': 0.12, 'nolam': True}),
                legs='greaves', arms='sleeves', weapon=('scroll', {}), back=None, dg=True,
                remap={'torso': ('sCloth', 'cloth'), 'neck': ('sDG', 'skin'), 'hand_': ('sDG', 'skin'), 'thigh_': ('sDG', 'trouser'),
                       'shin_': ('sDG', 'wrap'), 'boot_': ('sDG', 'shoe')},
@@ -432,10 +432,10 @@ def c_torso(b, S, rows):
              'sDG', 'scarf', 'chest', N=6, ref=Vector((0, -1, 0)))
         loft('scarf', [((0, 0, b.zneck - 0.04), 0.115, 0.105, 2), ((0, 0.005, b.zneck + 0.0), 0.11, 0.1, 2), ((0, 0, b.zneck + 0.045), 0.085, 0.08, 2)],
              'sDG', 'scarf', 'chest', N=segs(SEG_LIMB))
-        path([(0.05, 0.09, b.zneck - 0.03), (0.06, 0.12, b.z(1.36)), (0.055, 0.13, b.z(1.24))], [(0.035, 0.008), (0.032, 0.008), (0.028, 0.008)],
+        path([(0.05, 0.09, b.zneck - 0.03), (0.065, 0.125, b.z(1.34)), (0.06, 0.135, b.z(1.18))], [(0.055, 0.01), (0.05, 0.01), (0.045, 0.01)],
              'sDG', 'scarf', 'chest', 'scarftail_f', n=2.2, N=6, ref=Vector((0, 1, 0)), kind='cloth', allow=['chest', 'spine'])
         path([(-0.06, -0.08, b.zneck - 0.02), (-0.1, -0.16, b.z(1.36)), (-0.12, -0.22, b.z(1.2)), (-0.14, -0.27, b.z(1.05))],
-             [(0.034, 0.007), (0.034, 0.007), (0.03, 0.007), (0.024, 0.007)], 'sDG', 'scarf', 'chest', 'scarftail_b', n=2.2, N=6,
+             [(0.05, 0.009), (0.05, 0.009), (0.045, 0.009), (0.036, 0.009)], 'sDG', 'scarf', 'chest', 'scarftail_b', n=2.2, N=6,
              ref=Vector((0, 1, 0)), kind='cloth', allow=['chest', 'spine', 'neck'])
         a1, b1 = b.torso_ab(b.zwaist)
         loft('sash', [((0, 0, b.zwaist + 0.05), a1 + 0.04, b1 + 0.04, 2.4), ((0, 0, b.zwaist - 0.04), a1 + 0.045, b1 + 0.045, 2.4)], 'sDG', 'sash', 'hips', N=segs(SEG_BODY))
@@ -562,8 +562,8 @@ def c_helm(b, S, kind, p):
         tube('bunbase', (0, -0.02, hz(0.98)), (0, -0.02, hz(1.06)), 0.05, 0.048, 'sDG', 'cord', 'head', N=segs(SEG_SMALL))
         loft('bun', [((0, -0.02, hz(1.05)), 0.05, 0.05, 2), ((0, -0.02, hz(1.15)), 0.06, 0.06, 2), ((0, -0.02, hz(1.25)), 0.035, 0.035, 2)], 'sDG', 'hair', 'head', N=segs(SEG_SMALL))
         for m in (1, -1):
-            loft(f'eye{m}', [((m * 0.07, 0.115, hz(0.52)), 0.002, 0.004, 2), ((m * 0.045, 0.125, hz(0.5)), 0.016, 0.011, 2),
-                             ((m * 0.02, 0.127, hz(0.5)), 0.002, 0.004, 2)], 'sDG', 'dark', 'head', N=6, ref=Vector((0, -1, 0)))
+            loft(f'eye{m}', [((m * 0.078, 0.112, hz(0.52)), 0.002, 0.006, 2), ((m * 0.048, 0.128, hz(0.5)), 0.022, 0.018, 2),
+                             ((m * 0.018, 0.13, hz(0.5)), 0.002, 0.006, 2)], 'sDG', 'dark', 'head', N=6, ref=Vector((0, -1, 0)))
             loft(f'brow{m}', [((m * 0.075, 0.115, hz(0.64)), 0.004, 0.005, 2), ((m * 0.045, 0.127, hz(0.66)), 0.014, 0.008, 2),
                               ((m * 0.018, 0.129, hz(0.64)), 0.004, 0.005, 2)], 'sDG', 'hair', 'head', N=6, ref=Vector((0, -1, 0)))
         return
