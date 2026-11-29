@@ -32,6 +32,9 @@ async function route(name, block, touch) {
     for (const b of badList.slice(0, 12)) console.log(`INFO ${name} bad ${b}`);
     const info = await page.evaluate(() => { const r = window.__game && __game.chars ? __game.chars() : null; return r ? JSON.stringify(r).slice(0, 400) : 'no chars hook'; });
     console.log(`INFO ${name} chars ${info}`);
+    // Batch PX1: in the pixel look the player is DG's sprite (whole buffer pixels, the view a whole multiple of the buffer).
+    if (!block) { const px = await page.evaluate(() => (__game.px ? __game.px() : null)); console.log(`INFO ${name} px ${JSON.stringify(px)}`);
+      line(!!px && px.on && px.dg.on && px.dg.vis && px.cssW === px.bw * px.k && Math.abs(px.dg.hPx - 48) < 1e-3, `${name} DG sprite shown in the pixel view`, px ? `k ${px.k} buffer ${px.bw}x${px.bh} dg ${px.dg.on}/${px.dg.vis} h ${px.dg.hPx}` : 'no px hook'); }
     const nOk = Object.values(ok).reduce((a, b) => a + b, 0), nBad = Object.values(bad).reduce((a, b) => a + b, 0);
     if (!block) line((ok.png || 0) > 0 && (ok.glb || 0) > 0 && nBad === 0, `${name} art loads`, `png ${ok.png || 0}, glb ${ok.glb || 0}, ok ${nOk}, bad ${nBad}`);
     else line(true, `${name} blocked run`, `ok ${nOk}, bad ${nBad} (expected: all blocked)`);
