@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/041a11e/">
-<!-- single-file build of 041a11e; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/041a11e/ -->
+<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/7a7a240/">
+<!-- single-file build of 7a7a240; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/7a7a240/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Empress Decrees - box prototype (batch 8)</title>
@@ -32435,6 +32435,7 @@ function botUseSkills(b2, q2, d2, ultOnly) {
   if (!ultOnly && fzBot(b2, q2, d2)) return;
   for (let slot = ultOnly ? 2 : 0; slot < 3; slot++) {
     const sk = S3[slot];
+    if (sk.empty) continue;
     if (sk.tag === "stanceBasic" || sk.tag === "stanceSkill") continue;
     if (sk.tag === "swap") continue;
     if (b2.cd[slot] > 0 || slot === 2 && (b2.pend || !ultUnlocked(b2))) continue;
