@@ -76,6 +76,7 @@ body.touch #school{left:auto;right:12px;top:124px}
 .dgp__rep{margin-top:6px;color:#f0a070;display:none}
 .sk.is-empty .nm{color:#8a7f96;font-weight:normal}
 .sk.dgdash{position:fixed;left:calc(50% + 164px);bottom:10px}
+.sk.dgstrike{left:calc(50% + 228px)}
 body.touch .sk.dgdash{left:auto}
 #load{position:fixed;inset:0;display:none;background:#120d16;z-index:9}
 .load__step{font:14px system-ui,sans-serif;color:#ddd;margin-top:10px}
@@ -834,6 +835,12 @@ const CONFIG = {
     dash: { key: 'Space', type: 'dash', range: 4, radius: 0, dmg: 0, cd: 4, delay: 0, dash: true, plain: true, dashS: 0.15 },
     // Touch dash button position on the screen: right, bottom px (just left of the ability bar's Q, clear of the attack button).
     dashBtnPos: [184, 22],
+    // 图穷匕见 Map Dagger (batch PX6, docs/DG-KIT.md PX6; owner 29 Nov 14:57): his own strike, never a Q/W/R slot. A lunge (key, metres, seconds to
+    // cover them) then a stab of radius m where he lands: damage, cooldown s; pierce = his armour tier does not reduce it; ambushK = damage factor on a
+    // champion not targeting DG when it lands; botNear = the test autopilot casts it when its target is this close, m.
+    strike: { key: 'KeyE', type: 'dash', range: 4, radius: 1.2, dmg: 35, cd: 8, delay: 0, dash: true, dashS: 0.18, pierce: true, ambushK: 1.5, botNear: 4 },
+    // Touch Map Dagger button position: right, bottom px (left of the dash button).
+    strikeBtnPos: [252, 22],
     // Credit window (owner 29 Nov 13:1x, docs/DG-KIT.md rule 5): a champion that dies within this many seconds of DG's last damage on it gives a pick.
     creditS: 8,
     // The entrance room DG starts in (rule 2: an outer court, never a school hall; the full plan has no gate room, so the south-east garden:
@@ -1113,7 +1120,7 @@ const TEXT = {
   mode_rule_one: 'Press 1 or Enter, or tap, to begin.',
   hud_dg: 'DG',
   dg_slot_empty: 'Empty',
-  dg_dash: 'Dash', dg_dash_key: 'Space',
+  dg_dash: 'Dash', dg_dash_key: 'Space', dg_strike: 'Map Dagger', dg_strike_key: 'E',
   dgp_title: '{who} is broken. Take one of its arts.',
   dgp_rule: 'Choose one: click or tap a card, or press 1, 2 or 3.',
   dgp_slot_0: 'Q', dgp_slot_1: 'W', dgp_slot_2: 'R',
@@ -1514,7 +1521,7 @@ function fxIdsAll(on) {
   const id = (item) => (on ? FX.fxIds(item) : FX_NONE);
   CONFIG.ATTACK.fx = FX_NONE; for (const sk of CONFIG.SKILLS) sk.fx = FX_NONE;
   // Batch PX2: DG's dagger plays an existing cut item (CONFIG.DG_KIT.fxItem); his dash has none.
-  CONFIG.DG_KIT.attack.fx = id(CONFIG.DG_KIT.fxItem); CONFIG.DG_KIT.dash.fx = FX_NONE;
+  CONFIG.DG_KIT.attack.fx = id(CONFIG.DG_KIT.fxItem); CONFIG.DG_KIT.dash.fx = FX_NONE; CONFIG.DG_KIT.strike.fx = id(CONFIG.DG_KIT.fxItem);
   for (const sc of CONFIG.SCHOOLS) {
     const k = CONFIG.KITS[sc]; if (!k || !k.attack) continue;
     k.attack.fx = id(FX_PRE[sc] + '_atk'); if (on) FXL.kitIds++;
@@ -2044,8 +2051,8 @@ function applyKit(s, school, kit) { const k = kit || kitFor(school); s.school = 
 function setStats(s, armorTier, speedTier) { const S = CONFIG.STATS; s.armor = S.armor[armorTier]; s.armorK = (S.K + S.armor[S.yard]) / (S.K + s.armor); s.spd = S.speed[speedTier]; }
 // The skill a suit has in a slot (common skill interface: player, bots and later kits all cast through this).
 // Slot 3 = the skill 杂甲's 一字千金 is casting as his own (ticket 10), so delayed hits, dashes and hanging lines read the copy.
-// Slot 4 = DG's own dash (batch PX2; not a Q/W/R slot, so a pick never replaces it).
-function skillOf(s, slot) { return slot === 3 ? s.copySk : slot === 4 ? CONFIG.DG_KIT.dash : s.kit.skills[slot]; }
+// Slot 4 = DG's own dash (batch PX2; not a Q/W/R slot, so a pick never replaces it). Slot 5 = his Map Dagger (PX6, the same rule).
+function skillOf(s, slot) { return slot === 3 ? s.copySk : slot === 4 ? CONFIG.DG_KIT.dash : slot === 5 ? CONFIG.DG_KIT.strike : s.kit.skills[slot]; }
 // Decrees (reusable): text keys and length per decree; the bounty is the first.
 // Batch 12: the five bagged decrees (bag: true); hud = the HUD line while in force; idx = HUD code.
 const DECREES = { bounty: { voice: 'voice_bounty', rule: 'rule_bounty', idx: 0 },
@@ -2171,7 +2178,7 @@ const SK = CONFIG.SKILLS.map(() => ({ cdT: 0, shown: -1, btn: null, cdEl: null }
 // cur = the champion whose cards are shown; cards = the three card elements (built once); opens, picks, noCredit, dashN = counters for the checks.
 const DG_EMPTY = { empty: true, nameKey: 'dg_slot_empty', type: 'circle', range: 0, radius: 0, dmg: 0, cd: 0, delay: 0, maxN: 0 };
 const DGK = { empty: DG_EMPTY, kit: { id: 'dg', built: true, armor: CONFIG.DG_KIT.armor, speed: CONFIG.DG_KIT.speed, ultMode: 'charge', attack: CONFIG.DG_KIT.attack, skills: [DG_EMPTY, DG_EMPTY, DG_EMPTY] },
-  dashT: 0, shown: -1, btn: null, cdEl: null, q: [null, null, null, null, null, null, null, null, null, null], qh: 0, qn: 0, cur: null, cards: [],
+  dashT: 0, shown: -1, btn: null, cdEl: null, strikeT: 0, sShown: -1, sBtn: null, sCdEl: null, strikeN: 0, q: [null, null, null, null, null, null, null, null, null, null], qh: 0, qn: 0, cur: null, cards: [],
   opens: 0, picks: 0, noCredit: 0, dashN: 0, last: '', sp: [0, 0] };
 const DGP_VARS = { who: '', n: 0, slot: '', name: '' };
 const PEND = { on: false, slot: 0, x: 0, z: 0, dx: 0, dz: 0, t: 0 };
@@ -2192,6 +2199,7 @@ addEventListener('keydown', (e) => {
   for (let i = 0; i < CONFIG.SKILLS.length; i++) if (e.code === CONFIG.SKILLS[i].key) { startAim(i, 'key'); e.preventDefault(); return; }
   if (e.code === CONFIG.FANZEI.key) { fzKey(); e.preventDefault(); return; }
   if (e.code === CONFIG.DG_KIT.dash.key && G.dgOn) { dgDash(); e.preventDefault(); return; }
+  if (e.code === CONFIG.DG_KIT.strike.key && G.dgOn) { dgStrike(); e.preventDefault(); return; }
   if (e.code === 'KeyS') stopOrders();
   if (e.code === 'KeyA') ORD.attackMove = true;
   if (e.code === 'Escape') { if (ORD.aiming >= 0 || ORD.attackMove) { cancelAim(); ORD.attackMove = false; } else if (canOpenMenu()) openOptions(); }
@@ -2273,6 +2281,9 @@ function buildBar() {
   // Built beside the bar (like the 反贼 button), so the bar itself keeps its Q/W/R (and the phone's attack) buttons.
   const dd = mk(T('dg_dash'), 'skill dgdash', T('dg_dash_key')); document.body.appendChild(dd.b); DGK.btn = dd.b; DGK.cdEl = dd.cd; dd.b.style.display = 'none';
   if (TOUCH) { dd.b.style.right = CONFIG.DG_KIT.dashBtnPos[0] + 'px'; dd.b.style.bottom = CONFIG.DG_KIT.dashBtnPos[1] + 'px'; dd.b.addEventListener('pointerdown', (e) => { e.preventDefault(); dgDash(); }); }
+  // PX6: the Map Dagger button, built the same way.
+  const ds = mk(T('dg_strike'), 'skill dgdash dgstrike', T('dg_strike_key')); document.body.appendChild(ds.b); DGK.sBtn = ds.b; DGK.sCdEl = ds.cd; ds.b.style.display = 'none';
+  if (TOUCH) { ds.b.style.right = CONFIG.DG_KIT.strikeBtnPos[0] + 'px'; ds.b.style.bottom = CONFIG.DG_KIT.strikeBtnPos[1] + 'px'; ds.b.addEventListener('pointerdown', (e) => { e.preventDefault(); dgStrike(); }); }
   fzButton(); barNames();
 }
 // The skill buttons' names for the player's current kit (text keys; written only when a name changes): called when the bar is built and
@@ -2428,6 +2439,10 @@ function hitTarget(by, d, n, basic, sk) {
   if (boonOn(by, 0) || kb !== 1) n *= Math.min(CONFIG.BONUS_CAP, (boonOn(by, 0) ? 1 + by.bV[0] : 1) * kb);
   // 道甲's stances (ticket 08): one counter function for every blow from a suit; a countered blow lands nothing.
   if (d.kind === 'suit' && counterHit(d, !!basic, by, null, n)) return false;
+  // PX6 Map Dagger: the blade finds the gap (pierce: a damage cut from the target's armour is undone here, hurtSuit applies it) and strikes from hiding (ambushK on a
+  // suit not targeting the striker).
+  if (sk && sk.pierce && d.kind === 'suit') n /= Math.min(1, armorKOf(d));
+  if (sk && sk.ambushK && d.kind === 'suit' && d.tgt !== by) n *= sk.ambushK;
   // Batch 17c: the one home for every suit blow that lands (basic attacks and skills): its painted hit card and sound at the target.
   if (by.kit) { const f = sk && sk.fx ? sk.fx : (by.kit.attack.fx || FX_NONE); fxE(f.hit, d.x, d.z, by.school, FX.fxO(d.x - by.x, d.z - by.z, 0, 0, CONFIG.FX.hitS, 0, d.y)); }
   if (sk && d.kind === 'suit') zaStore(d, sk);
@@ -4692,6 +4707,8 @@ function stepCombat(dt) {
   }
   // DG's dash cooldown (batch PX2): the seconds on its button, written on change.
   if (DGK.dashT > 0) DGK.dashT = Math.max(0, DGK.dashT - dt);
+  if (DGK.strikeT > 0) DGK.strikeT = Math.max(0, DGK.strikeT - dt);
+  if (DGK.sCdEl) { const c = Math.ceil(DGK.strikeT); if (c !== DGK.sShown) { DGK.sShown = c; setText(DGK.sCdEl, c > 0 ? String(c) : ''); setShow(DGK.sCdEl, c > 0); } }
   if (DGK.cdEl) { const c = Math.ceil(DGK.dashT); if (c !== DGK.shown) { DGK.shown = c; setText(DGK.cdEl, c > 0 ? String(c) : ''); setShow(DGK.cdEl, c > 0); } }
   // 杂甲's 兼收并蓄 (ticket 10): the stored skill's name on the R button, written on change.
   const zs = storesSkills(P) ? P.storeSk : null;
@@ -6567,6 +6584,8 @@ function botThink(b, dt) {
     const at = b.kit.attack, dx = q.x - b.x, dz = q.z - b.z, d = Math.hypot(dx, dz) || 1e-6, reach = at.range + q.r;
     if (d > 0.01) { b.faceX = dx / d; b.faceZ = dz / d; }
     if (b.tgtT >= sk.react && b.stunT <= 0 && b.castT <= 0) botUseSkills(b, q, d);
+    // PX6, test autopilot only (DG driven by the brain): the Map Dagger at a target within its reach (facing it, as set above).
+    if (b === P && G.autoP && G.dgOn && b.tgtT >= sk.react && DGK.strikeT <= 0 && d <= CONFIG.DG_KIT.strike.botNear + q.r) dgStrike();
     if (d <= reach) {
       // A thrower (名甲's wheel) keeps its distance: it steps back from a target nearer than keep m while the step back is a plain walk.
       if (at.keep && d < at.keep && lineWalk(b.x, b.z, b.y, b.x - dx / d, b.z - dz / d)) { b.mx = -dx / d; b.mz = -dz / d; }
@@ -7588,6 +7607,7 @@ function assignSchools() {
     SCHOOL_VARS.who = T('school_' + L[G.school]); setText(el.school, T('hud_school', SCHOOL_VARS));
   }
   if (DGK.btn) DGK.btn.style.display = G.dgOn ? 'flex' : 'none';
+  if (DGK.sBtn) DGK.sBtn.style.display = G.dgOn ? 'flex' : 'none';
   PCAM.atkKit = null; barNames();
 }
 // PX4: may two rivals out of sight start a fight? Never in DG's run with court.allies (champions are one side).
@@ -7597,7 +7617,7 @@ function courtAllies(a, b) { return G.dgOn && CONFIG.DG_KIT.court.allies && a !=
 // ----- DG's champion skill pick (batch PX2, docs/DG-KIT.md rules 5-6).
 // New run: the pick closed, no champion waiting, no credit, dash ready.
 function dgReset() {
-  G.dgPick = false; DGK.cur = null; DGK.qh = 0; DGK.qn = 0; DGK.dashT = 0; DGK.opens = 0; DGK.picks = 0; DGK.noCredit = 0; DGK.dashN = 0; DGK.last = '';
+  G.dgPick = false; DGK.cur = null; DGK.qh = 0; DGK.qn = 0; DGK.dashT = 0; DGK.strikeT = 0; DGK.strikeN = 0; DGK.opens = 0; DGK.picks = 0; DGK.noCredit = 0; DGK.dashN = 0; DGK.last = '';
   for (let i = 0; i < DGK.q.length; i++) DGK.q[i] = null;
   for (const b of BOTLIST) b.dgT = -99;
   setShow(el.dgPick, false);
@@ -7658,6 +7678,22 @@ function dgDash() {
   if (!TOUCH && ORD.cursorOn) { const hp = cursorGround(); if (hp.ok) { const ax = hp.x - P.x, az = hp.z - P.z, l = Math.hypot(ax, az); if (l > 0.1) { dx = ax / l; dz = az / l; } } }
   breakUnseen(P); P.faceX = dx; P.faceZ = dz; DGK.dashT = CONFIG.DG_KIT.dash.cd; DGK.dashN++;
   startDash(P, 4, dx, dz, true);
+  return true;
+}
+// PX6: DG's Map Dagger (E; the phone button): the dash's aim, a lunge by the walking rule, the stab where he lands (dashLand -> applySkill).
+function dgStrike() {
+  if (!G.dgOn || G.dgPick || DGK.strikeT > 0 || !canAct() || P.dashLeft > 0 || held(P)) return false;
+  let dx = P.faceX, dz = P.faceZ;
+  if (!TOUCH && ORD.cursorOn) { const hp = cursorGround(); if (hp.ok) { const ax = hp.x - P.x, az = hp.z - P.z, l = Math.hypot(ax, az); if (l > 0.1) { dx = ax / l; dz = az / l; } } }
+  // The lunge stops just short of the nearest foe ahead (within range + 1 m, 35 degrees either side of the aim) so the stab lands on it.
+  const S = CONFIG.DG_KIT.strike; let len = S.range;
+  for (let i = 0; i < TARGETS.length; i++) {
+    const t = TARGETS[i]; if (!skillTargetOk(P, t, true)) continue;
+    const ax = t.x - P.x, az = t.z - P.z, l = Math.hypot(ax, az);
+    if (l > 0.01 && l <= S.range + 1 && (ax * dx + az * dz) / l >= 0.82) len = Math.min(len, Math.max(0.3, l - (t.r || 0.5) - 0.3));
+  }
+  breakUnseen(P); P.faceX = dx; P.faceZ = dz; DGK.strikeT = S.cd; DGK.strikeN++;
+  startDash(P, 5, dx, dz, true, len);
   return true;
 }
 function loadSchool() { try { const v = parseInt(localStorage.getItem(CONFIG.SELECT.saveKey), 10); return v >= 0 && v < CONFIG.SCHOOLS.length ? v : 0; } catch (e) { return 0; } }
