@@ -1,0 +1,7 @@
+jobs 6; caught by named check 6 of 6
+{"i": 0, "fails": ["42", "1705", "1738", "1739", "1963", "17"], "tot": ["RUNTIME 319 of 325 pass"], "s": 260, "name": "strike-no-pierce", "want": "1963", "applied": true, "caught_named": true}
+{"i": 1, "fails": ["42", "1705", "1738", "1739", "1963", "17"], "tot": ["RUNTIME 319 of 325 pass"], "s": 467, "name": "strike-overshoot", "want": "1963", "applied": true, "caught_named": true}
+{"i": 2, "fails": ["42", "1705", "1738", "1739", "1963", "17"], "tot": ["RUNTIME 319 of 325 pass"], "s": 341, "name": "strike-no-cd", "want": "1963", "applied": true, "caught_named": true}
+{"i": 3, "fails": ["42", "1705", "1738", "1739", "1960", "17"], "tot": ["RUNTIME 319 of 325 pass"], "s": 351, "name": "blob-full-size", "want": "1960", "applied": true, "caught_named": true}
+{"i": 4, "fails": ["42", "1705", "1738", "1739", "1964", "17"], "tot": ["RUNTIME 319 of 325 pass"], "s": 462, "name": "sheet-no-copy", "want": "1964", "applied": true, "caught_named": true}
+{"i": 5, "fails": ["42", "1705", "1728", "1738", "1739", "1964", "17"], "tot": ["RUNTIME 318 of 325 pass"], "s": 475, "name": "sheet-copy-stale", "want": "1964", "applied": true, "caught_named": true}
