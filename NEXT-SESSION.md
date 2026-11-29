@@ -1,36 +1,29 @@
-# NEXT SESSION: read this first (handover 29 Nov 2026 14:5x Brunei, lead session 4)
+# NEXT SESSION: read this first (handover 29 Nov 2026 ~17:xx Brunei, lead session 5)
 
-READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.md (first bullet = batch PX2, then PX1). Unsure of a standard = ASK the owner.
-Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. Usage is tight: one worker at a time, no art rounds without his go, no repeat questions.
+READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.md (first bullet = PX3-PX8). Unsure of a standard = ASK the owner.
+Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 
 ## Branch and state
-- Work branch: px-19 (from int-17c 115bc48), head = the commit carrying this file. NOT merged into int-17c or batches-3-5.
-- Last build sent: empress-decrees-7a7a240.html (tools/single.mjs on batches-3-5; `npm i esbuild` beside it; `node single.mjs <worktree> <pushed commit> out.html`).
+- px-19, code 275f0fd (PX3-PX8), docs commit after it. NOT merged into int-17c or batches-3-5.
+- Build: empress-decrees-275f0fd.html (tools/single.mjs from batches-3-5, `npm i esbuild` beside it).
 
 ## OWNER DECISIONS 29 Nov (do NOT ask again)
-- 11:25 pixel sample APPROVED; hero name DG, look stays (grey-blue robe, red sash, white mourning scarf, map scroll with dagger tip).
-- 11:27 3D rooms + 2D pixel characters (whole view drawn at low resolution); go for the batches.
-- 13:01 the menu shows only the Burning Palace; DG is not one of the nine suits. Art style via cocolito: Qin is the theme, the other kits only supplement.
-- 13:1x DG starts with a basic attack + dash; each champion he beats gives one skill chosen in a menu; all nine champions stay (docs/DG-KIT.md).
-
-## Done
-- PX1 (7e05f4b): CONFIG.PIXEL low-res view (buffer = window / k, k = round(h/360), no AA) + DG sprite (assets/px/dg_idle.png, source art/px/dg.klad). Suite 46224327301 305/309; mutations 6/6; real-GPU 46221731845 30/30; exact file 46225804253 0 FAIL.
-- PX2 (e5dc914, 041a11e, 81a7328; tests db8f832; handoff 7a7a240): one-mode menu, DG's own run (dagger 1.8 m / 0.45 s / 7, Space dash 4 m / 4 s, empty Q/W/R, HUD "DG"), 9 champions in their halls, skill-pick menu on a champion kill with DG credit (8 s), core opens when all nine are down; start room garden_se. Verified by the lead from ci-out: suite 46230914875 315/319 (failing 42, 1705, 1738, 1739 = baseline); mutations 46230133811 10/10; real-GPU 46230903058 30/30; exact file 46231639252 0 FAIL.
-- Baseline failures: 42 = allowed balance item; 1705, 1738, 1739 pre-existing since session 3 (also fail with PIXEL.on=false, control run 46221693803). 406 failed once in that control only (flake to watch).
+- 11:25 pixel sample approved, hero DG; 11:27 3D rooms + 2D pixel characters; 13:01 Burning Palace only, DG not a suit; 13:1x DG kit + skill pick.
+- 14:57 Qin Court Pixel style approved; yes to PX3 textures + shadow, PX4 champions target DG, PX5 frames; "if DG not balanced give him a skill based on the assassin of Qin" (= PX6 Map Dagger).
+- 16:18 DG detail option B (robe folds, sash knot, scarf edge, iso 7-9%, robe one step darker >= 1.5:1 on the red floor; approved idle + source kept). References to add to skills: Pixel ability-fx forge, 2D Camera Follow Lab, Shapeshift Labs Ink Studio (proposed as edits to pixel-vfx and game-pixel-art; licences: unnamed / not stated / UNLICENSED = reference only).
 
 ## Waiting for the owner
-- Art style "Qin Court Pixel" round 2 = PROPOSAL, sent 13:07 (art/px/style-qin-court/: qin_court_px.py, Qin-Court-Pixel-Study.md, lineup, scene, checks; Project copy claude/Qin-Court-Pixel-Study.md). 墨甲 champion 48x58 h56, 23 colours, iso 6.1%; textures at 24 texels/m; rule: floors light enough that the ink outline holds 3:1. Nothing goes into the game before his verdict.
+- PX5 sample 1 (DG detail pass, art/px/sample-px5/dg_detail.png): approve as the base for run/attack/hit/death?
+- cocolito references proposed: approved idle (anchor), Han rubbings of 荆轲刺秦王 (Wu Family Shrines, Mahao; public domain) for attack/strike/death poses, Muybridge run plates (timing), saga study model rules (broken lit outline, 2x3 eyes), Saint11 cloth/run/hit/death.
 
-## Next (in order, one batch each)
-1. After the style verdict, batch 2: hall textures from the approved values onto the 3D rooms (24 texels/m, NearestFilter); drop DG's duplicate shadow (DG.shadow doubles the game's playerBlob).
-2. Champions target DG (they still run the royale brain and fight each other).
-3. DG frames and facings (run, attack, hit, death); champions as pixel sprites one at a time, one sample each.
-- Open from PX2: 阴阳甲 R and 道甲 R in DG's hands run on the charge meter only; DG invisible if his sheet fails to load; DG balance vs nine kits; no real-phone run yet.
+## Next
+1. PX5 round 2 after his verdict: the run cycle with drawn legs and skirt swing (round 1 sheared legs rejected by the lead), then attack (Map Dagger lunge), hit, death; one sample each; then wire frames into dgPlace (CONFIG frames per state) with checks.
+2. Watch the intermittent > 100 ms palace_heavy frame (HANDOFF open item): log palOut/palLive per frame in the perf probe; if it returns, profile the wing fall with several champions out in one frame.
+3. Open from earlier: 阴阳甲 R and 道甲 R in DG's hands use the charge meter only; DG loses 1v1 to 儒 and 阴阳 even with the Map Dagger; no real-phone run yet.
 
 ## Session setup (disk is wiped between sessions)
-- add_repo heavenfort77-cpu/Empress-decrees- push (first try was refused by the permission classifier; a retry after the owner's go worked). Clone GIT_LFS_SKIP_SMUDGE=1 --depth 1 --no-single-branch; worktree for px-19. Pre-push hook: cp tools/pre-push (batches-3-5) to .git/hooks/pre-push.
-- gh CLI token failed all session: CI through tools/ci_git.sh on px-19 (git-only copy of ci/ci_mut.sh: pushes the tree to ci-run, polls ci-out with git). Needs worktree /home/claude/ci-wt of origin/ci-run and /home/claude/citools/. Never run two at once (shared git dir); poll ci-out from a separate shallow clone.
+- add_repo heavenfort77-cpu/Empress-decrees- push; clone --depth 1 --no-single-branch; worktree for px-19; pre-push hook from batches-3-5 tools/pre-push.
+- CI: tools/ci_git.sh <label> <job.json> <worktree> (needs /home/claude/ci-wt worktree of origin/ci-run and the script in /home/claude/citools). Jobs: {"mode":"shard","shards":6} suite; {"mode":"mut","muts":[...]}; {"mode":"cmd","cmd":"node tests/probe-dg-duel.mjs 3 45"}. The lock serialises jobs; do not edit the tree until a queued job has pushed.
+- Perf: worktree of origin/ci-perf-int, copy the tree in, index_base.html = previous build's index, push (macOS run), read out/perf-int/<run>/gates.txt.
+- Exact file: worktree of origin/ci-run-standalone, probe-standalone/game.html = the single file, ci/job.json cmd art.mjs (+ shots.mjs for hall/court/corridor screenshots as IMG base64 lines), commit message must start "ci job".
 - Run status without auth: curl https://api.github.com/repos/heavenfort77-cpu/Empress-decrees-/actions/runs?branch=<branch>&per_page=1
-- ci-run-standalone (exact-file probe, probe-standalone/art.mjs follows the real DG flow): commit message must start "ci job" or the workflow is skipped.
-- ci-perf-int (real-GPU, macOS): index_base.html = the previous build's index; ci_probe/scenes.txt picks the runs; read out/perf-int/<run>/gates.txt (count FAIL lines).
-- klad 1.0.2: clone klad-app/klad main (feature/pixelart was merged), `CARGO_TARGET_DIR=target/linux setsid nohup cargo build --release -p klad-cli` (13 min).

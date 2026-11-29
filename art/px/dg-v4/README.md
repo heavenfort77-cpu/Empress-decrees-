@@ -1,0 +1,4 @@
+# DG v4 (proposal, 29 Nov 2026 18:0x; not in the game; the approved idle assets/px/dg_idle.png stays until the owner approves)
+- Reference: the owner's Gemini sheet (reference_gemini_owner.jpg; AI image, design reference only, never shipped). It has no true pixel grid (block test mismatch rises with every scale from 3 to 9 px), so it is used for proportions, colours and poses only.
+- dg4.py = the 32x48 grid written by hand; pal4.py = palette (light grey-blue robe, maroon sash, white scarf and wraps, brown-grey trousers); dg4.klad = klad 1.0.2 drawing, 2 idle frames (frame 1: head and scarf one pixel lower); export = grid, 0 mismatches.
+- Measured: 27x47, 25 colours, isolated 3.3%, 0 semi, one piece; mean run 3.47, runs >= 4: 36%, 2x2: 16%; robe mid 1.75:1 on the red floor, ink 3.9:1. klad check: sleeve/scroll joint corner, side hair lock, shoe sole (all meant).

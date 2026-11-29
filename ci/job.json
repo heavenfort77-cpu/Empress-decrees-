@@ -1,1 +1,1 @@
-{"mode": "mut", "muts": [{"name": "cam-snap-off", "want": "1965", "a": "    camSnap: true,", "b": "    camSnap: false,"}, {"name": "cam-snap-x-only", "want": "1965", "a": "fx = Math.round(fx / w) * w; fy += du * PCAM.cp;", "b": "fy += du * PCAM.cp;"}], "label": "px8-mut-275f0fd"}
+{"mode": "shard", "shards": 6, "label": "dgv4-suite-dbfb999"}
