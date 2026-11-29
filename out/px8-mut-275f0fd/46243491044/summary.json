@@ -1,0 +1,40 @@
+[
+ {
+  "i": 0,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1965",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 320 of 326 pass"
+  ],
+  "s": 399,
+  "name": "cam-snap-off",
+  "want": "1965",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 1,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1965",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 320 of 326 pass"
+  ],
+  "s": 267,
+  "name": "cam-snap-x-only",
+  "want": "1965",
+  "applied": true,
+  "caught_named": true
+ }
+]
