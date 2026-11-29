@@ -22,7 +22,10 @@ async function route(name, block, touch) {
   try {
     await page.goto('file://' + FILE, { timeout: 120000 });
     await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
-    await page.evaluate(() => { const G = __game; G.setSeed(12345); G.pickMode('palace'); G.pickSchool(1); });
+    // Batch PX2: the player's real flow: the mode menu (one mode) opens at load; key 1 (desktop) or a tap (phone) starts DG's run, no school pick.
+    await page.waitForFunction(() => __game.modes().open, null, { timeout: 60000 });
+    await page.evaluate(() => __game.setSeed(12345));
+    if (touch) await page.tap('#mode .sel__btn'); else await page.keyboard.press('Digit1');
     await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
     await page.waitForTimeout(4000);
     const l = await page.evaluate(() => __game.load());
@@ -34,7 +37,11 @@ async function route(name, block, touch) {
     console.log(`INFO ${name} chars ${info}`);
     // Batch PX1: in the pixel look the player is DG's sprite (whole buffer pixels, the view a whole multiple of the buffer).
     if (!block) { const px = await page.evaluate(() => (__game.px ? __game.px() : null)); console.log(`INFO ${name} px ${JSON.stringify(px)}`);
-      line(!!px && px.on && px.dg.on && px.dg.vis && px.cssW === px.bw * px.k && Math.abs(px.dg.hPx - 48) < 1e-3, `${name} DG sprite shown in the pixel view`, px ? `k ${px.k} buffer ${px.bw}x${px.bh} dg ${px.dg.on}/${px.dg.vis} h ${px.dg.hPx}` : 'no px hook'); }
+      line(!!px && px.on && px.dg.on && px.dg.vis && px.cssW === px.bw * px.k && Math.abs(px.dg.hPx - 48) < 1e-3, `${name} DG sprite shown in the pixel view`, px ? `k ${px.k} buffer ${px.bw}x${px.bh} dg ${px.dg.on}/${px.dg.vis} h ${px.dg.hPx}` : 'no px hook');
+      // Batch PX2: DG's run (no school select), his kit with Q/W/R empty, the HUD line DG, nine champions, the dash button shown.
+      const d = await page.evaluate(() => (__game.dg ? Object.assign(__game.dg(), { sel: __game.schools().selecting }) : null));
+      line(!!d && d.on && d.kit === 'dg' && !d.sel && d.slots.every((x) => x === '') && d.hud === 'DG' && d.botN === 9 && d.dashBtn === 'flex', `${name} DG run from the menu (no select, empty Q/W/R, HUD DG, 9 champions)`,
+        d ? `on ${d.on} kit ${d.kit} sel ${d.sel} slots ${d.slots.join('/')} hud ${d.hud} champions ${d.botN} room ${d.room} dash ${d.dashBtn}` : 'no dg hook'); }
     const nOk = Object.values(ok).reduce((a, b) => a + b, 0), nBad = Object.values(bad).reduce((a, b) => a + b, 0);
     if (!block) line((ok.png || 0) > 0 && (ok.glb || 0) > 0 && nBad === 0, `${name} art loads`, `png ${ok.png || 0}, glb ${ok.glb || 0}, ok ${nOk}, bad ${nBad}`);
     else line(true, `${name} blocked run`, `ok ${nOk}, bad ${nBad} (expected: all blocked)`);
@@ -42,7 +49,8 @@ async function route(name, block, touch) {
     if (!block) {
       await shot('idle');
       const t0 = await page.evaluate(() => __game.state().t);
-      await page.evaluate(() => { if (__game.autoPlayer) __game.autoPlayer(true); });
+      // Batch PX2: DG walks (the suit autopilot plays a school kit, not DG's).
+      await page.evaluate(() => __game.setMove(0.6, -0.5));
       await page.waitForFunction((t) => __game.state().t > t + 3, t0, { timeout: 120000 });
       await shot('move3s');
       await page.waitForFunction((t) => __game.state().t > t + 9, t0, { timeout: 120000 });

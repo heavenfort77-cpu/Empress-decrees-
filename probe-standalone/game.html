@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/4965932/">
-<!-- single-file build of 4965932; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/4965932/ -->
+<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/041a11e/">
+<!-- single-file build of 041a11e; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/041a11e/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Empress Decrees - box prototype (batch 8)</title>
@@ -69,6 +69,16 @@ body.touch #school{left:auto;right:12px;top:124px}
 .sel__btn.is-last{border-color:#c9a040}
 .sel__btn--random{grid-column:1/-1;background:#3a2a1a}
 #mode{position:fixed;inset:0;display:none;background:#120d16;z-index:9;overflow:auto}
+/* Batch PX2: the champion skill pick (the game is paused under it; the last drawn frame stays behind the dimmed layer). Cards are 44 px or more. */
+#dgPick{position:fixed;inset:0;display:none;background:#120d16d9;z-index:9;overflow:auto}
+.dgp__list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.dgp__card{min-width:44px;min-height:44px;padding:12px;text-align:left;font:14px system-ui,sans-serif;color:#fff;background:#2a2030;border:2px solid #c9a040;border-radius:8px;cursor:pointer}
+.dgp__head{font:bold 16px system-ui,sans-serif;color:#ffd98a}
+.dgp__line{margin-top:6px;color:#ddd}
+.dgp__rep{margin-top:6px;color:#f0a070;display:none}
+.sk.is-empty .nm{color:#8a7f96;font-weight:normal}
+.sk.dgdash{position:fixed;left:calc(50% + 164px);bottom:10px}
+body.touch .sk.dgdash{left:auto}
 #load{position:fixed;inset:0;display:none;background:#120d16;z-index:9}
 .load__step{font:14px system-ui,sans-serif;color:#ddd;margin-top:10px}
 .load__spin{width:28px;height:28px;margin:18px auto 0;border:3px solid #6a5a7a;border-top-color:#c9a040;border-radius:50%;animation:loadspin 1s linear infinite}
@@ -116,6 +126,7 @@ body.touch .opts__hint{display:none}
 <div id="school"></div>
 <div id="select"><div class="sel__box"><div class="sel__title"></div><div class="sel__rule"></div><div class="sel__list"></div><button id="selMode" class="sel__btn sel__btn--mode"></button></div></div>
 <div id="mode"><div class="sel__box"><div class="sel__title"></div><div class="sel__rule"></div><div class="sel__list"></div></div></div>
+<div id="dgPick"><div class="sel__box"><div class="sel__title"></div><div class="sel__rule"></div><div class="dgp__list"></div></div></div>
 <div id="load"><div class="sel__box"><div class="sel__title"></div><div class="load__step"></div><div class="load__spin"></div></div></div>
 <button id="btnHunt"></button>
 <div id="err"></div>
@@ -22493,6 +22504,33 @@ var CONFIG2 = {
     // Ground shadow opacity.
     shadowA: 0.25
   },
+  // The assassin run (batch PX2, docs/DG-KIT.md; owner 29 Nov 13:01: the menu shows only the Burning Palace, DG is not one of the nine suits).
+  ASSASSIN: {
+    // Feature switch: on = the player's flow is DG in the palace (no school pick) with the champion skill pick; off = the mode menu and school select as before PX2.
+    on: true,
+    // Royal Rumble on the mode menu (owner 29 Nov 13:01: off; the mode stays in the code and its checks run through the test hooks).
+    rumbleMenu: false
+  },
+  // DG's kit (owner 29 Nov 13:1x: a basic attack and a dash; Q, W and R start empty; every champion he beats with credit gives one of its skills, his choice).
+  DG_KIT: {
+    // Armor tier (Low, Mid, High; Mid = the yardstick; balance against the nine kits is the next batch).
+    armor: "Mid",
+    // Speed tier (Low, Mid, High).
+    speed: "Mid",
+    // Basic dagger attack (short range, fast): range m, seconds between hits, damage, auto-target search range m.
+    attack: { range: 1.8, interval: 0.45, dmg: 7, acquire: 8 },
+    // Painted card and sound item of the dagger (an existing cut item until DG's own art).
+    fxItem: "dao_atk",
+    // The dash: key, metres, seconds to cover them, cooldown s (a plain move: no hit on landing; walls, rails and the void stop it like every dash).
+    dash: { key: "Space", type: "dash", range: 4, radius: 0, dmg: 0, cd: 4, delay: 0, dash: true, plain: true, dashS: 0.15 },
+    // Touch dash button position on the screen: right, bottom px (just left of the ability bar's Q, clear of the attack button).
+    dashBtnPos: [184, 22],
+    // Credit window (owner 29 Nov 13:1x, docs/DG-KIT.md rule 5): a champion that dies within this many seconds of DG's last damage on it gives a pick.
+    creditS: 8,
+    // The entrance room DG starts in (rule 2: an outer court, never a school hall; the full plan has no gate room, so the south-east garden:
+    // 5 rooms from the core, and its wing burns second (80 s), not first like the south-west garden). A plan without it starts in its own start room.
+    startRoom: "garden_se"
+  },
   // Dynamic combat framing (owner 24 Nov 19:33): wide while exploring, a two-shot of the player and the threat in a fight, damped spring
   // transitions, hysteresis, a weighted look point, zoom-in capped by the foes' spread, edge markers for foes off screen.
   PAL_FRAME: {
@@ -22867,6 +22905,46 @@ var TEXT = {
   mode_key: "{n}. {mode}",
   mode_palace: "The Burning Palace",
   mode_rumble: "Royal Rumble",
+  // Batch PX2 (docs/DG-KIT.md): the one-mode menu, DG's HUD line, slots and dash, and the champion skill pick.
+  mode_rule_one: "Press 1 or Enter, or tap, to begin.",
+  hud_dg: "DG",
+  dg_slot_empty: "Empty",
+  dg_dash: "Dash",
+  dg_dash_key: "Space",
+  dgp_title: "{who} is broken. Take one of its arts.",
+  dgp_rule: "Choose one: click or tap a card, or press 1, 2 or 3.",
+  dgp_slot_0: "Q",
+  dgp_slot_1: "W",
+  dgp_slot_2: "R",
+  dgp_head: "{n}. {slot} \xB7 {name}",
+  dgp_replaces: "Replaces {name}",
+  skd_ru_q: "Chariot charge: dash forward, hitting and shoving every suit in the path.",
+  skd_ru_w: "Brush seal: a line shot that switches off the plates and boons of a suit it hits.",
+  skd_ru_r: "Bronze bells: three rings around you damage and slow; the last stuns; each hit heals you.",
+  skd_dao_q: "Yield stance: the next basic attack on you is turned back on the attacker.",
+  skd_dao_w: "Flow stance: the next skill aimed at you misses and you flow to its caster.",
+  skd_dao_r: "Return: your damage, speed and armor grow with the counters you made.",
+  skd_fa_q: "Pursuit dash: dash and strike; it reaches farther against a weakened or marked target.",
+  skd_fa_w: "Unseen: vanish for 2 s; your first hit then exposes the target.",
+  skd_fa_r: "Authority: a ring around you slows foes, stops their dashes and sharpens your hits on the wounded.",
+  skd_mo_q: "Wall: raise a short wall that blocks movement and shots.",
+  skd_mo_w: "Lever: after a short tell, everyone on the plate is hurt and flung away.",
+  skd_mo_r: "Nine defences: the next nine blows on you do no damage and push the attackers away.",
+  skd_yy_q: "Yin moon: a slow orb that damages, slows and heals you.",
+  skd_yy_w: "Yang sun: after a short tell, a sunburst damages everyone in it.",
+  skd_yy_r: "Taiji: a disk that pulls suits in, then slows and burns them.",
+  skd_za_q: "Two-school seal: a line shot that seals plates and boons and slows.",
+  skd_za_w: "Names-law blink: blink to a point and expose the nearest enemy suit.",
+  skd_za_r: "Not one word: cast the last skill that hit you as your own.",
+  skd_ming_q: "Shadow blink: blink away, leaving your shadow behind for a moment.",
+  skd_ming_w: "Arrowheads: hang a line of arrowheads that slows on touch, then strikes.",
+  skd_ming_r: "Pointing: a very long line hangs, then a piercing strike runs its whole length.",
+  skd_zh_q: "Alliance: tie two enemies together; they share damage and are slowed.",
+  skd_zh_w: "Swap: trade places with the target nearest your aim.",
+  skd_zh_r: "Breaks unattacked: suits inside a circle turn on each other and take more damage.",
+  skd_nong_q: "Sow: plant seeds that grow into sprouts.",
+  skd_nong_w: "Plough: charge forward, leaving a furrow that slows foes and speeds your sprouts.",
+  skd_nong_r: "Harvest: ripen your seeds and eat nearby sprouts to heal and strike.",
   load_palace: "The palace is being raised",
   load_restore: "The view returns",
   // Batch 17c: the painted strike cards' load card (the loader builds 'load_' + kind and 'load_step_' + job key at runtime).
@@ -23296,6 +23374,10 @@ var el2 = {
   mode: $2("mode"),
   selMode: $2("selMode"),
   load: $2("load"),
+  dgPick: $2("dgPick"),
+  dgpTitle: document.querySelector("#dgPick .sel__title"),
+  dgpRule: document.querySelector("#dgPick .sel__rule"),
+  dgpList: document.querySelector("#dgPick .dgp__list"),
   loadTitle: document.querySelector("#load .sel__title"),
   loadStep: document.querySelector("#load .load__step"),
   modeTitle: document.querySelector("#mode .sel__title"),
@@ -23378,6 +23460,8 @@ function fxIdsAll(on2) {
   const id2 = (item) => on2 ? fxIds(item) : FX_NONE;
   CONFIG2.ATTACK.fx = FX_NONE;
   for (const sk of CONFIG2.SKILLS) sk.fx = FX_NONE;
+  CONFIG2.DG_KIT.attack.fx = id2(CONFIG2.DG_KIT.fxItem);
+  CONFIG2.DG_KIT.dash.fx = FX_NONE;
   for (const sc3 of CONFIG2.SCHOOLS) {
     const k2 = CONFIG2.KITS[sc3];
     if (!k2 || !k2.attack) continue;
@@ -23418,7 +23502,7 @@ function closeOptions() {
   fxPause(G3.paused);
 }
 function canOpenMenu() {
-  return !!OPT && !G3.selecting && !G3.modeOpen && !LD.card;
+  return !!OPT && !G3.selecting && !G3.modeOpen && !G3.dgPick && !LD.card;
 }
 function fxE(name, x2, z2, school, o2) {
   return name === "" ? -1 : fxEvent(name, x2, z2, school, o2);
@@ -24218,7 +24302,8 @@ var BAGS = { times: makeBag(CONFIG2.BAGS.times), spots: makeBag(SPOTS.map((_2, i
 var BOON_IDX = { power: 0, regen: 1, vision: 2, speed: 3 };
 var BRNG = { s: 1 };
 var BOTLIST = [];
-for (let k2 = 0; k2 < CONFIG2.BOTS.count; k2++) {
+var BOT_BUILD = Math.max(CONFIG2.BOTS.count, CONFIG2.ASSASSIN.on ? CONFIG2.SCHOOLS.length : 0);
+for (let k2 = 0; k2 < BOT_BUILD; k2++) {
   const m2 = new _l({ color: COL.schools[(k2 + 1) % COL.schools.length], roughness: 0.6 });
   const group = new Ha(), body = new Vn(playerBody.geometry, m2), bar = new Vn(dummyBarGeo, M2.camp);
   bar.position.set(-0.5, 2.6, 0);
@@ -24322,7 +24407,8 @@ for (let k2 = 0; k2 < CONFIG2.BOTS.count; k2++) {
     pathGen: 0,
     why: "",
     hunter: false,
-    huntLostT: 0
+    huntLostT: 0,
+    dgT: -99
   });
 }
 for (let k2 = 0; k2 < BOTLIST.length; k2++) SUITS.push(BOTLIST[k2]);
@@ -24355,7 +24441,7 @@ function setStats(s2, armorTier, speedTier) {
   s2.spd = S3.speed[speedTier];
 }
 function skillOf(s2, slot) {
-  return slot === 3 ? s2.copySk : s2.kit.skills[slot];
+  return slot === 3 ? s2.copySk : slot === 4 ? CONFIG2.DG_KIT.dash : s2.kit.skills[slot];
 }
 var DECREES = {
   bounty: { voice: "voice_bounty", rule: "rule_bounty", idx: 0 },
@@ -24519,6 +24605,27 @@ var ORD = {
   cancelRect: null
 };
 var SK = CONFIG2.SKILLS.map(() => ({ cdT: 0, shown: -1, btn: null, cdEl: null }));
+var DG_EMPTY = { empty: true, nameKey: "dg_slot_empty", type: "circle", range: 0, radius: 0, dmg: 0, cd: 0, delay: 0, maxN: 0 };
+var DGK = {
+  empty: DG_EMPTY,
+  kit: { id: "dg", built: true, armor: CONFIG2.DG_KIT.armor, speed: CONFIG2.DG_KIT.speed, ultMode: "charge", attack: CONFIG2.DG_KIT.attack, skills: [DG_EMPTY, DG_EMPTY, DG_EMPTY] },
+  dashT: 0,
+  shown: -1,
+  btn: null,
+  cdEl: null,
+  q: [null, null, null, null, null, null, null, null, null, null],
+  qh: 0,
+  qn: 0,
+  cur: null,
+  cards: [],
+  opens: 0,
+  picks: 0,
+  noCredit: 0,
+  dashN: 0,
+  last: "",
+  sp: [0, 0]
+};
+var DGP_VARS = { who: "", n: 0, slot: "", name: "" };
 var PEND = { on: false, slot: 0, x: 0, z: 0, dx: 0, dz: 0, t: 0 };
 function clearInput() {
   stick.id = -1;
@@ -24548,6 +24655,10 @@ addEventListener("keydown", (e2) => {
     selectKey(e2);
     return;
   }
+  if (G3.dgPick) {
+    dgPickKey(e2);
+    return;
+  }
   for (let i2 = 0; i2 < CONFIG2.SKILLS.length; i2++) if (e2.code === CONFIG2.SKILLS[i2].key) {
     startAim(i2, "key");
     e2.preventDefault();
@@ -24555,6 +24666,11 @@ addEventListener("keydown", (e2) => {
   }
   if (e2.code === CONFIG2.FANZEI.key) {
     fzKey();
+    e2.preventDefault();
+    return;
+  }
+  if (e2.code === CONFIG2.DG_KIT.dash.key && G3.dgOn) {
+    dgDash();
     e2.preventDefault();
     return;
   }
@@ -24708,6 +24824,19 @@ function buildBar() {
       SK[i2].zsEl = zs2;
     }
   });
+  const dd2 = mk(T3("dg_dash"), "skill dgdash", T3("dg_dash_key"));
+  document.body.appendChild(dd2.b);
+  DGK.btn = dd2.b;
+  DGK.cdEl = dd2.cd;
+  dd2.b.style.display = "none";
+  if (TOUCH) {
+    dd2.b.style.right = CONFIG2.DG_KIT.dashBtnPos[0] + "px";
+    dd2.b.style.bottom = CONFIG2.DG_KIT.dashBtnPos[1] + "px";
+    dd2.b.addEventListener("pointerdown", (e2) => {
+      e2.preventDefault();
+      dgDash();
+    });
+  }
   fzButton();
   barNames();
 }
@@ -24715,6 +24844,7 @@ function barNames() {
   for (let i2 = 0; i2 < SK.length; i2++) if (SK[i2].lb) {
     const sk = skillOf(P2, i2);
     setText(SK[i2].lb, sk.nameKey ? T3(sk.nameKey) : sk.name);
+    if (SK[i2].btn) SK[i2].btn.classList.toggle("is-empty", !!sk.empty);
   }
 }
 function fzButton() {
@@ -24973,7 +25103,7 @@ function ultUnlocked(s2) {
   return s2.ultMode === "lock" ? s2.yinF && s2.yangF : !onMeter(s2) || s2.ch >= CONFIG2.ULT.full;
 }
 function playerReady(slot) {
-  return SK[slot].cdT <= 0 && (slot !== 2 || ultUnlocked(P2));
+  return !skillOf(P2, slot).empty && SK[slot].cdT <= 0 && (slot !== 2 || ultUnlocked(P2));
 }
 function spendUlt(s2, sk) {
   if (onMeter(s2)) s2.ch = 0;
@@ -25097,12 +25227,12 @@ function tryMove(s2, x2, z2, kb) {
   if (kb && inBroken(x2, z2, R3 + 0.05) && !hitSolid(x2, z2) && !wallAt(x2, z2, s2.y)) return true;
   return !canStand(s2.x, s2.z, s2.y) && !!floorAt(x2, z2, s2.y) && !wallAt(x2, z2, s2.y) && !hitSolid(x2, z2);
 }
-var PATH_BUF = new Float32Array((CONFIG2.BOTS.count + 2) * 1024);
+var PATH_BUF = new Float32Array((BOTLIST.length + 2) * 1024);
 function makePath(k2) {
   return { pts: PATH_BUF.subarray(k2 * 1024, k2 * 1024 + 1024), n: 0, i: 0 };
 }
 var PATH = makePath(0);
-var NAV_SCRATCH = makePath(CONFIG2.BOTS.count + 1);
+var NAV_SCRATCH = makePath(BOTLIST.length + 1);
 P2.path = PATH;
 for (let k2 = 0; k2 < BOTLIST.length; k2++) BOTLIST[k2].path = makePath(k2 + 1);
 var NAV = {
@@ -25649,6 +25779,7 @@ function palCamSnap() {
   PCAM.qd = PCAM.pqd = PCAM.wd;
 }
 var MODES = ["palace", "rumble"];
+var MENU_MODES = CONFIG2.ASSASSIN.on && !CONFIG2.ASSASSIN.rumbleMenu ? ["palace"] : MODES;
 var DOOR_VARS = { room: "", decree: "", reward: "", stir: "" };
 var PAL_END = { s: 0, n: 0, room: "", retry: "" };
 var MODE_VARS = { mode: "" };
@@ -26294,6 +26425,10 @@ function palUseLayout(k2) {
   PAL.bz1 = S3.bz1;
 }
 function palStartRoom() {
+  if (G3.dgOn) {
+    const r2 = PAL.byId[CONFIG2.DG_KIT.startRoom];
+    return r2 && !r2.school && r2.type !== "core" ? r2 : PAL.sets[PAL.layout].start;
+  }
   const k2 = CONFIG2.SCHOOLS[G3.school];
   for (const r2 of PAL.rooms) if (r2.school === k2) return r2;
   return PAL.sets[PAL.layout].start;
@@ -26476,7 +26611,11 @@ function enterPalace() {
   PAL.n = 1;
   palSimStart();
   palSync();
-  const sp = PAL.start.spawn;
+  const sp = PAL.start.spawn || DGK.sp;
+  if (!PAL.start.spawn) {
+    DGK.sp[0] = PAL.start.cx;
+    DGK.sp[1] = PAL.start.cz;
+  }
   P2.x = P2.px = sp[0];
   P2.z = P2.pz = sp[1];
   P2.y = P2.py = topY(sp[0], sp[1]);
@@ -26895,6 +27034,8 @@ var PL = CONFIG2.PAL_LOCK;
 var PSIM = {
   on: false,
   recs: [],
+  all: [],
+  suitRecs: null,
   hunter: null,
   final: false,
   open: false,
@@ -26927,7 +27068,7 @@ var SQ_OPTS = { fx: 0, fz: 1, open: false };
 var TRACES = [];
 {
   const g4 = new Un(1.4, 0.08, 1.4);
-  for (let i2 = 0; i2 < CONFIG2.BOTS.count; i2++) {
+  for (let i2 = 0; i2 < BOTLIST.length; i2++) {
     const m2 = new Vn(g4, M2.bronze);
     m2.matrixAutoUpdate = false;
     m2.receiveShadow = true;
@@ -26956,7 +27097,9 @@ function palSimStart() {
     r2.guardLeft = PSIM.on && r2 !== PAL.start ? full ? palEscSquads(r2, 0) : PS.guard[r2.type] || 0 : 0;
     r2.rebelLeft = PSIM.on && full && r2 !== PAL.start && r2.type !== "core" && srnd() < PS.rebelP ? 1 : 0;
   }
-  while (PSIM.recs.length < BOTLIST.length) PSIM.recs.push({ idx: PSIM.recs.length, b: BOTLIST[PSIM.recs.length], st: "out", room: null, hp: 0, ch: 0, plates: 0, moveT: 0, foe: null, fightT: 0, farmT: 0 });
+  while (PSIM.all.length < BOTLIST.length) PSIM.all.push({ idx: PSIM.all.length, b: BOTLIST[PSIM.all.length], st: "out", room: null, hp: 0, ch: 0, plates: 0, moveT: 0, foe: null, fightT: 0, farmT: 0 });
+  if (!PSIM.suitRecs) PSIM.suitRecs = PSIM.all.slice(0, CONFIG2.BOTS.count);
+  PSIM.recs = G3.dgOn ? PSIM.all : PSIM.suitRecs;
   let nAllowed = 0;
   for (const r2 of PAL.rooms) if (r2 !== PAL.start && r2.type !== "core") nAllowed++;
   for (const rec of PSIM.recs) {
@@ -27237,6 +27380,7 @@ function palOut(rec, by, key) {
   palLog(key ? "giant" : kill ? "kill" : "fell", kill ? by === P2 ? "P" : by.school : "", b2.school, r2 ? r2.id : "");
   palDoorLocks();
   if (PAL.pv) palCard();
+  dgOut(b2);
 }
 function palGiantOut(rec) {
   const b2 = rec.b;
@@ -28567,6 +28711,10 @@ G3.school = G3.selectOn ? loadSchool() : 0;
 G3.mode = !CONFIG2.PALACE_ON ? "rumble" : params.has("bots") ? params.get("mode") === "palace" ? "palace" : "rumble" : loadMode();
 G3.pkitP = params.get("pkit") === "placeholder";
 G3.botN = !CONFIG2.BOTS.on ? 0 : params.has("bots") ? Math.max(0, Math.min(CONFIG2.BOTS.count, parseInt(params.get("bots"), 10) || 0)) : CONFIG2.BOTS.count;
+G3.botWant = G3.botN;
+G3.dg = false;
+G3.dgOn = false;
+G3.dgPick = false;
 function warnSection(s2) {
   G3.miniDirty = true;
   G3.warnGen++;
@@ -28587,6 +28735,7 @@ function removeSection(s2) {
 }
 function step(dt2) {
   if (G3.phase === "won" || G3.phase === "lost" || G3.phase === "palend") return;
+  if (G3.dgPick) return;
   G3.time += dt2;
   fxStep(dt2, false);
   const roy = G3.phase === "royale";
@@ -28916,8 +29065,8 @@ function stepCombat(dt2) {
   for (let i2 = 0; i2 < SK.length; i2++) {
     const st2 = SK[i2];
     if (st2.cdT > 0) st2.cdT = Math.max(0, st2.cdT - (i2 === 2 ? dt2 * ultCdK(P2) : dt2));
-    const meter = i2 === 2 && onMeter(P2), lock = i2 === 2 && P2.ultMode === "lock", yy = (P2.yinF ? 1 : 0) + (P2.yangF ? 2 : 0), dao = i2 === 2 && P2.ultMode === "counters";
-    const c2 = meter ? P2.ch >= CONFIG2.ULT.full ? 0 : -2 - Math.floor(P2.ch) : lock && st2.cdT <= 0 ? yy === 3 ? 0 : -1e3 - yy : dao && st2.cdT <= 0 ? -5e3 - P2.daoN : Math.ceil(st2.cdT);
+    const emp = !!skillOf(P2, i2).empty, meter = !emp && i2 === 2 && onMeter(P2), lock = !emp && i2 === 2 && P2.ultMode === "lock", yy = (P2.yinF ? 1 : 0) + (P2.yangF ? 2 : 0), dao = !emp && i2 === 2 && P2.ultMode === "counters";
+    const c2 = emp ? 0 : meter ? P2.ch >= CONFIG2.ULT.full ? 0 : -2 - Math.floor(P2.ch) : lock && st2.cdT <= 0 ? yy === 3 ? 0 : -1e3 - yy : dao && st2.cdT <= 0 ? -5e3 - P2.daoN : Math.ceil(st2.cdT);
     if (c2 !== st2.shown) {
       st2.shown = c2;
       if (st2.cdEl) {
@@ -28933,7 +29082,16 @@ function stepCombat(dt2) {
       if (i2 === 2) G3.chWrites++;
     }
   }
-  const zs2 = P2.kit.passive === "store" ? P2.storeSk : null;
+  if (DGK.dashT > 0) DGK.dashT = Math.max(0, DGK.dashT - dt2);
+  if (DGK.cdEl) {
+    const c2 = Math.ceil(DGK.dashT);
+    if (c2 !== DGK.shown) {
+      DGK.shown = c2;
+      setText(DGK.cdEl, c2 > 0 ? String(c2) : "");
+      setShow(DGK.cdEl, c2 > 0);
+    }
+  }
+  const zs2 = storesSkills(P2) ? P2.storeSk : null;
   if (zs2 !== G3.zaShown) {
     G3.zaShown = zs2;
     if (SK[2].zsEl) {
@@ -29019,6 +29177,7 @@ function hurtSuit(s2, n3, cause, by, src) {
     s2.lastBy = by;
     s2.lastByT = G3.time;
   }
+  if (by === P2 && lost > 0) s2.dgT = G3.time;
   if (s2.hp <= 0) suitDown(s2, cause, by);
   if (lost > 0 && G3.cordN > 0) linkShare(s2, lost, by);
   return lost;
@@ -29942,8 +30101,11 @@ function stepZongheng(dt2) {
 function zhGone(o2) {
   return o2.kind === "suit" ? o2.dead : !o2.alive;
 }
+function storesSkills(s2) {
+  return s2.kit.passive === "store" || s2 === P2 && G3.dgOn && !!skillOf(P2, 2).copy;
+}
 function zaStore(d2, sk) {
-  if (d2.kit.passive === "store" && !d2.dead) d2.storeSk = sk;
+  if (storesSkills(d2) && !d2.dead) d2.storeSk = sk;
 }
 function zaCast(s2, tx, tz, ord) {
   const c2 = s2.storeSk;
@@ -31021,6 +31183,7 @@ function startDash(s2, slot, dx, dz, ord, len) {
 }
 function dashLand(s2) {
   s2.dashLeft = 0;
+  if (skillOf(s2, s2.dashSlot).plain) return;
   if (skillOf(s2, s2.dashSlot).blink || skillOf(s2, s2.dashSlot).flow) return;
   if (skillOf(s2, s2.dashSlot).toPoint) {
     zaExpose(s2, skillOf(s2, s2.dashSlot));
@@ -33602,24 +33765,172 @@ function clearHunt() {
   setHuntUi();
 }
 function newRun() {
-  if (G3.selectOn) openSelect();
+  if (G3.dg) reset();
+  else if (G3.selectOn) openSelect();
   else reset();
 }
 function assignSchools() {
   const L2 = CONFIG2.SCHOOLS;
-  applyKit(P2, L2[G3.school], G3.pkitP && G3.school === 0 ? PLACEHOLDER_KIT : null);
-  P2.nameKey = "suit_0";
-  let k2 = 0;
-  for (let i2 = 0; i2 < L2.length && k2 < BOTLIST.length; i2++) {
-    if (i2 === G3.school) continue;
-    const b2 = BOTLIST[k2++];
-    applyKit(b2, L2[i2]);
-    b2.nameKey = "school_" + L2[i2];
-    b2.mat.color.setHex(COL.schools[i2]);
+  if (G3.dgOn) {
+    for (let i2 = 0; i2 < DGK.kit.skills.length; i2++) DGK.kit.skills[i2] = DGK.empty;
+    applyKit(P2, "", DGK.kit);
+    P2.nameKey = "suit_0";
+    P2.storeSk = null;
+    for (let i2 = 0; i2 < BOTLIST.length; i2++) {
+      const b2 = BOTLIST[i2];
+      if (i2 < L2.length) {
+        applyKit(b2, L2[i2]);
+        b2.nameKey = "school_" + L2[i2];
+        b2.mat.color.setHex(COL.schools[i2]);
+      } else applyKit(b2, null);
+    }
+    setText(el2.school, T3("hud_dg"));
+  } else {
+    applyKit(P2, L2[G3.school], G3.pkitP && G3.school === 0 ? PLACEHOLDER_KIT : null);
+    P2.nameKey = "suit_0";
+    let k2 = 0;
+    for (let i2 = 0; i2 < L2.length && k2 < BOTLIST.length; i2++) {
+      if (i2 === G3.school) continue;
+      const b2 = BOTLIST[k2++];
+      applyKit(b2, L2[i2]);
+      b2.nameKey = "school_" + L2[i2];
+      b2.mat.color.setHex(COL.schools[i2]);
+    }
+    for (; k2 < BOTLIST.length; k2++) applyKit(BOTLIST[k2], null);
+    SCHOOL_VARS.who = T3("school_" + L2[G3.school]);
+    setText(el2.school, T3("hud_school", SCHOOL_VARS));
   }
-  SCHOOL_VARS.who = T3("school_" + L2[G3.school]);
-  setText(el2.school, T3("hud_school", SCHOOL_VARS));
+  if (DGK.btn) DGK.btn.style.display = G3.dgOn ? "flex" : "none";
+  PCAM.atkKit = null;
   barNames();
+}
+function dgReset() {
+  G3.dgPick = false;
+  DGK.cur = null;
+  DGK.qh = 0;
+  DGK.qn = 0;
+  DGK.dashT = 0;
+  DGK.opens = 0;
+  DGK.picks = 0;
+  DGK.noCredit = 0;
+  DGK.dashN = 0;
+  DGK.last = "";
+  for (let i2 = 0; i2 < DGK.q.length; i2++) DGK.q[i2] = null;
+  for (const b2 of BOTLIST) b2.dgT = -99;
+  setShow(el2.dgPick, false);
+}
+function dgOut(b2) {
+  if (!G3.dgOn || G3.phase !== "palace" || P2.dead || !b2.kit || !CONFIG2.KITS[b2.school]) return;
+  if (b2.dgT < 0 || G3.time - b2.dgT > CONFIG2.DG_KIT.creditS) {
+    DGK.noCredit++;
+    return;
+  }
+  if (DGK.qn < DGK.q.length) {
+    DGK.q[(DGK.qh + DGK.qn) % DGK.q.length] = b2;
+    DGK.qn++;
+  }
+  if (!G3.dgPick) dgOpen();
+}
+function dgOpen() {
+  if (DGK.qn === 0) return;
+  const b2 = DGK.q[DGK.qh];
+  DGK.q[DGK.qh] = null;
+  DGK.qh = (DGK.qh + 1) % DGK.q.length;
+  DGK.qn--;
+  DGK.cur = b2;
+  G3.dgPick = true;
+  DGK.opens++;
+  clearInput();
+  cancelAim();
+  ORD.attack = null;
+  ORD.atkHeld = false;
+  ORD.rightHeld = false;
+  ORD.attackMove = false;
+  PATH.n = 0;
+  PATH.i = 0;
+  if (ORD.drag.id >= 0) {
+    ORD.drag.id = -1;
+    setShow(el2.cancel, false);
+  }
+  fxPause(true);
+  DGP_VARS.who = T3(b2.nameKey);
+  setText(el2.dgpTitle, T3("dgp_title", DGP_VARS));
+  setText(el2.dgpRule, T3("dgp_rule"));
+  for (let i2 = 0; i2 < DGK.cards.length; i2++) {
+    const c2 = DGK.cards[i2], sk = b2.kit.skills[i2], held2 = DGK.kit.skills[i2];
+    DGP_VARS.n = i2 + 1;
+    DGP_VARS.slot = T3("dgp_slot_" + i2);
+    DGP_VARS.name = T3(sk.nameKey);
+    setText(c2.head, T3("dgp_head", DGP_VARS));
+    setText(c2.line, T3("skd_" + sk.nameKey.slice(3)));
+    if (!held2.empty) {
+      DGP_VARS.name = T3(held2.nameKey);
+      setText(c2.rep, T3("dgp_replaces", DGP_VARS));
+    }
+    setShow(c2.rep, !held2.empty);
+  }
+  setShow(el2.dgPick, true);
+}
+function dgChoose(i2) {
+  if (!G3.dgPick || !DGK.cur || i2 < 0 || i2 >= DGK.cards.length) return false;
+  const b2 = DGK.cur;
+  DGK.kit.skills[i2] = b2.kit.skills[i2];
+  SK[i2].cdT = 0;
+  SK[i2].shown = -1;
+  DGK.picks++;
+  DGK.last = b2.school + ":" + i2;
+  PCAM.atkKit = null;
+  barNames();
+  G3.dgPick = false;
+  DGK.cur = null;
+  setShow(el2.dgPick, false);
+  fxPause(G3.paused);
+  if (DGK.qn > 0) dgOpen();
+  return true;
+}
+function dgPickKey(e2) {
+  const c2 = e2.code, n3 = c2.startsWith("Digit") ? parseInt(c2.slice(5), 10) : c2.startsWith("Numpad") ? parseInt(c2.slice(6), 10) : -1;
+  if (n3 >= 1 && n3 <= DGK.cards.length) {
+    unlock();
+    dgChoose(n3 - 1);
+  }
+}
+function buildDgPick() {
+  for (let i2 = 0; i2 < 3; i2++) {
+    const b2 = document.createElement("button"), h2 = document.createElement("div"), l2 = document.createElement("div"), r2 = document.createElement("div");
+    b2.className = "dgp__card";
+    h2.className = "dgp__head";
+    l2.className = "dgp__line";
+    r2.className = "dgp__rep";
+    b2.append(h2, l2, r2);
+    b2.addEventListener("click", () => {
+      unlock();
+      dgChoose(i2);
+    });
+    el2.dgpList.appendChild(b2);
+    DGK.cards.push({ b: b2, head: h2, line: l2, rep: r2 });
+  }
+}
+function dgDash() {
+  if (!G3.dgOn || G3.dgPick || DGK.dashT > 0 || !canAct() || P2.dashLeft > 0 || held(P2)) return false;
+  let dx = P2.faceX, dz = P2.faceZ;
+  if (!TOUCH && ORD.cursorOn) {
+    const hp = cursorGround();
+    if (hp.ok) {
+      const ax = hp.x - P2.x, az = hp.z - P2.z, l2 = Math.hypot(ax, az);
+      if (l2 > 0.1) {
+        dx = ax / l2;
+        dz = az / l2;
+      }
+    }
+  }
+  breakUnseen(P2);
+  P2.faceX = dx;
+  P2.faceZ = dz;
+  DGK.dashT = CONFIG2.DG_KIT.dash.cd;
+  DGK.dashN++;
+  startDash(P2, 4, dx, dz, true);
+  return true;
 }
 function loadSchool() {
   try {
@@ -33665,6 +33976,7 @@ function openSelect() {
 }
 function pickSchool(i2) {
   unlock();
+  G3.dg = false;
   if (i2 < 0) i2 = (Date.now() >>> 0) % CONFIG2.SCHOOLS.length;
   G3.school = i2;
   saveSchool(i2);
@@ -33682,7 +33994,7 @@ function selectKey(e2) {
 function loadMode() {
   try {
     const v2 = localStorage.getItem(CONFIG2.PALACE.saveKey);
-    return MODES.indexOf(v2) >= 0 ? v2 : "palace";
+    return MENU_MODES.indexOf(v2) >= 0 ? v2 : "palace";
   } catch (e2) {
     return "palace";
   }
@@ -33696,8 +34008,8 @@ function saveMode(m2) {
 }
 function buildMode() {
   setText(el2.modeTitle, T3("mode_title"));
-  setText(el2.modeRule, T3("mode_rule"));
-  MODES.forEach((m2, i2) => {
+  setText(el2.modeRule, T3(MENU_MODES.length === 1 ? "mode_rule_one" : "mode_rule"));
+  MENU_MODES.forEach((m2, i2) => {
     const b2 = document.createElement("button");
     b2.className = "sel__btn";
     b2.textContent = T3("mode_key", { n: i2 + 1, mode: T3("mode_" + m2) });
@@ -33715,7 +34027,7 @@ function openMode() {
   clearInput();
   setShow(el2.select, false);
   setShow(el2.mode, true);
-  for (let i2 = 0; i2 < MODES.length; i2++) G3.modeBtns[i2].classList.toggle("is-last", MODES[i2] === G3.mode);
+  for (let i2 = 0; i2 < MENU_MODES.length; i2++) G3.modeBtns[i2].classList.toggle("is-last", MENU_MODES[i2] === G3.mode);
 }
 function pickMode(m2) {
   unlock();
@@ -33725,12 +34037,20 @@ function pickMode(m2) {
   saveMode(m2);
   G3.modeOpen = false;
   setShow(el2.mode, false);
-  openSelect();
+  if (m2 === "palace" && CONFIG2.ASSASSIN.on) {
+    G3.dg = true;
+    G3.selecting = false;
+    setShow(el2.select, false);
+    reset();
+  } else {
+    G3.dg = false;
+    openSelect();
+  }
 }
 function modeKey(e2) {
   const n3 = e2.code.startsWith("Digit") ? parseInt(e2.code.slice(5), 10) : -1;
-  if (n3 >= 1 && n3 <= MODES.length) pickMode(MODES[n3 - 1]);
-  else if (e2.code === "Enter") pickMode(G3.mode);
+  if (n3 >= 1 && n3 <= MENU_MODES.length) pickMode(MENU_MODES[n3 - 1]);
+  else if (e2.code === "Enter") pickMode(MENU_MODES.indexOf(G3.mode) >= 0 ? G3.mode : MENU_MODES[0]);
 }
 function huntButton() {
   unlock();
@@ -34229,6 +34549,9 @@ function reset() {
   P2.floor = null;
   for (const k2 in G3.decCount) G3.decCount[k2] = 0;
   for (const s2 of SUITS) s2.breaks = 0;
+  G3.dgOn = CONFIG2.ASSASSIN.on && G3.dg && G3.mode === "palace" && CONFIG2.PALACE_ON;
+  G3.botN = G3.dgOn ? G3.botWant > 0 ? BOTLIST.length : 0 : Math.min(G3.botWant, CONFIG2.BOTS.count);
+  dgReset();
   assignSchools();
   spawnBots();
   setShow(el2.banner, false);
@@ -34667,13 +34990,13 @@ function chrFrame(dt2) {
   beginFrame(camera);
   for (let i2 = 0; i2 < SUITS.length; i2++) {
     const s2 = SUITS[i2], r2 = CHRS.suit[s2.school];
-    if (!r2) continue;
-    const g4 = s2 === P2 ? playerGroup : s2.group, vis = !!g4.parent && g4.visible !== false && (s2 === P2 || s2.seen);
     if (s2 === P2 && DG.on) {
-      if (r2.on) r2.hide();
-      dgPlace(g4, s2, dt2, vis);
+      if (r2 && r2.on && !G3.dgOn) r2.hide();
+      dgPlace(playerGroup, s2, dt2, !!playerGroup.parent && playerGroup.visible !== false);
       continue;
     }
+    if (!r2) continue;
+    const g4 = s2 === P2 ? playerGroup : s2.group, vis = !!g4.parent && g4.visible !== false && (s2 === P2 || s2.seen);
     if (!vis) {
       if (r2.on) r2.hide();
       continue;
@@ -35500,13 +35823,17 @@ function frame(now) {
     const realMs = last ? now - last : 16;
     last = now;
     loadTick(realMs);
-    if (G3.paused || G3.ctxLost || G3.selecting || LD.card) return;
+    if (G3.paused || G3.ctxLost || G3.selecting || G3.dgPick || LD.card) return;
     const dt2 = Math.min(realMs / 1e3, CONFIG2.MAX_DT);
     const pA = PERF.on ? performance.now() : 0;
     acc += dt2;
     while (acc >= CONFIG2.STEP) {
       step(CONFIG2.STEP);
       acc -= CONFIG2.STEP;
+      if (G3.dgPick) {
+        acc = 0;
+        break;
+      }
     }
     const pB = PERF.on ? performance.now() : 0;
     fxFollow();
@@ -35581,6 +35908,7 @@ setupMini();
 buildBar();
 buildSelect();
 buildMode();
+buildDgPick();
 if (CONFIG2.FONT_WARM.on) {
   const cjk = /* @__PURE__ */ new Set();
   for (const k2 in TEXT) for (const ch3 of String(TEXT[k2])) {
@@ -35699,6 +36027,9 @@ G3.mode = mode0;
 if (G3.mode === "palace") reset();
 if (G3.selectOn && CONFIG2.PALACE_ON) openMode();
 else if (G3.selectOn) openSelect();
+function runSuits() {
+  return SUITS.slice(0, 1 + (G3.dgOn ? BOTLIST.length : CONFIG2.BOTS.count));
+}
 function tellsOf(list) {
   return list.filter((u3) => u3.alive && u3.st === 1 && u3.cur !== "ult").map((u3) => {
     const m2 = MOVES[u3.cur], mesh = m2.shape === "line" ? u3.line : u3.ring;
@@ -35959,6 +36290,7 @@ window.__game = {
   navNodes: () => NAV.V,
   setBots(n3) {
     G3.botN = Math.max(0, Math.min(CONFIG2.BOTS.count, n3));
+    G3.botWant = G3.botN;
   },
   openSelect,
   pickSchool,
@@ -35979,7 +36311,7 @@ window.__game = {
       const r2 = b2.getBoundingClientRect();
       return { text: b2.textContent, w: r2.width, h: r2.height, last: b2.classList.contains("is-last") };
     }),
-    suits: SUITS.map((q2) => ({ id: q2.id, school: q2.school, kit: q2.kit.id || q2.school, armor: q2.armor, armorK: q2.armorK, spd: q2.spd, ultMode: q2.ultMode, name: T3(q2.nameKey), color: q2.mat ? q2.mat.color.getHex() : -1 }))
+    suits: runSuits().map((q2) => ({ id: q2.id, school: q2.school, kit: q2.kit.id || q2.school, armor: q2.armor, armorK: q2.armorK, spd: q2.spd, ultMode: q2.ultMode, name: T3(q2.nameKey), color: q2.mat ? q2.mat.color.getHex() : -1 }))
   }),
   setStats(i2, a2, sp) {
     setStats(i2 < 0 ? P2 : BOTLIST[i2], a2, sp);
@@ -36665,7 +36997,7 @@ window.__game = {
     }
     return out;
   },
-  suits: () => SUITS.map((s2) => ({
+  suits: () => runSuits().map((s2) => ({
     id: s2.id,
     x: s2.x,
     y: s2.y,
@@ -37437,6 +37769,49 @@ Object.assign(window.__game, {
   palHunter(k2) {
     PSIM.hunter = PSIM.recs[k2];
     PSIM.recs[k2].moveT = 0;
+  }
+});
+Object.assign(window.__game, {
+  dg: () => ({
+    on: G3.dgOn,
+    dg: G3.dg,
+    open: G3.dgPick,
+    shown: el2.dgPick.style.display,
+    t: G3.time,
+    phase: G3.phase,
+    slots: DGK.kit.skills.map((sk) => sk.empty ? "" : sk.nameKey),
+    kit: P2.kit.id,
+    school: P2.school,
+    creditS: CONFIG2.DG_KIT.creditS,
+    credit: BOTLIST.map((b2) => b2.dgT),
+    opens: DGK.opens,
+    picks: DGK.picks,
+    noCredit: DGK.noCredit,
+    queue: DGK.qn,
+    cur: DGK.cur ? DGK.cur.school : null,
+    last: DGK.last,
+    dashT: DGK.dashT,
+    dashN: DGK.dashN,
+    dashLeft: P2.dashLeft,
+    room: PAL.cur ? PAL.cur.id : null,
+    start: PAL.start ? PAL.start.id : null,
+    botN: G3.botN,
+    champions: BOTLIST.slice(0, G3.botN).map((b2) => ({ school: b2.school, dead: b2.dead, kit: b2.kit.id || b2.school })),
+    title: el2.dgpTitle.textContent,
+    cards: DGK.cards.map((c2) => {
+      const r2 = c2.b.getBoundingClientRect();
+      return { head: c2.head.textContent, line: c2.line.textContent, rep: c2.rep.style.display === "none" ? "" : c2.rep.textContent, w: r2.width, h: r2.height };
+    }),
+    hud: el2.school.textContent,
+    bar: SK.map((st2) => st2.lb ? st2.lb.textContent : ""),
+    empty: SK.map((st2) => !!st2.btn && st2.btn.classList.contains("is-empty")),
+    dashBtn: DGK.btn ? DGK.btn.style.display : "",
+    cd: SK.map((st2) => st2.cdT)
+  }),
+  dgChoose: (i2) => dgChoose(i2),
+  dgDash: () => dgDash(),
+  setDg(on2) {
+    G3.dg = !!on2;
   }
 });
 var PCV = new Ii();
