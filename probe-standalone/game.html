@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/e350ffa/">
-<!-- single-file build of e350ffa; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/e350ffa/ -->
+<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/69f4381/">
+<!-- single-file build of 69f4381; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/69f4381/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Empress Decrees - box prototype (batch 8)</title>
@@ -17278,9 +17278,13 @@ var Rig = class {
     this.root.position.set(x2, y2, z2);
     this.root.rotation.y = Math.atan2(fx, fz);
   }
+  // PX11: a rig shown again picks its LOD level from the distance alone (level 0 marked as last drawn), never from the scene it was in before
+  // (check 406: the same rig at the same spot drew LOD 1 or LOD 0 depending on the run before).
   show(scene2) {
     if (!this.root.parent) scene2.add(this.root);
     this.on = true;
+    const L2 = this.lod.levels;
+    for (let i2 = 0; i2 < L2.length; i2++) L2[i2].object.visible = i2 === 0;
   }
   // Pool rule: a hidden unit leaves the scene graph (no matrix updates, no draw); its clip state resets on the next play().
   hide() {
@@ -34533,6 +34537,7 @@ function spawnBots() {
   G3.decidedAt = -1;
 }
 function reset() {
+  chrResetShown();
   P2.pt[0] = P2.pt[1] = 0;
   P2.pk[0] = P2.pk[1] = "";
   P2.plates = 0;
@@ -34693,7 +34698,7 @@ function reset() {
   }
   ldNeed();
 }
-var CHRS = { dgRig: null, drawN: 0, rigN: 0, fxN: 0, tex: {}, gl: null, info: null, mat: null, tpl: {}, gi: [], steps: null, si: 0, suit: {}, units: [], giants: [], crowd: null, ready: false, failed: [], rigs: [] };
+var CHRS = { dgRig: null, dgFail: false, drawN: 0, rigN: 0, fxN: 0, tex: {}, gl: null, info: null, mat: null, tpl: {}, gi: [], steps: null, si: 0, suit: {}, units: [], giants: [], crowd: null, ready: false, failed: [], rigs: [] };
 var CHR_SHEETS = ["suit_lamellar_qin", "suit_bronze", "suit_cloth", "dg_sheet", "bronze_trim_brass", "bronze_trim_patina", "fodder_trim", "tread_belt", "apex_patina"];
 var CHR_HIDE = new en({ visible: false });
 var PCS = { gl: {}, failed: [], hosts: [], one: {}, warm: null, km: null, built: false };
@@ -34853,10 +34858,13 @@ function dgPlace(g4, s2, dt2, vis) {
 }
 function chrFetch() {
   const ld2 = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), gl2 = {}, fail = CHRS.failed;
-  const files2 = charFiles(CONFIG2.CHARS.dirSuits).filter((f2) => f2.key.startsWith("suit_")).concat(charFiles(CONFIG2.CHARS.dirModels).filter((f2) => !f2.key.startsWith("suit_")));
+  const files2 = charFiles(CONFIG2.CHARS.dirSuits).filter((f2) => f2.key.startsWith("suit_") && (f2.key !== "suit_dg" || CONFIG2.DG_KIT.model === "3d")).concat(charFiles(CONFIG2.CHARS.dirModels).filter((f2) => !f2.key.startsWith("suit_")));
   const jobs = files2.map((f2) => ld2.loadAsync(f2.url).then((x2) => {
     gl2[f2.key] = x2;
-  }, () => fail.push(f2.key)));
+  }, () => {
+    if (f2.key === "suit_dg") CHRS.dgFail = true;
+    else fail.push(f2.key);
+  }));
   for (const n3 of CHR_SHEETS) jobs.push(ldOne(n3).then((f2) => {
     if (!f2.t) {
       fail.push(n3);
@@ -34909,6 +34917,7 @@ function chrBuildStep() {
     for (const k2 in C4.suitIds) {
       const id2 = C4.suitIds[k2];
       S3.push(() => {
+        if (!GL["suit_" + id2] && id2 === "dg") return;
         T4["suit_" + id2] = makeTemplate(GL["suit_" + id2], { kind: "suit", id: id2, mat: mat2, outline: true, floorY: CHRS.info[id2].floor_y, runV: CHRS.info[id2].run_v, lodDist: C4.lod.suit });
       });
     }
@@ -35076,6 +35085,10 @@ function chrOlCount(r2) {
 function dg3d() {
   return G3.dgOn && !!CHRS.dgRig;
 }
+function chrResetShown() {
+  for (const k2 in CHRS.suit) if (CHRS.suit[k2].on) CHRS.suit[k2].hide();
+  if (CHRS.dgRig && CHRS.dgRig.on) CHRS.dgRig.hide();
+}
 function chrSuitClip(s2, name) {
   if (!CHRS.ready) return;
   const r2 = s2 === P2 && dg3d() ? CHRS.dgRig : CHRS.suit[s2.school];
@@ -35122,7 +35135,6 @@ function palOcclude() {
 function chrFrame(dt2) {
   if (!CHRS.ready) return;
   beginFrame(camera);
-  if (CHRS.dgRig && CHRS.dgRig.on && !dg3d()) CHRS.dgRig.hide();
   for (let i2 = 0; i2 < SUITS.length; i2++) {
     const s2 = SUITS[i2], r2 = s2 === P2 && dg3d() ? CHRS.dgRig : CHRS.suit[s2.school];
     if (s2 === P2 && DG.on) {
@@ -36250,8 +36262,12 @@ window.__game = {
     closeOptions();
     return !!OPT && OPT.isOpen();
   },
+  // PX11 read-only probe hook: every rig shown, with its template id, LOD level drawn last and position.
+  rigList() {
+    return CHRS.rigs.filter((r2) => r2.on).map((r2) => ({ id: r2.tpl.id, lv: r2.lod.getCurrentLevel(), x: Math.round(r2.x), z: Math.round(r2.z), p: !!r2.root.parent }));
+  },
   chars() {
-    return { dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: CHRS.dgRig.once || CHRS.dgRig.base ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : "", x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z, ol: chrOlCount(CHRS.dgRig) } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r2) => r2.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m2) => m2.visible && m2.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: stats(), bodies: playerBody.visible };
+    return { dgFail: CHRS.dgFail, dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: CHRS.dgRig.once || CHRS.dgRig.base ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : "", x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z, ol: chrOlCount(CHRS.dgRig) } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r2) => r2.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m2) => m2.visible && m2.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: stats(), bodies: playerBody.visible };
   },
   chrFrame(dt2) {
     placeView(1);
