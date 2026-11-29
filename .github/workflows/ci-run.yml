@@ -114,6 +114,7 @@ jobs:
           D=out/${{ needs.plan.outputs.label }}/${{ github.run_id }}
           mkdir -p /tmp/res/$D && cp summary.json summary.txt /tmp/res/$D/; cp shard_times.json /tmp/res/$D/ 2>/dev/null || true
           for d in art/*/; do n=$(basename $d); [ -f $d/out.txt ] && cp $d/out.txt /tmp/res/$D/$n.out.txt; done
+          cp art/*/results/*.png /tmp/res/$D/ 2>/dev/null || true
           git config user.name Claude && git config user.email noreply@anthropic.com
           git fetch origin ci-out
           git checkout -B ci-out origin/ci-out
