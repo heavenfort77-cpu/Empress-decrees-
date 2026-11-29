@@ -64,12 +64,12 @@ export async function px3Checks(g, check, page) {
   // Then the floor file is blocked: the hall floor falls back to the painted image (never a box colour), the rest stay pixel.
   await g(toRumble); await g(toPalace);
   await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
-  const a = await g(() => { const G = __game, x = G.px(), l = G.load(); return { tex: x.tex, own: x.dg.ownShadow, blob: x.dg.blob, palace: l.palace, fmt: l.led.fmt, failed: l.led.failed, map: G.config.PIXEL.tex.map }; });
+  const a = await g(() => { const G = __game, x = G.px(), l = G.load(); return { tex: x.tex, own: x.dg.ownShadow, blob: x.dg.blob, blobR: x.dg.blobR, wantR: G.config.PIXEL.blobR, palace: l.palace, fmt: l.led.fmt, failed: l.led.failed, map: G.config.PIXEL.tex.map }; });
   const pxK = ['palFloor', 'palWall', 'palStone', 'palTiles', 'palEarth', 'palEarthCore', 'palMural'];
   const isPx = (t) => !!t && t.w === 96 && t.h === 96 && t.mag && !t.compressed;
-  check('1960 pixel room textures: hall floor/wall + kit floors, earth, corridor walls = 96 px PNG, nearest, all loaded; pillar/door painted; one ground shadow (playerBlob, no DG.shadow)',
+  check('1960 pixel room textures: hall floor/wall + kit floors, earth, corridor walls = 96 px PNG, nearest, all loaded; pillar/door painted; one ground shadow (playerBlob at blobR, no DG.shadow)',
     a.palace === 'ready' && a.failed.length === 0 && pxK.every((k) => isPx(a.tex[k])) && !isPx(a.tex.palPillar) && !isPx(a.tex.palDoor) && !!a.tex.palPillar
-    && a.fmt.includes('hall_floor:px') && a.fmt.includes('hall_wall:px') && !a.own && a.blob, JSON.stringify(a));
+    && a.fmt.includes('hall_floor:px') && a.fmt.includes('hall_wall:px') && !a.own && a.blob && Math.abs(a.blobR - a.wantR) < 1e-6 && a.blobR < 0.6, JSON.stringify(a));
   await page.route('**/assets/px/tex/floor_red.png', (r) => r.abort());
   await g(toRumble); await g(toPalace);
   await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
