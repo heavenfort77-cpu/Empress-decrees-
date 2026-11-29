@@ -839,9 +839,9 @@ const CONFIG = {
     // Touch dash button position on the screen: right, bottom px (just left of the ability bar's Q, clear of the attack button).
     dashBtnPos: [184, 22],
     // 图穷匕见 Map Dagger (batch PX6, docs/DG-KIT.md PX6; owner 29 Nov 14:57): his own strike, never a Q/W/R slot. A lunge (key, metres, seconds to
-    // cover them) then a stab of radius m where he lands: damage, cooldown s; pierce = his armour tier does not reduce it; ambushK = damage factor on a
-    // champion not targeting DG when it lands; botNear = the test autopilot casts it when its target is this close, m.
-    strike: { key: 'KeyE', type: 'dash', range: 4, radius: 1.2, dmg: 35, cd: 8, delay: 0, dash: true, dashS: 0.18, pierce: true, ambushK: 1.5, botNear: 4 },
+    // cover them; it stops just short of the nearest foe ahead) then a stab of radius m where he lands: damage, cooldown s; pierce = the target's
+    // armour tier does not reduce it; botNear = the test autopilot casts it when its target is this close, m.
+    strike: { key: 'KeyE', type: 'dash', range: 4, radius: 1.2, dmg: 35, cd: 8, delay: 0, dash: true, dashS: 0.18, pierce: true, botNear: 4 },
     // Touch Map Dagger button position: right, bottom px (left of the dash button).
     strikeBtnPos: [252, 22],
     // Credit window (owner 29 Nov 13:1x, docs/DG-KIT.md rule 5): a champion that dies within this many seconds of DG's last damage on it gives a pick.
@@ -1867,7 +1867,7 @@ const WAVES = CONFIG.WAVES.map((ids, i) => ({
 // ===================== Player =====================
 // air = airborne (dropping a layer or into the void); voidT = time airborne with no floor below.
 const P = { x: 0, z: 0, y: 0, px: 0, pz: 0, py: 0, vy: 0, air: false, airFromY: 0, voidT: 0, dead: false, deadT: 0,
-  hp: 100, hpShown: -1, noHealT: 0, kx: 0, kz: 0, faceX: 0, faceZ: -1, atkT: 0, stuckT: 0, zone: null,
+  hp: 100, hpShown: -1, noHealT: 0, kx: 0, kz: 0, faceX: 0, faceZ: -1, atkT: 0, stuckT: 0, lastHurt: 0, zone: null,
   slowT: 0, slowK: 0, stunT: 0, bleedN: 0, bleedT: 0, statusShown: -1, pk: ['', ''], pt: [0, 0], bT: [0, 0, 0, 0], bV: [0, 0, 0, 0], statusTick: -1,
   id: 0, bot: false, kind: 'suit', r: CONFIG.PLAYER_RADIUS, seen: true, cause: '', diedAt: -1, killer: null, moved: 0, floor: null, plates: 0, boons: 0, kills: 0, bountied: false, bId: -1, bYes: false };
 // Every suit in the match shares the player's shape (batch 9a). SUITS[0] is the player (P); bots follow in batch 9b.
@@ -2028,7 +2028,7 @@ for (let k = 0; k < BOT_BUILD; k++) {
   const group = new THREE.Group(), body = new THREE.Mesh(playerBody.geometry, m), bar = new THREE.Mesh(dummyBarGeo, M.camp);
   bar.position.set(-0.5, 2.6, 0); group.add(body, bar);
   BOTLIST.push({ x: 0, z: 0, y: 0, px: 0, pz: 0, py: 0, vy: 0, air: false, airFromY: 0, voidT: 0, dead: true, deadT: 0,
-    hp: 0, hpShown: -1, noHealT: 0, kx: 0, kz: 0, faceX: 0, faceZ: -1, atkT: 0, stuckT: 0, zone: null,
+    hp: 0, hpShown: -1, noHealT: 0, kx: 0, kz: 0, faceX: 0, faceZ: -1, atkT: 0, stuckT: 0, lastHurt: 0, zone: null,
     slowT: 0, slowK: 0, stunT: 0, bleedN: 0, bleedT: 0, statusShown: -1, pk: ['', ''], pt: [0, 0], bT: [0, 0, 0, 0], bV: [0, 0, 0, 0], statusTick: -1,
     id: k + 1, bot: true, kind: 'suit', r: CONFIG.PLAYER_RADIUS, seen: false, cause: '', diedAt: -1, killer: null, moved: 0, floor: null, plates: 0, boons: 0, kills: 0, bountied: false, bId: -1, bYes: false,
     mat: m, group, body, bar, path: null, cd: [0, 0, 0], navWant: false, gx: 0, gz: 0, gy: 0, goalT: 0, stuckMax: 0, spawn: -1, flashT: 0,
@@ -2442,10 +2442,8 @@ function hitTarget(by, d, n, basic, sk) {
   if (boonOn(by, 0) || kb !== 1) n *= Math.min(CONFIG.BONUS_CAP, (boonOn(by, 0) ? 1 + by.bV[0] : 1) * kb);
   // 道甲's stances (ticket 08): one counter function for every blow from a suit; a countered blow lands nothing.
   if (d.kind === 'suit' && counterHit(d, !!basic, by, null, n)) return false;
-  // PX6 Map Dagger: the blade finds the gap (pierce: a damage cut from the target's armour is undone here, hurtSuit applies it) and strikes from hiding (ambushK on a
-  // suit not targeting the striker).
+  // PX6 Map Dagger: the blade finds the gap (pierce: a damage cut from the target's armour is undone here, hurtSuit applies it).
   if (sk && sk.pierce && d.kind === 'suit') n /= Math.min(1, armorKOf(d));
-  if (sk && sk.ambushK && d.kind === 'suit' && d.tgt !== by) n *= sk.ambushK;
   // Batch 17c: the one home for every suit blow that lands (basic attacks and skills): its painted hit card and sound at the target.
   if (by.kit) { const f = sk && sk.fx ? sk.fx : (by.kit.attack.fx || FX_NONE); fxE(f.hit, d.x, d.z, by.school, FX.fxO(d.x - by.x, d.z - by.z, 0, 0, CONFIG.FX.hitS, 0, d.y)); }
   if (sk && d.kind === 'suit') zaStore(d, sk);
@@ -4755,6 +4753,8 @@ function hurtSuit(s, n, cause, by, src) {
   if (s.bot && n >= 1) { s.flashT = 0.12; s.body.material = M.hit; }
   if (n >= 1 && s.hp > 0) chrSuitClip(s, 'hit');
   if (by) { s.lastBy = by; s.lastByT = G.time; }
+  // PX6 checks: the health the last blow took (court() reads it).
+  s.lastHurt = lost;
   // Batch PX2: DG's credit on a champion (the time of his last damage on it; the pick window reads it).
   if (by === P && lost > 0) s.dgT = G.time;
   if (s.hp <= 0) suitDown(s, cause, by);
@@ -8045,12 +8045,16 @@ function fxTick() { CHRS.fxN++; }
 // PERFRAME-END
 // ===================== DG, the player as a pixel sprite (batch PX1; CONFIG.PIXEL) =====================
 // The sheet loads with the characters; the sprite and its ground shadow are built, uploaded and compiled under the same card (never in play).
-// A missing sheet leaves DG off and the suit model in use (DG.failed names it). The sprite has a fixed size in buffer pixels (one sheet pixel =
+// A sheet that cannot be fetched is replaced by its inline copy (PX7, DG.src 'copy'); one that still fails leaves DG off (DG.failed names it). The sprite has a fixed size in buffer pixels (one sheet pixel =
 // one buffer pixel at every camera distance) and its anchor (the feet) is snapped to whole buffer pixels each drawn frame.
-const DG = { tex: null, spr: null, on: false, failed: '', t: 0, f: 0, flip: 1, v: new THREE.Vector3(), shown: 0 };
+const DG = { tex: null, spr: null, src: '', on: false, failed: '', t: 0, f: 0, flip: 1, v: new THREE.Vector3(), shown: 0 };
+// PX7: a byte-for-byte copy of the approved idle sheet (assets/px/dg_idle.png, 1.5 KB; check 1964 compares it with the file), used when the file
+// cannot be fetched after CONFIG.LOAD.retry retries, so DG is never invisible (he has no 3D body to fall back to). Update it with the sheet.
+const DG_SHEET_COPY = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAYAAAChS3wfAAAFiElEQVR4Xu2aXWgcVRTHT4JGSZe6DxKtrhqxRRtCUmIseVIEKTVikRSKCpboQymkBAw15GF9qkLJQ5TQFBorWCoSFONDaCyiXSghNEGWJA0lNmm6xhWTtcIQE7Ft7Mq565ncuXtn5t47s7MU/EHYmdmZOf9z7rnnfmwA/ufu5fGa2jz+lc2DcgpA24NDP+Q7kwOBglBpGj0UkOz/FF479B47Nn2PCWSbaHyxzVjDPWEJgNRwfimXqTB5nw7oPNqpO9PFgr6xchv+stZhKfdzBTWEjg5twSRg7OVGJmBm5TakrXU4vWgmQAe0Xd/YAtlfM47HVlctdt5dU8m0fLdWoRwErQCUQoAqZBsRA4CYBkG5BvACRLZujbNLvbk70BTfAntieeM+KYMPvMx5Hl0NShng1vI81AKmqeiGim0+A5BMdo7VA5Va4BuAUgvwA+3HH3yY3XZxKCm9/fnXP3AE4c6tv5VrgNIoQGnnJQC7AWWBavRV+K8V8zPfn4BdrUeZc3jc8NIRqKy6H873H1Z5jSu+NQAFWDeWmfMoAA0j+InnywsLgQToUA234MrVcfZIrKoSZmcvsOPet5p1XuPANwA8pRCgw/hoP2wspeHSufPsOHvhS53HpWgFoBQCTMEgEN1nf7S7n07/R7QCwBOWABWwG1LXQ1pe2Qu1T29nxweSQ8x5dFzXecR3FCCwsGHxIajv8wIQlaFHF7R9afxz6WMz6Ul2feDrLJz6sI2dHzrSb9/rp0cpACYC/Ayrwi+0+CDwjiPoPILXG5p2s08MynRq2FOLbwBMBJDhoBnBr/pmZ+fsmPW0N9rOjs7cx46vz1+zv0enkcETnb5B8AyAqQBKRZUWcENc8mIA0MkndzzFHsEgYCvLAvDbLxnILaTZfbhU9soC1yIoCuCjfPyzac8M3newj/XDjv2JQGt1gm/9+vpn2GXUgKne2nCzSMu2x2qhZnsTu+7XBZRGAVMBfDHSQRZ8GV5B4PHauZJOhXUE9LTvBoBJGJgvlsgKYWqY7RuYTo/54IscffUmbPwxCXVPAAx0JdjXHX1Z+7axkU77+NTgMJwdAXvnioq071ogiICliT7boJuAIFydnoLmlgNsSD6ZvtdRCLEbtL07BsfbY46A/PPoQXb+QlMzWy36BsCLMAR4vd8r+AQ6n/lpAa7PVzlehYVQBPVenkrAR+93q2VAFAKCkJpYBAD8A2jYbOjC+c7CZ2oiZ5t4J3kRF9WOeUGgDAhDgAjVHzH4/DhP/LntDXbIf8cPgSKyyVlRAKIWIGPkm3NFl9Ex7NciMudljrohzYAoBZQbaRGihQ8WmD2HP2Yav3j2AalW3BYndLek3YjSvmsNoOpK8I7yoNM8mH6mYz5PVPZdhyH+VxZ+YlR3posFY661wyE4aF8Uicq+awboFBIEFykUBK5YKW1Ny4jKvu9awG1FiMiGprDxyr4w7PsGQIR+C5RBS1WEVmT8fkJQvGxTFhKq9j0nQm6tv/Lcflge/arIaNiI9nEhXP1mN2v55fnCep8PuglK+wH8rOzbHXvtHReE1udil6AZmW5fJmTBx8KLztOOTxj2tboAGUenVrKFxcYnvcfsIARtDT9KYd91ItSTqC7Sw090sIUeSmxOTd+GzUUHQvMDnd/q+daPyr7nPKB+F252FPj9Rg6w1fmUFoOwbllwZXHK/k8NJEgXiMK+646Qn3E3wpgF4juisq9VA0T4WoBsicchFouHOvR5EYb9ogAEiX4YRG0/UAZQH6cRgShnFiA69qU14PTJzd1U8bc2N4717HN8ZboljkRp3zEKYPolHnHuulirFqytWZ7VHJ/DqIv4PSdSDvt2F5AZD4pOKpbLfuAacLdT1AVkDqlMZtxWfSrPEkHeYfrsv2h/2RUpheM7AAAAAElFTkSuQmCC';
 function dgFetch() {
-  const C = CONFIG.PIXEL;
-  return fetch(C.dgSheet).then((r) => { if (!r.ok) throw new Error(C.dgSheet); return r.blob(); })
+  const C = CONFIG.PIXEL, one = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.blob(); });
+  const tries = (n) => one(C.dgSheet).catch((e) => (n > 0 ? tries(n - 1) : Promise.reject(e)));
+  return tries(CONFIG.LOAD.retry).then((b) => { DG.src = 'file'; return b; }, () => one(DG_SHEET_COPY).then((b) => { DG.src = 'copy'; return b; }))
     .then((b) => createImageBitmap(b, { imageOrientation: 'flipY' }))
     .then((bm) => {
       const t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
@@ -9191,7 +9195,7 @@ window.__game = {
   px() {
     const c = renderer.domElement, gl = renderer.getContext(), sp = DG.spr, o = { on: CONFIG.PIXEL.on, k: PXV.k, w: PXV.w, h: PXV.h, bw: c.width, bh: c.height,
       cssW: parseFloat(c.style.width), cssH: parseFloat(c.style.height), aa: !!gl.getContextAttributes().antialias, aspect: camera.aspect,
-      dg: { on: DG.on, failed: DG.failed, shown: DG.shown, f: DG.f, flip: DG.flip, vis: !!sp && sp.visible, rigOn: !!(CHRS.suit[P.school] && CHRS.suit[P.school].on) } };
+      dg: { on: DG.on, failed: DG.failed, src: DG.src, copyLen: DG_SHEET_COPY.length, shown: DG.shown, f: DG.f, flip: DG.flip, vis: !!sp && sp.visible, rigOn: !!(CHRS.suit[P.school] && CHRS.suit[P.school].on) } };
     if (sp && sp.visible) {
       const P11 = camera.projectionMatrix.elements[5], v = new THREE.Vector3().copy(sp.position).project(camera);
       o.dg.hPx = sp.scale.y * P11 * PXV.h / 2; o.dg.wPx = sp.scale.x * P11 * PXV.h / 2;
@@ -9324,7 +9328,7 @@ Object.assign(window.__game, {
   // PX4 (read): the court against DG: each champion's target ('dg', 'suit' = another suit, a unit kind, or null), mode, health and sim state;
   // whether two champions may fight out of sight and may hurt each other; off-screen fights now; champion-on-champion kills in the run's log.
   court: () => ({ on: G.dgOn, focus: CONFIG.DG_KIT.court.focus, allies: CONFIG.DG_KIT.court.allies,
-    champs: BOTLIST.slice(0, G.botN).map((b, i) => ({ tgt: b.tgt === P ? 'dg' : !b.tgt ? null : b.tgt.kind === 'suit' ? 'suit' : b.tgt.kind || 'unit', mode: b.mode, hp: b.hp, st: PSIM.recs[i] ? PSIM.recs[i].st : '' })),
+    champs: BOTLIST.slice(0, G.botN).map((b, i) => ({ x: b.x, z: b.z, lastHurt: b.lastHurt, tgt: b.tgt === P ? 'dg' : !b.tgt ? null : b.tgt.kind === 'suit' ? 'suit' : b.tgt.kind || 'unit', mode: b.mode, hp: b.hp, st: PSIM.recs[i] ? PSIM.recs[i].st : '' })),
     simFight: PSIM.recs.length > 1 ? palCanFight(PSIM.recs[0], PSIM.recs[1]) : null, hurtOk: G.botN > 1 ? !courtAllies(BOTLIST[0], BOTLIST[1]) : null,
     fights: PSIM.recs.filter((r) => !!r.foe).length, champKills: PSIM.log.filter((l) => { const f = l.split('|'); return f[0] === 'kill' && f[1] !== '' && f[1] !== 'P'; }).length }),
 });
@@ -9341,7 +9345,9 @@ Object.assign(window.__game, {
   dgChoose: (i) => dgChoose(i), dgDash: () => dgDash(), setDg(on) { G.dg = !!on; },
   // PX6: the Map Dagger toward (x, z) as E does with the cursor there (checks aim by facing; the cursor is ignored for this call); strike (read).
   dgStrike(x, z) { const l = Math.hypot(x - P.x, z - P.z) || 1, c = ORD.cursorOn; P.faceX = (x - P.x) / l; P.faceZ = (z - P.z) / l; ORD.cursorOn = false; const r = dgStrike(); ORD.cursorOn = c; return r; },
-  strike: () => ({ t: DGK.strikeT, n: DGK.strikeN, cd: CONFIG.DG_KIT.strike.cd, btn: DGK.sBtn ? DGK.sBtn.style.display : '', cdText: DGK.sCdEl ? DGK.sCdEl.textContent : '',
+  // PX7 (read): the inline copy of DG's sheet.
+  dgSheetCopy: () => DG_SHEET_COPY,
+  dgStrikeInfo: () => ({ t: DGK.strikeT, n: DGK.strikeN, cd: CONFIG.DG_KIT.strike.cd, btn: DGK.sBtn ? DGK.sBtn.style.display : '', cdText: DGK.sCdEl ? DGK.sCdEl.textContent : '',
     name: DGK.sBtn ? DGK.sBtn.textContent : '', want: T('dg_strike'), dashLeft: P.dashLeft, slot: P.dashSlot }),
 });
 // Palace camera and room minimap hooks (ticket 10): palCam (read; sets the view for the current state first), palFits (read; every room of the
