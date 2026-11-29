@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/ec3a280/">
-<!-- single-file build of ec3a280; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/ec3a280/ -->
+<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/b835c7f/">
+<!-- single-file build of b835c7f; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/b835c7f/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Empress Decrees - box prototype (batch 8)</title>
@@ -78,6 +78,7 @@ body.touch #school{left:auto;right:12px;top:124px}
 .dgp__rep{margin-top:6px;color:#f0a070;display:none}
 .sk.is-empty .nm{color:#8a7f96;font-weight:normal}
 .sk.dgdash{position:fixed;left:calc(50% + 164px);bottom:10px}
+.sk.dgstrike{left:calc(50% + 228px)}
 body.touch .sk.dgdash{left:auto}
 #load{position:fixed;inset:0;display:none;background:#120d16;z-index:9}
 .load__step{font:14px system-ui,sans-serif;color:#ddd;margin-top:10px}
@@ -22499,6 +22500,9 @@ var CONFIG2 = {
     dgFrameS: 0.83,
     // The sprite's depth is pulled this many metres toward the camera so a wall right behind DG does not cut the top of the sprite.
     depthBias: 1.2,
+    // Radius of the player's ground shadow (playerBlob) under DG's sprite, m (PX3: one contact shadow about his sprite's width, as in the approved
+    // style scene; the box suit's blob is 0.6).
+    blobR: 0.32,
     // Room textures in the Qin Court Pixel style (owner 29 Nov 14:57: style approved; batch PX3): on = the listed palace images load from dir as
     // PNG (exact study colours, 96 texels = 4 m = 24 texels per metre on every 4 m world tiling), magnified with NearestFilter; a file that fails
     // falls back to the image it replaces (the approved painted set), never to a box colour. off = the painted set as before PX3.
@@ -22533,6 +22537,12 @@ var CONFIG2 = {
     dash: { key: "Space", type: "dash", range: 4, radius: 0, dmg: 0, cd: 4, delay: 0, dash: true, plain: true, dashS: 0.15 },
     // Touch dash button position on the screen: right, bottom px (just left of the ability bar's Q, clear of the attack button).
     dashBtnPos: [184, 22],
+    // 图穷匕见 Map Dagger (batch PX6, docs/DG-KIT.md PX6; owner 29 Nov 14:57): his own strike, never a Q/W/R slot. A lunge (key, metres, seconds to
+    // cover them; it stops just short of the nearest foe ahead) then a stab of radius m where he lands: damage, cooldown s; pierce = the target's
+    // armour tier does not reduce it; botNear = the test autopilot casts it when its target is this close, m.
+    strike: { key: "KeyE", type: "dash", range: 4, radius: 1.2, dmg: 35, cd: 8, delay: 0, dash: true, dashS: 0.18, pierce: true, botNear: 4 },
+    // Touch Map Dagger button position: right, bottom px (left of the dash button).
+    strikeBtnPos: [252, 22],
     // Credit window (owner 29 Nov 13:1x, docs/DG-KIT.md rule 5): a champion that dies within this many seconds of DG's last damage on it gives a pick.
     creditS: 8,
     // The entrance room DG starts in (rule 2: an outer court, never a school hall; the full plan has no gate room, so the south-east garden:
@@ -22926,6 +22936,8 @@ var TEXT = {
   dg_slot_empty: "Empty",
   dg_dash: "Dash",
   dg_dash_key: "Space",
+  dg_strike: "Map Dagger",
+  dg_strike_key: "E",
   dgp_title: "{who} is broken. Take one of its arts.",
   dgp_rule: "Choose one: click or tap a card, or press 1, 2 or 3.",
   dgp_slot_0: "Q",
@@ -23477,6 +23489,7 @@ function fxIdsAll(on2) {
   for (const sk of CONFIG2.SKILLS) sk.fx = FX_NONE;
   CONFIG2.DG_KIT.attack.fx = id2(CONFIG2.DG_KIT.fxItem);
   CONFIG2.DG_KIT.dash.fx = FX_NONE;
+  CONFIG2.DG_KIT.strike.fx = id2(CONFIG2.DG_KIT.fxItem);
   for (const sc3 of CONFIG2.SCHOOLS) {
     const k2 = CONFIG2.KITS[sc3];
     if (!k2 || !k2.attack) continue;
@@ -24016,6 +24029,7 @@ var P2 = {
   faceZ: -1,
   atkT: 0,
   stuckT: 0,
+  lastHurt: 0,
   zone: null,
   slowT: 0,
   slowK: 0,
@@ -24345,6 +24359,7 @@ for (let k2 = 0; k2 < BOT_BUILD; k2++) {
     faceZ: -1,
     atkT: 0,
     stuckT: 0,
+    lastHurt: 0,
     zone: null,
     slowT: 0,
     slowK: 0,
@@ -24456,7 +24471,7 @@ function setStats(s2, armorTier, speedTier) {
   s2.spd = S3.speed[speedTier];
 }
 function skillOf(s2, slot) {
-  return slot === 3 ? s2.copySk : slot === 4 ? CONFIG2.DG_KIT.dash : s2.kit.skills[slot];
+  return slot === 3 ? s2.copySk : slot === 4 ? CONFIG2.DG_KIT.dash : slot === 5 ? CONFIG2.DG_KIT.strike : s2.kit.skills[slot];
 }
 var DECREES = {
   bounty: { voice: "voice_bounty", rule: "rule_bounty", idx: 0 },
@@ -24628,6 +24643,11 @@ var DGK = {
   shown: -1,
   btn: null,
   cdEl: null,
+  strikeT: 0,
+  sShown: -1,
+  sBtn: null,
+  sCdEl: null,
+  strikeN: 0,
   q: [null, null, null, null, null, null, null, null, null, null],
   qh: 0,
   qn: 0,
@@ -24686,6 +24706,11 @@ addEventListener("keydown", (e2) => {
   }
   if (e2.code === CONFIG2.DG_KIT.dash.key && G3.dgOn) {
     dgDash();
+    e2.preventDefault();
+    return;
+  }
+  if (e2.code === CONFIG2.DG_KIT.strike.key && G3.dgOn) {
+    dgStrike();
     e2.preventDefault();
     return;
   }
@@ -24850,6 +24875,19 @@ function buildBar() {
     dd2.b.addEventListener("pointerdown", (e2) => {
       e2.preventDefault();
       dgDash();
+    });
+  }
+  const ds2 = mk(T3("dg_strike"), "skill dgdash dgstrike", T3("dg_strike_key"));
+  document.body.appendChild(ds2.b);
+  DGK.sBtn = ds2.b;
+  DGK.sCdEl = ds2.cd;
+  ds2.b.style.display = "none";
+  if (TOUCH) {
+    ds2.b.style.right = CONFIG2.DG_KIT.strikeBtnPos[0] + "px";
+    ds2.b.style.bottom = CONFIG2.DG_KIT.strikeBtnPos[1] + "px";
+    ds2.b.addEventListener("pointerdown", (e2) => {
+      e2.preventDefault();
+      dgStrike();
     });
   }
   fzButton();
@@ -25086,6 +25124,7 @@ function hitTarget(by, d2, n3, basic, sk) {
   const kb = kitBonus(by, d2);
   if (boonOn(by, 0) || kb !== 1) n3 *= Math.min(CONFIG2.BONUS_CAP, (boonOn(by, 0) ? 1 + by.bV[0] : 1) * kb);
   if (d2.kind === "suit" && counterHit(d2, !!basic, by, null, n3)) return false;
+  if (sk && sk.pierce && d2.kind === "suit") n3 /= Math.min(1, armorKOf(d2));
   if (by.kit) {
     const f2 = sk && sk.fx ? sk.fx : by.kit.attack.fx || FX_NONE;
     fxE(f2.hit, d2.x, d2.z, by.school, fxO(d2.x - by.x, d2.z - by.z, 0, 0, CONFIG2.FX.hitS, 0, d2.y));
@@ -27642,7 +27681,7 @@ function stepPalRivals(dt2) {
 }
 function palBotDecide(b2) {
   let best = null, bd2 = 1e9;
-  const focus = G3.dgOn && CONFIG2.DG_KIT.court.focus;
+  const focus = G3.dgOn && CONFIG2.DG_KIT.court.focus && b2 !== P2;
   for (let i2 = 0; i2 < SUITS.length; i2++) {
     const s2 = SUITS[i2];
     if (s2 === b2 || s2.dead || focus && s2 !== P2) continue;
@@ -29100,6 +29139,15 @@ function stepCombat(dt2) {
     }
   }
   if (DGK.dashT > 0) DGK.dashT = Math.max(0, DGK.dashT - dt2);
+  if (DGK.strikeT > 0) DGK.strikeT = Math.max(0, DGK.strikeT - dt2);
+  if (DGK.sCdEl) {
+    const c2 = Math.ceil(DGK.strikeT);
+    if (c2 !== DGK.sShown) {
+      DGK.sShown = c2;
+      setText(DGK.sCdEl, c2 > 0 ? String(c2) : "");
+      setShow(DGK.sCdEl, c2 > 0);
+    }
+  }
   if (DGK.cdEl) {
     const c2 = Math.ceil(DGK.dashT);
     if (c2 !== DGK.shown) {
@@ -29195,6 +29243,7 @@ function hurtSuit(s2, n3, cause, by, src) {
     s2.lastBy = by;
     s2.lastByT = G3.time;
   }
+  s2.lastHurt = lost;
   if (by === P2 && lost > 0) s2.dgT = G3.time;
   if (s2.hp <= 0) suitDown(s2, cause, by);
   if (lost > 0 && G3.cordN > 0) linkShare(s2, lost, by);
@@ -32206,6 +32255,7 @@ function botThink(b2, dt2) {
       b2.faceZ = dz / d2;
     }
     if (b2.tgtT >= sk.react && b2.stunT <= 0 && b2.castT <= 0) botUseSkills(b2, q2, d2);
+    if (b2 === P2 && G3.autoP && G3.dgOn && b2.tgtT >= sk.react && DGK.strikeT <= 0 && d2 <= CONFIG2.DG_KIT.strike.botNear + q2.r) dgStrike();
     if (d2 <= reach) {
       if (at2.keep && d2 < at2.keep && lineWalk(b2.x, b2.z, b2.y, b2.x - dx / d2, b2.z - dz / d2)) {
         b2.mx = -dx / d2;
@@ -33820,6 +33870,7 @@ function assignSchools() {
     setText(el2.school, T3("hud_school", SCHOOL_VARS));
   }
   if (DGK.btn) DGK.btn.style.display = G3.dgOn ? "flex" : "none";
+  if (DGK.sBtn) DGK.sBtn.style.display = G3.dgOn ? "flex" : "none";
   PCAM.atkKit = null;
   barNames();
 }
@@ -33835,6 +33886,8 @@ function dgReset() {
   DGK.qh = 0;
   DGK.qn = 0;
   DGK.dashT = 0;
+  DGK.strikeT = 0;
+  DGK.strikeN = 0;
   DGK.opens = 0;
   DGK.picks = 0;
   DGK.noCredit = 0;
@@ -33955,6 +34008,35 @@ function dgDash() {
   DGK.dashT = CONFIG2.DG_KIT.dash.cd;
   DGK.dashN++;
   startDash(P2, 4, dx, dz, true);
+  return true;
+}
+function dgStrike() {
+  if (!G3.dgOn || G3.dgPick || DGK.strikeT > 0 || !canAct() || P2.dashLeft > 0 || held(P2)) return false;
+  let dx = P2.faceX, dz = P2.faceZ;
+  if (!TOUCH && ORD.cursorOn) {
+    const hp = cursorGround();
+    if (hp.ok) {
+      const ax = hp.x - P2.x, az = hp.z - P2.z, l2 = Math.hypot(ax, az);
+      if (l2 > 0.1) {
+        dx = ax / l2;
+        dz = az / l2;
+      }
+    }
+  }
+  const S3 = CONFIG2.DG_KIT.strike;
+  let len = S3.range;
+  for (let i2 = 0; i2 < TARGETS.length; i2++) {
+    const t3 = TARGETS[i2];
+    if (!skillTargetOk(P2, t3, true)) continue;
+    const ax = t3.x - P2.x, az = t3.z - P2.z, l2 = Math.hypot(ax, az);
+    if (l2 > 0.01 && l2 <= S3.range + 1 && (ax * dx + az * dz) / l2 >= 0.82) len = Math.min(len, Math.max(0.3, l2 - (t3.r || 0.5) - 0.3));
+  }
+  breakUnseen(P2);
+  P2.faceX = dx;
+  P2.faceZ = dz;
+  DGK.strikeT = S3.cd;
+  DGK.strikeN++;
+  startDash(P2, 5, dx, dz, true, len);
   return true;
 }
 function loadSchool() {
@@ -34674,13 +34756,21 @@ function rigTick() {
 function fxTick() {
   CHRS.fxN++;
 }
-var DG = { tex: null, spr: null, on: false, failed: "", t: 0, f: 0, flip: 1, v: new Ii(), shown: 0 };
+var DG = { tex: null, spr: null, src: "", on: false, failed: "", t: 0, f: 0, flip: 1, v: new Ii(), shown: 0 };
+var DG_SHEET_COPY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAYAAAChS3wfAAAFiElEQVR4Xu2aXWgcVRTHT4JGSZe6DxKtrhqxRRtCUmIseVIEKTVikRSKCpboQymkBAw15GF9qkLJQ5TQFBorWCoSFONDaCyiXSghNEGWJA0lNmm6xhWTtcIQE7Ft7Mq565ncuXtn5t47s7MU/EHYmdmZOf9z7rnnfmwA/ufu5fGa2jz+lc2DcgpA24NDP+Q7kwOBglBpGj0UkOz/FF479B47Nn2PCWSbaHyxzVjDPWEJgNRwfimXqTB5nw7oPNqpO9PFgr6xchv+stZhKfdzBTWEjg5twSRg7OVGJmBm5TakrXU4vWgmQAe0Xd/YAtlfM47HVlctdt5dU8m0fLdWoRwErQCUQoAqZBsRA4CYBkG5BvACRLZujbNLvbk70BTfAntieeM+KYMPvMx5Hl0NShng1vI81AKmqeiGim0+A5BMdo7VA5Va4BuAUgvwA+3HH3yY3XZxKCm9/fnXP3AE4c6tv5VrgNIoQGnnJQC7AWWBavRV+K8V8zPfn4BdrUeZc3jc8NIRqKy6H873H1Z5jSu+NQAFWDeWmfMoAA0j+InnywsLgQToUA234MrVcfZIrKoSZmcvsOPet5p1XuPANwA8pRCgw/hoP2wspeHSufPsOHvhS53HpWgFoBQCTMEgEN1nf7S7n07/R7QCwBOWABWwG1LXQ1pe2Qu1T29nxweSQ8x5dFzXecR3FCCwsGHxIajv8wIQlaFHF7R9afxz6WMz6Ul2feDrLJz6sI2dHzrSb9/rp0cpACYC/Ayrwi+0+CDwjiPoPILXG5p2s08MynRq2FOLbwBMBJDhoBnBr/pmZ+fsmPW0N9rOjs7cx46vz1+zv0enkcETnb5B8AyAqQBKRZUWcENc8mIA0MkndzzFHsEgYCvLAvDbLxnILaTZfbhU9soC1yIoCuCjfPyzac8M3newj/XDjv2JQGt1gm/9+vpn2GXUgKne2nCzSMu2x2qhZnsTu+7XBZRGAVMBfDHSQRZ8GV5B4PHauZJOhXUE9LTvBoBJGJgvlsgKYWqY7RuYTo/54IscffUmbPwxCXVPAAx0JdjXHX1Z+7axkU77+NTgMJwdAXvnioq071ogiICliT7boJuAIFydnoLmlgNsSD6ZvtdRCLEbtL07BsfbY46A/PPoQXb+QlMzWy36BsCLMAR4vd8r+AQ6n/lpAa7PVzlehYVQBPVenkrAR+93q2VAFAKCkJpYBAD8A2jYbOjC+c7CZ2oiZ5t4J3kRF9WOeUGgDAhDgAjVHzH4/DhP/LntDXbIf8cPgSKyyVlRAKIWIGPkm3NFl9Ex7NciMudljrohzYAoBZQbaRGihQ8WmD2HP2Yav3j2AalW3BYndLek3YjSvmsNoOpK8I7yoNM8mH6mYz5PVPZdhyH+VxZ+YlR3posFY661wyE4aF8Uicq+awboFBIEFykUBK5YKW1Ny4jKvu9awG1FiMiGprDxyr4w7PsGQIR+C5RBS1WEVmT8fkJQvGxTFhKq9j0nQm6tv/Lcflge/arIaNiI9nEhXP1mN2v55fnCep8PuglK+wH8rOzbHXvtHReE1udil6AZmW5fJmTBx8KLztOOTxj2tboAGUenVrKFxcYnvcfsIARtDT9KYd91ItSTqC7Sw090sIUeSmxOTd+GzUUHQvMDnd/q+daPyr7nPKB+F252FPj9Rg6w1fmUFoOwbllwZXHK/k8NJEgXiMK+646Qn3E3wpgF4juisq9VA0T4WoBsicchFouHOvR5EYb9ogAEiX4YRG0/UAZQH6cRgShnFiA69qU14PTJzd1U8bc2N4717HN8ZboljkRp3zEKYPolHnHuulirFqytWZ7VHJ/DqIv4PSdSDvt2F5AZD4pOKpbLfuAacLdT1AVkDqlMZtxWfSrPEkHeYfrsv2h/2RUpheM7AAAAAElFTkSuQmCC";
 function dgFetch() {
-  const C4 = CONFIG2.PIXEL;
-  return fetch(C4.dgSheet).then((r2) => {
-    if (!r2.ok) throw new Error(C4.dgSheet);
+  const C4 = CONFIG2.PIXEL, one = (u3) => fetch(u3).then((r2) => {
+    if (!r2.ok) throw new Error(u3);
     return r2.blob();
-  }).then((b2) => createImageBitmap(b2, { imageOrientation: "flipY" })).then((bm) => {
+  });
+  const tries = (n3) => one(C4.dgSheet).catch((e2) => n3 > 0 ? tries(n3 - 1) : Promise.reject(e2));
+  return tries(CONFIG2.LOAD.retry).then((b2) => {
+    DG.src = "file";
+    return b2;
+  }, () => one(DG_SHEET_COPY).then((b2) => {
+    DG.src = "copy";
+    return b2;
+  })).then((b2) => createImageBitmap(b2, { imageOrientation: "flipY" })).then((bm) => {
     const t3 = new vi(bm);
     t3.flipY = false;
     t3.colorSpace = Ge;
@@ -34710,6 +34800,7 @@ function dgBuild() {
   DG.spr.center.set(0.5, 0);
   DG.spr.visible = false;
   scene.add(DG.spr);
+  playerBlob.scale.set(C4.blobR / 0.6, 1, C4.blobR / 0.6);
   renderer.initTexture(DG.tex);
   const tmp = new ro();
   const a2 = new So(m2);
@@ -37432,7 +37523,7 @@ window.__game = {
       cssH: parseFloat(c2.style.height),
       aa: !!gl2.getContextAttributes().antialias,
       aspect: camera.aspect,
-      dg: { on: DG.on, failed: DG.failed, shown: DG.shown, f: DG.f, flip: DG.flip, vis: !!sp && sp.visible, rigOn: !!(CHRS.suit[P2.school] && CHRS.suit[P2.school].on) }
+      dg: { on: DG.on, failed: DG.failed, src: DG.src, copyLen: DG_SHEET_COPY.length, shown: DG.shown, f: DG.f, flip: DG.flip, vis: !!sp && sp.visible, rigOn: !!(CHRS.suit[P2.school] && CHRS.suit[P2.school].on) }
     };
     if (sp && sp.visible) {
       const P11 = camera.projectionMatrix.elements[5], v2 = new Ii().copy(sp.position).project(camera);
@@ -37445,6 +37536,7 @@ window.__game = {
     for (let q2 = playerBlob; q2; q2 = q2.parent) if (q2 === scene) blobIn = true;
     o2.dg.ownShadow = "shadow" in DG;
     o2.dg.blob = playerBlob.visible && blobIn;
+    o2.dg.blobR = playerBlob.scale.x * 0.6;
     const kit = LD.art && LD.art.kit, tm = (m2) => m2 && m2.map ? { w: m2.map.image.width, h: m2.map.image.height, mag: m2.map.magFilter === ft, compressed: !!m2.map.isCompressedTexture } : null;
     o2.tex = { palFloor: tm(M2.palFloor), palWall: tm(M2.palWall), palPillar: tm(M2.palPillar), palDoor: tm(M2.palDoor) };
     for (const k2 of ["palStone", "palTiles", "palEarth", "palEarthCore", "palMural", "palTimber"]) o2.tex[k2] = tm(kit && kit.mats[k2]);
@@ -37815,7 +37907,7 @@ Object.assign(window.__game, {
     on: G3.dgOn,
     focus: CONFIG2.DG_KIT.court.focus,
     allies: CONFIG2.DG_KIT.court.allies,
-    champs: BOTLIST.slice(0, G3.botN).map((b2, i2) => ({ tgt: b2.tgt === P2 ? "dg" : !b2.tgt ? null : b2.tgt.kind === "suit" ? "suit" : b2.tgt.kind || "unit", mode: b2.mode, hp: b2.hp, st: PSIM.recs[i2] ? PSIM.recs[i2].st : "" })),
+    champs: BOTLIST.slice(0, G3.botN).map((b2, i2) => ({ x: b2.x, z: b2.z, lastHurt: b2.lastHurt, tgt: b2.tgt === P2 ? "dg" : !b2.tgt ? null : b2.tgt.kind === "suit" ? "suit" : b2.tgt.kind || "unit", mode: b2.mode, hp: b2.hp, st: PSIM.recs[i2] ? PSIM.recs[i2].st : "" })),
     simFight: PSIM.recs.length > 1 ? palCanFight(PSIM.recs[0], PSIM.recs[1]) : null,
     hurtOk: G3.botN > 1 ? !courtAllies(BOTLIST[0], BOTLIST[1]) : null,
     fights: PSIM.recs.filter((r2) => !!r2.foe).length,
@@ -37866,7 +37958,30 @@ Object.assign(window.__game, {
   dgDash: () => dgDash(),
   setDg(on2) {
     G3.dg = !!on2;
-  }
+  },
+  // PX6: the Map Dagger toward (x, z) as E does with the cursor there (checks aim by facing; the cursor is ignored for this call); strike (read).
+  dgStrike(x2, z2) {
+    const l2 = Math.hypot(x2 - P2.x, z2 - P2.z) || 1, c2 = ORD.cursorOn;
+    P2.faceX = (x2 - P2.x) / l2;
+    P2.faceZ = (z2 - P2.z) / l2;
+    ORD.cursorOn = false;
+    const r2 = dgStrike();
+    ORD.cursorOn = c2;
+    return r2;
+  },
+  // PX7 (read): the inline copy of DG's sheet.
+  dgSheetCopy: () => DG_SHEET_COPY,
+  dgStrikeInfo: () => ({
+    t: DGK.strikeT,
+    n: DGK.strikeN,
+    cd: CONFIG2.DG_KIT.strike.cd,
+    btn: DGK.sBtn ? DGK.sBtn.style.display : "",
+    cdText: DGK.sCdEl ? DGK.sCdEl.textContent : "",
+    name: DGK.sBtn ? DGK.sBtn.textContent : "",
+    want: T3("dg_strike"),
+    dashLeft: P2.dashLeft,
+    slot: P2.dashSlot
+  })
 });
 var PCV = new Ii();
 function palCamNdc(x2, y2, z2) {
