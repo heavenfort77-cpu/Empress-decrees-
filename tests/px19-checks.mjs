@@ -15,9 +15,14 @@ export async function px19Checks(g, check, page) {
   // camera aspect = the buffer's own.
   const v = await g(() => ({ px: __game.px(), W: innerWidth, H: innerHeight }));
   const k = Math.max(1, Math.round(v.H / C.h));
+  // An odd window (1365 x 767: k 2, not a whole multiple) rounds the buffer down; the window size is restored afterwards.
+  await page.setViewportSize({ width: 1365, height: 767 }); await frames();
+  const o = await g(() => __game.px());
+  const odd = { ok: o.k === 2 && o.bw === 682 && o.bh === 383 && o.cssW === 1364 && o.cssH === 766, k: o.k, bw: o.bw, bh: o.bh, cssW: o.cssW, cssH: o.cssH };
+  await page.setViewportSize({ width: v.W, height: v.H }); await frames();
   check('1900 pixel view: buffer = window / k (whole), canvas shown at k x, no antialias, camera aspect = buffer',
     v.px.on && v.px.k === k && v.px.bw === Math.floor(v.W / k) && v.px.bh === Math.floor(v.H / k) && v.px.cssW === v.px.bw * k && v.px.cssH === v.px.bh * k
-    && !v.px.aa && Math.abs(v.px.aspect - v.px.bw / v.px.bh) < 1e-9, JSON.stringify(v));
+    && !v.px.aa && Math.abs(v.px.aspect - v.px.bw / v.px.bh) < 1e-9 && odd.ok, JSON.stringify({ v, odd }));
 
   // 1901 DG is on in a palace run: built under the card (no failure), shown, the player's suit rig hidden.
   const d = v.px.dg;

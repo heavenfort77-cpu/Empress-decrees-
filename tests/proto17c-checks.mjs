@@ -96,9 +96,12 @@ export async function proto17cChecks(g, check, page, browser, URL0) {
 
   // 1729 Characters loaded once in the shared card: no file failed, 31 rigs (9 suits, tiger, 2 minions, 7 cubs, 12 giants), box bodies hidden;
   // in play the player's model is shown and animated.
-  const a9 = await g(() => { const G = __game; G.chrFrame(1 / 60); G.chrFrame(1 / 60); return G.chars(); });
-  check('1729 characters: loaded with no failed file, 31 rigs, boxes hidden, the player model shown and animated', a9.ready === true && a9.failed.length === 0 && a9.rigs === 31
-    && a9.bodies === false && a9.on >= 1 && a9.stats.mixers + a9.stats.offscreen >= 1, JSON.stringify(a9));
+  // Game changed on purpose: 34 rigs since Kaymuse, the crab and the wanderer came in (5018a70, cc4ce71); the player is DG's sprite in the pixel
+  // look (batch PX1, owner 29 Nov 11:25), the suit model without it.
+  const a9 = await g(() => { const G = __game; G.chrFrame(1 / 60); G.chrFrame(1 / 60); return Object.assign(G.chars(), { px: G.px() }); });
+  const pl9 = a9.px.on && a9.px.dg.on ? a9.px.dg.vis && !a9.px.dg.rigOn : a9.on >= 1 && a9.stats.mixers + a9.stats.offscreen >= 1;
+  check('1729 characters: loaded with no failed file, 34 rigs, boxes hidden, the player shown (DG sprite in the pixel look, else the animated model)',
+    a9.ready === true && a9.failed.length === 0 && a9.rigs === 34 && a9.bodies === false && pl9, JSON.stringify(a9));
 
   // 1730 Palace art on the plan in use: no file failed, every room built, doors dressed; the heaviest view in the palace start hall with guards,
   // the player and the art stays under budget (< 500 calls, < 0.5M triangles) and builds no program in play.

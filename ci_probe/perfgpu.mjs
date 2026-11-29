@@ -157,9 +157,10 @@ const SCENES = {
   // wave's wing is warned in the settle and falls in the timed window; a full 皇家 squad and a full 反贼 squad, 2 awake giants and 3 rivals
   // placed in the room, 8 rivals in the match, the player on the autopilot. Health topped up so the fight stays full. Smoke is not in this room
   // (only the two gardens have it): see palace_garden.
+  // Batch PX2: the player's flow is DG's run (nine champions, DG's sprite and kit): setDg where the build has it (the PX1 base has not: its suit run).
   palace_heavy: { q: 'lock&tier=medium&bots=8&mode=palace&perf=1', setup: () => {
     const G = __game, C = G.config;
-    G.setSeed(12345); G.setLayout('full'); G.setMode('palace'); G.reset(); G.setHp(1e9);
+    G.setSeed(12345); G.setLayout('full'); G.setMode('palace'); if (G.setDg) G.setDg(true); G.reset(); G.setHp(1e9);
     for (let k = 0; k < (window.__stepN || 760); k++) { G.setHp(1e9); G.step(6); }
     const R = Object.fromEntries(G.palPlan().rooms.map((r) => [r.id, r])), f = R[window.__room || 'fore'];
     G.teleport(f.cx, f.cz + 4); G.step(30); G.setHp(1e9);
@@ -175,13 +176,15 @@ const SCENES = {
     for (let k = 0; k < 3; k++) G.palPlaceBot(k, f.cx - 3 + 3 * k, f.cz + 1);
     G.autoPlayer(true);
     const s = G.palace(), b = G.burnState(), p2 = G.pieces2State();
-    window.__info = 'room ' + s.cur + ' t ' + Math.round(s.t) + ' burn ' + b.wing + '/' + b.st + ' falls ' + b.falls + ' giants awake ' + p2.awake + ' guards ' + G.guards().n;
+    window.__info = 'room ' + s.cur + ' t ' + Math.round(s.t) + ' burn ' + b.wing + '/' + b.st + ' falls ' + b.falls + ' giants awake ' + p2.awake + ' guards ' + G.guards().n + (G.dg ? ' dg ' + G.dg().on + ' champions ' + G.dg().botN + ' open ' + G.dg().open : ' suit run');
   }, driver: () => {
     const G = __game; G.setHp(1e9);
+    // Batch PX2: a champion broken by DG opens the pick (play pauses); the driver takes the first card at once so the fight keeps running.
+    if (G.dg && G.dg().open) { G.dgChoose(0); window.__picks = (window.__picks || 0) + 1; }
     const p2 = G.pieces2State(); for (const g of p2.giants) if (g.st !== 0 && g.alive && g.hp < p2.hpMax * 0.5) G.giantSetHp(g.i, p2.hpMax);
     const b = G.bots().list; for (let i = 0; i < 3 && i < b.length; i++) if (!b[i].dead && b[i].hp < 50) G.setBotHp(i, 100);
     if (G.guards().n < 12) window.__sq();
-    const s = G.palace(), bs = G.burnState(); window.__info2 = 'end room ' + s.cur + ' t ' + Math.round(s.t) + ' burn ' + bs.wing + '/' + bs.st + ' falls ' + bs.falls + ' guards ' + G.guards().n + ' awake ' + p2.awake;
+    const s = G.palace(), bs = G.burnState(); window.__info2 = 'end room ' + s.cur + ' t ' + Math.round(s.t) + ' burn ' + bs.wing + '/' + bs.st + ' falls ' + bs.falls + ' guards ' + G.guards().n + ' awake ' + p2.awake + ' picks ' + (window.__picks || 0);
   } },
   // (g) the same fight in the southeast garden (its smoke clouds, a clock and a vat) at 30 s game time: its wing burns second (warned at 80 s),
   // so it stands through the timed window while the first wing (southwest) falls out of view.
