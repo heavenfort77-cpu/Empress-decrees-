@@ -804,6 +804,9 @@ const CONFIG = {
     // Radius of the player's ground shadow (playerBlob) under DG's sprite, m (PX3: one contact shadow about his sprite's width, as in the approved
     // style scene; the box suit's blob is 0.6).
     blobR: 0.32,
+    // Camera on the pixel grid (PX8, owner 29 Nov 16:18: "his pixels still look wobbly"): true = the palace camera's look point moves in whole
+    // buffer pixels of the focus plane, so the world does not slide by part of a pixel under DG's snapped sprite.
+    camSnap: true,
     // Room textures in the Qin Court Pixel style (owner 29 Nov 14:57: style approved; batch PX3): on = the listed palace images load from dir as
     // PNG (exact study colours, 96 texels = 4 m = 24 texels per metre on every 4 m world tiling), magnified with NearestFilter; a file that fails
     // falls back to the image it replaces (the approved painted set), never to a box colour. off = the painted set as before PX3.
@@ -8652,8 +8655,15 @@ let acc = 0, last = 0, slowT = 0, dbgT = 0, frameMs = 0, errShown = false;
 // Palace view (ticket 10): the per-step view (look point q relative to the player, distance qd; palCamView, capped per step) interpolated
 // between fixed steps and added to the drawn player position, so 30 and 60 fps draw the same path. Lens and tilt never change.
 function palView(x, y, z, a) {
-  const fx = x + PCAM.pqx + (PCAM.qx - PCAM.pqx) * a, fy = y + PCAM.pqy + (PCAM.qy - PCAM.pqy) * a, fz = z + PCAM.pqz + (PCAM.qz - PCAM.pqz) * a;
+  let fx = x + PCAM.pqx + (PCAM.qx - PCAM.pqx) * a, fy = y + PCAM.pqy + (PCAM.qy - PCAM.pqy) * a, fz = z + PCAM.pqz + (PCAM.qz - PCAM.pqz) * a;
   const d = PCAM.pqd + (PCAM.qd - PCAM.pqd) * a;
+  // PX8: in the pixel view the look point moves only in whole buffer pixels of the focus plane (one pixel = 2 d tan(fov / 2) / buffer height m):
+  // its screen-right part (world x) and its screen-up part (along (0, cp, -sp)) are rounded, so the floor's texels and DG's snapped feet move
+  // together instead of the world sliding by fractions of a pixel under him (the wobble). The tilt and lens never change, so the axes are fixed.
+  if (CONFIG.PIXEL.on && CONFIG.PIXEL.camSnap && PXV.h > 0) {
+    const w = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / PXV.h, fu = fy * PCAM.cp - fz * PCAM.sp, du = Math.round(fu / w) * w - fu;
+    fx = Math.round(fx / w) * w; fy += du * PCAM.cp; fz -= du * PCAM.sp;
+  }
   camera.position.set(fx, fy + PCAM.sp * d, fz + PCAM.cp * d); camera.lookAt(fx, fy, fz);
 }
 function placeView(alpha) {
@@ -9345,6 +9355,8 @@ Object.assign(window.__game, {
   dgChoose: (i) => dgChoose(i), dgDash: () => dgDash(), setDg(on) { G.dg = !!on; },
   // PX6: the Map Dagger toward (x, z) as E does with the cursor there (checks aim by facing; the cursor is ignored for this call); strike (read).
   dgStrike(x, z) { const l = Math.hypot(x - P.x, z - P.z) || 1, c = ORD.cursorOn; P.faceX = (x - P.x) / l; P.faceZ = (z - P.z) / l; ORD.cursorOn = false; const r = dgStrike(); ORD.cursorOn = c; return r; },
+  // PX8 (checks only): place the view for the drawn player position (alpha 1) and give world point (x, y, z) in buffer pixels.
+  pxProject(x, y, z) { placeView(1); camera.updateMatrixWorld(); const v = new THREE.Vector3(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * PXV.w, y: (v.y * 0.5 + 0.5) * PXV.h, cx: camera.position.x, cz: camera.position.z }; },
   // PX7 (read): the inline copy of DG's sheet.
   dgSheetCopy: () => DG_SHEET_COPY,
   dgStrikeInfo: () => ({ t: DGK.strikeT, n: DGK.strikeN, cd: CONFIG.DG_KIT.strike.cd, btn: DGK.sBtn ? DGK.sBtn.style.display : '', cdText: DGK.sCdEl ? DGK.sCdEl.textContent : '',
