@@ -3928,8 +3928,8 @@ function stepPalRivals(dt) {
 // Rival bots in sight (bot brain hook): the nearest suit or guard unit they see, else a walk to a free point in their own room.
 function palBotDecide(b) {
   let best = null, bd = 1e9;
-  // PX4: in DG's run a champion's only suit target is DG (court.focus).
-  const focus = G.dgOn && CONFIG.DG_KIT.court.focus;
+  // PX4: in DG's run a champion's only suit target is DG (court.focus); the test autopilot driving DG (b === P) still targets the champions.
+  const focus = G.dgOn && CONFIG.DG_KIT.court.focus && b !== P;
   for (let i = 0; i < SUITS.length; i++) {
     const s = SUITS[i]; if (s === b || s.dead || (focus && s !== P)) continue;
     const d = Math.hypot(s.x - b.x, s.z - b.z); if (d < bd && botSees(b, s, PC.fowR)) { bd = d; best = s; }
