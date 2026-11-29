@@ -1,0 +1,157 @@
+[
+ {
+  "i": 0,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1960",
+   "1960b"
+  ],
+  "tot": [
+   "RUNTIME 317 of 323 pass"
+  ],
+  "s": 432,
+  "name": "px-tex-off",
+  "want": "1960",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 1,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1960",
+   "1960b",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 316 of 323 pass"
+  ],
+  "s": 428,
+  "name": "px-no-nearest",
+  "want": "1960",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 2,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1960b",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 317 of 323 pass"
+  ],
+  "s": 318,
+  "name": "px-fail-to-box",
+  "want": "1960b",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 3,
+  "fails": [
+   "41",
+   "42",
+   "43",
+   "50",
+   "55",
+   "57",
+   "58",
+   "74",
+   "81",
+   "92",
+   "95",
+   "103",
+   "111",
+   "120",
+   "128",
+   "137",
+   "145",
+   "153",
+   "161",
+   "171",
+   "306",
+   "907",
+   "1705",
+   "1738",
+   "1739",
+   "1960",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 296 of 323 pass"
+  ],
+  "s": 319,
+  "name": "dg-shadow-back",
+  "want": "1960",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 4,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1961",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 317 of 323 pass"
+  ],
+  "s": 433,
+  "name": "court-focus-off",
+  "want": "1961",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 5,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1961",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 317 of 323 pass"
+  ],
+  "s": 316,
+  "name": "court-hit-allies-off",
+  "want": "1961",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 6,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1962",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 317 of 323 pass"
+  ],
+  "s": 230,
+  "name": "court-sim-fights",
+  "want": "1962",
+  "applied": true,
+  "caught_named": true
+ }
+]
