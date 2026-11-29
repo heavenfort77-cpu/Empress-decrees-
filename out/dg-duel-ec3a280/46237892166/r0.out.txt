@@ -1,0 +1,37 @@
+DUEL ru seed 1 lost t 4.3 dgHp 0 champHp 100 tgt dg
+DUEL ru seed 2 lost t 6.2 dgHp 0 champHp 100 tgt dg
+DUEL ru seed 3 lost t 6 dgHp 0 champHp 100 tgt dg
+DUEL dao seed 1 lost t 8 dgHp 0 champHp 100 tgt dg
+DUEL dao seed 2 lost t 8.4 dgHp 0 champHp 100 tgt dg
+DUEL dao seed 3 lost t 8.1 dgHp 0 champHp 100 tgt dg
+DUEL fa seed 1 lost t 7.8 dgHp 0 champHp 100 tgt dg
+DUEL fa seed 2 lost t 7.5 dgHp 0 champHp 100 tgt dg
+DUEL fa seed 3 lost t 6.5 dgHp 0 champHp 100 tgt dg
+DUEL mo seed 1 lost t 8.8 dgHp 0 champHp 100 tgt dg
+DUEL mo seed 2 lost t 9.1 dgHp 0 champHp 100 tgt dg
+DUEL mo seed 3 lost t 10.7 dgHp 0 champHp 100 tgt dg
+DUEL yinyang seed 1 lost t 34.3 dgHp 0 champHp 100 tgt dg
+DUEL yinyang seed 2 timeout t 45 dgHp 58 champHp 100 tgt dg
+DUEL yinyang seed 3 lost t 40.8 dgHp 0 champHp 100 tgt dg
+DUEL za seed 1 timeout t 45 dgHp 20 champHp 100 tgt null
+DUEL za seed 2 lost t 34.3 dgHp 0 champHp 100 tgt dg
+DUEL za seed 3 lost t 24.1 dgHp 0 champHp 100 tgt dg
+DUEL ming seed 1 lost t 27.1 dgHp 0 champHp 100 tgt dg
+DUEL ming seed 2 lost t 35.9 dgHp 0 champHp 100 tgt dg
+DUEL ming seed 3 lost t 40 dgHp 0 champHp 100 tgt dg
+DUEL zongheng seed 1 lost t 13.3 dgHp 0 champHp 100 tgt dg
+DUEL zongheng seed 2 lost t 12.2 dgHp 0 champHp 100 tgt dg
+DUEL zongheng seed 3 lost t 10.5 dgHp 0 champHp 100 tgt dg
+DUEL nong seed 1 lost t 11 dgHp 0 champHp 100 tgt dg
+DUEL nong seed 2 lost t 14.5 dgHp 0 champHp 100 tgt dg
+DUEL nong seed 3 lost t 10.6 dgHp 0 champHp 100 tgt dg
+SUMMARY ru won 0 of 3 meanT 5.5 meanDgHp 0 meanChampHp 100
+SUMMARY dao won 0 of 3 meanT 8.2 meanDgHp 0 meanChampHp 100
+SUMMARY fa won 0 of 3 meanT 7.3 meanDgHp 0 meanChampHp 100
+SUMMARY mo won 0 of 3 meanT 9.5 meanDgHp 0 meanChampHp 100
+SUMMARY yinyang won 0 of 3 meanT 40.0 meanDgHp 19 meanChampHp 100
+SUMMARY za won 0 of 3 meanT 34.5 meanDgHp 7 meanChampHp 100
+SUMMARY ming won 0 of 3 meanT 34.3 meanDgHp 0 meanChampHp 100
+SUMMARY zongheng won 0 of 3 meanT 12.0 meanDgHp 0 meanChampHp 100
+SUMMARY nong won 0 of 3 meanT 12.0 meanDgHp 0 meanChampHp 100
+ERRORS 0 
