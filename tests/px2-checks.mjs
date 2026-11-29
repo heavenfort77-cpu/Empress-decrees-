@@ -225,6 +225,8 @@ export async function px6Checks(g, check, page, browser, URL0) {
   let blocked = 0;
   pg.on('pageerror', (x) => e.push(String(x).slice(0, 160)));
   pg.on('console', (m) => { if (m.type() !== 'error') return; if (m.text() === 'Failed to load resource: net::ERR_FAILED') blocked++; else e.push(m.text().slice(0, 160)); });
+  // Game changed on purpose (PX11, owner 29 Nov 21:04): DG is his 3D model; the sprite (and so its sheet) is used when the model file fails.
+  await pg.route('**/assets/models/suits/dg.glb', (r) => r.abort());
   await pg.route('**/assets/px/dg_idle.png', (r) => r.abort());
   await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
   await pg.evaluate(start); await pg.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
@@ -233,7 +235,7 @@ export async function px6Checks(g, check, page, browser, URL0) {
   await ctx.close();
   const { readFile } = await import('node:fs/promises');
   const file = (await readFile(new URL('../assets/px/dg_idle.png', import.meta.url))).toString('base64');
-  check('1964 DG sheet blocked: inline copy used (src copy), DG on and drawn in his run, no other error; the copy equals assets/px/dg_idle.png byte for byte',
+  check('1964 DG model file and sheet blocked: sprite fallback with the inline copy used (src copy), DG on and drawn in his run, no other error; the copy equals assets/px/dg_idle.png byte for byte',
     f.on && f.failed === '' && f.src === 'copy' && f.vis && f.run && blocked >= 1 && e.length === 0 && f.copy === 'data:image/png;base64,' + file,
     JSON.stringify(Object.assign({}, f, { copy: f.copy.length, file: file.length, blocked, e })));
 }
