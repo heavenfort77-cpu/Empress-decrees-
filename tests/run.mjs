@@ -3299,7 +3299,7 @@ try {
 
   // ===== The Burning Palace BP01 (owner 24 Nov 13:18-13:44): mode menu, rooms built once and attached/detached, doors with previews, walls block sight,
   // context camera; Royal Rumble unchanged. Checks 400-408.
-  const bpPB = await g(() => { const G = __game; G.setSeed(12345); G.setBots(0); G.setMode('rumble'); G.reset(); G.step(1); const p = G.palace(); return { solids: p.solids, floors: p.floors, r: G.render(true), sunX: p.sunX, fow: p.fow, help: p.help }; });
+  const bpPB = await g(() => { const G = __game; G.setSeed(12345); G.setBots(0); G.setMode('rumble'); G.reset(); G.step(1); const p = G.palace(); const r = G.render(true); return { solids: p.solids, floors: p.floors, r, rigs: G.rigList(), sunX: p.sunX, fow: p.fow, help: p.help }; });
   // 400 Mode menu (batch PX2, game changed on purpose, owner 29 Nov 13:01: the menu shows only The Burning Palace and its pick starts DG's run with no
   // school select; Royal Rumble stays in the code and is reached through the pickMode hook): one mode (44 px), key 1 (key 2 does nothing), Enter the
   // last pick, frozen while open, game keys ignored; Royal Rumble (hook) opens the school select naming it and plays the royale map; The Burning
@@ -3451,7 +3451,7 @@ try {
     G.setMode('rumble'); G.reset(); G.step(1); const p = G.palace(), r = G.render(true);
     return { palFloors: pal.floors > pal.navNF, palSolids: pal.solids === bpPB.solids + pal.palSolids, floors: p.floors === bpPB.floors, solids: p.solids === bpPB.solids, on: p.on, phase: p.phase, attached: p.attached.length,
       doorsIn: p.doorsIn, lake: p.lake, abyss: p.abyss, royaleIn: p.royaleIn, camK: p.camK, fow: p.fow === bpPB.fow, sun: p.sunX === bpPB.sunX, help: p.help === bpPB.help, body: p.bodyPalace,
-      calls: [bpPB.r.calls, r.calls], tris: [bpPB.r.tris, r.tris] };
+      calls: [bpPB.r.calls, r.calls], tris: [bpPB.r.tris, r.tris], rigs: [bpPB.rigs, G.rigList()] };
   }, bpPB);
   check('406 Royal Rumble unchanged after a palace run (floors, solids, sections, abyss, sun, fog, help, camera 1, same draw counts)',
     bpRr.palFloors && bpRr.palSolids && bpRr.floors && bpRr.solids && !bpRr.on && bpRr.phase === 'royale' && bpRr.attached === 0 && bpRr.doorsIn === 0 && !bpRr.lake && bpRr.abyss && bpRr.royaleIn === 12 && bpRr.camK === 1

@@ -1,1 +1,1 @@
-{"mode": "cmd", "label": "px11-probe406", "cmd": "node tests/probe-406.mjs"}
+{"mode": "shard", "shards": 6, "label": "px11c-suite-aa9f3f9"}
