@@ -256,7 +256,8 @@ export async function px9Checks(g, check, page, browser, URL0) {
   await fr(2);
   const c = await pg.evaluate(() => __game.chars().dgRig);
   await ctx.close();
-  check('1966 DG 3D model (?dg3d): his rig is on at the player (sprite and box body off), runs while he moves, flinches when hit; no page error',
+  check('1966 DG 3D model (?dg3d): his rig is on at the player (sprite and box body off), runs while he moves, flinches when hit; face parts (sDGFace) drawn without the outline hull, the rest outlined; no page error',
     a.model === '3d' && a.run && !!a.rig && a.rig.on && Math.hypot(a.rig.x - a.px, a.rig.z - a.pz) < 0.05 && !a.sprite && a.body === false
+    && a.rig.ol && a.rig.ol.face >= 1 && a.rig.ol.faceOl === 0 && a.rig.ol.ol >= 2
     && b && b.clip === 'run' && c && c.clip === 'hit' && e.length === 0, JSON.stringify({ a, b, c, e }));
 }

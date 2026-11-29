@@ -62,7 +62,9 @@ export const CHR = {
   // Rebel patch colours (FIX-A rebel_build.py PATCH_COL: olive, umber, madder; never a school colour); patch i wears [i % 3].
   patch: [0x6f6a34, 0x6a4a32, 0x8e5a52],
   // Suit outline (owner pick 25 Nov 02:1x: 2 px on screen, renderer-side): inverted hull, one extra draw per suit material.
-  outline: { on: true, px: 2, color: 0x0b0908 },
+  // skip: material names drawn without the hull (PX10, owner 29 Nov 20:03 "his face is only a few pixels": the hull ringed DG's small eyes, brows and
+  // nose and merged them into one dark bar; they have their own material sDGFace on DG's sheet).
+  outline: { on: true, px: 2, color: 0x0b0908, skip: ['sDGFace'] },
   // Suit cloth colour by suit id (owner 25 Nov 14:08 colour option A, art/Colour-Clarity-Study.md section 8): sRGB. A suit not listed keeps the
   // colour in its file (道 keeps its gold, section 9; 阴阳 keeps its near black).
   clothTint: { fa: 0xefe9dc, ru: 0xc88c3e, mo: 0xe66044, za: 0xdfe6f2, ming: 0x9c7ae0, zh: 0x22754a, nong: 0x5a92e4 },
@@ -275,6 +277,7 @@ export function charMaterials(tex) {
     sBronze: () => std({ map: tex('suit_bronze'), metalness: 0.5, roughness: 0.45 }),
     // DG's own flat colour sheet (PX9: DG as a 3D model; art/tools/dg_sheet.py).
     sDG: () => std({ map: tex('dg_sheet'), metalness: 0, roughness: 0.85 }),
+    sDGFace: () => std({ map: tex('dg_sheet'), metalness: 0, roughness: 0.85 }),
     gdBronze: () => std({ map: tex('bronze_trim_brass'), metalness: 0.4, roughness: 0.6 }),
     gdLacquer: () => std({ map: tex('fodder_trim'), metalness: 0.05, roughness: 0.8 }),
     treadBelt: (s) => std({ map: tex('tread_belt'), color: s === 'dormant' ? 0x8a8a7a : 0xffffff, metalness: 0.4, roughness: 0.6 }),
@@ -379,7 +382,7 @@ export function spawnRig(tpl, opts = {}) {
       const sm = new THREE.SkinnedMesh(p.geo, mats[0]);
       sm.bind(skel, I4); sm.boundingSphere = L.sphere; sm.castShadow = !!opts.castShadow; sm.receiveShadow = false; sm.name = tpl.id + '_l' + i + '_' + p.matName;
       grp.add(sm); parts.push({ mesh: sm, mats, matName: p.matName });
-      if (outline) { const o = new THREE.SkinnedMesh(p.geo, outlineMaterial()); o.bind(skel, I4); o.boundingSphere = L.sphere; o.name = sm.name + '_ol'; grp.add(o); }
+      if (outline && !CHR.outline.skip.includes(p.matName)) { const o = new THREE.SkinnedMesh(p.geo, outlineMaterial()); o.bind(skel, I4); o.boundingSphere = L.sphere; o.name = sm.name + '_ol'; grp.add(o); }
     }
     lod.addLevel(grp, i === 0 ? 0 : tpl.lodDist[i - 1] * k, CHR.lodHyst);
   });

@@ -22,6 +22,15 @@ os.makedirs(OUTDIR, exist_ok=True)
 # CONFIG ---------------------------------------------------------------------------------------------------------------
 # Clip frame rate.
 FPS = 60
+# PX10 DG head scale about the chin (owner 29 Nov 20:03: his face was only a few pixels; the champions' helmets are larger than his bare head).
+DG_HEAD = 1.12
+# PX10 DG eye: cross-section radii at the eye's middle (m), then outer and inner x (m, before the head scale): about 2 x 1.5 px eyes, 2.6 px apart
+# (round 1 had 0.03 x 0.022 radii from x 0.078 to 0.018 plus dark brows: they merged into one dark bar in play).
+DG_EYE = (0.018, 0.018, 0.085, 0.032)
+# PX10 DG scroll radius and half length (m): about 6 x 20 buffer pixels at play size (was 0.058 x 0.2: 4 x 15).
+DG_SCROLL = (0.082, 0.27)
+# PX10 DG scroll direction in the hand (x side, y forward, z up); angled out so the game camera sees its length.
+DG_SCROLL_DIR = (-1.0, 0.2, -0.1)
 # Idle loop length, s (study).
 IDLE_S = 1.0
 # Fairness rule: every attack is preceded by a tell of at least this long, s.
@@ -43,7 +52,7 @@ CORD_H, CORD_OUT = 0.035, 0.006
 # Faces meeting at more than this angle keep a hard edge (split normals), deg.
 SHARP_DEG = 48
 # Trim sheets: width px, height px, metres across (all 256 px/m). Layout written by art/tools/suit_tex.py.
-SHEETS = {'sLam': (1024, 1024, 4.0), 'sBronze': (512, 512, 2.0), 'sCloth': (512, 512, 2.0), 'sDG': (256, 256, 1.0)}
+SHEETS = {'sLam': (1024, 1024, 4.0), 'sBronze': (512, 512, 2.0), 'sCloth': (512, 512, 2.0), 'sDG': (256, 256, 1.0), 'sDGFace': (256, 256, 1.0)}
 ROWS = {
     'sLam': {'plate_black': (0, 152), 'plate_brown': (152, 304), 'plate_cinnabar': (304, 408), 'plate_white': (408, 512),
              'lam_black': (512, 544), 'lam_brown': (544, 576), 'lam_cinnabar': (576, 608), 'lam_white': (608, 640),
@@ -54,6 +63,9 @@ ROWS = {
     'sCloth': {'cloth': (0, 512)},
     # DG (owner 29 Nov 19:14: DG as a 3D model like the suits, pixel view on): flat colour bands of his own sheet (art/tools/dg_sheet.py).
     'sDG': {k: (16 * i, 16 * i + 16) for i, k in enumerate(['skin', 'hair', 'scarf', 'sash', 'trouser', 'wrap', 'shoe', 'scroll', 'blade', 'dark', 'cord', 'skin_dark'])},
+    # DG's eyes, brows and nose: the same sheet, a separate material the game draws without the outline hull (PX10: the 2 px hull ringed each
+    # small face part and merged them into one dark bar)
+    'sDGFace': {k: (16 * i, 16 * i + 16) for i, k in enumerate(['skin', 'hair', 'scarf', 'sash', 'trouser', 'wrap', 'shoe', 'scroll', 'blade', 'dark', 'cord', 'skin_dark'])},
 }
 # Silhouette cameras (viewer and game: FOV 50, pitch 40; fight framing 10.5 m = 110 px/m, wide 22 m = 52 px/m at 1920 x 1080).
 CAMS = {'play_front': (0, 40, 10.5), 'play_34': (35, 40, 10.5), 'play_side': (90, 40, 10.5), 'wide_34': (35, 40, 22.0)}
@@ -301,7 +313,7 @@ def loft(name, secs, mat, row, bone, N=None, caps=(True, True), ref=None, kind='
     room = room_m(mat, row); swap = vspan > room and P <= room
     k = 1.0 if swap else min(1.0, room / max(vspan, 1e-6))
     # sDG is flat colour bands (no texture detail to squeeze), so its parts are left out of the texel density gate
-    if k < 0.999 and mat != 'sDG': DENS.append((name, k))
+    if k < 0.999 and not mat.startswith('sDG'): DENS.append((name, k))
     def UV(uu, vv): return uvmap(mat, row, vv, uu, P, None) if swap else uvmap(mat, row, uu, vv, vspan, None)
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
     V = [[bm.verts.new(p) for p in r] for r in rings]
@@ -552,20 +564,25 @@ def c_helm(b, S, kind, p):
     z0, zc = b.zchin, b.zcrown
     hz = lambda t: z0 + (zc - z0) * t
     if kind == 'dg':   # DG: a bare head (skin), hair cap swept back, a topknot bun with a red cord, dark eyes and brows
-        loft('face', [((0, 0.0, hz(-0.04)), 0.07, 0.075, 2), ((0, 0.02, hz(0.15)), 0.11, 0.115, 2.2), ((0, 0.02, hz(0.5)), 0.125, 0.13, 2.2),
+        hs = DG_HEAD
+        sp = lambda pts: [((q[0] * hs, q[1] * hs, z0 + (q[2] - z0) * hs), rx * hs, ry * hs, e) for q, rx, ry, e in pts]
+        Lh = lambda nm, pts, *a, **k: loft(nm, sp(pts), *a, **k)
+        Th = lambda nm, a0, a1, r0, r1, *a, **k: tube(nm, sp([(a0, r0, r0, 2)])[0][0], sp([(a1, r1, r1, 2)])[0][0], r0 * hs, r1 * hs, *a, **k)
+        el, eh, ex0, ex1 = DG_EYE
+        Lh('face', [((0, 0.0, hz(-0.04)), 0.07, 0.075, 2), ((0, 0.02, hz(0.15)), 0.11, 0.115, 2.2), ((0, 0.02, hz(0.5)), 0.125, 0.13, 2.2),
                       ((0, 0.0, hz(0.8)), 0.115, 0.12, 2.2), ((0, -0.01, hz(0.95)), 0.06, 0.065, 2)], 'sDG', 'skin', 'head', N=segs(SEG_BODY))
-        loft('nose', [((0, 0.13, hz(0.5)), 0.008, 0.008, 2), ((0, 0.142, hz(0.36)), 0.014, 0.012, 2), ((0, 0.135, hz(0.3)), 0.006, 0.006, 2)], 'sDG', 'skin_dark', 'head', N=6)
-        loft('hair', [((0, -0.035, hz(0.1)), 0.11, 0.1, 2.2), ((0, -0.02, hz(0.45)), 0.135, 0.14, 2.2), ((0, -0.005, hz(0.72)), 0.13, 0.14, 2.2),
+        Lh('nose', [((0, 0.13, hz(0.5)), 0.008, 0.008, 2), ((0, 0.142, hz(0.36)), 0.014, 0.012, 2), ((0, 0.135, hz(0.3)), 0.006, 0.006, 2)], 'sDGFace', 'skin_dark', 'head', N=6)
+        Lh('hair', [((0, -0.035, hz(0.1)), 0.11, 0.1, 2.2), ((0, -0.02, hz(0.45)), 0.135, 0.14, 2.2), ((0, -0.005, hz(0.72)), 0.13, 0.14, 2.2),
                       ((0, -0.005, hz(0.9)), 0.11, 0.12, 2.2), ((0, -0.01, hz(1.03)), 0.05, 0.055, 2)], 'sDG', 'hair', 'head', N=segs(SEG_BODY))
-        loft('fringe', [((0, 0.1, hz(0.9)), 0.11, 0.03, 2.4), ((0, 0.125, hz(0.72)), 0.105, 0.025, 2.4), ((0, 0.12, hz(0.66)), 0.06, 0.018, 2.2)],
+        Lh('fringe', [((0, 0.1, hz(0.9)), 0.11, 0.03, 2.4), ((0, 0.125, hz(0.72)), 0.105, 0.025, 2.4), ((0, 0.12, hz(0.66)), 0.06, 0.018, 2.2)],
              'sDG', 'hair', 'head', N=segs(SEG_LIMB), ref=Vector((0, -1, 0)))
-        tube('bunbase', (0, -0.02, hz(0.98)), (0, -0.02, hz(1.06)), 0.05, 0.048, 'sDG', 'cord', 'head', N=segs(SEG_SMALL))
-        loft('bun', [((0, -0.02, hz(1.05)), 0.05, 0.05, 2), ((0, -0.02, hz(1.15)), 0.06, 0.06, 2), ((0, -0.02, hz(1.25)), 0.035, 0.035, 2)], 'sDG', 'hair', 'head', N=segs(SEG_SMALL))
+        Th('bunbase', (0, -0.02, hz(0.98)), (0, -0.02, hz(1.06)), 0.05, 0.048, 'sDG', 'cord', 'head', N=segs(SEG_SMALL))
+        Lh('bun', [((0, -0.02, hz(1.05)), 0.05, 0.05, 2), ((0, -0.02, hz(1.15)), 0.06, 0.06, 2), ((0, -0.02, hz(1.25)), 0.035, 0.035, 2)], 'sDG', 'hair', 'head', N=segs(SEG_SMALL))
         for m in (1, -1):
-            loft(f'eye{m}', [((m * 0.078, 0.112, hz(0.52)), 0.002, 0.006, 2), ((m * 0.048, 0.128, hz(0.5)), 0.022, 0.018, 2),
-                             ((m * 0.018, 0.13, hz(0.5)), 0.002, 0.006, 2)], 'sDG', 'dark', 'head', N=6, ref=Vector((0, -1, 0)))
-            loft(f'brow{m}', [((m * 0.075, 0.115, hz(0.64)), 0.004, 0.005, 2), ((m * 0.045, 0.127, hz(0.66)), 0.014, 0.008, 2),
-                              ((m * 0.018, 0.129, hz(0.64)), 0.004, 0.005, 2)], 'sDG', 'hair', 'head', N=6, ref=Vector((0, -1, 0)))
+            Lh(f'eye{m}', [((m * ex0, 0.1, hz(0.52)), 0.002, 0.006, 2), ((m * (ex0 + ex1) / 2, 0.128, hz(0.5)), el, eh, 2),
+                             ((m * ex1, 0.13, hz(0.5)), 0.002, 0.006, 2)], 'sDGFace', 'dark', 'head', N=6, ref=Vector((0, -1, 0)))
+            Lh(f'brow{m}', [((m * 0.085, 0.112, hz(0.66)), 0.004, 0.005, 2), ((m * 0.058, 0.127, hz(0.67)), 0.014, 0.008, 2),
+                              ((m * 0.032, 0.129, hz(0.67)), 0.004, 0.005, 2)], 'sDGFace', 'hair', 'head', N=6, ref=Vector((0, -1, 0)))
         return
     # shared helmet shell and bronze face mask with dark eye slits (the suit is hard-surface armour; no skin)
     shell = [((0, -0.01, hz(-0.05)), 0.12, 0.13, 2.2), ((0, -0.01, hz(0.25)), 0.13, 0.145, 2.2), ((0, 0.0, hz(0.6)), 0.13, 0.14, 2.2),
@@ -664,15 +681,18 @@ def c_weapon(b, S, kind, p):
              'sBronze', 'blade', 'weapon', N=4, ref=Vector((1, 0, 0)), sharp=True)
         return g, d, L + 0.06
     if kind == 'scroll':    # DG: the rolled map of 督亢 held across the right hand, the dagger's tip out of its front end (图穷匕见)
-        d = Vector((0.15, 1.0, -0.12)).normalized(); gp = Vector(g)
+        d = Vector(DG_SCROLL_DIR).normalized(); gp = Vector(g)
         P_ = lambda t: tuple(gp + d * t)
-        loft('scrollroll', [(P_(-0.22), 0.05, 0.05, 2), (P_(-0.2), 0.058, 0.058, 2), (P_(0.2), 0.058, 0.058, 2), (P_(0.22), 0.05, 0.05, 2)],
+        R, Hf = DG_SCROLL
+        loft('scrollroll', [(P_(-Hf - 0.02), R * 0.86, R * 0.86, 2), (P_(-Hf), R, R, 2), (P_(Hf), R, R, 2), (P_(Hf + 0.02), R * 0.86, R * 0.86, 2)],
              'sDG', 'scroll', 'weapon', N=segs(SEG_SMALL))
-        for e in (-0.235, 0.235):
-            loft(f'rod{e}', [(P_(e - 0.02), 0.026, 0.026, 2), (P_(e + 0.02), 0.026, 0.026, 2)], 'sDG', 'dark', 'weapon', N=8)
-        loft('dagger', [(P_(0.25), 0.02, 0.006, 1.4), (P_(0.38), 0.015, 0.005, 1.4), (P_(0.46), 0.001, 0.001, 1.4)], 'sDG', 'blade', 'weapon', N=4,
+        # red tie round the middle of the roll (reads as a scroll, not a club, at play size)
+        loft('scrolltie', [(P_(-0.03), R * 1.06, R * 1.06, 2), (P_(0.03), R * 1.06, R * 1.06, 2)], 'sDG', 'cord', 'weapon', N=segs(SEG_SMALL))
+        for e in (-Hf - 0.035, Hf + 0.035):
+            loft(f'rod{e}', [(P_(e - 0.02), R * 0.45, R * 0.45, 2), (P_(e + 0.02), R * 0.45, R * 0.45, 2)], 'sDG', 'dark', 'weapon', N=8)
+        loft('dagger', [(P_(Hf + 0.05), 0.022, 0.007, 1.4), (P_(Hf + 0.19), 0.016, 0.005, 1.4), (P_(Hf + 0.28), 0.001, 0.001, 1.4)], 'sDG', 'blade', 'weapon', N=4,
              ref=Vector((1, 0, 0)), sharp=True)
-        return g, d, 0.46
+        return g, d, Hf + 0.28
     if kind == 'crossbow':  # 连弩: repeating crossbow at the hip, box magazine on top, bow arms across the front
         d = Vector((0, 1, 0)); gp = Vector(g) + Vector((-0.06, 0.0, 0.08))
         P_ = lambda t, up=0.0, side=0.0: tuple(gp + d * t + Vector((side, 0, up)))
@@ -1194,7 +1214,7 @@ def material(name, S):
         bsdf.inputs['Base Color'].default_value = (*c, 1); bsdf.inputs['Roughness'].default_value = 0.85
     elif name == 'sBronze':
         bsdf.inputs['Metallic'].default_value = 0.5; bsdf.inputs['Roughness'].default_value = 0.45
-    elif name == 'sDG':
+    elif name.startswith('sDG'):
         bsdf.inputs['Roughness'].default_value = 0.85
     else:
         bsdf.inputs['Roughness'].default_value = 0.5
