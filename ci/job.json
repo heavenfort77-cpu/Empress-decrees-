@@ -1,1 +1,1 @@
-{"mode":"cmd","label":"px34-standalone-ec3a280","cmd":"node probe-standalone/art.mjs probe-standalone/game.html results"}
+{"mode":"cmd","label":"px34-shots-ec3a280","cmd":"node probe-standalone/shots.mjs probe-standalone/game.html"}
