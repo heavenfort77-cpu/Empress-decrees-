@@ -726,6 +726,8 @@ const CONFIG = {
     capS: 15, capPhoneS: 25,
     // Tries per file and route before its fallback (1 = one retry).
     retry: 1,
+    // Images that have no KTX2 encode and load from their PNG in dirDesk / dirPhone straight away (PX9: DG's flat colour sheet, exact colours).
+    pngOnly: ['dg_sheet'],
   },
   // Sound (batch 17c, owner 25 Nov: wire src/audio/sound.js in): on = sounds play; profile '' = by pointer (coarse = phone).
   SND: { on: true, profile: '' },
@@ -8367,7 +8369,7 @@ function ldOne(name) {
 }
 function ldOneSet(name) {
   const C = CONFIG.LOAD, dir = TOUCH ? C.dirPhone : C.dirDesk, man = LD.man && LD.man.files, pg = dir + name + '.png';
-  const enc = C.fmt !== 'ktx2' ? null : man && man[pg] ? pg : dir + name + '.ktx2';
+  const enc = C.fmt !== 'ktx2' ? null : (man && man[pg]) || C.pngOnly.indexOf(name) >= 0 ? pg : dir + name + '.ktx2';
   const tries = (f, n) => f().catch((e) => (n > 0 ? tries(f, n - 1) : Promise.reject(e)));
   const png = (u) => () => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.blob(); }).then((b) => createImageBitmap(b))
     .then((bm) => { const t = new THREE.Texture(bm); t.flipY = false; t.needsUpdate = true; return t; });
@@ -8878,7 +8880,7 @@ window.__game = {
   fxStepFrames(n, dt) { for (let i = 0; i < n; i++) { FX.fxStep(dt, false); fxFollow(); if (CONFIG.SND.on) { audInputs(); stepIntensity(dt, SND); } } },
   openOptions() { if (canOpenMenu()) openOptions(); return !!OPT && OPT.isOpen(); },
   closeOptions() { closeOptions(); return !!OPT && OPT.isOpen(); },
-  chars() { return { ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r) => r.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m) => m.visible && m.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: CHR.stats(), bodies: playerBody.visible }; },
+  chars() { return { dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: (CHRS.dgRig.once || CHRS.dgRig.base) ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : '', x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r) => r.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m) => m.visible && m.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: CHR.stats(), bodies: playerBody.visible }; },
   chrFrame(dt) { placeView(1); chrFrame(dt); },
   // Read-only: shader programs in use (name and the start of the cache key) and GPU memory counts, for the memory checks' diagnostics.
   progs() { return { p: renderer.info.programs.map((q) => q.name + '|' + q.usedTimes + '|' + String(q.cacheKey).slice(0, 60)), m: Object.assign({}, renderer.info.memory) }; },

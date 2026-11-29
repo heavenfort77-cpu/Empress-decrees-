@@ -237,3 +237,26 @@ export async function px6Checks(g, check, page, browser, URL0) {
     f.on && f.failed === '' && f.src === 'copy' && f.vis && f.run && blocked >= 1 && e.length === 0 && f.copy === 'data:image/png;base64,' + file,
     JSON.stringify(Object.assign({}, f, { copy: f.copy.length, file: file.length, blocked, e })));
 }
+
+// Batch PX9 check (1966): DG's 3D model (CONFIG.DG_KIT.model '3d', here by ?dg3d; owner 29 Nov 19:14 option A), in its own page.
+export async function px9Checks(g, check, page, browser, URL0) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage(), e = [];
+  pg.on('pageerror', (x) => e.push(String(x).slice(0, 160)));
+  pg.on('console', (m) => { if (m.type() === 'error') e.push(m.text().slice(0, 160)); });
+  await pg.goto(URL0 + '&dg3d', { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); });
+  await pg.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  const fr = (n) => pg.evaluate((n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
+  await fr(6);
+  const a = await pg.evaluate(() => { const G = __game, c = G.chars(), s = G.state(), x = G.px(); return { model: G.config.DG_KIT.model, rig: c.dgRig, sprite: x.dg.on, body: c.bodies, px: s.x, pz: s.z, run: G.dg().on }; });
+  await pg.evaluate(() => { __game.setHp(1e9); __game.dgDash(); });
+  await fr(4);
+  const b = await pg.evaluate(() => __game.chars().dgRig);
+  await pg.evaluate(() => { __game.hitBy(0, -1, 5); });
+  await fr(2);
+  const c = await pg.evaluate(() => __game.chars().dgRig);
+  await ctx.close();
+  check('1966 DG 3D model (?dg3d): his rig is on at the player (sprite and box body off), runs while he moves, flinches when hit; no page error',
+    a.model === '3d' && a.run && !!a.rig && a.rig.on && Math.hypot(a.rig.x - a.px, a.rig.z - a.pz) < 0.05 && !a.sprite && a.body === false
+    && b && b.clip === 'run' && c && c.clip === 'hit' && e.length === 0, JSON.stringify({ a, b, c, e }));
+}
