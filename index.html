@@ -6710,6 +6710,8 @@ function botUseSkills(b, q, d, ultOnly) {
   if (!ultOnly && fzBot(b, q, d)) return;
   for (let slot = ultOnly ? 2 : 0; slot < 3; slot++) {
     const sk = S[slot];
+    // Batch PX2: an empty DG slot (the checks' autopilot driving DG) has nothing to cast.
+    if (sk.empty) continue;
     // 道甲's stances are raised by botStance (against a blow about to land), not at a target.
     if (sk.tag === 'stanceBasic' || sk.tag === 'stanceSkill') continue;
     // 纵横甲's 连横 (ticket 09) is its way out of a warned section or a tell (botSwapOut), not a fighting skill.
