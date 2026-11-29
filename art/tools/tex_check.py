@@ -55,6 +55,12 @@ T = {
 }
 # Extra rules per W2 texture: value = mean luminance range of the broad region (study value plan; research palette), wrap = edges that
 # must tile (edge step <= 1.5x the inside step), alpha = opaque share range per atlas cell (alpha cards), plus named checks below.
+# Walkable floors have their own two limits; every other surface keeps the original ones (contrast sd >= 8, brush scale <= 15 cm).
+FLOORS = ('hall_floor', 'stone_paving', 'floor_tiles', 'garden_ground', 'bridge_deck')
+# Owner decision 25 Nov 14:4x: a walkable floor's contrast (luminance sd) is at least this (calm floors, so figures read on them).
+FLOOR_SD_MIN = 4
+# Owner decision 25 Nov 14:4x: a walkable floor's brush scale (mean same-tone run) is at most this, cm.
+FLOOR_BRUSH_MAX_CM = 40
 X = {
     'rammed_earth': dict(repeat=True, value=(105, 145), wrap='xy'), 'rammed_earth_core': dict(repeat=True, value=(80, 120), wrap='xy'),
     'earth_burnt': dict(repeat=True, value=(60, 105), wrap='xy', redder='rammed_earth'), 'river_stone': dict(repeat=True, value=(90, 140), wrap='xy'),
@@ -122,8 +128,8 @@ for n, (du, dv, (y0, y1), scap) in T.items():
         run_cm = (1 / (1 - eq) if eq < 1 else 1e9) / (du / s) * 100
         res = [
             ('density', 0.8 * 256 <= du <= 1.25 * 256 and 0.8 * 256 <= dv <= 1.25 * 256, f'{du:.0f} x {dv:.0f} px/m'),
-            ('brush scale', 4 <= run_cm <= 15, f'{run_cm:.1f} cm'),
-            ('contrast', 8 <= sd <= 30, f'lum sd {sd:.1f}'),
+            ('brush scale', 4 <= run_cm <= (FLOOR_BRUSH_MAX_CM if n in FLOORS else 15), f'{run_cm:.1f} cm' + (f' (floor max {FLOOR_BRUSH_MAX_CM})' if n in FLOORS else '')),
+            ('contrast', (FLOOR_SD_MIN if n in FLOORS else 8) <= sd <= 30, f'lum sd {sd:.1f}' + (f' (floor min {FLOOR_SD_MIN})' if n in FLOORS else '')),
             ('saturation', sat <= scap, f'{sat:.2f} (cap {scap})'),
         ]
     if 'value' in x:
@@ -219,7 +225,7 @@ SUIT = {
     'suit_cloth': (512, 2.0, {'cloth': ((0, 512), (2, 30), (3, 25), 0.12, (180, 240))}),
 }
 # school binding colours (cord rows of suit_lamellar, 32 px each from y 736, school order) and the largest RGB distance of the row median
-CORD = [('fa', '#b0402c'), ('ru', '#c9a54a'), ('dao', '#e4ded0'), ('mo', '#b8862e'), ('yy', '#1e1b1a'), ('za', '#2e5a9c'), ('ming', '#bfc3c6'), ('zh', '#5b3f8c'), ('nong', '#2f8a5c')]
+CORD = [('fa', '#d9d2c3'), ('ru', '#94622c'), ('dao', '#e2b84a'), ('mo', '#a8321e'), ('yy', '#1a1614'), ('za', '#b2bccb'), ('ming', '#5b3f8c'), ('zh', '#2f8a5c'), ('nong', '#2e5a9c')]
 CORD_DIST = 50
 # lamella width (the plate pitch across a lamellar row), cm
 LAM_CM = (7, 9)

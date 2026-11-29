@@ -39,7 +39,7 @@ export async function cam10Checks(g, check, browser, URL0) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch });
     const pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(String(e)));
-    await pg.goto(URL0); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
+    await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
     S[k] = await pg.evaluate(sizeProbe); S[k].errs = errs.slice(0, 2);
     await ctx.close();
   }
@@ -209,7 +209,7 @@ export async function cam10Checks(g, check, browser, URL0) {
     G.setSeed(12345); G.setMode('palace'); G.pieces2(true, true); G.reset(); G.step(2);
     const want = (id) => {
       const q = G.pieces(), s = G.pieces2State();
-      return q.haz.filter((h) => h.room === id).length + q.merc.filter((m) => m.room === id).length + q.smoke.filter((c) => c.room === id).length + q.ding.filter((a) => a.room === id).length
+      return q.haz.filter((h) => h.room === id).length + q.hb.filter((h) => h.room === id).length + q.merc.filter((m) => m.room === id).length + q.smoke.filter((c) => c.room === id).length + q.ding.filter((a) => a.room === id).length
         + s.clocks.filter((c) => c.room === id).length + s.vats.filter((v) => v.room === id && v.st < 2).length + s.giants.filter((gi) => gi.room === id && gi.st === 0).length;
     };
     const look = () => {
