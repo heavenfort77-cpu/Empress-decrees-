@@ -24,8 +24,9 @@ os.makedirs(OUTDIR, exist_ok=True)
 FPS = 60
 # PX10 DG head scale about the chin (owner 29 Nov 20:03: his face was only a few pixels; the champions' helmets are larger than his bare head).
 DG_HEAD = 1.12
-# PX10 DG eye size (half length, half height, m): about 2 x 2 buffer pixels with the brow at the play distance (36.7 px/m), dark row.
-DG_EYE = (0.03, 0.022)
+# PX10 DG eye: cross-section radii at the eye's middle (m), then outer and inner x (m, before the head scale): about 2 x 1.5 px eyes, 2.6 px apart
+# (round 1 had 0.03 x 0.022 radii from x 0.078 to 0.018 plus dark brows: they merged into one dark bar in play).
+DG_EYE = (0.018, 0.018, 0.085, 0.032)
 # PX10 DG scroll radius and half length (m): about 6 x 20 buffer pixels at play size (was 0.058 x 0.2: 4 x 15).
 DG_SCROLL = (0.082, 0.27)
 # PX10 DG scroll direction in the hand (x side, y forward, z up); angled out so the game camera sees its length.
@@ -564,7 +565,7 @@ def c_helm(b, S, kind, p):
         sp = lambda pts: [((q[0] * hs, q[1] * hs, z0 + (q[2] - z0) * hs), rx * hs, ry * hs, e) for q, rx, ry, e in pts]
         Lh = lambda nm, pts, *a, **k: loft(nm, sp(pts), *a, **k)
         Th = lambda nm, a0, a1, r0, r1, *a, **k: tube(nm, sp([(a0, r0, r0, 2)])[0][0], sp([(a1, r1, r1, 2)])[0][0], r0 * hs, r1 * hs, *a, **k)
-        el, eh = DG_EYE
+        el, eh, ex0, ex1 = DG_EYE
         Lh('face', [((0, 0.0, hz(-0.04)), 0.07, 0.075, 2), ((0, 0.02, hz(0.15)), 0.11, 0.115, 2.2), ((0, 0.02, hz(0.5)), 0.125, 0.13, 2.2),
                       ((0, 0.0, hz(0.8)), 0.115, 0.12, 2.2), ((0, -0.01, hz(0.95)), 0.06, 0.065, 2)], 'sDG', 'skin', 'head', N=segs(SEG_BODY))
         Lh('nose', [((0, 0.13, hz(0.5)), 0.008, 0.008, 2), ((0, 0.142, hz(0.36)), 0.014, 0.012, 2), ((0, 0.135, hz(0.3)), 0.006, 0.006, 2)], 'sDG', 'skin_dark', 'head', N=6)
@@ -575,10 +576,10 @@ def c_helm(b, S, kind, p):
         Th('bunbase', (0, -0.02, hz(0.98)), (0, -0.02, hz(1.06)), 0.05, 0.048, 'sDG', 'cord', 'head', N=segs(SEG_SMALL))
         Lh('bun', [((0, -0.02, hz(1.05)), 0.05, 0.05, 2), ((0, -0.02, hz(1.15)), 0.06, 0.06, 2), ((0, -0.02, hz(1.25)), 0.035, 0.035, 2)], 'sDG', 'hair', 'head', N=segs(SEG_SMALL))
         for m in (1, -1):
-            Lh(f'eye{m}', [((m * 0.078, 0.112, hz(0.52)), 0.002, 0.006, 2), ((m * 0.048, 0.128, hz(0.5)), el, eh, 2),
-                             ((m * 0.018, 0.13, hz(0.5)), 0.002, 0.006, 2)], 'sDG', 'dark', 'head', N=6, ref=Vector((0, -1, 0)))
-            Lh(f'brow{m}', [((m * 0.075, 0.115, hz(0.64)), 0.004, 0.005, 2), ((m * 0.045, 0.127, hz(0.62)), 0.017, 0.012, 2),
-                              ((m * 0.018, 0.129, hz(0.64)), 0.004, 0.005, 2)], 'sDG', 'dark', 'head', N=6, ref=Vector((0, -1, 0)))
+            Lh(f'eye{m}', [((m * ex0, 0.1, hz(0.52)), 0.002, 0.006, 2), ((m * (ex0 + ex1) / 2, 0.128, hz(0.5)), el, eh, 2),
+                             ((m * ex1, 0.13, hz(0.5)), 0.002, 0.006, 2)], 'sDG', 'dark', 'head', N=6, ref=Vector((0, -1, 0)))
+            Lh(f'brow{m}', [((m * 0.085, 0.112, hz(0.66)), 0.004, 0.005, 2), ((m * 0.058, 0.127, hz(0.67)), 0.014, 0.008, 2),
+                              ((m * 0.032, 0.129, hz(0.67)), 0.004, 0.005, 2)], 'sDG', 'hair', 'head', N=6, ref=Vector((0, -1, 0)))
         return
     # shared helmet shell and bronze face mask with dark eye slits (the suit is hard-surface armour; no skin)
     shell = [((0, -0.01, hz(-0.05)), 0.12, 0.13, 2.2), ((0, -0.01, hz(0.25)), 0.13, 0.145, 2.2), ((0, 0.0, hz(0.6)), 0.13, 0.14, 2.2),
