@@ -1,0 +1,29 @@
+SHARD 3 of 6: statements 498, prelude 13, always 18, valid cuts 56, cuts at lines 4096; weight ms
+RUNTIME 3 of 3 pass
+ok   01 load without errors 
+ok   02 budget follow view (calls<500, tris<500k) :: calls 30, tris 3140
+ok   03 budget overview, all sections (calls<500, tris<500k) :: calls 86, tris 9551
+STMT 44 138
+STMT 45 697
+STMT 48 2179
+STMT 50 9
+STMT 52 4
+STMT 54 7
+STMT 55 7
+STMT 57 6
+STMT 59 4
+STMT 367 10
+STMT 628 3
+STMT 878 34
+STMT 1250 3
+STMT 1481 6
+STMT 1643 3
+STMT 1783 4
+STMT 1944 5
+STMT 2123 4
+STMT 2278 5
+STMT 2472 3
+STMT 2650 3
+STMT 2831 2
+STMT 3040 2
+STMT 4096 1754
