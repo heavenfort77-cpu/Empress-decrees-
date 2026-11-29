@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/3b77cad/">
-<!-- single-file build of 3b77cad; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/3b77cad/ -->
+<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/fc0d4f3/">
+<!-- single-file build of fc0d4f3; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/fc0d4f3/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Empress Decrees - box prototype (batch 8)</title>
@@ -22403,7 +22403,9 @@ var CONFIG2 = {
     capS: 15,
     capPhoneS: 25,
     // Tries per file and route before its fallback (1 = one retry).
-    retry: 1
+    retry: 1,
+    // Images that have no KTX2 encode and load from their PNG in dirDesk / dirPhone straight away (PX9: DG's flat colour sheet, exact colours).
+    pngOnly: ["dg_sheet"]
   },
   // Sound (batch 17c, owner 25 Nov: wire src/audio/sound.js in): on = sounds play; profile '' = by pointer (coarse = phone).
   SND: { on: true, profile: "" },
@@ -35365,7 +35367,7 @@ function ldOne(name) {
 }
 function ldOneSet(name) {
   const C4 = CONFIG2.LOAD, dir = TOUCH ? C4.dirPhone : C4.dirDesk, man = LD.man && LD.man.files, pg = dir + name + ".png";
-  const enc = C4.fmt !== "ktx2" ? null : man && man[pg] ? pg : dir + name + ".ktx2";
+  const enc = C4.fmt !== "ktx2" ? null : man && man[pg] || C4.pngOnly.indexOf(name) >= 0 ? pg : dir + name + ".ktx2";
   const tries = (f2, n3) => f2().catch((e2) => n3 > 0 ? tries(f2, n3 - 1) : Promise.reject(e2));
   const png = (u3) => () => fetch(u3).then((r2) => {
     if (!r2.ok) throw new Error(u3);
@@ -36235,7 +36237,7 @@ window.__game = {
     return !!OPT && OPT.isOpen();
   },
   chars() {
-    return { ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r2) => r2.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m2) => m2.visible && m2.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: stats(), bodies: playerBody.visible };
+    return { dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: CHRS.dgRig.once || CHRS.dgRig.base ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : "", x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r2) => r2.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m2) => m2.visible && m2.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: stats(), bodies: playerBody.visible };
   },
   chrFrame(dt2) {
     placeView(1);
