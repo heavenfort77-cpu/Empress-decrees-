@@ -1,0 +1,1897 @@
+T 1795960885
+PID   COMMAND         %CPU STATE   
+2727  node            32.7 running 
+1755  Runner.Worker   13.9 sleeping
+263   audioclocksyncd 8.2  sleeping
+2730  top             5.5  running 
+333   Finder          4.5  sleeping
+172   mobileassetd    2.4  sleeping
+T 1795960886
+PID   COMMAND          %CPU STATE   
+2742  chrome-headless- 43.4 running 
+943   provjobd41217507 28.1 sleeping
+2745  top              12.9 running 
+175   airportd         5.5  sleeping
+109   mds              5.2  stuck   
+2739  node             5.0  sleeping
+T 1795960889
+PID   COMMAND          %CPU STATE   
+2742  chrome-headless- 33.6 sleeping
+943   provjobd41217507 26.3 sleeping
+2792  top              7.1  running 
+150   WindowServer     4.7  sleeping
+152   contextstored    4.6  sleeping
+2739  node             4.4  sleeping
+T 1795960890
+PID   COMMAND          %CPU STATE   
+2742  chrome-headless- 25.8 sleeping
+148   tccd             8.5  sleeping
+943   provjobd41217507 7.0  sleeping
+150   WindowServer     5.3  sleeping
+2842  top              5.0  running 
+416   Spotlight        4.4  sleeping
+T 1795960891
+PID   COMMAND          %CPU STATE   
+2742  chrome-headless- 31.7 sleeping
+2865  top              9.0  running 
+326   WindowManager    8.2  sleeping
+127   locationd        6.7  sleeping
+0     kernel_task      4.6  running 
+2739  node             4.3  sleeping
+T 1795960893
+PID   COMMAND          %CPU STATE   
+2867  chrome-headless- 28.0 sleeping
+2870  chrome-headless- 19.7 sleeping
+2742  chrome-headless- 7.7  sleeping
+2739  node             7.2  sleeping
+1     launchd          6.4  sleeping
+2727  node             6.1  sleeping
+T 1795960894
+PID   COMMAND          %CPU STATE   
+2867  chrome-headless- 41.9 sleeping
+2876  MTLCompilerServi 32.3 sleeping
+2875  MTLCompilerServi 29.8 sleeping
+2870  chrome-headless- 17.8 running 
+2879  top              6.7  running 
+2739  node             3.5  sleeping
+T 1795960895
+PID   COMMAND          %CPU STATE   
+2867  chrome-headless- 99.0 running 
+2870  chrome-headless- 37.2 sleeping
+676   generativeexperi 13.7 sleeping
+0     kernel_task      9.9  running 
+480   searchpartyusera 7.4  sleeping
+2883  top              4.7  running 
+T 1795960897
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 105.8 running 
+2870  chrome-headless- 38.7  running 
+0     kernel_task      9.3   running 
+2888  top              5.5   running 
+1740  Runner.Listener  5.5   sleeping
+2739  node             4.0   sleeping
+T 1795960898
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 106.7 running 
+2870  chrome-headless- 37.7  running 
+0     kernel_task      9.1   running 
+2739  node             5.6   sleeping
+422   parsecd          4.1   sleeping
+2892  top              3.8   running 
+T 1795960899
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 105.7 running 
+2870  chrome-headless- 32.8  running 
+0     kernel_task      9.2   running 
+109   mds              4.9   sleeping
+2896  top              4.5   running 
+361   identityservices 4.5   sleeping
+T 1795960901
+PID   COMMAND          %CPU STATE   
+2867  chrome-headless- 89.2 running 
+2870  chrome-headless- 38.0 running 
+943   provjobd41217507 21.4 sleeping
+0     kernel_task      10.0 running 
+2899  biomesyncd       6.4  running 
+2913  top              6.2  running 
+T 1795960902
+PID   COMMAND          %CPU STATE   
+2867  chrome-headless- 84.7 running 
+943   provjobd41217507 72.5 running 
+2870  chrome-headless- 25.1 sleeping
+0     kernel_task      9.0  running 
+3014  top              4.7  running 
+381   rapportd         4.5  sleeping
+T 1795960904
+PID   COMMAND          %CPU STATE   
+2867  chrome-headless- 98.2 running 
+943   provjobd41217507 79.4 running 
+2870  chrome-headless- 31.9 sleeping
+0     kernel_task      8.5  running 
+380   cloudd           6.2  sleeping
+3022  top              5.6  running 
+T 1795960905
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 138.5 running 
+943   provjobd41217507 83.7  running 
+2870  chrome-headless- 15.7  sleeping
+3027  top              7.5   running 
+0     kernel_task      3.9   running 
+2739  node             3.1   sleeping
+T 1795960906
+PID   COMMAND          %CPU STATE   
+2867  chrome-headless- 95.9 running 
+943   provjobd41217507 81.8 running 
+2870  chrome-headless- 28.7 running 
+0     kernel_task      8.1  running 
+3034  top              6.4  running 
+109   mds              4.3  running 
+T 1795960908
+PID   COMMAND          %CPU STATE   
+2867  chrome-headless- 95.7 running 
+943   provjobd41217507 83.6 running 
+2870  chrome-headless- 28.9 running 
+0     kernel_task      9.1  running 
+109   mds              6.5  running 
+3039  top              5.4  running 
+T 1795960909
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 109.1 running 
+943   provjobd41217507 21.2  sleeping
+2870  chrome-headless- 20.0  sleeping
+310   mds_stores       18.9  running 
+109   mds              9.2   sleeping
+2727  node             8.9   sleeping
+T 1795960910
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 102.6 running 
+2870  chrome-headless- 31.8  running 
+310   mds_stores       11.3  stuck   
+2712  mdworker_shared  10.4  stuck   
+2689  mdworker_shared  10.2  stuck   
+109   mds              10.1  sleeping
+T 1795960912
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 107.5 running 
+2870  chrome-headless- 33.0  running 
+310   mds_stores       8.7   stuck   
+0     kernel_task      8.5   running 
+3066  top              5.3   running 
+1740  Runner.Listener  5.2   sleeping
+T 1795960913
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 111.7 running 
+2870  chrome-headless- 34.2  sleeping
+0     kernel_task      8.7   running 
+109   mds              6.0   running 
+310   mds_stores       5.4   running 
+2725  mdworker_shared  4.3   running 
+T 1795960914
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 112.7 running 
+2870  chrome-headless- 36.5  sleeping
+0     kernel_task      7.4   running 
+310   mds_stores       7.3   running 
+109   mds              4.8   sleeping
+2710  mdworker_shared  4.6   running 
+T 1795960915
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 107.9 running 
+2870  chrome-headless- 32.0  sleeping
+310   mds_stores       17.6  running 
+2711  mdworker_shared  14.9  running 
+109   mds              12.4  sleeping
+2734  mdworker_shared  12.3  running 
+T 1795960917
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 110.8 running 
+2870  chrome-headless- 33.1  running 
+310   mds_stores       30.2  running 
+0     kernel_task      8.7   running 
+109   mds              8.2   sleeping
+2710  mdworker_shared  6.5   stuck   
+T 1795960918
+PID   COMMAND          %CPU  STATE   
+2867  chrome-headless- 110.1 running 
+2870  chrome-headless- 33.1  sleeping
+310   mds_stores       13.6  running 
+0     kernel_task      8.6   running 
+2689  mdworker_shared  8.3   stuck   
+109   mds              7.4   sleeping
+T 1795960919
+PID   COMMAND          %CPU STATE   
+2867  chrome-headless- 42.8 running 
+2870  chrome-headless- 20.7 running 
+330   ControlCenter    20.1 sleeping
+244   storagekitd      17.4 sleeping
+943   provjobd41217507 16.5 sleeping
+0     kernel_task      8.4  running 
+T 1795960921
+PID   COMMAND          %CPU STATE   
+310   mds_stores       18.6 stuck   
+112   diskarbitrationd 8.8  running 
+244   storagekitd      7.4  sleeping
+0     kernel_task      7.1  running 
+1     launchd          5.0  sleeping
+2727  node             4.5  stuck   
+T 1795960923
+PID   COMMAND          %CPU STATE   
+3318  chrome-headless- 34.0 stuck   
+3321  top              3.4  running 
+1     launchd          3.2  sleeping
+0     kernel_task      2.9  running 
+148   tccd             2.1  sleeping
+310   mds_stores       2.0  stuck   
+T 1795960925
+PID   COMMAND          %CPU STATE   
+3318  chrome-headless- 25.8 stuck   
+127   locationd        5.8  sleeping
+3330  top              3.7  running 
+0     kernel_task      3.4  running 
+326   WindowManager    3.3  running 
+347   trustd           2.7  sleeping
+T 1795960926
+PID   COMMAND          %CPU STATE   
+3333  chrome-headless- 12.0 sleeping
+3318  chrome-headless- 8.0  sleeping
+2727  node             6.4  sleeping
+175   airportd         3.7  sleeping
+0     kernel_task      3.5  running 
+3336  top              3.1  running 
+T 1795960927
+PID   COMMAND          %CPU STATE   
+3339  chrome-headless- 66.9 running 
+3340  MTLCompilerServi 23.8 sleeping
+3333  chrome-headless- 6.5  sleeping
+3341  MTLCompilerServi 6.4  sleeping
+3344  top              3.2  running 
+2739  node             2.9  sleeping
+T 1795960928
+PID   COMMAND          %CPU STATE   
+3340  MTLCompilerServi 60.8 running 
+3341  MTLCompilerServi 30.9 sleeping
+3339  chrome-headless- 16.1 sleeping
+3333  chrome-headless- 13.6 sleeping
+3348  top              4.0  running 
+2739  node             3.4  sleeping
+T 1795960929
+PID   COMMAND          %CPU STATE   
+3340  MTLCompilerServi 69.4 running 
+3333  chrome-headless- 10.4 sleeping
+3341  MTLCompilerServi 8.3  sleeping
+3339  chrome-headless- 7.8  sleeping
+3352  top              4.1  running 
+2739  node             2.7  sleeping
+T 1795960931
+PID   COMMAND          %CPU STATE   
+3339  chrome-headless- 42.2 running 
+3333  chrome-headless- 17.5 sleeping
+3340  MTLCompilerServi 16.6 sleeping
+2727  node             15.9 running 
+943   provjobd41217507 12.3 running 
+3334  chrome-headless- 10.2 sleeping
+T 1795960932
+PID   COMMAND          %CPU STATE   
+3340  MTLCompilerServi 48.6 running 
+3339  chrome-headless- 43.0 sleeping
+3341  MTLCompilerServi 41.0 running 
+3333  chrome-headless- 40.2 running 
+3425  top              3.5  running 
+943   provjobd41217507 1.8  sleeping
+T 1795960934
+PID   COMMAND          %CPU STATE   
+3333  chrome-headless- 76.3 running 
+3340  MTLCompilerServi 47.4 sleeping
+3339  chrome-headless- 40.5 sleeping
+3341  MTLCompilerServi 26.9 sleeping
+3482  top              3.6  running 
+2727  node             2.4  sleeping
+T 1795960935
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 118.1 running 
+3339  chrome-headless- 57.7  sleeping
+0     kernel_task      16.8  running 
+109   mds              5.2   sleeping
+310   mds_stores       4.9   stuck   
+3487  top              4.7   running 
+T 1795960937
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 100.7 running 
+3339  chrome-headless- 42.7  running 
+0     kernel_task      14.3  running 
+3491  top              4.4   running 
+109   mds              3.6   sleeping
+2739  node             2.9   sleeping
+T 1795960938
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 103.6 running 
+3339  chrome-headless- 47.1  running 
+109   mds              12.2  running 
+0     kernel_task      9.5   running 
+310   mds_stores       5.9   running 
+3499  top              4.5   running 
+T 1795960939
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 119.3 running 
+3339  chrome-headless- 48.4  running 
+310   mds_stores       22.6  running 
+0     kernel_task      10.4  running 
+109   mds              6.8   sleeping
+3508  top              4.2   running 
+T 1795960940
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 116.1 running 
+310   mds_stores       58.1  running 
+3339  chrome-headless- 53.3  running 
+0     kernel_task      10.6  running 
+3514  top              4.5   running 
+109   mds              4.0   sleeping
+T 1795960942
+PID   COMMAND          %CPU STATE   
+3333  chrome-headless- 98.3 running 
+3339  chrome-headless- 53.8 running 
+310   mds_stores       12.4 running 
+0     kernel_task      10.1 running 
+943   provjobd41217507 9.1  running 
+3518  top              4.9  running 
+T 1795960943
+PID   COMMAND          %CPU STATE   
+3333  chrome-headless- 99.4 running 
+3339  chrome-headless- 46.3 sleeping
+943   provjobd41217507 11.3 sleeping
+310   mds_stores       11.0 running 
+0     kernel_task      9.0  running 
+3565  top              4.2  running 
+T 1795960945
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 116.8 running 
+310   mds_stores       48.4  stuck   
+3339  chrome-headless- 39.7  sleeping
+0     kernel_task      9.0   running 
+3651  top              3.8   running 
+2739  node             3.2   sleeping
+T 1795960946
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 117.6 running 
+310   mds_stores       47.4  running 
+3339  chrome-headless- 45.7  running 
+0     kernel_task      8.4   running 
+3656  top              4.8   running 
+2739  node             3.1   sleeping
+T 1795960947
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 120.8 running 
+310   mds_stores       50.9  running 
+3339  chrome-headless- 47.7  running 
+0     kernel_task      8.0   running 
+3661  top              4.4   running 
+2739  node             3.0   sleeping
+T 1795960948
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 116.6 running 
+310   mds_stores       74.4  running 
+3339  chrome-headless- 46.3  sleeping
+0     kernel_task      8.3   running 
+3668  top              4.9   running 
+2739  node             2.9   sleeping
+T 1795960950
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 114.4 running 
+310   mds_stores       73.0  running 
+3339  chrome-headless- 45.2  sleeping
+0     kernel_task      8.0   running 
+3673  top              4.5   running 
+2739  node             3.5   sleeping
+T 1795960951
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 119.3 running 
+310   mds_stores       80.8  running 
+3339  chrome-headless- 45.0  running 
+0     kernel_task      8.7   running 
+3678  top              4.5   running 
+416   Spotlight        4.2   sleeping
+T 1795960952
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 118.2 running 
+310   mds_stores       86.4  running 
+3339  chrome-headless- 40.0  sleeping
+0     kernel_task      8.2   running 
+3684  top              5.8   running 
+1     launchd          5.5   sleeping
+T 1795960954
+PID   COMMAND          %CPU STATE   
+3333  chrome-headless- 97.0 running 
+3339  chrome-headless- 45.9 running 
+310   mds_stores       34.5 running 
+943   provjobd41217507 17.2 running 
+0     kernel_task      8.4  running 
+3690  top              5.0  running 
+T 1795960955
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 110.8 running 
+3339  chrome-headless- 52.0  running 
+310   mds_stores       23.4  running 
+0     kernel_task      8.2   running 
+3792  top              3.8   running 
+2739  node             2.4   sleeping
+T 1795960956
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 114.9 running 
+3339  chrome-headless- 54.8  running 
+310   mds_stores       20.0  stuck   
+0     kernel_task      7.8   running 
+3819  top              4.5   running 
+2739  node             2.6   running 
+T 1795960958
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 120.2 running 
+3339  chrome-headless- 52.9  sleeping
+310   mds_stores       16.8  stuck   
+0     kernel_task      9.3   running 
+3826  top              3.7   running 
+1740  Runner.Listener  3.6   sleeping
+T 1795960959
+PID   COMMAND          %CPU  STATE   
+3333  chrome-headless- 119.1 running 
+3339  chrome-headless- 56.0  running 
+0     kernel_task      11.8  running 
+109   mds              9.1   running 
+310   mds_stores       7.2   sleeping
+3831  top              4.7   running 
+T 1795960960
+PID   COMMAND         %CPU STATE   
+0     kernel_task     17.3 running 
+109   mds             11.4 stuck   
+310   mds_stores      8.2  stuck   
+2727  node            5.6  sleeping
+3836  top             3.5  running 
+388   CommCenter      2.9  sleeping
+T 1795960962
+PID   COMMAND         %CPU STATE   
+3843  top             6.2  running 
+175   airportd        3.1  sleeping
+0     kernel_task     2.8  running 
+381   rapportd        1.9  sleeping
+2739  node            1.7  sleeping
+263   audioclocksyncd 1.3  sleeping
+T 1795960963
+PID   COMMAND          %CPU STATE   
+3846  chrome-headless- 28.6 sleeping
+148   tccd             7.8  sleeping
+150   WindowServer     5.8  sleeping
+151   runningboardd    3.1  sleeping
+122   launchservicesd  2.9  sleeping
+0     kernel_task      2.8  running 
+T 1795960964
+PID   COMMAND          %CPU STATE   
+3846  chrome-headless- 27.7 sleeping
+326   WindowManager    7.2  sleeping
+943   provjobd41217507 6.0  sleeping
+127   locationd        5.4  sleeping
+0     kernel_task      4.4  running 
+130   dasd             4.3  sleeping
+T 1795960965
+PID   COMMAND          %CPU STATE   
+3858  chrome-headless- 68.6 running 
+3855  chrome-headless- 19.4 sleeping
+943   provjobd41217507 11.5 sleeping
+381   rapportd         5.8  sleeping
+3893  top              5.6  running 
+361   identityservices 4.7  sleeping
+T 1795960967
+PID   COMMAND          %CPU  STATE   
+3858  chrome-headless- 105.3 running 
+2727  node             20.9  sleeping
+3855  chrome-headless- 18.1  sleeping
+3857  chrome-headless- 10.1  sleeping
+3846  chrome-headless- 8.2   running 
+109   mds              4.5   stuck   
+T 1795960968
+PID   COMMAND          %CPU STATE   
+3858  chrome-headless- 69.4 running 
+3855  chrome-headless- 37.5 running 
+0     kernel_task      5.7  running 
+109   mds              3.9  running 
+3990  top              3.7  running 
+2739  node             2.8  running 
+T 1795960969
+PID   COMMAND          %CPU STATE   
+3858  chrome-headless- 78.1 running 
+3994  MTLCompilerServi 58.6 sleeping
+3855  chrome-headless- 34.4 running 
+3995  MTLCompilerServi 24.4 sleeping
+2727  node             15.5 sleeping
+3857  chrome-headless- 7.8  sleeping
+T 1795960971
+PID   COMMAND          %CPU STATE   
+3994  MTLCompilerServi 92.1 running 
+3855  chrome-headless- 71.7 running 
+3995  MTLCompilerServi 61.6 running 
+3858  chrome-headless- 32.4 running 
+0     kernel_task      17.1 running 
+4004  top              3.8  running 
+T 1795960972
+PID   COMMAND          %CPU STATE   
+3855  chrome-headless- 59.8 running 
+3858  chrome-headless- 34.1 sleeping
+3994  MTLCompilerServi 11.3 sleeping
+4009  top              3.4  running 
+109   mds              3.2  sleeping
+2739  node             2.5  sleeping
+T 1795960974
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 126.8 running 
+3858  chrome-headless- 94.4  running 
+0     kernel_task      10.9  running 
+4016  top              4.8   running 
+109   mds              3.7   sleeping
+2739  node             3.2   sleeping
+T 1795960975
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 108.4 running 
+3858  chrome-headless- 72.3  running 
+0     kernel_task      23.1  running 
+109   mds              11.8  running 
+943   provjobd41217507 6.6   running 
+4021  top              4.4   running 
+T 1795960977
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 103.9 running 
+3858  chrome-headless- 63.1  running 
+943   provjobd41217507 14.2  running 
+0     kernel_task      12.9  running 
+109   mds              8.0   sleeping
+4063  top              4.7   running 
+T 1795960978
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 128.8 running 
+3858  chrome-headless- 75.7  sleeping
+310   mds_stores       15.0  running 
+0     kernel_task      13.3  running 
+109   mds              12.0  sleeping
+4154  top              4.0   running 
+T 1795960979
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 121.0 running 
+3858  chrome-headless- 72.8  running 
+330   ControlCenter    19.8  sleeping
+0     kernel_task      11.8  running 
+4160  top              4.6   running 
+150   WindowServer     3.4   sleeping
+T 1795960981
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 136.0 running 
+3858  chrome-headless- 71.5  running 
+0     kernel_task      14.2  running 
+109   mds              11.1  stuck   
+310   mds_stores       9.2   stuck   
+4166  top              4.1   running 
+T 1795960982
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 129.7 running 
+3858  chrome-headless- 73.8  running 
+0     kernel_task      13.2  running 
+4172  top              4.4   running 
+109   mds              3.5   sleeping
+2739  node             3.2   sleeping
+T 1795960983
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 131.6 running 
+3858  chrome-headless- 76.9  running 
+0     kernel_task      13.7  running 
+310   mds_stores       10.0  running 
+4178  top              4.3   running 
+2739  node             3.0   sleeping
+T 1795960984
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 136.2 running 
+3858  chrome-headless- 78.3  running 
+0     kernel_task      13.5  running 
+310   mds_stores       6.9   stuck   
+539   promotedcontentd 4.6   sleeping
+4187  top              3.5   running 
+T 1795960986
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 132.6 running 
+3858  chrome-headless- 77.0  running 
+0     kernel_task      13.0  running 
+4193  top              3.9   running 
+2739  node             3.1   sleeping
+187   symptomsd        1.7   sleeping
+T 1795960987
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 118.2 running 
+3858  chrome-headless- 66.8  running 
+0     kernel_task      12.5  running 
+943   provjobd41217507 9.9   running 
+1740  Runner.Listener  4.6   running 
+4199  top              4.3   running 
+T 1795960988
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 121.7 running 
+3858  chrome-headless- 70.8  running 
+0     kernel_task      12.2  running 
+943   provjobd41217507 4.7   sleeping
+4258  top              3.8   running 
+2739  node             3.4   sleeping
+T 1795960989
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 112.7 running 
+3858  chrome-headless- 63.3  running 
+0     kernel_task      11.9  running 
+244   storagekitd      6.8   stuck   
+4294  top              4.8   running 
+2739  node             2.8   running 
+T 1795960991
+PID   COMMAND          %CPU STATE   
+3855  chrome-headless- 88.7 running 
+3858  chrome-headless- 52.5 running 
+244   storagekitd      15.1 sleeping
+0     kernel_task      11.1 running 
+112   diskarbitrationd 7.9  sleeping
+4317  top              4.6  running 
+T 1795960992
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 101.8 running 
+3858  chrome-headless- 67.7  running 
+0     kernel_task      12.8  running 
+452   ContextStoreAgen 9.2   sleeping
+310   mds_stores       6.3   running 
+4382  top              4.1   running 
+T 1795960994
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 132.1 running 
+3858  chrome-headless- 70.3  running 
+310   mds_stores       22.9  running 
+0     kernel_task      14.4  running 
+4413  top              4.4   running 
+2739  node             2.8   running 
+T 1795960995
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 131.1 running 
+3858  chrome-headless- 69.4  running 
+310   mds_stores       20.3  running 
+0     kernel_task      13.8  running 
+4419  top              4.1   running 
+2739  node             3.1   sleeping
+T 1795960996
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 129.0 running 
+3858  chrome-headless- 63.3  running 
+310   mds_stores       30.3  running 
+0     kernel_task      12.4  running 
+4425  top              4.4   running 
+2739  node             3.0   running 
+T 1795960998
+PID   COMMAND          %CPU  STATE   
+3855  chrome-headless- 110.2 running 
+3858  chrome-headless- 57.9  running 
+943   provjobd41217507 14.7  sleeping
+0     kernel_task      13.6  running 
+4431  top              5.7   running 
+310   mds_stores       5.2   running 
+T 1795960999
+PID   COMMAND         %CPU STATE   
+0     kernel_task     22.0 running 
+2727  node            7.0  sleeping
+4498  top             4.2  running 
+466   imagent         3.9  sleeping
+388   CommCenter      3.1  sleeping
+263   audioclocksyncd 2.9  sleeping
+T 1795961001
+PID   COMMAND          %CPU STATE   
+4529  chrome-headless- 34.1 sleeping
+175   airportd         10.5 sleeping
+140   bluetoothd       6.0  sleeping
+4531  top              3.4  running 
+0     kernel_task      3.3  running 
+2739  node             2.9  sleeping
+T 1795961002
+PID   COMMAND          %CPU STATE   
+4529  chrome-headless- 28.0 stuck   
+326   WindowManager    5.3  sleeping
+150   WindowServer     5.0  sleeping
+127   locationd        4.9  sleeping
+4536  top              4.2  running 
+0     kernel_task      3.6  running 
+T 1795961004
+PID   COMMAND          %CPU STATE   
+4539  chrome-headless- 18.4 sleeping
+4529  chrome-headless- 8.7  sleeping
+475   spindump         8.0  running 
+2727  node             5.7  sleeping
+4542  top              3.8  running 
+385   fontd            3.2  sleeping
+T 1795961005
+PID   COMMAND          %CPU  STATE   
+4544  chrome-headless- 131.1 running 
+4539  chrome-headless- 27.0  running 
+2727  node             13.9  sleeping
+4540  chrome-headless- 9.7   sleeping
+4529  chrome-headless- 8.1   sleeping
+475   spindump         6.9   running 
+T 1795961006
+PID   COMMAND          %CPU  STATE   
+4544  chrome-headless- 107.7 running 
+4539  chrome-headless- 51.5  running 
+2727  node             18.3  sleeping
+475   spindump         10.2  running 
+4529  chrome-headless- 7.9   sleeping
+0     kernel_task      7.2   running 
+T 1795961008
+PID   COMMAND          %CPU STATE   
+4539  chrome-headless- 98.0 running 
+4544  chrome-headless- 68.3 sleeping
+475   spindump         13.1 stuck   
+257   nsurlsessiond    6.0  stuck   
+4556  top              4.9  running 
+2739  node             3.0  sleeping
+T 1795961009
+PID   COMMAND          %CPU STATE   
+4539  chrome-headless- 83.1 running 
+4544  chrome-headless- 63.1 running 
+0     kernel_task      19.5 running 
+943   provjobd41217507 15.5 sleeping
+475   spindump         8.1  stuck   
+130   dasd             4.8  stuck   
+T 1795961010
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 123.0 running 
+4544  chrome-headless- 83.0  running 
+0     kernel_task      21.3  running 
+257   nsurlsessiond    4.9   sleeping
+4654  top              4.8   running 
+158   trustd           4.7   running 
+T 1795961012
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 127.1 running 
+4544  chrome-headless- 69.2  running 
+310   mds_stores       16.1  running 
+0     kernel_task      13.3  running 
+4660  top              5.0   running 
+158   trustd           2.8   sleeping
+T 1795961013
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 125.4 running 
+4544  chrome-headless- 70.8  running 
+310   mds_stores       21.0  running 
+1     launchd          14.8  sleeping
+0     kernel_task      13.7  running 
+4669  top              4.0   running 
+T 1795961015
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 131.3 running 
+4544  chrome-headless- 65.1  sleeping
+310   mds_stores       19.7  running 
+0     kernel_task      12.6  running 
+4675  top              4.9   running 
+2739  node             2.5   running 
+T 1795961016
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 125.3 running 
+4544  chrome-headless- 61.2  sleeping
+310   mds_stores       29.8  running 
+0     kernel_task      12.6  running 
+4681  top              3.8   running 
+2739  node             2.7   sleeping
+T 1795961017
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 111.9 running 
+4544  chrome-headless- 56.7  running 
+310   mds_stores       23.8  stuck   
+0     kernel_task      11.0  running 
+1740  Runner.Listener  6.3   running 
+4687  top              4.9   running 
+T 1795961019
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 111.1 running 
+4544  chrome-headless- 56.6  sleeping
+0     kernel_task      13.6  running 
+310   mds_stores       8.6   running 
+4692  mlhostd          8.4   running 
+4695  PasswordBreachAg 5.9   running 
+T 1795961020
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 106.0 running 
+4544  chrome-headless- 59.3  sleeping
+943   provjobd41217507 13.5  sleeping
+0     kernel_task      11.5  running 
+4695  PasswordBreachAg 6.7   running 
+4706  top              5.3   running 
+T 1795961021
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 122.7 running 
+4544  chrome-headless- 64.3  running 
+4694  geoanalyticsd    12.3  running 
+0     kernel_task      11.9  running 
+310   mds_stores       8.4   running 
+4695  PasswordBreachAg 7.9   running 
+T 1795961023
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 119.8 running 
+4544  chrome-headless- 65.6  running 
+0     kernel_task      14.5  running 
+4695  PasswordBreachAg 13.8  stuck   
+310   mds_stores       10.6  stuck   
+4694  geoanalyticsd    5.5   sleeping
+T 1795961024
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 125.5 running 
+4544  chrome-headless- 64.1  running 
+4695  PasswordBreachAg 22.6  running 
+310   mds_stores       14.2  running 
+0     kernel_task      12.5  running 
+130   dasd             6.4   sleeping
+T 1795961025
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 111.3 running 
+4544  chrome-headless- 61.9  running 
+4695  PasswordBreachAg 15.6  running 
+0     kernel_task      11.4  running 
+4814  top              4.9   running 
+310   mds_stores       2.7   stuck   
+T 1795961027
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 108.2 running 
+4544  chrome-headless- 57.1  running 
+0     kernel_task      12.6  running 
+4695  PasswordBreachAg 10.9  running 
+4822  top              3.9   running 
+151   runningboardd    3.7   running 
+T 1795961028
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 116.4 running 
+4544  chrome-headless- 63.3  running 
+0     kernel_task      12.6  running 
+4695  PasswordBreachAg 11.8  running 
+172   mobileassetd     8.9   running 
+4836  top              4.0   running 
+T 1795961030
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 113.8 running 
+4544  chrome-headless- 64.3  running 
+4695  PasswordBreachAg 13.0  running 
+0     kernel_task      12.2  running 
+172   mobileassetd     8.7   running 
+310   mds_stores       4.4   running 
+T 1795961031
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 107.9 sleeping
+4544  chrome-headless- 57.3  running 
+943   provjobd41217507 17.8  sleeping
+0     kernel_task      11.6  running 
+310   mds_stores       5.2   running 
+4856  top              4.9   running 
+T 1795961032
+PID   COMMAND          %CPU  STATE   
+4539  chrome-headless- 105.1 running 
+4544  chrome-headless- 52.2  running 
+0     kernel_task      11.1  running 
+4695  PasswordBreachAg 8.9   running 
+172   mobileassetd     8.0   running 
+310   mds_stores       5.9   stuck   
+T 1795961034
+PID   COMMAND          %CPU STATE   
+0     kernel_task      25.0 running 
+172   mobileassetd     6.2  stuck   
+2727  node             5.2  sleeping
+402   BiomeAgent       5.0  sleeping
+4960  top              3.4  running 
+4695  PasswordBreachAg 3.4  stuck   
+T 1795961035
+PID   COMMAND          %CPU STATE   
+4974  chrome-headless- 31.9 running 
+456   WeatherWidget    5.2  sleeping
+4971  top              3.9  running 
+0     kernel_task      3.3  running 
+2739  node             2.7  sleeping
+410   chronod          2.5  sleeping
+T 1795961039
+PID   COMMAND          %CPU STATE   
+4974  chrome-headless- 23.2 running 
+330   ControlCenter    10.1 sleeping
+150   WindowServer     7.8  sleeping
+127   locationd        4.9  sleeping
+4978  top              4.6  running 
+326   WindowManager    4.3  sleeping
+T 1795961040
+PID   COMMAND          %CPU STATE   
+4980  chrome-headless- 15.4 sleeping
+4974  chrome-headless- 7.7  sleeping
+4984  top              4.3  running 
+421   rtcreportingd    4.2  stuck   
+2727  node             4.1  sleeping
+4695  PasswordBreachAg 3.3  stuck   
+T 1795961042
+PID   COMMAND          %CPU STATE   
+4986  chrome-headless- 87.1 running 
+4980  chrome-headless- 30.2 sleeping
+4990  top              7.2  running 
+4695  PasswordBreachAg 7.0  stuck   
+943   provjobd41217507 6.4  sleeping
+169   eligibilityd     5.0  stuck   
+T 1795961043
+PID   COMMAND          %CPU  STATE   
+4986  chrome-headless- 113.7 running 
+1     launchd          13.4  sleeping
+943   provjobd41217507 11.9  sleeping
+4980  chrome-headless- 11.7  sleeping
+0     kernel_task      7.6   running 
+5018  top              6.3   running 
+T 1795961045
+PID   COMMAND          %CPU  STATE   
+4986  chrome-headless- 100.7 running 
+4980  chrome-headless- 70.1  sleeping
+2727  node             15.7  sleeping
+4982  chrome-headless- 9.9   sleeping
+4974  chrome-headless- 7.6   sleeping
+5094  top              5.7   running 
+T 1795961046
+PID   COMMAND          %CPU STATE   
+4980  chrome-headless- 86.0 running 
+4986  chrome-headless- 50.3 sleeping
+418   corespotlightd   6.4  sleeping
+367   deleted          5.8  stuck   
+109   mds              5.7  stuck   
+0     kernel_task      5.7  running 
+T 1795961047
+PID   COMMAND          %CPU STATE   
+4980  chrome-headless- 97.7 running 
+4986  chrome-headless- 76.1 running 
+0     kernel_task      21.3 running 
+109   mds              14.7 stuck   
+5106  top              5.5  running 
+696   ModelCatalogAgen 2.9  running 
+T 1795961049
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 115.0 running 
+4986  chrome-headless- 80.8  running 
+0     kernel_task      21.9  running 
+696   ModelCatalogAgen 8.9   sleeping
+109   mds              8.1   running 
+310   mds_stores       4.8   running 
+T 1795961050
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 110.2 running 
+4986  chrome-headless- 66.0  running 
+0     kernel_task      13.3  running 
+109   mds              10.7  running 
+5119  top              4.6   running 
+402   BiomeAgent       4.4   running 
+T 1795961052
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 123.9 running 
+4986  chrome-headless- 67.7  running 
+0     kernel_task      12.3  running 
+310   mds_stores       6.0   running 
+380   cloudd           5.6   sleeping
+5127  top              5.0   running 
+T 1795961053
+PID   COMMAND          %CPU STATE   
+4980  chrome-headless- 91.3 running 
+5132  CacheDeleteExten 65.9 running 
+4986  chrome-headless- 53.6 running 
+0     kernel_task      10.5 running 
+5134  top              4.5  running 
+5124  AddressBookManag 3.6  sleeping
+T 1795961054
+PID   COMMAND          %CPU STATE   
+5132  CacheDeleteExten 65.2 running 
+4980  chrome-headless- 63.8 running 
+4986  chrome-headless- 36.1 running 
+943   provjobd41217507 12.9 stuck   
+0     kernel_task      7.7  running 
+5159  top              3.6  running 
+T 1795961056
+PID   COMMAND          %CPU STATE   
+4980  chrome-headless- 92.4 sleeping
+5132  CacheDeleteExten 75.0 running 
+4986  chrome-headless- 51.8 running 
+0     kernel_task      10.7 running 
+5249  top              4.7  running 
+2739  node             2.3  sleeping
+T 1795961057
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 117.6 running 
+4986  chrome-headless- 65.9  running 
+5132  CacheDeleteExten 14.8  sleeping
+0     kernel_task      13.3  running 
+310   mds_stores       8.7   running 
+5259  top              4.9   running 
+T 1795961059
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 137.0 running 
+4986  chrome-headless- 74.4  running 
+0     kernel_task      12.7  running 
+367   deleted          10.3  running 
+310   mds_stores       10.1  running 
+372   triald           6.3   running 
+T 1795961060
+PID   COMMAND          %CPU STATE   
+4980  chrome-headless- 99.1 running 
+4986  chrome-headless- 57.1 running 
+244   storagekitd      13.9 running 
+0     kernel_task      11.2 running 
+367   deleted          5.4  stuck   
+5277  top              4.8  running 
+T 1795961062
+PID   COMMAND          %CPU STATE   
+4980  chrome-headless- 97.0 running 
+4986  chrome-headless- 50.0 running 
+0     kernel_task      11.6 running 
+244   storagekitd      6.3  sleeping
+112   diskarbitrationd 5.8  sleeping
+5321  top              4.2  running 
+T 1795961063
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 125.1 running 
+4986  chrome-headless- 69.2  running 
+0     kernel_task      12.1  running 
+372   triald           8.6   running 
+130   dasd             7.4   running 
+310   mds_stores       7.3   running 
+T 1795961065
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 122.8 running 
+4986  chrome-headless- 68.2  sleeping
+372   triald           23.5  running 
+310   mds_stores       16.7  running 
+0     kernel_task      13.3  running 
+5400  top              4.1   running 
+T 1795961066
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 104.7 running 
+4986  chrome-headless- 57.3  running 
+943   provjobd41217507 22.1  sleeping
+0     kernel_task      12.2  running 
+5407  top              4.6   running 
+2739  node             3.0   sleeping
+T 1795961067
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 127.2 running 
+4986  chrome-headless- 71.0  running 
+310   mds_stores       19.7  running 
+0     kernel_task      13.9  running 
+5519  top              5.1   running 
+2739  node             2.9   sleeping
+T 1795961069
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 128.3 running 
+4986  chrome-headless- 66.2  running 
+310   mds_stores       26.2  running 
+0     kernel_task      12.0  running 
+5526  top              5.1   running 
+2739  node             2.8   sleeping
+T 1795961070
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 132.3 running 
+4986  chrome-headless- 65.0  running 
+310   mds_stores       26.9  sleeping
+0     kernel_task      12.9  running 
+5533  top              4.7   running 
+2739  node             2.9   sleeping
+T 1795961071
+PID   COMMAND          %CPU  STATE   
+4980  chrome-headless- 122.6 running 
+4986  chrome-headless- 60.3  running 
+310   mds_stores       26.3  running 
+0     kernel_task      12.7  running 
+5540  top              5.2   running 
+2739  node             3.4   running 
+T 1795961073
+PID   COMMAND          %CPU STATE   
+0     kernel_task      19.6 running 
+2727  node             7.9  sleeping
+5551  top              5.8  running 
+310   mds_stores       5.0  stuck   
+1     launchd          4.2  running 
+1755  Runner.Worker    3.4  sleeping
+T 1795961074
+PID   COMMAND          %CPU STATE   
+5556  chrome-headless- 33.4 sleeping
+123   timed            2.9  sleeping
+5559  top              2.8  running 
+0     kernel_task      2.6  running 
+148   tccd             2.2  running 
+2739  node             2.1  running 
+T 1795961076
+PID   COMMAND          %CPU STATE   
+5556  chrome-headless- 27.1 stuck   
+127   locationd        4.9  sleeping
+326   WindowManager    4.0  stuck   
+150   WindowServer     3.7  sleeping
+0     kernel_task      2.8  running 
+5564  top              2.7  running 
+T 1795961077
+PID   COMMAND          %CPU STATE   
+943   provjobd41217507 24.1 sleeping
+5566  chrome-headless- 20.5 sleeping
+5556  chrome-headless- 11.8 sleeping
+2727  node             6.3  sleeping
+5570  top              4.6  running 
+0     kernel_task      4.0  running 
+T 1795961078
+PID   COMMAND          %CPU STATE   
+5572  chrome-headless- 72.1 running 
+5566  chrome-headless- 29.0 running 
+1740  Runner.Listener  5.3  sleeping
+5674  top              4.0  running 
+2739  node             3.3  sleeping
+0     kernel_task      2.5  running 
+T 1795961079
+PID   COMMAND          %CPU  STATE   
+5572  chrome-headless- 118.7 running 
+5566  chrome-headless- 17.9  sleeping
+2727  node             14.7  sleeping
+5567  chrome-headless- 10.0  sleeping
+130   dasd             7.3   sleeping
+5556  chrome-headless- 6.6   sleeping
+T 1795961081
+PID   COMMAND          %CPU  STATE   
+5572  chrome-headless- 114.5 running 
+5566  chrome-headless- 62.4  running 
+2727  node             10.5  sleeping
+5567  chrome-headless- 9.8   sleeping
+5556  chrome-headless- 8.4   sleeping
+5692  top              3.6   running 
+T 1795961082
+PID   COMMAND          %CPU STATE   
+5566  chrome-headless- 94.0 running 
+5572  chrome-headless- 46.8 running 
+5683  exchangesyncd    8.2  running 
+5698  top              5.0  running 
+5681  duetexpertd      4.6  stuck   
+350   suggestd         4.0  stuck   
+T 1795961084
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 105.1 running 
+5572  chrome-headless- 80.4  running 
+0     kernel_task      22.3  running 
+245   syspolicyd       5.4   running 
+5705  top              3.9   running 
+158   trustd           3.3   running 
+T 1795961085
+PID   COMMAND          %CPU STATE   
+5566  chrome-headless- 69.5 running 
+5572  chrome-headless- 39.7 running 
+0     kernel_task      16.8 running 
+5713  top              4.5  running 
+1     launchd          3.3  sleeping
+345   secinitd         3.2  sleeping
+T 1795961086
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 114.0 running 
+5572  chrome-headless- 61.0  running 
+0     kernel_task      12.8  running 
+5720  photolibraryd    5.3   stuck   
+5681  duetexpertd      4.7   running 
+5727  top              3.8   running 
+T 1795961088
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 106.3 running 
+5572  chrome-headless- 61.4  sleeping
+943   provjobd41217507 18.2  running 
+0     kernel_task      11.2  running 
+5733  top              5.2   running 
+2739  node             2.8   sleeping
+T 1795961089
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 113.8 running 
+5572  chrome-headless- 56.3  sleeping
+0     kernel_task      13.6  running 
+5720  photolibraryd    9.6   stuck   
+310   mds_stores       5.6   stuck   
+5681  duetexpertd      4.7   stuck   
+T 1795961091
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 113.8 running 
+5572  chrome-headless- 65.4  running 
+0     kernel_task      13.1  running 
+5681  duetexpertd      5.3   running 
+5870  top              5.1   running 
+5720  photolibraryd    3.9   running 
+T 1795961092
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 124.9 running 
+5572  chrome-headless- 69.8  running 
+0     kernel_task      12.7  running 
+310   mds_stores       9.6   running 
+5720  photolibraryd    9.0   running 
+5681  duetexpertd      5.1   running 
+T 1795961093
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 130.2 running 
+5572  chrome-headless- 72.7  running 
+0     kernel_task      13.1  running 
+491   corespeechd      8.5   sleeping
+5875  analyticsagent   4.8   running 
+310   mds_stores       4.7   running 
+T 1795961095
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 127.3 running 
+5572  chrome-headless- 63.9  running 
+310   mds_stores       16.4  running 
+0     kernel_task      12.3  running 
+5681  duetexpertd      6.6   running 
+5715  photoanalysisd   5.9   running 
+T 1795961096
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 124.2 running 
+5572  chrome-headless- 68.6  running 
+0     kernel_task      12.8  running 
+86    fseventsd        10.8  sleeping
+310   mds_stores       7.9   stuck   
+5681  duetexpertd      7.7   running 
+T 1795961097
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 123.9 running 
+5572  chrome-headless- 69.9  running 
+0     kernel_task      13.5  running 
+5715  photoanalysisd   11.8  running 
+5681  duetexpertd      9.6   sleeping
+310   mds_stores       6.7   running 
+T 1795961099
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 102.4 running 
+5572  chrome-headless- 54.8  running 
+330   ControlCenter    18.8  sleeping
+943   provjobd41217507 11.9  running 
+0     kernel_task      11.0  running 
+310   mds_stores       6.3   running 
+T 1795961100
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 110.1 running 
+5572  chrome-headless- 58.2  running 
+943   provjobd41217507 13.2  running 
+0     kernel_task      13.0  running 
+310   mds_stores       9.7   running 
+5681  duetexpertd      5.7   running 
+T 1795961102
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 121.8 running 
+5572  chrome-headless- 66.8  running 
+310   mds_stores       14.7  running 
+0     kernel_task      12.5  running 
+5681  duetexpertd      10.3  running 
+1029  mediaanalysisd   5.7   running 
+T 1795961103
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 120.7 running 
+5572  chrome-headless- 62.7  running 
+310   mds_stores       18.4  running 
+0     kernel_task      14.8  running 
+5681  duetexpertd      13.2  sleeping
+1     launchd          9.9   sleeping
+T 1795961104
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 133.3 running 
+5572  chrome-headless- 69.2  running 
+310   mds_stores       20.6  stuck   
+0     kernel_task      13.4  running 
+6064  AppPredictionInt 7.4   sleeping
+6066  top              4.3   running 
+T 1795961106
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 130.2 running 
+5572  chrome-headless- 67.9  running 
+310   mds_stores       26.4  running 
+0     kernel_task      14.1  running 
+6072  top              3.9   running 
+2739  node             2.6   running 
+T 1795961107
+PID   COMMAND          %CPU  STATE   
+5566  chrome-headless- 124.9 running 
+5572  chrome-headless- 68.1  sleeping
+310   mds_stores       22.5  stuck   
+0     kernel_task      13.5  running 
+6081  top              3.7   running 
+130   dasd             2.8   sleeping
+T 1795961108
+PID   COMMAND          %CPU STATE   
+0     kernel_task      20.5 running 
+333   Finder           5.9  running 
+2727  node             4.7  stuck   
+6088  top              4.0  running 
+506   TextInputMenuAge 3.2  running 
+263   audioclocksyncd  2.6  sleeping
+T 1795961110
+PID   COMMAND          %CPU STATE   
+6099  chrome-headless- 33.4 stuck   
+943   provjobd41217507 19.7 sleeping
+0     kernel_task      3.9  running 
+150   WindowServer     3.1  sleeping
+6100  top              3.0  running 
+148   tccd             2.8  sleeping
+T 1795961112
+PID   COMMAND          %CPU STATE   
+6099  chrome-headless- 29.2 stuck   
+127   locationd        5.5  sleeping
+6232  top              4.6  running 
+326   WindowManager    4.5  sleeping
+0     kernel_task      4.4  running 
+2739  node             2.8  sleeping
+T 1795961113
+PID   COMMAND          %CPU STATE   
+6237  chrome-headless- 82.9 running 
+6235  chrome-headless- 16.5 sleeping
+6099  chrome-headless- 6.6  sleeping
+2727  node             5.3  sleeping
+6239  top              3.6  running 
+6236  chrome-headless- 3.3  sleeping
+T 1795961115
+PID   COMMAND          %CPU  STATE   
+6237  chrome-headless- 101.1 running 
+6235  chrome-headless- 35.1  sleeping
+2727  node             17.0  sleeping
+6236  chrome-headless- 11.3  sleeping
+6099  chrome-headless- 8.6   sleeping
+158   trustd           4.8   sleeping
+T 1795961116
+PID   COMMAND          %CPU STATE   
+6237  chrome-headless- 83.7 sleeping
+6235  chrome-headless- 63.0 running 
+5681  duetexpertd      13.7 sleeping
+0     kernel_task      6.2  running 
+6248  top              4.9  running 
+6090  CloudTelemetrySe 4.7  sleeping
+T 1795961117
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 115.8 running 
+6237  chrome-headless- 55.1  running 
+0     kernel_task      12.3  running 
+310   mds_stores       9.4   running 
+6252  top              4.0   running 
+2739  node             2.8   sleeping
+T 1795961119
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 117.6 running 
+6237  chrome-headless- 42.9  sleeping
+310   mds_stores       22.8  sleeping
+0     kernel_task      14.1  running 
+6257  top              3.6   running 
+2739  node             2.4   sleeping
+T 1795961120
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 117.9 running 
+6237  chrome-headless- 40.6  running 
+310   mds_stores       40.2  running 
+0     kernel_task      8.3   running 
+6261  top              4.4   running 
+2739  node             2.7   sleeping
+T 1795961121
+PID   COMMAND          %CPU STATE   
+6235  chrome-headless- 94.3 running 
+6237  chrome-headless- 45.2 running 
+310   mds_stores       22.1 running 
+943   provjobd41217507 18.1 running 
+0     kernel_task      8.8  running 
+6265  top              4.3  running 
+T 1795961123
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 107.9 running 
+6237  chrome-headless- 41.6  sleeping
+310   mds_stores       31.8  sleeping
+0     kernel_task      7.6   running 
+6379  top              3.3   running 
+2739  node             2.9   sleeping
+T 1795961124
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 116.2 running 
+6237  chrome-headless- 41.0  running 
+310   mds_stores       23.1  running 
+0     kernel_task      7.3   running 
+97    amfid            5.9   stuck   
+6412  top              4.6   running 
+T 1795961125
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 111.4 running 
+6237  chrome-headless- 43.7  sleeping
+310   mds_stores       36.0  running 
+0     kernel_task      7.0   running 
+6418  top              3.9   running 
+2739  node             2.5   sleeping
+T 1795961127
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 113.7 running 
+310   mds_stores       47.0  running 
+6237  chrome-headless- 41.9  running 
+0     kernel_task      7.3   running 
+6427  top              4.7   running 
+5703  mdworker_shared  2.4   sleeping
+T 1795961128
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 113.5 running 
+310   mds_stores       40.5  running 
+6237  chrome-headless- 37.6  running 
+0     kernel_task      6.3   running 
+6433  top              3.9   running 
+2739  node             2.3   running 
+T 1795961129
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 116.9 running 
+310   mds_stores       49.8  running 
+6237  chrome-headless- 39.5  sleeping
+0     kernel_task      7.2   running 
+6439  top              4.5   running 
+2739  node             2.6   sleeping
+T 1795961131
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 113.8 running 
+310   mds_stores       52.1  stuck   
+6237  chrome-headless- 33.5  running 
+0     kernel_task      6.4   running 
+6445  top              4.0   running 
+2739  node             2.4   sleeping
+T 1795961132
+PID   COMMAND          %CPU STATE   
+6235  chrome-headless- 84.2 running 
+6237  chrome-headless- 32.9 running 
+244   storagekitd      18.9 sleeping
+0     kernel_task      7.8  running 
+112   diskarbitrationd 6.4  sleeping
+943   provjobd41217507 5.8  running 
+T 1795961133
+PID   COMMAND          %CPU STATE   
+6235  chrome-headless- 79.7 running 
+6237  chrome-headless- 26.0 running 
+310   mds_stores       21.7 running 
+0     kernel_task      8.2  running 
+1     launchd          5.3  sleeping
+943   provjobd41217507 4.4  sleeping
+T 1795961135
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 116.9 running 
+310   mds_stores       46.0  running 
+6237  chrome-headless- 40.4  running 
+0     kernel_task      10.1  running 
+6692  top              3.3   running 
+2739  node             2.8   sleeping
+T 1795961137
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 116.4 running 
+310   mds_stores       44.5  running 
+6237  chrome-headless- 37.2  sleeping
+0     kernel_task      6.3   running 
+6698  top              5.2   running 
+1740  Runner.Listener  5.2   sleeping
+T 1795961138
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 112.7 running 
+6237  chrome-headless- 40.3  running 
+310   mds_stores       29.1  stuck   
+0     kernel_task      7.1   running 
+1740  Runner.Listener  6.3   sleeping
+6707  top              4.3   running 
+T 1795961139
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 113.9 running 
+310   mds_stores       47.5  running 
+6237  chrome-headless- 41.7  running 
+0     kernel_task      7.4   running 
+6713  top              4.8   running 
+2739  node             2.8   sleeping
+T 1795961141
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 116.9 running 
+6237  chrome-headless- 43.5  sleeping
+310   mds_stores       29.7  running 
+0     kernel_task      9.4   running 
+6719  top              4.5   running 
+2739  node             2.8   sleeping
+T 1795961142
+PID   COMMAND          %CPU  STATE   
+6235  chrome-headless- 100.7 sleeping
+6237  chrome-headless- 43.9  sleeping
+310   mds_stores       31.8  stuck   
+0     kernel_task      7.7   running 
+2727  node             4.6   sleeping
+6725  top              3.8   running 
+T 1795961143
+PID   COMMAND          %CPU STATE   
+310   mds_stores       17.1 stuck   
+0     kernel_task      12.5 running 
+245   syspolicyd       9.6  sleeping
+6734  top              3.6  running 
+151   runningboardd    3.1  sleeping
+2739  node             2.6  sleeping
+T 1795961145
+PID   COMMAND          %CPU STATE   
+6740  chrome-headless- 38.2 running 
+943   provjobd41217507 5.6  sleeping
+6748  top              4.6  running 
+148   tccd             4.6  sleeping
+0     kernel_task      3.1  running 
+2739  node             2.9  sleeping
+T 1795961147
+PID   COMMAND          %CPU STATE   
+6740  chrome-headless- 28.2 stuck   
+326   WindowManager    4.8  sleeping
+127   locationd        4.1  sleeping
+0     kernel_task      3.9  running 
+122   launchservicesd  3.3  sleeping
+6863  top              3.2  running 
+T 1795961148
+PID   COMMAND          %CPU STATE   
+6869  chrome-headless- 80.3 running 
+6866  chrome-headless- 23.4 running 
+6740  chrome-headless- 7.6  sleeping
+310   mds_stores       3.6  stuck   
+6871  top              3.6  running 
+2727  node             3.5  sleeping
+T 1795961149
+PID   COMMAND          %CPU  STATE   
+6869  chrome-headless- 116.4 running 
+6866  chrome-headless- 20.7  sleeping
+2727  node             17.5  sleeping
+6867  chrome-headless- 12.6  sleeping
+6740  chrome-headless- 9.4   sleeping
+310   mds_stores       5.3   running 
+T 1795961150
+PID   COMMAND          %CPU  STATE   
+6869  chrome-headless- 106.8 running 
+6866  chrome-headless- 42.0  running 
+2727  node             10.2  sleeping
+6867  chrome-headless- 6.7   sleeping
+6740  chrome-headless- 6.4   sleeping
+0     kernel_task      5.2   running 
+T 1795961152
+PID   COMMAND          %CPU STATE   
+6866  chrome-headless- 86.9 running 
+6869  chrome-headless- 65.7 sleeping
+310   mds_stores       13.9 sleeping
+6884  top              5.3  running 
+2739  node             3.0  running 
+0     kernel_task      2.3  running 
+T 1795961153
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 120.2 running 
+6869  chrome-headless- 84.8  running 
+0     kernel_task      22.4  running 
+310   mds_stores       13.8  running 
+6888  top              4.9   running 
+2739  node             3.0   sleeping
+T 1795961155
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 120.3 running 
+6869  chrome-headless- 74.3  running 
+0     kernel_task      22.8  running 
+310   mds_stores       17.8  running 
+6892  top              5.9   running 
+2739  node             3.1   sleeping
+T 1795961156
+PID   COMMAND          %CPU STATE   
+6866  chrome-headless- 89.9 sleeping
+6869  chrome-headless- 57.3 running 
+943   provjobd41217507 17.3 sleeping
+0     kernel_task      11.8 running 
+6908  top              5.4  running 
+310   mds_stores       4.0  running 
+T 1795961157
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 130.3 running 
+6869  chrome-headless- 75.1  sleeping
+310   mds_stores       18.7  running 
+0     kernel_task      16.3  running 
+7031  top              4.2   running 
+2739  node             3.0   sleeping
+T 1795961159
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 122.0 running 
+6869  chrome-headless- 62.9  running 
+330   ControlCenter    20.5  sleeping
+310   mds_stores       15.9  running 
+0     kernel_task      12.8  running 
+7037  top              4.7   running 
+T 1795961160
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 133.5 running 
+6869  chrome-headless- 76.9  running 
+310   mds_stores       18.1  running 
+0     kernel_task      14.6  running 
+7046  top              5.0   running 
+2739  node             3.1   sleeping
+T 1795961161
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 131.5 running 
+6869  chrome-headless- 74.1  running 
+310   mds_stores       23.0  running 
+0     kernel_task      14.4  running 
+7052  top              4.9   running 
+2739  node             3.2   sleeping
+T 1795961163
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 127.8 running 
+6869  chrome-headless- 70.3  running 
+310   mds_stores       19.3  running 
+0     kernel_task      13.2  running 
+1     launchd          7.0   sleeping
+7058  top              4.5   running 
+T 1795961164
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 134.5 running 
+6869  chrome-headless- 74.3  running 
+310   mds_stores       21.0  running 
+0     kernel_task      13.1  running 
+7067  top              4.2   running 
+2739  node             2.6   sleeping
+T 1795961166
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 130.9 running 
+6869  chrome-headless- 71.2  running 
+310   mds_stores       29.4  running 
+0     kernel_task      13.0  running 
+7073  top              4.0   running 
+2739  node             2.7   sleeping
+T 1795961167
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 101.9 running 
+6869  chrome-headless- 56.9  running 
+943   provjobd41217507 20.2  running 
+0     kernel_task      11.9  running 
+7079  top              5.3   running 
+2739  node             3.2   sleeping
+T 1795961168
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 117.7 running 
+6869  chrome-headless- 67.2  running 
+0     kernel_task      15.2  running 
+310   mds_stores       14.7  running 
+7183  top              4.6   running 
+2739  node             2.7   sleeping
+T 1795961170
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 128.8 running 
+6869  chrome-headless- 70.3  running 
+310   mds_stores       30.5  running 
+0     kernel_task      15.1  running 
+7216  top              4.8   running 
+2739  node             2.9   sleeping
+T 1795961171
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 131.3 running 
+6869  chrome-headless- 65.7  running 
+310   mds_stores       34.8  running 
+0     kernel_task      12.2  running 
+7222  top              4.4   running 
+2739  node             2.9   running 
+T 1795961172
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 124.3 running 
+6869  chrome-headless- 63.9  running 
+310   mds_stores       30.4  sleeping
+0     kernel_task      13.1  running 
+7228  top              5.1   running 
+2739  node             4.1   running 
+T 1795961174
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 134.2 running 
+6869  chrome-headless- 69.1  running 
+310   mds_stores       30.8  running 
+0     kernel_task      12.6  running 
+7237  top              4.1   running 
+2739  node             2.7   sleeping
+T 1795961175
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 126.5 running 
+6869  chrome-headless- 74.8  running 
+310   mds_stores       33.2  running 
+0     kernel_task      12.7  running 
+7243  top              5.6   running 
+2739  node             3.0   sleeping
+T 1795961176
+PID   COMMAND          %CPU  STATE   
+6866  chrome-headless- 130.2 running 
+6869  chrome-headless- 72.9  running 
+310   mds_stores       28.1  running 
+0     kernel_task      13.8  running 
+350   suggestd         6.3   sleeping
+7249  top              4.0   running 
+T 1795961178
+PID   COMMAND          %CPU STATE   
+310   mds_stores       19.0 stuck   
+0     kernel_task      17.3 running 
+943   provjobd41217507 9.9  running 
+2727  node             5.0  running 
+7258  top              4.0  running 
+2739  node             2.9  running 
+T 1795961179
+PID   COMMAND          %CPU STATE   
+943   provjobd41217507 13.4 sleeping
+0     kernel_task      5.7  running 
+7311  top              4.0  running 
+2739  node             3.2  sleeping
+263   audioclocksyncd  3.1  sleeping
+310   mds_stores       3.0  stuck   
+T 1795961181
+PID   COMMAND          %CPU STATE   
+7348  chrome-headless- 27.3 running 
+148   tccd             6.1  sleeping
+150   WindowServer     4.2  sleeping
+7386  top              3.8  running 
+122   launchservicesd  3.0  sleeping
+151   runningboardd    2.3  sleeping
+T 1795961182
+PID   COMMAND          %CPU STATE   
+7348  chrome-headless- 22.7 sleeping
+2727  node             5.9  sleeping
+0     kernel_task      5.3  running 
+326   WindowManager    4.9  sleeping
+127   locationd        4.4  sleeping
+7391  top              3.1  running 
+T 1795961184
+PID   COMMAND          %CPU STATE   
+7396  chrome-headless- 73.0 running 
+7393  chrome-headless- 28.4 running 
+7398  top              3.9  running 
+310   mds_stores       3.7  running 
+175   airportd         3.7  sleeping
+140   bluetoothd       3.0  sleeping
+T 1795961185
+PID   COMMAND          %CPU  STATE   
+7396  chrome-headless- 150.9 running 
+7393  chrome-headless- 17.0  sleeping
+310   mds_stores       14.7  stuck   
+2727  node             14.7  sleeping
+7394  chrome-headless- 9.5   sleeping
+7348  chrome-headless- 6.7   sleeping
+T 1795961186
+PID   COMMAND          %CPU  STATE   
+7396  chrome-headless- 112.6 sleeping
+7393  chrome-headless- 79.9  sleeping
+310   mds_stores       19.0  running 
+2727  node             7.8   sleeping
+7394  chrome-headless- 7.4   sleeping
+7348  chrome-headless- 5.9   sleeping
+T 1795961188
+PID   COMMAND          %CPU STATE   
+7393  chrome-headless- 96.8 running 
+7396  chrome-headless- 59.2 running 
+310   mds_stores       28.1 running 
+0     kernel_task      6.7  running 
+7411  top              4.4  running 
+2739  node             3.2  sleeping
+T 1795961189
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 117.8 running 
+7396  chrome-headless- 78.9  running 
+0     kernel_task      24.3  running 
+310   mds_stores       18.0  running 
+7415  top              4.2   running 
+2739  node             2.7   sleeping
+T 1795961190
+PID   COMMAND          %CPU STATE   
+7393  chrome-headless- 96.9 running 
+7396  chrome-headless- 57.1 running 
+943   provjobd41217507 16.9 sleeping
+0     kernel_task      14.2 running 
+7429  top              4.5  running 
+2739  node             2.5  sleeping
+T 1795961192
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 125.5 running 
+7396  chrome-headless- 73.4  sleeping
+310   mds_stores       30.8  running 
+0     kernel_task      12.8  running 
+7551  top              5.8   running 
+2739  node             3.6   sleeping
+T 1795961193
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 122.0 running 
+7396  chrome-headless- 73.6  sleeping
+310   mds_stores       16.9  running 
+0     kernel_task      15.3  running 
+1     launchd          14.9  sleeping
+7560  top              4.9   running 
+T 1795961195
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 126.6 running 
+7396  chrome-headless- 74.4  sleeping
+310   mds_stores       21.0  running 
+0     kernel_task      13.8  running 
+7566  top              4.4   running 
+2739  node             2.8   sleeping
+T 1795961196
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 129.0 running 
+7396  chrome-headless- 76.3  running 
+310   mds_stores       25.9  running 
+0     kernel_task      12.9  running 
+7572  top              4.7   running 
+2739  node             2.7   sleeping
+T 1795961197
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 127.3 running 
+7396  chrome-headless- 64.6  running 
+310   mds_stores       22.5  running 
+0     kernel_task      13.8  running 
+7581  top              5.4   running 
+2739  node             3.1   running 
+T 1795961199
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 131.2 running 
+7396  chrome-headless- 67.2  running 
+310   mds_stores       23.7  running 
+0     kernel_task      12.5  running 
+7587  top              4.7   running 
+1740  Runner.Listener  4.4   sleeping
+T 1795961200
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 127.2 running 
+7396  chrome-headless- 74.8  running 
+310   mds_stores       26.8  running 
+0     kernel_task      12.4  running 
+7593  top              4.5   running 
+2739  node             4.3   sleeping
+T 1795961201
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 104.2 running 
+7396  chrome-headless- 62.9  running 
+943   provjobd41217507 18.5  sleeping
+0     kernel_task      11.3  running 
+310   mds_stores       8.4   running 
+7599  top              5.8   running 
+T 1795961203
+PID   COMMAND          %CPU STATE   
+7393  chrome-headless- 99.5 running 
+7396  chrome-headless- 59.1 running 
+0     kernel_task      10.3 running 
+244   storagekitd      8.8  running 
+310   mds_stores       6.3  running 
+7699  top              5.1  running 
+T 1795961204
+PID   COMMAND          %CPU STATE   
+7393  chrome-headless- 87.5 running 
+7396  chrome-headless- 44.1 running 
+244   storagekitd      11.4 running 
+0     kernel_task      9.5  running 
+112   diskarbitrationd 7.8  sleeping
+7755  top              4.7  running 
+T 1795961206
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 129.4 running 
+7396  chrome-headless- 67.3  running 
+310   mds_stores       31.4  running 
+0     kernel_task      12.3  running 
+7833  top              4.0   running 
+2739  node             2.9   sleeping
+T 1795961207
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 129.1 running 
+7396  chrome-headless- 72.6  running 
+310   mds_stores       31.2  running 
+0     kernel_task      13.4  running 
+7844  top              5.0   running 
+2739  node             2.7   sleeping
+T 1795961208
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 127.9 running 
+7396  chrome-headless- 73.0  running 
+310   mds_stores       33.5  running 
+0     kernel_task      12.3  running 
+7850  top              4.0   running 
+2739  node             3.0   sleeping
+T 1795961210
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 134.4 running 
+7396  chrome-headless- 72.8  running 
+310   mds_stores       27.1  running 
+0     kernel_task      12.7  running 
+7859  top              5.1   running 
+2739  node             2.9   sleeping
+T 1795961211
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 130.8 running 
+7396  chrome-headless- 68.9  running 
+310   mds_stores       29.4  running 
+0     kernel_task      11.8  running 
+7865  top              4.9   running 
+2739  node             2.8   sleeping
+T 1795961212
+PID   COMMAND          %CPU  STATE   
+7393  chrome-headless- 118.4 running 
+7396  chrome-headless- 66.1  sleeping
+0     kernel_task      12.8  running 
+943   provjobd41217507 12.0  sleeping
+310   mds_stores       10.2  running 
+7871  top              5.8   running 
+T 1795961214
