@@ -32,7 +32,7 @@ export const CHR = {
   // Suit clip facts per suit (floor_y, run_v), produced by the SUITANIM builder; loaded with the models.
   suitInfo: 'art/suits/anim/suits_info.json',
   // Suit file id per school key (CONFIG.SCHOOLS order).
-  suitIds: { ru: 'ru', dao: 'dao', fa: 'fa', mo: 'mo', yinyang: 'yy', za: 'za', ming: 'ming', zongheng: 'zh', nong: 'nong' },
+  suitIds: { ru: 'ru', dao: 'dao', fa: 'fa', mo: 'mo', yinyang: 'yy', za: 'za', ming: 'ming', zongheng: 'zh', nong: 'nong', dg: 'dg' },
   // 皇家 guard unit types (files guard/{id}.glb).
   guardTypes: ['zu', 'nu', 'dun', 'che', 'wz'],
   // 反贼 rebel unit types (files rebels/{id}.glb).
@@ -273,6 +273,8 @@ export function charMaterials(tex) {
   const T = {
     sLam: () => std({ map: tex('suit_lamellar_qin'), metalness: 0, roughness: 0.5 }),
     sBronze: () => std({ map: tex('suit_bronze'), metalness: 0.5, roughness: 0.45 }),
+    // DG's own flat colour sheet (PX9: DG as a 3D model; art/tools/dg_sheet.py).
+    sDG: () => std({ map: tex('dg_sheet'), metalness: 0, roughness: 0.85 }),
     gdBronze: () => std({ map: tex('bronze_trim_brass'), metalness: 0.4, roughness: 0.6 }),
     gdLacquer: () => std({ map: tex('fodder_trim'), metalness: 0.05, roughness: 0.8 }),
     treadBelt: (s) => std({ map: tex('tread_belt'), color: s === 'dormant' ? 0x8a8a7a : 0xffffff, metalness: 0.4, roughness: 0.6 }),

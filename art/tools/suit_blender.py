@@ -43,7 +43,7 @@ CORD_H, CORD_OUT = 0.035, 0.006
 # Faces meeting at more than this angle keep a hard edge (split normals), deg.
 SHARP_DEG = 48
 # Trim sheets: width px, height px, metres across (all 256 px/m). Layout written by art/tools/suit_tex.py.
-SHEETS = {'sLam': (1024, 1024, 4.0), 'sBronze': (512, 512, 2.0), 'sCloth': (512, 512, 2.0)}
+SHEETS = {'sLam': (1024, 1024, 4.0), 'sBronze': (512, 512, 2.0), 'sCloth': (512, 512, 2.0), 'sDG': (256, 256, 1.0)}
 ROWS = {
     'sLam': {'plate_black': (0, 152), 'plate_brown': (152, 304), 'plate_cinnabar': (304, 408), 'plate_white': (408, 512),
              'lam_black': (512, 544), 'lam_brown': (544, 576), 'lam_cinnabar': (576, 608), 'lam_white': (608, 640),
@@ -52,6 +52,8 @@ ROWS = {
     'sBronze': {'plain': (0, 192), 'gold': (192, 224), 'silver': (224, 256), 'blade': (256, 320), 'rivet': (320, 352), 'dark': (352, 416),
                 'mask': (416, 512)},
     'sCloth': {'cloth': (0, 512)},
+    # DG (owner 29 Nov 19:14: DG as a 3D model like the suits, pixel view on): flat colour bands of his own sheet (art/tools/dg_sheet.py).
+    'sDG': {k: (16 * i, 16 * i + 16) for i, k in enumerate(['skin', 'hair', 'scarf', 'sash', 'trouser', 'wrap', 'shoe', 'scroll', 'blade', 'dark', 'cord', 'skin_dark'])},
 }
 # Silhouette cameras (viewer and game: FOV 50, pitch 40; fight framing 10.5 m = 110 px/m, wide 22 m = 52 px/m at 1920 x 1080).
 CAMS = {'play_front': (0, 40, 10.5), 'play_34': (35, 40, 10.5), 'play_side': (90, 40, 10.5), 'wide_34': (35, 40, 22.0)}
@@ -102,6 +104,8 @@ RUN = {
     'zh': dict(tier='Mid', cad=3.4, duty=0.27, lean=0.1, bob=0.035, swing=(None, 38), elbow=(None, 75), kick=0.4, width=0.55, twist=10, out=0.24, head=0.02, sway=0.012),
     # 农 耕者: sturdy and lumbering, knees bent, hoe on the shoulder, wide track
     'nong': dict(tier='Low', cad=3.9, duty=0.32, lean=0.18, bob=0.025, swing=(None, 26), elbow=(None, 85), kick=0.28, width=0.8, twist=6, out=0.3, head=0.08, sway=0.02),
+    # DG 刺客: light and quick, leaning in, the scroll held close in the right hand, the free arm pumping
+    'dg': dict(tier='Mid', cad=3.8, duty=0.26, lean=0.16, bob=0.03, swing=(10, 40), elbow=(80, 80), kick=0.46, width=0.5, twist=9, out=0.22, head=0.04, sway=0.01),
 }
 # Landing point as a share of the contact length ahead of the hip joint (plate 10: lands a little ahead, pushes off further behind).
 AHEAD = 0.42
@@ -120,7 +124,7 @@ HIT_ROBE_DROP = 0.02
 # the hips-bound robe into the floor and the floor solve lifted the body 0.364 m).
 DEATH = {'ru': dict(fall='back', s=1.0), 'dao': dict(fall='back', s=0.95, style='topple'), 'fa': dict(fall='front', s=0.9), 'mo': dict(fall='front', s=1.1),
          'yy': dict(fall='back', s=1.0), 'za': dict(fall='front', s=1.0), 'ming': dict(fall='back', s=0.95), 'zh': dict(fall='back', s=1.0),
-         'nong': dict(fall='front', s=1.1)}
+         'nong': dict(fall='front', s=1.1), 'dg': dict(fall='front', s=1.0)}
 # Death key times at 1.0 s (recoil, buckle, impact, settle) and the gap kept above the floor once lying, m.
 DEATH_T, LIE_GAP = (0.12, 0.42, 0.72, 0.85), 0.002
 # Calm robe binding (owner 25 Nov "rebind robes calmer": dao, za, zh; meshes unchanged, only the robe's skin weights): after bone heat,
@@ -131,7 +135,7 @@ DEATH_T, LIE_GAP = (0.12, 0.42, 0.72, 0.85), 0.002
 # sides over the thighs, lat x |side offset|), mix fades out toward the front, so the front panel follows its own thigh. Estimate
 # (robecalm.py + a poke measure): thigh out through the robe front za 26.6 -> 15.7 cm, zh 27.1 -> 15.7 cm (approved binding 16.8 / 15.0),
 # hem swing za 0.284, zh 0.341 m (gate 0.379). dao unchanged.
-ROBE_CALM = {'dao': dict(K=0.2, mix=0.7), 'za': dict(K=0.4, Kf=0.8, mix=0.5, lat=0.25), 'zh': dict(K=0.35, Kf=0.8, mix=0.5, lat=0.35)}
+ROBE_CALM = {'dg': dict(K=0.4, Kf=0.8, mix=0.5, lat=0.25), 'dao': dict(K=0.2, mix=0.7), 'za': dict(K=0.4, Kf=0.8, mix=0.5, lat=0.25), 'zh': dict(K=0.35, Kf=0.8, mix=0.5, lat=0.35)}
 # School-colour trim (owner 25 Nov): 法 儒 墨 农 show little cloth at play size (ru 15 px), so they get a waist sash and sleeve cuffs in the
 # cloth material (school tint). Added after the LODs are made and joined onto the end of each LOD, so the approved meshes stay a
 # byte-identical prefix. Ring segment scale per LOD (LOD1/LOD2 get coarser copies of the same parts).
@@ -142,7 +146,7 @@ SASH_UP, SASH_DN, SASH_OUT = 0.07, 0.07, 0.065
 # Cuffs: span along the forearm (elbow 0 -> wrist 1) and radius over the bracer (x limb scale L), m.
 CUFF_T, CUFF_R = (0.6, 0.97), (0.064, 0.056)
 # Armour tier per school (index.html kits) for HIT_K.
-ARMOUR = {'ru': 'High', 'dao': 'Low', 'fa': 'Mid', 'mo': 'High', 'yy': 'Low', 'za': 'Mid', 'ming': 'Low', 'zh': 'Mid', 'nong': 'High'}
+ARMOUR = {'ru': 'High', 'dao': 'Low', 'fa': 'Mid', 'mo': 'High', 'yy': 'Low', 'za': 'Mid', 'ming': 'Low', 'zh': 'Mid', 'nong': 'High', 'dg': 'Mid'}
 
 # School colours (owner 25 Nov: ONE mapping everywhere = W1a's 鼎 pigments, art/tools/ding_blender.py ACCENTS, with the lead's reading
 # that suits use the banner/effect separation: 儒 the browner ochre #94622c, 杂 the cooler silver #b2bccb). Cloth tint (sRGB) per suit is
@@ -191,6 +195,15 @@ SUITS = {
                  helm=('cone', {}), shoulders=('dome', {'size': 0.75}), torso=('lam', {'rows': 3}), lower=('skirt', {'rows': 2}),
                  legs='greaves', arms='bracers', weapon=('hoe', {}), back=('basket', {}),
                  attack=dict(windup=0.5, strike=0.14, back=0.45, kind='chop')),
+    # DG (not a suit: the intruder; owner 29 Nov 19:14). Unarmoured: a knee-length cross-collar robe and wide sleeves (cloth, grey-blue),
+    # a red sash, the white mourning scarf, brown trousers, pale leg wraps, cloth shoes, a bare head with a topknot and red cord, and the
+    # rolled map with the dagger's tip out of its end (his weapon). remap: the shared base parts in his own sheet (sDG) instead of plate.
+    'dg': dict(eyes=(0.5, 0.5, 0.016, 0.008, False), title='DG 刺客', H=0.97, W=0.92, G=0.86, L=0.88, lac='brown', cord='mo', cloth='#9aa8bd', trim='silver',
+               helm=('dg', {}), shoulders=('none', {}), torso=('robe', {'rows': 0}), lower=('robe', {'hem': 0.27, 'flare': 0.12, 'nolam': True}),
+               legs='greaves', arms='sleeves', weapon=('scroll', {}), back=None, dg=True,
+               remap={'torso': ('sCloth', 'cloth'), 'neck': ('sDG', 'skin'), 'hand_': ('sDG', 'skin'), 'thigh_': ('sDG', 'trouser'),
+                      'shin_': ('sDG', 'wrap'), 'boot_': ('sDG', 'shoe')},
+               attack=dict(windup=0.42, strike=0.1, back=0.45, kind='thrust')),
 }
 
 # helpers -------------------------------------------------------------------------------------------------------------
@@ -254,6 +267,7 @@ def resample(secs):
     out.append(secs[-1])
     return out
 
+REMAP = {}
 def put(name, bm, mat, bone, kind='rigid', allow=None):
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob)
@@ -262,6 +276,8 @@ def put(name, bm, mat, bone, kind='rigid', allow=None):
 
 def loft(name, secs, mat, row, bone, N=None, caps=(True, True), ref=None, kind='rigid', allow=None, sharp=False, phase=0.0, flat=False, vz=False):
     """secs: list of (center (x, f, z) design, a, b, n). a = half size along the side axis, b along the second axis."""
+    for pre, mr in REMAP.items():
+        if name.startswith(pre): mat, row = mr; break
     N = N or segs(SEG_LIMB)
     secs = resample(secs)
     cs = [D(*s[0]) for s in secs]
@@ -284,7 +300,8 @@ def loft(name, secs, mat, row, bone, N=None, caps=(True, True), ref=None, kind='
     # long thin parts (blades, shafts, horns, plumes) run along the sheet's wrapping u axis instead, so they keep 256 px/m
     room = room_m(mat, row); swap = vspan > room and P <= room
     k = 1.0 if swap else min(1.0, room / max(vspan, 1e-6))
-    if k < 0.999: DENS.append((name, k))
+    # sDG is flat colour bands (no texture detail to squeeze), so its parts are left out of the texel density gate
+    if k < 0.999 and mat != 'sDG': DENS.append((name, k))
     def UV(uu, vv): return uvmap(mat, row, vv, uu, P, None) if swap else uvmap(mat, row, uu, vv, vspan, None)
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
     V = [[bm.verts.new(p) for p in r] for r in rings]
@@ -407,6 +424,27 @@ def lam_rows(b, name, z_top, rows, row, bone, ab_fn, kind='rigid', allow=None, c
 # per-school components --------------------------------------------------------------------------------------------------
 def c_torso(b, S, rows):
     lac, cord = S['lac'], f"cord_{S['cord']}"
+    if S['torso'][0] == 'robe':   # DG: a cloth robe top over the torso, the white scarf at the neck with two tails, the red sash with a knot
+        zs = [b.z(v) for v in (0.9, 0.97, 1.03, 1.2, 1.32, 1.42, 1.48)]
+        loft('robetop', [((0, 0.005, zz), *(v + 0.022 for v in b.torso_ab(zz)), 2.4) for zz in zs], 'sCloth', 'cloth', 'spine', N=segs(SEG_BODY))
+        # cross collar (right over left): a raised cloth band from the left shoulder down across to the right waist
+        loft('collarband', [((-0.06, 0.07, b.z(1.47)), 0.02, 0.012, 2), ((0.0, 0.12, b.z(1.33)), 0.024, 0.012, 2), ((0.09, 0.11, b.z(1.12)), 0.024, 0.012, 2)],
+             'sDG', 'scarf', 'chest', N=6, ref=Vector((0, -1, 0)))
+        loft('scarf', [((0, 0, b.zneck - 0.04), 0.115, 0.105, 2), ((0, 0.005, b.zneck + 0.0), 0.11, 0.1, 2), ((0, 0, b.zneck + 0.045), 0.085, 0.08, 2)],
+             'sDG', 'scarf', 'chest', N=segs(SEG_LIMB))
+        path([(0.05, 0.09, b.zneck - 0.03), (0.06, 0.12, b.z(1.36)), (0.055, 0.13, b.z(1.24))], [(0.035, 0.008), (0.032, 0.008), (0.028, 0.008)],
+             'sDG', 'scarf', 'chest', 'scarftail_f', n=2.2, N=6, ref=Vector((0, 1, 0)), kind='cloth', allow=['chest', 'spine'])
+        path([(-0.06, -0.08, b.zneck - 0.02), (-0.1, -0.16, b.z(1.36)), (-0.12, -0.22, b.z(1.2)), (-0.14, -0.27, b.z(1.05))],
+             [(0.034, 0.007), (0.034, 0.007), (0.03, 0.007), (0.024, 0.007)], 'sDG', 'scarf', 'chest', 'scarftail_b', n=2.2, N=6,
+             ref=Vector((0, 1, 0)), kind='cloth', allow=['chest', 'spine', 'neck'])
+        a1, b1 = b.torso_ab(b.zwaist)
+        loft('sash', [((0, 0, b.zwaist + 0.05), a1 + 0.04, b1 + 0.04, 2.4), ((0, 0, b.zwaist - 0.04), a1 + 0.045, b1 + 0.045, 2.4)], 'sDG', 'sash', 'hips', N=segs(SEG_BODY))
+        loft('knot', [((-0.07, b1 + 0.05, b.zwaist + 0.03), 0.035, 0.02, 2), ((-0.07, b1 + 0.06, b.zwaist - 0.03), 0.04, 0.022, 2)], 'sDG', 'sash', 'hips', N=8)
+        for k, (dx, ln) in enumerate(((-0.09, 0.2), (-0.05, 0.16))):
+            path([(dx, b1 + 0.06, b.zwaist - 0.03), (dx - 0.01, b1 + 0.07, b.zwaist - ln * 0.6), (dx - 0.02, b1 + 0.07, b.zwaist - ln)],
+                 [(0.022, 0.006), (0.022, 0.006), (0.018, 0.006)], 'sDG', 'sash', 'hips', f'sashtail{k}', n=2.2, N=6, ref=Vector((0, 1, 0)),
+                 kind='cloth', allow=['hips', 'thigh.L', 'thigh.R'])
+        return
     ab = lambda zz: (0, 0, *(v + 0.012 for v in b.torso_ab(zz)))
     lam_rows(b, 'tlam', b.z(1.0) + rows * LAM_H, rows, f'lam_{lac}', 'spine', ab, cord=cord)
     # breast plate: one rounded plate over the chest, a cord collar and a broad belt (the school's binding)
@@ -459,7 +497,7 @@ def c_lower(b, S, kind, p):
              allow=['hips', 'thigh.R', 'thigh.L', 'shin.R', 'shin.L'])
         loft('robe_in', [(s[0], s[1] - 0.012, s[2] - 0.012, s[3]) for s in secs[-2:]][::-1], 'sCloth', 'cloth', 'hips', N=segs(SEG_BODY + 12),
              caps=(False, False), kind='cloth', allow=['hips', 'thigh.R', 'thigh.L', 'shin.R', 'shin.L'])
-        lam_rows(b, 'waistlam', b.zwaist + 0.02, 1, f'lam_{lac}', 'hips', skirt_ab(b, 0.05), cord=cord)
+        if not p.get('nolam'): lam_rows(b, 'waistlam', b.zwaist + 0.02, 1, f'lam_{lac}', 'hips', skirt_ab(b, 0.05), cord=cord)
 
 def c_sleeves(b, S):
     for side, m in (('R', 1), ('L', -1)):
@@ -513,6 +551,22 @@ def c_helm(b, S, kind, p):
     lac, trim = S['lac'], S['trim']
     z0, zc = b.zchin, b.zcrown
     hz = lambda t: z0 + (zc - z0) * t
+    if kind == 'dg':   # DG: a bare head (skin), hair cap swept back, a topknot bun with a red cord, dark eyes and brows
+        loft('face', [((0, 0.0, hz(-0.04)), 0.07, 0.075, 2), ((0, 0.02, hz(0.15)), 0.11, 0.115, 2.2), ((0, 0.02, hz(0.5)), 0.125, 0.13, 2.2),
+                      ((0, 0.0, hz(0.8)), 0.115, 0.12, 2.2), ((0, -0.01, hz(0.95)), 0.06, 0.065, 2)], 'sDG', 'skin', 'head', N=segs(SEG_BODY))
+        loft('nose', [((0, 0.13, hz(0.5)), 0.008, 0.008, 2), ((0, 0.142, hz(0.36)), 0.014, 0.012, 2), ((0, 0.135, hz(0.3)), 0.006, 0.006, 2)], 'sDG', 'skin_dark', 'head', N=6)
+        loft('hair', [((0, -0.035, hz(0.1)), 0.11, 0.1, 2.2), ((0, -0.02, hz(0.45)), 0.135, 0.14, 2.2), ((0, -0.005, hz(0.72)), 0.13, 0.14, 2.2),
+                      ((0, -0.005, hz(0.9)), 0.11, 0.12, 2.2), ((0, -0.01, hz(1.03)), 0.05, 0.055, 2)], 'sDG', 'hair', 'head', N=segs(SEG_BODY))
+        loft('fringe', [((0, 0.1, hz(0.9)), 0.11, 0.03, 2.4), ((0, 0.125, hz(0.72)), 0.105, 0.025, 2.4), ((0, 0.12, hz(0.66)), 0.06, 0.018, 2.2)],
+             'sDG', 'hair', 'head', N=segs(SEG_LIMB), ref=Vector((0, -1, 0)))
+        tube('bunbase', (0, -0.02, hz(0.98)), (0, -0.02, hz(1.06)), 0.05, 0.048, 'sDG', 'cord', 'head', N=segs(SEG_SMALL))
+        loft('bun', [((0, -0.02, hz(1.05)), 0.05, 0.05, 2), ((0, -0.02, hz(1.15)), 0.06, 0.06, 2), ((0, -0.02, hz(1.25)), 0.035, 0.035, 2)], 'sDG', 'hair', 'head', N=segs(SEG_SMALL))
+        for m in (1, -1):
+            loft(f'eye{m}', [((m * 0.07, 0.115, hz(0.52)), 0.002, 0.004, 2), ((m * 0.045, 0.125, hz(0.5)), 0.016, 0.011, 2),
+                             ((m * 0.02, 0.127, hz(0.5)), 0.002, 0.004, 2)], 'sDG', 'dark', 'head', N=6, ref=Vector((0, -1, 0)))
+            loft(f'brow{m}', [((m * 0.075, 0.115, hz(0.64)), 0.004, 0.005, 2), ((m * 0.045, 0.127, hz(0.66)), 0.014, 0.008, 2),
+                              ((m * 0.018, 0.129, hz(0.64)), 0.004, 0.005, 2)], 'sDG', 'hair', 'head', N=6, ref=Vector((0, -1, 0)))
+        return
     # shared helmet shell and bronze face mask with dark eye slits (the suit is hard-surface armour; no skin)
     shell = [((0, -0.01, hz(-0.05)), 0.12, 0.13, 2.2), ((0, -0.01, hz(0.25)), 0.13, 0.145, 2.2), ((0, 0.0, hz(0.6)), 0.13, 0.14, 2.2),
              ((0, 0.0, hz(0.85)), 0.11, 0.12, 2.2), ((0, 0.0, hz(1.0)), 0.06, 0.065, 2), ((0, 0.0, hz(1.04)), 0.005, 0.005, 2)]
@@ -609,6 +663,16 @@ def c_weapon(b, S, kind, p):
         loft('blade', [(P_(0.06), 0.028, 0.008, 1.4), (P_(0.06 + L * 0.7), 0.024, 0.007, 1.4), (P_(0.06 + L * 0.93), 0.016, 0.006, 1.4), (P_(0.06 + L), 0.001, 0.001, 1.4)],
              'sBronze', 'blade', 'weapon', N=4, ref=Vector((1, 0, 0)), sharp=True)
         return g, d, L + 0.06
+    if kind == 'scroll':    # DG: the rolled map of 督亢 held across the right hand, the dagger's tip out of its front end (图穷匕见)
+        d = Vector((0.15, 1.0, -0.12)).normalized(); gp = Vector(g)
+        P_ = lambda t: tuple(gp + d * t)
+        loft('scrollroll', [(P_(-0.22), 0.05, 0.05, 2), (P_(-0.2), 0.058, 0.058, 2), (P_(0.2), 0.058, 0.058, 2), (P_(0.22), 0.05, 0.05, 2)],
+             'sDG', 'scroll', 'weapon', N=segs(SEG_SMALL))
+        for e in (-0.235, 0.235):
+            loft(f'rod{e}', [(P_(e - 0.02), 0.026, 0.026, 2), (P_(e + 0.02), 0.026, 0.026, 2)], 'sDG', 'dark', 'weapon', N=8)
+        loft('dagger', [(P_(0.25), 0.02, 0.006, 1.4), (P_(0.38), 0.015, 0.005, 1.4), (P_(0.46), 0.001, 0.001, 1.4)], 'sDG', 'blade', 'weapon', N=4,
+             ref=Vector((1, 0, 0)), sharp=True)
+        return g, d, 0.46
     if kind == 'crossbow':  # 连弩: repeating crossbow at the hip, box magazine on top, bow arms across the front
         d = Vector((0, 1, 0)); gp = Vector(g) + Vector((-0.06, 0.0, 0.08))
         P_ = lambda t, up=0.0, side=0.0: tuple(gp + d * t + Vector((side, 0, up)))
@@ -1130,6 +1194,8 @@ def material(name, S):
         bsdf.inputs['Base Color'].default_value = (*c, 1); bsdf.inputs['Roughness'].default_value = 0.85
     elif name == 'sBronze':
         bsdf.inputs['Metallic'].default_value = 0.5; bsdf.inputs['Roughness'].default_value = 0.45
+    elif name == 'sDG':
+        bsdf.inputs['Roughness'].default_value = 0.85
     else:
         bsdf.inputs['Roughness'].default_value = 0.5
     return m
@@ -1305,7 +1371,7 @@ def CLOTH(S):
     h = S['cloth'].lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 def build_suit(sid):
-    S = SUITS[sid]
+    S = SUITS[sid]; REMAP.clear(); REMAP.update(S.get('remap', {}))
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = FPS
     for m in list(bpy.data.materials): bpy.data.materials.remove(m)
     b, wb = build_parts(S)
