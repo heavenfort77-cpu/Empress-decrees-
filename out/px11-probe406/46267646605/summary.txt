@@ -1,0 +1,2 @@
+jobs 1; caught by named check 0 of 0
+{"i": 0, "fails": [], "tot": [], "s": 14, "tail": "BEFORE {\"calls\":27,\"tris\":2842,\"rigs\":[]}\nINRUN {\"rigs\":[{\"id\":\"ru\",\"lv\":0,\"x\":400,\"z\":38,\"p\":true}],\"dg\":false}\nAFTER {\"calls\":34,\"tris\":31374,\"rigs\":[{\"id\":\"ru\",\"lv\":0,\"x\":-60,\"z\":18,\"p\":true},{\"id\":\"kaymuse\",\"lv\":2,\"x\":0,\"z\":-71,\"p\":true}]}\nERRORS 0 \n"}
