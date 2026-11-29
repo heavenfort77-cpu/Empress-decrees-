@@ -8201,6 +8201,9 @@ function chrBodies(on) {
   P2.dorm.material = on ? CHR_HIDE : M.bronze; P2.wake.material = on ? CHR_HIDE : p2GlowMat;
 }
 // Clip cues (events only): a suit attacks, is hit, breaks; a unit begins a move.
+// PX10 test hook helper (not per frame): a rig's meshes by outline state: face = sDGFace meshes, faceOl = their hulls (CHR.outline.skip: none),
+// ol = all hulls.
+function chrOlCount(r) { const n = { face: 0, faceOl: 0, ol: 0 }; r.root.traverse((o) => { if (/_sDGFace$/.test(o.name)) n.face++; if (/_sDGFace_ol$/.test(o.name)) n.faceOl++; if (/_ol$/.test(o.name)) n.ol++; }); return n; }
 // PX9: in DG's run with his 3D model, the player's rig is CHRS.dgRig.
 function dg3d() { return G.dgOn && !!CHRS.dgRig; }
 function chrSuitClip(s, name) { if (!CHRS.ready) return; const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
@@ -8880,7 +8883,7 @@ window.__game = {
   fxStepFrames(n, dt) { for (let i = 0; i < n; i++) { FX.fxStep(dt, false); fxFollow(); if (CONFIG.SND.on) { audInputs(); stepIntensity(dt, SND); } } },
   openOptions() { if (canOpenMenu()) openOptions(); return !!OPT && OPT.isOpen(); },
   closeOptions() { closeOptions(); return !!OPT && OPT.isOpen(); },
-  chars() { return { dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: (CHRS.dgRig.once || CHRS.dgRig.base) ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : '', x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r) => r.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m) => m.visible && m.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: CHR.stats(), bodies: playerBody.visible }; },
+  chars() { return { dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: (CHRS.dgRig.once || CHRS.dgRig.base) ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : '', x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z, ol: chrOlCount(CHRS.dgRig) } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r) => r.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m) => m.visible && m.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: CHR.stats(), bodies: playerBody.visible }; },
   chrFrame(dt) { placeView(1); chrFrame(dt); },
   // Read-only: shader programs in use (name and the start of the cache key) and GPU memory counts, for the memory checks' diagnostics.
   progs() { return { p: renderer.info.programs.map((q) => q.name + '|' + q.usedTimes + '|' + String(q.cacheKey).slice(0, 60)), m: Object.assign({}, renderer.info.memory) }; },
