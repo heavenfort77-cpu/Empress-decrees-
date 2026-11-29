@@ -30,7 +30,8 @@ export async function px19Checks(g, check, page, browser, URL0) {
   pg.on('pageerror', (x) => perr.push(String(x).slice(0, 160)));
   await pg.route('**/assets/models/suits/dg.glb', (r) => r.abort());
   await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
-  await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.pickMode('palace'); G.pickSchool(0); });
+  // DG's run as the player starts it (menu key 1), as checks 1963/1964 do.
+  await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); });
   await idle(pg);
   const gp = (f, a) => pg.evaluate(f, a);
   const pframes = () => pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -38,10 +39,10 @@ export async function px19Checks(g, check, page, browser, URL0) {
 
   // 1901 Model file blocked: DG falls back to the sprite in his palace run: built under the card (no failure), shown, the player's suit rig and
   // his 3D rig absent, his ground shadow (playerBlob) at PIXEL.blobR (moved here from 1960: the sprite's size), no page error.
-  const fb = await gp(() => ({ d: __game.px().dg, rig: __game.chars().dgRig, failed: __game.chars().failed, run: __game.dg().on }));
+  const fb = await gp(() => ({ d: __game.px().dg, rig: __game.chars().dgRig, failed: __game.chars().failed, dgFail: __game.chars().dgFail, run: __game.dg().on }));
   const d = fb.d;
-  check('1901 DG model file blocked: the sprite fallback is on and shown in his run, built under the card, no suit rig or 3D rig, ground shadow at blobR',
-    fb.run && d.on && d.failed === '' && d.vis && !d.rigOn && d.shown >= 1 && fb.rig === null && fb.failed.some((f) => /dg/.test(f))
+  check('1901 DG model file blocked: only his model is missed (no other character fails), the sprite fallback is on and shown in his run, built under the card, no suit rig or 3D rig, ground shadow at blobR',
+    fb.run && d.on && d.failed === '' && d.vis && !d.rigOn && d.shown >= 1 && fb.rig === null && fb.dgFail === true && fb.failed.length === 0
     && d.blob && Math.abs(d.blobR - C.blobR) < 1e-6 && perr.length === 0, JSON.stringify({ fb, perr }));
 
   // 1902 Whole pixels at every camera distance: over 24 drawn moves in 8 directions (the framing changes distance), DG is exactly dgW x dgH

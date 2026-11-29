@@ -7942,6 +7942,7 @@ function spawnBots() {
 }
 // New run: resets everything the run changes (time, waves, sections, floors, player, banner, shadows).
 function reset() {
+  chrResetShown();
   P.pt[0] = P.pt[1] = 0; P.pk[0] = P.pk[1] = ''; P.plates = 0; P.boons = 0; P.cause = ''; P.diedAt = -1; P.killer = null; G.platesTaken = 0; G.hits = 0; G.minTell = 99; G.hitDmg = 0; G.bleedDmg = 0;
   G.seed = G.seedFixed >= 0 ? G.seedFixed : (Date.now() >>> 0); RNG.s = G.seed | 0; BRNG.s = (G.seed ^ 0x5bd1e995) | 0; DRNG.s = (G.seed ^ 0x2545f491) | 0;
   for (const k in BAGS) BAGS[k].i = BAGS[k].a.length;
@@ -8011,7 +8012,7 @@ function reset() {
 // Characters: src/chars.js (docs/HOOKS-17fgh.md). One shared set for both modes, loaded once under the first card and kept: nine suit rigs (one per
 // school; the nine suits of a run have nine schools), the Tiger Demon and the two hunt minions, the royale cubs, twelve giant rigs (one per head) and
 // the guard and rebel crowd. Gameplay, timers, collision and hit areas stay in this file; the box bodies stay built (hidden while the models are on).
-const CHRS = { dgRig: null, drawN: 0, rigN: 0, fxN: 0, tex: {}, gl: null, info: null, mat: null, tpl: {}, gi: [], steps: null, si: 0, suit: {}, units: [], giants: [], crowd: null, ready: false, failed: [], rigs: [] };
+const CHRS = { dgRig: null, dgFail: false, drawN: 0, rigN: 0, fxN: 0, tex: {}, gl: null, info: null, mat: null, tpl: {}, gi: [], steps: null, si: 0, suit: {}, units: [], giants: [], crowd: null, ready: false, failed: [], rigs: [] };
 const CHR_SHEETS = ['suit_lamellar_qin', 'suit_bronze', 'suit_cloth', 'dg_sheet', 'bronze_trim_brass', 'bronze_trim_patina', 'fodder_trim', 'tread_belt', 'apex_patina'];
 const CHR_HIDE = new THREE.MeshBasicMaterial({ visible: false });
 // Pieces art (CONFIG.PIECES_ART): gl = parsed files, failed = keys whose file or build failed (their plain shape stays), hosts = the plain
@@ -8110,8 +8111,9 @@ function dgPlace(g, s, dt, vis) {
 // PERFRAME-END
 function chrFetch() {
   const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), gl = {}, fail = CHRS.failed;
-  const files = CHR.charFiles(CONFIG.CHARS.dirSuits).filter((f) => f.key.startsWith('suit_')).concat(CHR.charFiles(CONFIG.CHARS.dirModels).filter((f) => !f.key.startsWith('suit_')));
-  const jobs = files.map((f) => ld.loadAsync(f.url).then((x) => { gl[f.key] = x; }, () => fail.push(f.key)));
+  // PX11: DG's model is optional (loaded only for model '3d'): a miss sets CHRS.dgFail and DG is drawn as his sprite; it never fails the characters.
+  const files = CHR.charFiles(CONFIG.CHARS.dirSuits).filter((f) => f.key.startsWith('suit_') && (f.key !== 'suit_dg' || CONFIG.DG_KIT.model === '3d')).concat(CHR.charFiles(CONFIG.CHARS.dirModels).filter((f) => !f.key.startsWith('suit_')));
+  const jobs = files.map((f) => ld.loadAsync(f.url).then((x) => { gl[f.key] = x; }, () => { if (f.key === 'suit_dg') CHRS.dgFail = true; else fail.push(f.key); }));
   for (const n of CHR_SHEETS) jobs.push(ldOne(n).then((f) => {
     if (!f.t) { fail.push(n); return; }
     const t = f.t; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); t.flipY = false; t.needsUpdate = true; CHRS.tex[n] = t;
@@ -8133,7 +8135,7 @@ function chrBuildStep() {
   if (!CHRS.steps) {
     CHRS.mat = CHR.charMaterials((n) => CHRS.tex[n] || null);
     const mat = CHRS.mat, S = CHRS.steps = [], variantOf = (n) => { const m = /_w_([a-z]+)/.exec(n); return m ? m[1] : null; };
-    for (const k in C.suitIds) { const id = C.suitIds[k]; S.push(() => { T['suit_' + id] = CHR.makeTemplate(GL['suit_' + id], { kind: 'suit', id, mat, outline: true, floorY: CHRS.info[id].floor_y, runV: CHRS.info[id].run_v, lodDist: C.lod.suit }); }); }
+    for (const k in C.suitIds) { const id = C.suitIds[k]; S.push(() => { if (!GL['suit_' + id] && id === 'dg') return; T['suit_' + id] = CHR.makeTemplate(GL['suit_' + id], { kind: 'suit', id, mat, outline: true, floorY: CHRS.info[id].floor_y, runV: CHRS.info[id].run_v, lodDist: C.lod.suit }); }); }
     for (const t of C.guardTypes.concat(C.rebelTypes)) S.push(() => { T[t] = CHR.makeTemplate(GL[t], { kind: 'crowd', id: t, mat, lodDist: C.lod.guard, variantOf }); });
     S.push(() => { T.tiger = CHR.makeTemplate(GL.tiger, { kind: 'tiger', id: 'tiger', mat, states: ['dormant', 'awake'], lodDist: C.lod.tiger }); });
     for (const k of ['stalker', 'howler']) S.push(() => { T[k] = CHR.makeTemplate(GL[k], { kind: k, id: k, mat, states: ['dormant', 'awake'], lodDist: C.lod.cub }); });
@@ -8207,6 +8209,8 @@ function chrBodies(on) {
 function chrOlCount(r) { const n = { face: 0, faceOl: 0, ol: 0 }; r.root.traverse((o) => { if (/_sDGFace$/.test(o.name)) n.face++; if (/_sDGFace_ol$/.test(o.name)) n.faceOl++; if (/_ol$/.test(o.name)) n.ol++; }); return n; }
 // PX9: in DG's run with his 3D model, the player's rig is CHRS.dgRig.
 function dg3d() { return G.dgOn && !!CHRS.dgRig; }
+// PX11: a new run starts with the suit rigs and DG's rig hidden (scene change); chrFrame shows the ones in sight, each picking its LOD afresh.
+function chrResetShown() { for (const k in CHRS.suit) if (CHRS.suit[k].on) CHRS.suit[k].hide(); if (CHRS.dgRig && CHRS.dgRig.on) CHRS.dgRig.hide(); }
 function chrSuitClip(s, name) { if (!CHRS.ready) return; const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
 function chrUnitClip(u, k) { if (!CHRS.ready || !u.rig) return; const a = u.rig.actions; u.rig.play(a[k] ? k : a.attack ? 'attack' : a.pounce ? 'pounce' : 'move'); }
 // PERFRAME-BEGIN
@@ -8232,8 +8236,6 @@ function palOcclude() {
 function chrFrame(dt) {
   if (!CHRS.ready) return;
   CHR.beginFrame(camera);
-  // PX11: DG's 3D rig leaves the scene when his run ends (check 406 found it drawn in the Royal Rumble after a palace run).
-  if (CHRS.dgRig && CHRS.dgRig.on && !dg3d()) CHRS.dgRig.hide();
   for (let i = 0; i < SUITS.length; i++) {
     const s = SUITS[i], r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school];
     // DG (batch PX2: in his own run he has no school, so no rig; in a suit run his school's rig stays hidden under the sprite).
@@ -8886,7 +8888,9 @@ window.__game = {
   fxStepFrames(n, dt) { for (let i = 0; i < n; i++) { FX.fxStep(dt, false); fxFollow(); if (CONFIG.SND.on) { audInputs(); stepIntensity(dt, SND); } } },
   openOptions() { if (canOpenMenu()) openOptions(); return !!OPT && OPT.isOpen(); },
   closeOptions() { closeOptions(); return !!OPT && OPT.isOpen(); },
-  chars() { return { dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: (CHRS.dgRig.once || CHRS.dgRig.base) ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : '', x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z, ol: chrOlCount(CHRS.dgRig) } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r) => r.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m) => m.visible && m.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: CHR.stats(), bodies: playerBody.visible }; },
+  // PX11 read-only probe hook: every rig shown, with its template id, LOD level drawn last and position.
+  rigList() { return CHRS.rigs.filter((r) => r.on).map((r) => ({ id: r.tpl.id, lv: r.lod.getCurrentLevel(), x: Math.round(r.x), z: Math.round(r.z), p: !!r.root.parent })); },
+  chars() { return { dgFail: CHRS.dgFail, dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: (CHRS.dgRig.once || CHRS.dgRig.base) ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : '', x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z, ol: chrOlCount(CHRS.dgRig) } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r) => r.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m) => m.visible && m.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: CHR.stats(), bodies: playerBody.visible }; },
   chrFrame(dt) { placeView(1); chrFrame(dt); },
   // Read-only: shader programs in use (name and the start of the cache key) and GPU memory counts, for the memory checks' diagnostics.
   progs() { return { p: renderer.info.programs.map((q) => q.name + '|' + q.usedTimes + '|' + String(q.cacheKey).slice(0, 60)), m: Object.assign({}, renderer.info.memory) }; },
