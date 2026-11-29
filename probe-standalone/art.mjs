@@ -35,9 +35,11 @@ async function route(name, block, touch) {
     for (const b of badList.slice(0, 12)) console.log(`INFO ${name} bad ${b}`);
     const info = await page.evaluate(() => { const r = window.__game && __game.chars ? __game.chars() : null; return r ? JSON.stringify(r).slice(0, 400) : 'no chars hook'; });
     console.log(`INFO ${name} chars ${info}`);
-    // Batch PX1: in the pixel look the player is DG's sprite (whole buffer pixels, the view a whole multiple of the buffer).
-    if (!block) { const px = await page.evaluate(() => (__game.px ? __game.px() : null)); console.log(`INFO ${name} px ${JSON.stringify(px)}`);
-      line(!!px && px.on && px.dg.on && px.dg.vis && px.cssW === px.bw * px.k && Math.abs(px.dg.hPx - 48) < 1e-3, `${name} DG sprite shown in the pixel view`, px ? `k ${px.k} buffer ${px.bw}x${px.bh} dg ${px.dg.on}/${px.dg.vis} h ${px.dg.hPx}` : 'no px hook');
+    // Batch PX11 (owner 29 Nov 21:04): in the pixel look the player is DG's 3D model (his rig on at the player, the sprite off; the view a whole
+    // multiple of the buffer). Was: DG's sprite (PX1).
+    if (!block) { const px = await page.evaluate(() => (__game.px ? __game.px() : null)), rig = await page.evaluate(() => { const c = __game.chars(), s = __game.state(); return c.dgRig ? { on: c.dgRig.on, d: Math.hypot(c.dgRig.x - s.x, c.dgRig.z - s.z) } : null; });
+      console.log(`INFO ${name} px ${JSON.stringify(px)}`);
+      line(!!px && px.on && !px.dg.on && !!rig && rig.on && rig.d < 0.05 && px.cssW === px.bw * px.k, `${name} DG 3D model shown in the pixel view`, px ? `k ${px.k} buffer ${px.bw}x${px.bh} sprite ${px.dg.on} rig ${JSON.stringify(rig)}` : 'no px hook');
       // Batch PX2: DG's run (no school select), his kit with Q/W/R empty, the HUD line DG, nine champions, the dash button shown.
       const d = await page.evaluate(() => (__game.dg ? Object.assign(__game.dg(), { sel: __game.schools().selecting }) : null));
       line(!!d && d.on && d.kit === 'dg' && !d.sel && d.slots.every((x) => x === '') && d.hud === 'DG' && d.botN === 9 && d.dashBtn === 'flex', `${name} DG run from the menu (no select, empty Q/W/R, HUD DG, 9 champions)`,
