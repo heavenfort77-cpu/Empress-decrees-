@@ -34,9 +34,9 @@ Rules:
 1. Key E (phone: a button beside Dash); DG's own like the dash, never a Q/W/R slot, so a champion pick never replaces it.
 2. A lunge of up to range m toward the cursor (desktop) or his facing, like the dash (walls, rails and the void stop it), then a stab around where he lands.
 3. The blade finds the gap: the stab ignores armour (pierce: the target's armour tier does not reduce it; other damage-taken effects still apply).
-4. Strike from hiding: a champion that is not targeting DG when it lands takes ambushK times the damage (the assassin's opening).
+4. (Dropped in the same batch: an ambush bonus on a champion not targeting DG. Champions target DG on sight since PX4, so it almost never applied; the duel numbers below did not use it.)
 5. Every value in CONFIG.DG_KIT.strike; every string from TEXT.
 Panel notes:
 - Critic: "One skill that fixes armour makes every run open with E." Answer: yes, it is his signature; the cooldown keeps the dagger his main damage.
-- Player: "Ambush rewards entering a hall unseen." Answer: intended (assassin fantasy); champions target DG on sight (PX4), so the bonus is the first strike only.
+- Player: "Ambush rewards entering a hall unseen." Answer: champions see DG on entering (PX4), so it never fired: dropped.
 - QA: the duel probe re-runs with the autopilot using E when ready and in reach; numbers are tuned once from it, then fixed.
