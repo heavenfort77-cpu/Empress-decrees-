@@ -1,0 +1,11 @@
+jobs 10; caught by named check 10 of 10
+{"i": 0, "fails": ["42", "400", "1705", "1738", "1739", "1950"], "tot": ["RUNTIME 313 of 319 pass"], "s": 424, "name": "menu-two-modes", "want": "1950", "applied": true, "caught_named": true}
+{"i": 1, "fails": ["42", "1705", "1738", "1739", "1951", "1953"], "tot": ["RUNTIME 313 of 319 pass"], "s": 427, "name": "start-in-hall", "want": "1951", "applied": true, "caught_named": true}
+{"i": 2, "fails": ["42", "1705", "1738", "1739", "1952"], "tot": ["RUNTIME 314 of 319 pass"], "s": 424, "name": "empty-slot-casts", "want": "1952", "applied": true, "caught_named": true}
+{"i": 3, "fails": ["42", "1705", "1738", "1739", "1953"], "tot": ["RUNTIME 314 of 319 pass"], "s": 239, "name": "champion-school-dup", "want": "1953", "applied": true, "caught_named": true}
+{"i": 4, "fails": ["42", "1705", "1738", "1739", "1954"], "tot": ["RUNTIME 314 of 319 pass"], "s": 264, "name": "pick-no-pause", "want": "1954", "applied": true, "caught_named": true}
+{"i": 5, "fails": ["42", "1705", "1738", "1739", "1955", "1956"], "tot": ["RUNTIME 313 of 319 pass"], "s": 433, "name": "pick-wrong-slot", "want": "1955", "applied": true, "caught_named": true}
+{"i": 6, "fails": ["42", "1705", "1738", "1739", "1956", "1957", "1958"], "tot": ["RUNTIME 312 of 319 pass"], "s": 235, "name": "credit-forever", "want": "1956", "applied": true, "caught_named": true}
+{"i": 7, "fails": ["42", "1705", "1738", "1739", "1957"], "tot": ["RUNTIME 314 of 319 pass"], "s": 236, "name": "core-opens-early", "want": "1957", "applied": true, "caught_named": true}
+{"i": 8, "fails": ["42", "1705", "1738", "1739", "1958"], "tot": ["RUNTIME 314 of 319 pass"], "s": 415, "name": "hud-school-line", "want": "1958", "applied": true, "caught_named": true}
+{"i": 9, "fails": ["42", "1705", "1738", "1739", "1959"], "tot": ["RUNTIME 314 of 319 pass"], "s": 315, "name": "text-key-missing", "want": "1959", "applied": true, "caught_named": true}
