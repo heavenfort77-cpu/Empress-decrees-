@@ -8886,6 +8886,8 @@ window.__game = {
   fxStepFrames(n, dt) { for (let i = 0; i < n; i++) { FX.fxStep(dt, false); fxFollow(); if (CONFIG.SND.on) { audInputs(); stepIntensity(dt, SND); } } },
   openOptions() { if (canOpenMenu()) openOptions(); return !!OPT && OPT.isOpen(); },
   closeOptions() { closeOptions(); return !!OPT && OPT.isOpen(); },
+  // PX11 read-only probe hook: every rig shown, with its template id, LOD level drawn last and position.
+  rigList() { return CHRS.rigs.filter((r) => r.on).map((r) => ({ id: r.tpl.id, lv: r.lod.getCurrentLevel(), x: Math.round(r.x), z: Math.round(r.z), p: !!r.root.parent })); },
   chars() { return { dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: (CHRS.dgRig.once || CHRS.dgRig.base) ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : '', x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z, ol: chrOlCount(CHRS.dgRig) } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r) => r.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m) => m.visible && m.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: CHR.stats(), bodies: playerBody.visible }; },
   chrFrame(dt) { placeView(1); chrFrame(dt); },
   // Read-only: shader programs in use (name and the start of the cache key) and GPU memory counts, for the memory checks' diagnostics.
