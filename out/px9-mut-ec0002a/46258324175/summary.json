@@ -1,0 +1,62 @@
+[
+ {
+  "i": 0,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1966",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 321 of 327 pass"
+  ],
+  "s": 418,
+  "name": "dg3d-no-rig",
+  "want": "1966",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 1,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1966",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 321 of 327 pass"
+  ],
+  "s": 496,
+  "name": "dg3d-clip-to-school",
+  "want": "1966",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 2,
+  "fails": [
+   "42",
+   "1704",
+   "1705",
+   "1728",
+   "1738",
+   "1739",
+   "1964",
+   "1966",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 318 of 327 pass"
+  ],
+  "s": 311,
+  "name": "dgsheet-ktx2-first",
+  "want": "17",
+  "applied": true,
+  "caught_named": true
+ }
+]
