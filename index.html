@@ -8232,6 +8232,8 @@ function palOcclude() {
 function chrFrame(dt) {
   if (!CHRS.ready) return;
   CHR.beginFrame(camera);
+  // PX11: DG's 3D rig leaves the scene when his run ends (check 406 found it drawn in the Royal Rumble after a palace run).
+  if (CHRS.dgRig && CHRS.dgRig.on && !dg3d()) CHRS.dgRig.hide();
   for (let i = 0; i < SUITS.length; i++) {
     const s = SUITS[i], r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school];
     // DG (batch PX2: in his own run he has no school, so no rig; in a suit run his school's rig stays hidden under the sprite).
