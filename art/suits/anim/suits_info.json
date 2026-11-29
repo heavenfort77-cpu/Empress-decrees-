@@ -232,5 +232,31 @@
   "death_lift_frame": 18,
   "floor_y": -0.0422,
   "sole_R": -0.0415
+ },
+ {
+  "id": "dg",
+  "title": "DG 刺客",
+  "tris": null,
+  "glb_kb": 736,
+  "tell": 0.42,
+  "travel": 0.368,
+  "strike_travel": 1.02,
+  "height": 2.03,
+  "run_v": 6.0,
+  "run_s": 0.533333,
+  "run_frames": 32,
+  "run_tc": 0.1387,
+  "run_drop": 0.086,
+  "run_hip_min": 0.882,
+  "run_cad": 3.75,
+  "run_step": 1.6,
+  "hit_s": 0.3,
+  "hit_k": 0.85,
+  "death_s": 1.0,
+  "death_fall": "front",
+  "death_lift_max": 0.069,
+  "death_lift_frame": 14,
+  "floor_y": -0.023,
+  "sole_R": -0.0224
  }
 ]

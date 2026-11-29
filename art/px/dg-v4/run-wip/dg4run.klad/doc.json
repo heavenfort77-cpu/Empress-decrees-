@@ -1,0 +1,199 @@
+{
+  "format": "klad/9",
+  "canvas": {
+    "width": 32,
+    "height": 48
+  },
+  "timeline": {
+    "fps": 12,
+    "frames": 8,
+    "clips": [
+      {
+        "name": "run",
+        "from": 0,
+        "to": 7,
+        "loop": true
+      }
+    ]
+  },
+  "palette": [
+    {
+      "color": "#1e1620",
+      "name": "ink",
+      "id": "p3"
+    },
+    {
+      "color": "#b8876c",
+      "name": "skin-3",
+      "id": "p11",
+      "ramp": "skin"
+    },
+    {
+      "color": "#e0aa8c",
+      "name": "skin-2",
+      "id": "p9",
+      "ramp": "skin"
+    },
+    {
+      "color": "#f7c9a8",
+      "name": "skin-1",
+      "id": "p8",
+      "ramp": "skin"
+    },
+    {
+      "color": "#2a2633",
+      "name": "hair-1",
+      "id": "p4",
+      "ramp": "hair"
+    },
+    {
+      "color": "#45404f",
+      "name": "hair-2",
+      "id": "p5",
+      "ramp": "hair"
+    },
+    {
+      "color": "#566079",
+      "name": "robe-4",
+      "id": "p17",
+      "ramp": "robe"
+    },
+    {
+      "color": "#77839c",
+      "name": "robe-3",
+      "id": "p16",
+      "ramp": "robe"
+    },
+    {
+      "color": "#96a2b8",
+      "name": "robe-2",
+      "id": "p15",
+      "ramp": "robe"
+    },
+    {
+      "color": "#b4c0d2",
+      "name": "robe-1",
+      "id": "p14",
+      "ramp": "robe"
+    },
+    {
+      "color": "#4e1a2a",
+      "name": "sash-3",
+      "id": "p18",
+      "ramp": "sash"
+    },
+    {
+      "color": "#7a2638",
+      "name": "sash-2",
+      "id": "p6",
+      "ramp": "sash"
+    },
+    {
+      "color": "#a83a46",
+      "name": "sash-1",
+      "id": "p7",
+      "ramp": "sash"
+    },
+    {
+      "color": "#a89c88",
+      "name": "scarf-3",
+      "id": "p13",
+      "ramp": "scarf"
+    },
+    {
+      "color": "#d8d2c4",
+      "name": "scarf-2",
+      "id": "p12",
+      "ramp": "scarf"
+    },
+    {
+      "color": "#f4f0e6",
+      "name": "scarf-1",
+      "id": "p10",
+      "ramp": "scarf"
+    },
+    {
+      "color": "#564a42",
+      "name": "trouser-2",
+      "id": "p26",
+      "ramp": "trouser"
+    },
+    {
+      "color": "#7a6c5e",
+      "name": "trouser-1",
+      "id": "p25",
+      "ramp": "trouser"
+    },
+    {
+      "color": "#2a2430",
+      "name": "shoe-2",
+      "id": "p24",
+      "ramp": "shoe"
+    },
+    {
+      "color": "#4a4046",
+      "name": "shoe-1",
+      "id": "p27",
+      "ramp": "shoe"
+    },
+    {
+      "color": "#6e5030",
+      "name": "scroll-3",
+      "id": "p23",
+      "ramp": "scroll"
+    },
+    {
+      "color": "#a8803e",
+      "name": "scroll-2",
+      "id": "p21",
+      "ramp": "scroll"
+    },
+    {
+      "color": "#d6b070",
+      "name": "scroll-1",
+      "id": "p22",
+      "ramp": "scroll"
+    },
+    {
+      "color": "#8f99aa",
+      "name": "blade-2",
+      "id": "p20",
+      "ramp": "blade"
+    },
+    {
+      "color": "#e4e8f0",
+      "name": "blade-1",
+      "id": "p19",
+      "ramp": "blade"
+    }
+  ],
+  "layers": [
+    {
+      "id": "l1",
+      "name": "pixel 1",
+      "kind": "paint",
+      "cels": [
+        {
+          "id": "c2",
+          "frame": 0
+        },
+        {
+          "id": "c28",
+          "frame": 2
+        },
+        {
+          "id": "c29",
+          "frame": 4
+        },
+        {
+          "id": "c30",
+          "frame": 6
+        }
+      ],
+      "pixel": true,
+      "opacity": 1.0,
+      "blend": "normal",
+      "visible": true
+    }
+  ]
+}
