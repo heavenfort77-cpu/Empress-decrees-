@@ -4078,7 +4078,7 @@ try {
   // 1950-1959 Batch PX2: DG's kit and the champion skill pick: tests/px2-checks.mjs.
   await px2Checks(g, check, page, browser, URL0);
   await px4Checks(g, check, page);
-  await px6Checks(g, check, page);
+  await px6Checks(g, check, page, browser, URL0);
 
   // 16 OpenGame resolutions: canvas follows the window, no errors.
   const sizes = [[1920, 1080], [1366, 768], [2560, 1440], [3440, 1440], [1024, 640]], bad = [];
