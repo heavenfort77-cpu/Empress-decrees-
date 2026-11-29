@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/b835c7f/">
-<!-- single-file build of b835c7f; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/b835c7f/ -->
+<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/275f0fd/">
+<!-- single-file build of 275f0fd; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/275f0fd/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Empress Decrees - box prototype (batch 8)</title>
@@ -22503,6 +22503,9 @@ var CONFIG2 = {
     // Radius of the player's ground shadow (playerBlob) under DG's sprite, m (PX3: one contact shadow about his sprite's width, as in the approved
     // style scene; the box suit's blob is 0.6).
     blobR: 0.32,
+    // Camera on the pixel grid (PX8, owner 29 Nov 16:18: "his pixels still look wobbly"): true = the palace camera's look point moves in whole
+    // buffer pixels of the focus plane, so the world does not slide by part of a pixel under DG's snapped sprite.
+    camSnap: true,
     // Room textures in the Qin Court Pixel style (owner 29 Nov 14:57: style approved; batch PX3): on = the listed palace images load from dir as
     // PNG (exact study colours, 96 texels = 4 m = 24 texels per metre on every 4 m world tiling), magnified with NearestFilter; a file that fails
     // falls back to the image it replaces (the approved painted set), never to a box colour. off = the painted set as before PX3.
@@ -35861,8 +35864,14 @@ var dbgT = 0;
 var frameMs = 0;
 var errShown = false;
 function palView(x2, y2, z2, a2) {
-  const fx = x2 + PCAM.pqx + (PCAM.qx - PCAM.pqx) * a2, fy = y2 + PCAM.pqy + (PCAM.qy - PCAM.pqy) * a2, fz = z2 + PCAM.pqz + (PCAM.qz - PCAM.pqz) * a2;
+  let fx = x2 + PCAM.pqx + (PCAM.qx - PCAM.pqx) * a2, fy = y2 + PCAM.pqy + (PCAM.qy - PCAM.pqy) * a2, fz = z2 + PCAM.pqz + (PCAM.qz - PCAM.pqz) * a2;
   const d2 = PCAM.pqd + (PCAM.qd - PCAM.pqd) * a2;
+  if (CONFIG2.PIXEL.on && CONFIG2.PIXEL.camSnap && PXV.h > 0) {
+    const w2 = 2 * d2 * Math.tan(Ys.degToRad(camera.fov) / 2) / PXV.h, fu2 = fy * PCAM.cp - fz * PCAM.sp, du2 = Math.round(fu2 / w2) * w2 - fu2;
+    fx = Math.round(fx / w2) * w2;
+    fy += du2 * PCAM.cp;
+    fz -= du2 * PCAM.sp;
+  }
   camera.position.set(fx, fy + PCAM.sp * d2, fz + PCAM.cp * d2);
   camera.lookAt(fx, fy, fz);
 }
@@ -37968,6 +37977,13 @@ Object.assign(window.__game, {
     const r2 = dgStrike();
     ORD.cursorOn = c2;
     return r2;
+  },
+  // PX8 (checks only): place the view for the drawn player position (alpha 1) and give world point (x, y, z) in buffer pixels.
+  pxProject(x2, y2, z2) {
+    placeView(1);
+    camera.updateMatrixWorld();
+    const v2 = new Ii(x2, y2, z2).project(camera);
+    return { x: (v2.x * 0.5 + 0.5) * PXV.w, y: (v2.y * 0.5 + 0.5) * PXV.h, cx: camera.position.x, cz: camera.position.z };
   },
   // PX7 (read): the inline copy of DG's sheet.
   dgSheetCopy: () => DG_SHEET_COPY,
