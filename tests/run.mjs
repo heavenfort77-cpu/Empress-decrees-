@@ -27,6 +27,7 @@ import { guardChecks } from './guard-checks.mjs';
 import { fanzeiChecks } from './fanzei-checks.mjs';
 import { load17Checks } from './load17-checks.mjs';
 import { px19Checks } from './px19-checks.mjs';
+import { px2Checks } from './px2-checks.mjs';
 import { proto17cChecks } from './proto17c-checks.mjs';
 const results = [], SIMS = [];
 function check(name, ok, detail) { results.push({ name, ok: !!ok, detail }); }
@@ -3299,34 +3300,38 @@ try {
   // ===== The Burning Palace BP01 (owner 24 Nov 13:18-13:44): mode menu, rooms built once and attached/detached, doors with previews, walls block sight,
   // context camera; Royal Rumble unchanged. Checks 400-408.
   const bpPB = await g(() => { const G = __game; G.setSeed(12345); G.setBots(0); G.setMode('rumble'); G.reset(); G.step(1); const p = G.palace(); return { solids: p.solids, floors: p.floors, r: G.render(true), sunX: p.sunX, fow: p.fow, help: p.help }; });
-  // 400 Mode menu before the school select: two modes (44 px), keys 1-2, Enter the last pick, frozen while open, game keys ignored; the pick opens the select,
-  // which names the mode (M or its button returns to the menu); Royal Rumble = the royale map; The Burning Palace = the rooms; the pick is stored.
+  // 400 Mode menu (batch PX2, game changed on purpose, owner 29 Nov 13:01: the menu shows only The Burning Palace and its pick starts DG's run with no
+  // school select; Royal Rumble stays in the code and is reached through the pickMode hook): one mode (44 px), key 1 (key 2 does nothing), Enter the
+  // last pick, frozen while open, game keys ignored; Royal Rumble (hook) opens the school select naming it and plays the royale map; The Burning
+  // Palace = the rooms with DG; M on the select returns to the menu; the pick is stored.
   const bpMd = await g(async () => {
     const G = __game, o = {}, frames = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
     G.setSeed(12345); G.setMode('rumble'); G.reset();
     G.openMode(); let m = G.modes();
     o.open = m.open && m.selecting && m.shown === 'block' && m.selShown !== 'block'; o.n = m.buttons.length; o.small = m.buttons.filter((b) => b.w < 44 || b.h < 44).length;
-    o.texts = m.buttons.map((b) => b.text).join('|'); o.lastRumble = m.buttons[1].last && !m.buttons[0].last;
+    o.texts = m.buttons.map((b) => b.text).join('|');
     const t0 = G.state().t; await frames(10); o.frozen = G.state().t === t0;
     dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyQ' })); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN' })); o.keysIgnored = G.modes().open && G.skills()[0] === 0;
-    G.modeKey('Digit2'); m = G.modes();
+    G.modeKey('Digit2'); o.key2Nothing = G.modes().open && G.modes().mode === 'rumble';
+    G.pickMode('rumble'); m = G.modes();
     o.toSelect = !m.open && m.shown === 'none' && m.selecting && m.selShown === 'block' && m.selMode.indexOf('Royal Rumble') >= 0 && m.selModeShown === 'block';
     G.selectKey('Enter'); let p = G.palace();
-    o.rumble = { phase: p.phase, on: p.on, floors: p.floors === p.navNF, royaleIn: p.royaleIn, abyss: p.abyss, lake: p.lake, attached: p.attached.length, body: p.bodyPalace };
-    G.openMode(); G.modeKey('Digit1'); o.selPal = G.modes().selMode.indexOf('The Burning Palace') >= 0;
-    G.selectKey('Enter'); p = G.palace();
-    o.palace = { phase: p.phase, on: p.on, cur: p.cur, royaleIn: p.royaleIn, lake: p.lake, abyss: p.abyss, body: p.bodyPalace, help: p.help === G.text.help_pal_desktop, btn: p.btn, hud: p.hud };
+    o.rumble = { phase: p.phase, on: p.on, floors: p.floors === p.navNF, royaleIn: p.royaleIn, abyss: p.abyss, lake: p.lake, attached: p.attached.length, body: p.bodyPalace, dg: G.dg().on };
+    G.openMode(); G.modeKey('Digit1'); m = G.modes(); o.palNoSelect = !m.open && !m.selecting && m.selShown !== 'block';
+    p = G.palace();
+    o.palace = { phase: p.phase, on: p.on, cur: p.cur, royaleIn: p.royaleIn, lake: p.lake, abyss: p.abyss, body: p.bodyPalace, help: p.help === G.text.help_pal_desktop, btn: p.btn, hud: p.hud, dg: G.dg().on };
     let stored = null; try { stored = localStorage.getItem(G.config.PALACE.saveKey); } catch (e) { stored = 'blocked'; } o.stored = stored;
-    G.openSelect(); G.selectKey('KeyM'); o.mOpens = G.modes().open; G.modeKey('Enter'); o.enterLast = G.modes().mode === 'palace' && !G.modes().open && G.modes().selecting;
-    G.selectKey('Enter'); o.back = G.palace().phase;
+    G.openMode(); o.lastPal = G.modes().buttons[0].last; G.modeKey('Enter'); o.enterPal = !G.modes().open && !G.modes().selecting && G.palace().phase === 'palace';
+    G.openSelect(); G.selectKey('KeyM'); o.mOpens = G.modes().open; G.modeKey('Enter'); o.enterLast = G.modes().mode === 'palace' && !G.modes().open && !G.modes().selecting;
+    o.back = G.palace().phase;
     try { localStorage.removeItem(G.config.PALACE.saveKey); localStorage.removeItem(G.config.SELECT.saveKey); } catch (e) { o.cleanFail = true; }
-    G.setMode('rumble'); G.reset(); return o;
+    G.setDg(false); G.setMode('rumble'); G.reset(); return o;
   });
-  check('400 mode menu: The Burning Palace / Royal Rumble (44 px, keys 1-2, Enter last), frozen while open, then the school select (M returns); Rumble = royale map, Palace = rooms; pick stored',
-    bpMd.open && bpMd.n === 2 && bpMd.small === 0 && bpMd.texts === '1. The Burning Palace|2. Royal Rumble' && bpMd.lastRumble && bpMd.frozen && bpMd.keysIgnored && bpMd.toSelect
-    && bpMd.rumble.phase === 'royale' && !bpMd.rumble.on && bpMd.rumble.floors && bpMd.rumble.royaleIn === 12 && bpMd.rumble.abyss && !bpMd.rumble.lake && bpMd.rumble.attached === 0 && !bpMd.rumble.body
-    && bpMd.selPal && bpMd.palace.phase === 'palace' && bpMd.palace.on && bpMd.palace.cur === 'hall' && bpMd.palace.royaleIn === 0 && bpMd.palace.lake && !bpMd.palace.abyss && bpMd.palace.body
-    && bpMd.palace.help && bpMd.palace.btn !== 'block' && bpMd.stored === 'palace' && bpMd.mOpens && bpMd.enterLast && bpMd.back === 'palace', JSON.stringify(bpMd));
+  check('400 mode menu: The Burning Palace only (44 px, key 1, key 2 nothing, Enter last), frozen while open, palace starts DG (no select); Rumble (hook) = select then royale map; M returns; pick stored',
+    bpMd.open && bpMd.n === 1 && bpMd.small === 0 && bpMd.texts === '1. The Burning Palace' && bpMd.frozen && bpMd.keysIgnored && bpMd.key2Nothing && bpMd.toSelect
+    && bpMd.rumble.phase === 'royale' && !bpMd.rumble.on && bpMd.rumble.floors && bpMd.rumble.royaleIn === 12 && bpMd.rumble.abyss && !bpMd.rumble.lake && bpMd.rumble.attached === 0 && !bpMd.rumble.body && !bpMd.rumble.dg
+    && bpMd.palNoSelect && bpMd.palace.phase === 'palace' && bpMd.palace.on && bpMd.palace.cur === 'hall' && bpMd.palace.royaleIn === 0 && bpMd.palace.lake && !bpMd.palace.abyss && bpMd.palace.body
+    && bpMd.palace.help && bpMd.palace.btn !== 'block' && bpMd.palace.dg && bpMd.stored === 'palace' && bpMd.lastPal && bpMd.enterPal && bpMd.mOpens && bpMd.enterLast && bpMd.back === 'palace', JSON.stringify(bpMd));
   // 401 Rooms built once, attached on entry, detached on leaving: the start shows the hall only; a door opens on approach and draws the room behind it;
   // through it and away, the door shuts behind and the old room leaves the scene; draw calls follow (hall < hall+court > court); 5 round trips keep programs and geometry flat.
   const bpAt = await g(() => {
@@ -4069,6 +4074,8 @@ try {
   await proto17cChecks(g, check, page, browser, URL0);
   // 1900-1904 Batch PX1: pixel view and DG's sprite: tests/px19-checks.mjs.
   await px19Checks(g, check, page, browser, URL0);
+  // 1950-1959 Batch PX2: DG's kit and the champion skill pick: tests/px2-checks.mjs.
+  await px2Checks(g, check, page, browser, URL0);
 
   // 16 OpenGame resolutions: canvas follows the window, no errors.
   const sizes = [[1920, 1080], [1366, 768], [2560, 1440], [3440, 1440], [1024, 640]], bad = [];
