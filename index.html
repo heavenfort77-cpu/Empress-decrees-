@@ -75,6 +75,8 @@ body.touch #school{left:auto;right:12px;top:124px}
 .dgp__line{margin-top:6px;color:#ddd}
 .dgp__rep{margin-top:6px;color:#f0a070;display:none}
 .sk.is-empty .nm{color:#8a7f96;font-weight:normal}
+.sk.dgdash{position:fixed;left:calc(50% + 164px);bottom:10px}
+body.touch .sk.dgdash{left:auto}
 #load{position:fixed;inset:0;display:none;background:#120d16;z-index:9}
 .load__step{font:14px system-ui,sans-serif;color:#ddd;margin-top:10px}
 .load__spin{width:28px;height:28px;margin:18px auto 0;border:3px solid #6a5a7a;border-top-color:#c9a040;border-radius:50%;animation:loadspin 1s linear infinite}
@@ -822,8 +824,8 @@ const CONFIG = {
     fxItem: 'dao_atk',
     // The dash: key, metres, seconds to cover them, cooldown s (a plain move: no hit on landing; walls, rails and the void stop it like every dash).
     dash: { key: 'Space', type: 'dash', range: 4, radius: 0, dmg: 0, cd: 4, delay: 0, dash: true, plain: true, dashS: 0.15 },
-    // Touch dash button position inside the ability bar: right, bottom px (left of Q, clear of the attack button).
-    dashBtnPos: [166, 4],
+    // Touch dash button position on the screen: right, bottom px (just left of the ability bar's Q, clear of the attack button).
+    dashBtnPos: [184, 22],
     // Credit window (owner 29 Nov 13:1x, docs/DG-KIT.md rule 5): a champion that dies within this many seconds of DG's last damage on it gives a pick.
     creditS: 8,
     // The entrance room DG starts in (rule 2: an outer court, never a school hall; the full plan has no gate room, so the south-east garden:
@@ -2253,7 +2255,8 @@ function buildBar() {
     if (i === 2) { const zs = document.createElement('div'); zs.className = 'zs'; x.b.appendChild(zs); SK[i].zsEl = zs; }
   });
   // DG's dash (batch PX2): a fourth button after R on desktop (display only, key hint), a tap button on phones; shown only in a DG run.
-  const dd = mk(T('dg_dash'), 'skill dgdash', T('dg_dash_key')); DGK.btn = dd.b; DGK.cdEl = dd.cd; dd.b.style.display = 'none';
+  // Built beside the bar (like the 反贼 button), so the bar itself keeps its Q/W/R (and the phone's attack) buttons.
+  const dd = mk(T('dg_dash'), 'skill dgdash', T('dg_dash_key')); document.body.appendChild(dd.b); DGK.btn = dd.b; DGK.cdEl = dd.cd; dd.b.style.display = 'none';
   if (TOUCH) { dd.b.style.right = CONFIG.DG_KIT.dashBtnPos[0] + 'px'; dd.b.style.bottom = CONFIG.DG_KIT.dashBtnPos[1] + 'px'; dd.b.addEventListener('pointerdown', (e) => { e.preventDefault(); dgDash(); }); }
   fzButton(); barNames();
 }
@@ -8757,6 +8760,9 @@ G.mode = mode0;
 if (G.mode === 'palace') reset();
 if (G.selectOn && CONFIG.PALACE_ON) openMode(); else if (G.selectOn) openSelect();
 
+// Batch PX2: the suits a run of this kind fields (the player and nine champions in DG's run; the player and CONFIG.BOTS.count bots in a suit run,
+// as before PX2), for the read hooks below.
+function runSuits() { return SUITS.slice(0, 1 + (G.dgOn ? BOTLIST.length : CONFIG.BOTS.count)); }
 // Test hooks (read-mostly). Batch 16 ticket 08: daoState (read), strikeBasic (a basic blow through hitTarget), daoN (set counters, checks only). Batch 16 ticket 07: nongState, nongSow (a sowing without a cast). Batch 16 ticket 05: mingState, autoPick (what the auto-target picks), actOf (what a bot acts on), botCast (a bot casts a slot now). Batch 16 ticket 04: moState, wallCut. Batch 16 ticket 02: kitState, strike (a hit through hitTarget), castSelfOf, placeholderKit (a suit back on the placeholder kit at Mid, checks only). Batch 16: openSelect, pickSchool, selectKey, setSelectOn, newRun, schools, setStats, bleed, unseen (set), unseenOf (read).
 function tellsOf(list) {
   return list.filter((u) => u.alive && u.st === 1 && u.cur !== 'ult').map((u) => { const m = MOVES[u.cur], mesh = m.shape === 'line' ? u.line : u.ring;
@@ -8848,7 +8854,7 @@ window.__game = {
   openSelect, pickSchool, selectKey(code) { selectKey({ code }); }, setSelectOn(on) { G.selectOn = !!on; }, newRun,
   schools: () => ({ pick: G.school, selecting: G.selecting, shown: el.select.style.display, hud: el.school.textContent, saveFail: G.saveFail,
     buttons: G.selBtns.map((b) => { const r = b.getBoundingClientRect(); return { text: b.textContent, w: r.width, h: r.height, last: b.classList.contains('is-last') }; }),
-    suits: SUITS.map((q) => ({ id: q.id, school: q.school, kit: q.kit.id || q.school, armor: q.armor, armorK: q.armorK, spd: q.spd, ultMode: q.ultMode, name: T(q.nameKey), color: q.mat ? q.mat.color.getHex() : -1 })) }),
+    suits: runSuits().map((q) => ({ id: q.id, school: q.school, kit: q.kit.id || q.school, armor: q.armor, armorK: q.armorK, spd: q.spd, ultMode: q.ultMode, name: T(q.nameKey), color: q.mat ? q.mat.color.getHex() : -1 })) }),
   setStats(i, a, sp) { setStats(i < 0 ? P : BOTLIST[i], a, sp); },
   strike(i, j, n) { return hitTarget(i < 0 ? P : BOTLIST[i], j < 0 ? P : BOTLIST[j], n); },
   castSelfOf(i, slot) { const q = i < 0 ? P : BOTLIST[i]; castSelf(q, skillOf(q, slot), i < 0); },
@@ -9014,7 +9020,7 @@ window.__game = {
   startState: () => JSON.stringify([G.warnGen, G.decNext, P.pathGen, P.gx, P.gz, P.declined ? P.declined.id : -1, P.declinedT, P.lastByT, P.castT, P.tgtT, !!P.heal, !!P.skip, P.direct]),
   setDecNext(t) { G.decNext = t; }, drawDecBag(name) { return draw(DBAGS[name]); },
   pickDec(n) { const out = []; for (let i = 0; i < n; i++) { endDecree('test'); out.push(pickBagged() ? DEC.key + (DEC.zone ? ':' + DEC.zone.id : '') : '-'); DEC.key = ''; DEC.zone = null; DEC.len = 0; } return out; },
-  suits: () => SUITS.map((s) => ({ id: s.id, x: s.x, y: s.y, z: s.z, markT: s.markT, breaks: s.breaks, marker: s.marker.visible, markerIn: onStage(s.marker), slowT: s.slowT, slowK: s.slowK, dash: s.dashLeft, air: s.air, dead: s.dead,
+  suits: () => runSuits().map((s) => ({ id: s.id, x: s.x, y: s.y, z: s.z, markT: s.markT, breaks: s.breaks, marker: s.marker.visible, markerIn: onStage(s.marker), slowT: s.slowT, slowK: s.slowK, dash: s.dashLeft, air: s.air, dead: s.dead,
     hi: onHeights(s), floor: s.floor ? s.floor.sec : null, wsT: s.wsT })),
   sees: (i, j) => botSees(BOTLIST[i], j < 0 ? P : BOTLIST[j], CONFIG.VISION_R), zoneTinted: (id) => SEC[id].floorMeshes.every((m) => m.material === zoneMat),
   breakBy(i) { breakDecree(i < 0 ? P : BOTLIST[i]); }, setFace(x, z) { P.faceX = x; P.faceZ = z; },
