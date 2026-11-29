@@ -26,6 +26,7 @@ const URL0 = `http://127.0.0.1:${server.address().port}/?lock&tier=medium&bots=0
 import { guardChecks } from './guard-checks.mjs';
 import { fanzeiChecks } from './fanzei-checks.mjs';
 import { load17Checks } from './load17-checks.mjs';
+import { px19Checks } from './px19-checks.mjs';
 import { proto17cChecks } from './proto17c-checks.mjs';
 const results = [], SIMS = [];
 function check(name, ok, detail) { results.push({ name, ok: !!ok, detail }); }
@@ -4066,6 +4067,8 @@ try {
   await load17Checks(g, check, page, browser, URL0);
   // Batch 17c + prototype (owner 25 Nov 11:33): cards, sounds, options menu, characters, palace art.
   await proto17cChecks(g, check, page, browser, URL0);
+  // 1900-1904 Batch PX1: pixel view and DG's sprite: tests/px19-checks.mjs.
+  await px19Checks(g, check, page, browser, URL0);
 
   // 16 OpenGame resolutions: canvas follows the window, no errors.
   const sizes = [[1920, 1080], [1366, 768], [2560, 1440], [3440, 1440], [1024, 640]], bad = [];
@@ -4073,7 +4076,13 @@ try {
     await page.setViewportSize({ width: w, height: h });
     await g(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const [cw, ch] = await g(() => __game.canvasSize());
-    if (cw !== w || ch !== h) bad.push(`${w}x${h}->${cw}x${ch}`);
+    // Batch PX1 (game changed on purpose, owner 29 Nov 11:27): in the pixel view the buffer is the window divided by k = round(h / PIXEL.h)
+    // (whole pixels, floor) and the canvas is shown at exactly k times it; without it the buffer follows the window as before.
+    const pv = await g(() => ({ px: __game.px(), ph: __game.config.PIXEL.h }));
+    if (pv.px.on) {
+      const k = Math.max(1, Math.round(h / pv.ph)), bw = Math.floor(w / k), bh = Math.floor(h / k);
+      if (cw !== bw || ch !== bh || pv.px.k !== k || pv.px.cssW !== bw * k || pv.px.cssH !== bh * k) bad.push(`${w}x${h}->${cw}x${ch} k${pv.px.k} css ${pv.px.cssW}x${pv.px.cssH}`);
+    } else if (cw !== w || ch !== h) bad.push(`${w}x${h}->${cw}x${ch}`);
   }
   check('16 resize across 5 OpenGame sizes', bad.length === 0, bad.join(' '));
 

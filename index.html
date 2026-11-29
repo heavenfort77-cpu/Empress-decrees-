@@ -769,6 +769,31 @@ const CONFIG = {
   // this far past it), so it does not flicker; sideM = only when the player is within the wall's or door's span plus this, m;
   // lowK = height factor of a lowered wall or door (a stub stays, so a shut door still reads as shut). Collision is unchanged.
   PAL_OCCL: { on: true, nearM: 10, hystM: 2, sideM: 4, lowK: 0.15 },
+  // Pixel look (owner 29 Nov 11:25: pixel sample approved; 3D rooms drawn at a low resolution, characters as pixel sprites; batch PX1).
+  PIXEL: {
+    // Whole look on/off (false = the full-resolution 3D view with antialiasing, as before PX1).
+    on: true,
+    // Target height of the low-resolution view, px; the window is a whole-number multiple k of it (k = round(window height / h), at least 1).
+    h: 360,
+    // The player is drawn as DG's sprite instead of the suit model (owner 29 Nov 11:25: hero name DG).
+    dg: true,
+    // DG's idle sheet: frames side by side, each dgW x dgH px (drawn in klad; source art/px/dg.klad).
+    dgSheet: 'assets/px/dg_idle.png',
+    // DG frame width, px.
+    dgW: 32,
+    // DG frame height, px.
+    dgH: 48,
+    // DG idle frame count.
+    dgFrames: 2,
+    // Seconds per DG idle frame (the approved sample: 0.83 s, a 1.67 s breath).
+    dgFrameS: 0.83,
+    // The sprite's depth is pulled this many metres toward the camera so a wall right behind DG does not cut the top of the sprite.
+    depthBias: 1.2,
+    // Ground shadow under DG: radius, m.
+    shadowR: 0.28,
+    // Ground shadow opacity.
+    shadowA: 0.25,
+  },
   // Dynamic combat framing (owner 24 Nov 19:33): wide while exploring, a two-shot of the player and the threat in a fight, damped spring
   // transitions, hysteresis, a weighted look point, zoom-in capped by the foes' spread, edge markers for foes off screen.
   PAL_FRAME: {
@@ -1367,8 +1392,10 @@ const PERF = { on: params.has('perf'), ring: new Float64Array(4096 * 8), i: 0, n
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 let tier = CONFIG.TIER[params.get('tier')] ? params.get('tier') : CONFIG.DEFAULT_TIER;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+// Pixel look (CONFIG.PIXEL): no antialiasing (it would add in-between colours to every edge); the canvas is enlarged with hard edges.
+const renderer = new THREE.WebGLRenderer({ antialias: !CONFIG.PIXEL.on, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
+if (CONFIG.PIXEL.on) renderer.domElement.style.imageRendering = 'pixelated';
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 document.body.prepend(renderer.domElement);
@@ -7742,6 +7769,58 @@ function crowdTick() { CHRS.drawN++; }
 function rigTick() { CHRS.rigN++; }
 function fxTick() { CHRS.fxN++; }
 // PERFRAME-END
+// ===================== DG, the player as a pixel sprite (batch PX1; CONFIG.PIXEL) =====================
+// The sheet loads with the characters; the sprite and its ground shadow are built, uploaded and compiled under the same card (never in play).
+// A missing sheet leaves DG off and the suit model in use (DG.failed names it). The sprite has a fixed size in buffer pixels (one sheet pixel =
+// one buffer pixel at every camera distance) and its anchor (the feet) is snapped to whole buffer pixels each drawn frame.
+const DG = { tex: null, spr: null, shadow: null, on: false, failed: '', t: 0, f: 0, flip: 1, v: new THREE.Vector3(), shown: 0 };
+function dgFetch() {
+  const C = CONFIG.PIXEL;
+  return fetch(C.dgSheet).then((r) => { if (!r.ok) throw new Error(C.dgSheet); return r.blob(); })
+    .then((b) => createImageBitmap(b, { imageOrientation: 'flipY' }))
+    .then((bm) => {
+      const t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+      t.generateMipmaps = false; t.repeat.set(1 / C.dgFrames, 1); t.needsUpdate = true; DG.tex = t;
+    }, () => { DG.failed = C.dgSheet; });
+}
+function dgBuild() {
+  const C = CONFIG.PIXEL; if (!DG.tex) return;
+  const m = new THREE.SpriteMaterial({ map: DG.tex, sizeAttenuation: false, alphaTest: 0.5, toneMapped: false });
+  // Depth only is pulled toward the camera (C.depthBias); the drawn position and size stay the sprite's own.
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.pxBias = { value: C.depthBias };
+    sh.vertexShader = 'uniform float pxBias;\n' + sh.vertexShader.replace('gl_Position = projectionMatrix * mvPosition;',
+      'gl_Position = projectionMatrix * mvPosition;\n\tvec4 pxB = projectionMatrix * vec4( mvPosition.xy, mvPosition.z + pxBias, 1.0 );\n\tgl_Position.z = pxB.z / pxB.w * gl_Position.w;');
+  };
+  m.customProgramCacheKey = () => 'dgBias';
+  DG.spr = new THREE.Sprite(m); DG.spr.center.set(0.5, 0); DG.spr.visible = false;
+  const sg = new THREE.CircleGeometry(C.shadowR, 12); sg.rotateX(-Math.PI / 2);
+  DG.shadow = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: C.shadowA, depthWrite: false }));
+  DG.shadow.visible = false; DG.shadow.matrixAutoUpdate = true;
+  scene.add(DG.spr); scene.add(DG.shadow);
+  renderer.initTexture(DG.tex);
+  const tmp = new THREE.Scene(); const a = new THREE.Sprite(m), b = new THREE.Mesh(sg, DG.shadow.material); tmp.add(a); tmp.add(b);
+  renderer.compile(tmp, camera, scene);
+  DG.on = true;
+}
+// PERFRAME-BEGIN
+// Once per drawn frame for the player (chrFrame): idle frame, facing (the sheet faces left; facing right mirrors it), size and pixel snap.
+function dgPlace(g, s, dt, vis) {
+  const spr = DG.spr, sh = DG.shadow;
+  if (!vis) { if (spr.visible) { spr.visible = false; sh.visible = false; } return; }
+  if (!spr.visible) { spr.visible = true; sh.visible = true; DG.shown++; }
+  const C = CONFIG.PIXEL, n = C.dgFrames, map = spr.material.map;
+  DG.t += dt; while (DG.t >= C.dgFrameS) { DG.t -= C.dgFrameS; DG.f = (DG.f + 1) % n; }
+  if (s.faceX > 0.2) DG.flip = -1; else if (s.faceX < -0.2) DG.flip = 1;
+  map.repeat.x = DG.flip / n; map.offset.x = DG.flip > 0 ? DG.f / n : (DG.f + 1) / n;
+  spr.position.copy(g.position); sh.position.set(g.position.x, g.position.y + 0.02, g.position.z);
+  const k = 2 / (camera.projectionMatrix.elements[5] * PXV.h);
+  spr.scale.set(k * C.dgW, k * C.dgH, 1);
+  camera.updateMatrixWorld(); DG.v.copy(spr.position).project(camera);
+  const px = (DG.v.x * 0.5 + 0.5) * PXV.w, py = (DG.v.y * 0.5 + 0.5) * PXV.h;
+  spr.center.set(0.5 + (px - Math.round(px)) / C.dgW, (py - Math.round(py)) / C.dgH);
+}
+// PERFRAME-END
 function chrFetch() {
   const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), gl = {}, fail = CHRS.failed;
   const files = CHR.charFiles(CONFIG.CHARS.dirSuits).filter((f) => f.key.startsWith('suit_')).concat(CHR.charFiles(CONFIG.CHARS.dirModels).filter((f) => !f.key.startsWith('suit_')));
@@ -7757,6 +7836,7 @@ function chrFetch() {
     const t = f.t; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); t.flipY = false; t.needsUpdate = true; CHRS.tex[n] = t;
   }));
   jobs.push(fetch(CHR.CHR.suitInfo).then((r) => r.json()).then((j) => { CHRS.info = {}; for (const s of j) CHRS.info[s.id] = s; }, () => fail.push('suits_info')));
+  if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg) jobs.push(dgFetch());
   return Promise.all(jobs).then(() => { CHRS.gl = gl; });
 }
 // One template (or the spawn step) per call: false = more to do (the card asks again inside its slice).
@@ -7797,6 +7877,7 @@ function chrSpawn() {
   for (const u of NEUTRALS) if (T[u.kind]) { try { const r = CHR.spawnRig(T[u.kind], { lodK: k }); u.rig = r; u.chrSt = -1; u.chrMv = -1; CHRS.units.push(u); CHRS.rigs.push(r); } catch (e) { PCS.failed.push(u.kind); } }
   if (T.kaymuse) { try { PCS.km = CHR.spawnRig(T.kaymuse, { lodK: k }); CHRS.rigs.push(PCS.km); if (SEC.CORE.empressBox) SEC.CORE.empressBox.visible = false; } catch (e) { PCS.km = null; PCS.failed.push('kaymuse'); } }
   try { pcsBuild(); } catch (e) { PCS.failed.push('build'); }
+  if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg) { try { dgBuild(); } catch (e) { DG.on = false; DG.failed = 'build'; } }
 }
 // Warm-up under the card: every rig level and both material states drawn once, every crowd batch drawn, then all hidden again.
 function chrWarm() {
@@ -7860,6 +7941,7 @@ function chrFrame(dt) {
   for (let i = 0; i < SUITS.length; i++) {
     const s = SUITS[i], r = CHRS.suit[s.school]; if (!r) continue;
     const g = s === P ? playerGroup : s.group, vis = !!g.parent && g.visible !== false && (s === P || s.seen);
+    if (s === P && DG.on) { if (r.on) r.hide(); dgPlace(g, s, dt, vis); continue; }
     if (!vis) { if (r.on) r.hide(); continue; }
     if (!r.on) { r.show(scene); r.play(s.dead ? 'death' : 'idle'); }
     r.place(g.position.x, g.position.y, g.position.z, s.faceX, s.faceZ);
@@ -8242,18 +8324,31 @@ function setView(v) {
   setText(el.btnMap, T(v === 'follow' ? 'btn_map' : 'btn_follow'));
 }
 // card true (a change during play): the recompile happens under the 'adjust' card (three.js frees unused programs, so both tiers cannot stay warm).
+// Pixel look (CONFIG.PIXEL): the drawing buffer is the window divided by a whole number k, and the canvas is shown at exactly k times that
+// size, so every buffer pixel is k x k screen pixels (a strip under k px wide stays empty at the right and bottom). The camera aspect is the
+// buffer's own, so sprites map to whole pixels.
+const PXV = { k: 1, w: 0, h: 0 };
+function pxFit() {
+  const k = Math.max(1, Math.round(innerHeight / CONFIG.PIXEL.h));
+  PXV.k = k; PXV.w = Math.max(1, Math.floor(innerWidth / k)); PXV.h = Math.max(1, Math.floor(innerHeight / k));
+  renderer.setPixelRatio(1); renderer.setSize(PXV.w, PXV.h, false);
+  const s = renderer.domElement.style; s.width = PXV.w * k + 'px'; s.height = PXV.h * k + 'px';
+  camera.aspect = PXV.w / PXV.h; camera.updateProjectionMatrix();
+  CHR.setOutlineSize(PXV.w, PXV.h, 1);
+}
 function applyTier(name, card) {
   tier = name; const t = CONFIG.TIER[name]; FX.fxSetTier(name);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, t.pr));
-  renderer.setSize(innerWidth, innerHeight);
+  if (CONFIG.PIXEL.on) pxFit();
+  else { renderer.setPixelRatio(Math.min(devicePixelRatio, t.pr)); renderer.setSize(innerWidth, innerHeight); }
   if (renderer.shadowMap.enabled !== t.shadows) { renderer.shadowMap.enabled = t.shadows; for (const k in M) M[k].needsUpdate = true; warnMat.needsUpdate = true; }
   sun.shadow.mapSize.set(t.shadowMap, t.shadowMap);
   if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   renderer.shadowMap.needsUpdate = true;
   if (card && !LD.jobs) ldStart('adjust');
-  CHR.setOutlineSize(innerWidth, innerHeight, renderer.getPixelRatio());
+  if (!CONFIG.PIXEL.on) CHR.setOutlineSize(innerWidth, innerHeight, renderer.getPixelRatio());
 }
 addEventListener('resize', () => {
+  if (CONFIG.PIXEL.on) { pxFit(); return; }
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   CHR.setOutlineSize(innerWidth, innerHeight, renderer.getPixelRatio());
@@ -8803,6 +8898,19 @@ window.__game = {
   loadBusy: () => !!LD.jobs,
   pickMode(m) { pickMode(m); },
   tierInPlay(name) { applyTier(name, true); },
+  // Batch PX1 (read-only): the pixel view (k, buffer size, canvas CSS size, antialias) and DG's sprite (on, shown, frame, flip, size in buffer
+  // pixels from its scale, the anchor's buffer position after the snap, the player's suit rig hidden).
+  px() {
+    const c = renderer.domElement, gl = renderer.getContext(), sp = DG.spr, o = { on: CONFIG.PIXEL.on, k: PXV.k, w: PXV.w, h: PXV.h, bw: c.width, bh: c.height,
+      cssW: parseFloat(c.style.width), cssH: parseFloat(c.style.height), aa: !!gl.getContextAttributes().antialias, aspect: camera.aspect,
+      dg: { on: DG.on, failed: DG.failed, shown: DG.shown, f: DG.f, flip: DG.flip, vis: !!sp && sp.visible, rigOn: !!(CHRS.suit[P.school] && CHRS.suit[P.school].on) } };
+    if (sp && sp.visible) {
+      const P11 = camera.projectionMatrix.elements[5], v = new THREE.Vector3().copy(sp.position).project(camera);
+      o.dg.hPx = sp.scale.y * P11 * PXV.h / 2; o.dg.wPx = sp.scale.x * P11 * PXV.h / 2;
+      o.dg.left = (v.x * 0.5 + 0.5) * PXV.w - sp.center.x * CONFIG.PIXEL.dgW; o.dg.bottom = (v.y * 0.5 + 0.5) * PXV.h - sp.center.y * CONFIG.PIXEL.dgH;
+    }
+    return o;
+  },
 };
 // 兵家 apex hooks (batch 16 ticket 11): 攻其无备 state, a suit's escape slot by school, and a slot's cooldown (tests).
 Object.assign(window.__game, {
