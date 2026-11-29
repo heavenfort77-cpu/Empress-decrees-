@@ -1,0 +1,30 @@
+SHARD 1 of 6: statements 498, prelude 13, always 18, valid cuts 56, cuts at lines 4096; weight ms
+RUNTIME 4 of 4 pass
+ok   01 load without errors 
+ok   02 budget follow view (calls<500, tris<500k) :: calls 30, tris 3140
+ok   03 budget overview, all sections (calls<500, tris<500k) :: calls 86, tris 9551
+ok   17 no page errors in whole run 
+STMT 44 236
+STMT 45 1751
+STMT 48 1928
+STMT 50 16
+STMT 52 3
+STMT 54 8
+STMT 55 7
+STMT 57 3
+STMT 59 3
+STMT 367 3
+STMT 628 3
+STMT 878 37
+STMT 1250 3
+STMT 1481 4
+STMT 1643 5
+STMT 1783 5
+STMT 1944 6
+STMT 2123 14
+STMT 2278 7
+STMT 2472 9
+STMT 2650 5
+STMT 2831 5
+STMT 3040 8
+STMT 4096 2268
