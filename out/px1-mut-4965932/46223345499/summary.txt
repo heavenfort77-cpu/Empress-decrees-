@@ -1,0 +1,7 @@
+jobs 6; caught by named check 5 of 6
+{"i": 0, "fails": ["42", "1705", "1738", "1739"], "tot": ["RUNTIME 305 of 309 pass"], "s": 248, "name": "px-ceil-width", "want": "1900", "applied": true, "caught_named": false}
+{"i": 1, "fails": ["42", "406", "1705", "1738", "1739", "1901", "1902", "1903", "1904"], "tot": ["RUNTIME 300 of 309 pass"], "s": 347, "name": "dg-never-on", "want": "1901", "applied": true, "caught_named": true}
+{"i": 2, "fails": ["42", "1705", "1738", "1739", "1902"], "tot": ["RUNTIME 304 of 309 pass"], "s": 427, "name": "dg-no-snap", "want": "1902", "applied": true, "caught_named": true}
+{"i": 3, "fails": ["42", "1705", "1738", "1739", "1902"], "tot": ["RUNTIME 304 of 309 pass"], "s": 424, "name": "dg-size-off", "want": "1902", "applied": true, "caught_named": true}
+{"i": 4, "fails": ["42", "1705", "1738", "1739", "1903"], "tot": ["RUNTIME 304 of 309 pass"], "s": 419, "name": "dg-flip-wrong", "want": "1903", "applied": true, "caught_named": true}
+{"i": 5, "fails": ["42", "1705", "1738", "1739", "1904"], "tot": ["RUNTIME 304 of 309 pass"], "s": 436, "name": "dg-frozen-idle", "want": "1904", "applied": true, "caught_named": true}
