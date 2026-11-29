@@ -24,3 +24,19 @@ Owner decisions (29 Nov 2026, do not reopen):
 - Player: "If a champion dies to the fire after I wore it down, I lose the pick." Answer: credit window 8 s from DG's last hit, not the last hit itself.
 - Critic: "Picking R first makes every run the same." Answer: allowed; the slot rule means DG can never hold two Q skills, so each run has at most three skills from up to three champions' slots; balance is the next batch.
 - QA: the menu pauses time; checks must wait on the menu's open state, not the clock; tests keep the old pickSchool hook for the kit checks.
+
+# PX6: 图穷匕见 "Map Dagger", DG's own strike (owner 29 Nov 14:57: "if [DG is not balanced] give him a skill based on the assassin of Emperor Qin")
+Measured first (probe tests/probe-dg-duel.mjs, DG on the test autopilot with dagger only, 1 v 1 in his start room, run 46238106239):
+DG beats 法 yinyang 杂 名 纵横 (5 of 9, 8-37 hp left) and loses to 儒 (champion left at 56 hp), 道 (10), 墨 (30), 农 (16).
+Verdict: not balanced (the armoured and counter kits beat a bare dagger), so DG gets one own skill from the story of 荆轲:
+the map of 督亢 is unrolled before the king and the dagger rolled inside it appears (图穷匕见), then the lunge.
+Rules:
+1. Key E (phone: a button beside Dash); DG's own like the dash, never a Q/W/R slot, so a champion pick never replaces it.
+2. A lunge of up to range m toward the cursor (desktop) or his facing, like the dash (walls, rails and the void stop it), then a stab around where he lands.
+3. The blade finds the gap: the stab ignores armour (pierce: the target's armour tier does not reduce it; other damage-taken effects still apply).
+4. (Dropped in the same batch: an ambush bonus on a champion not targeting DG. Champions target DG on sight since PX4, so it almost never applied; the duel numbers below did not use it.)
+5. Every value in CONFIG.DG_KIT.strike; every string from TEXT.
+Panel notes:
+- Critic: "One skill that fixes armour makes every run open with E." Answer: yes, it is his signature; the cooldown keeps the dagger his main damage.
+- Player: "Ambush rewards entering a hall unseen." Answer: champions see DG on entering (PX4), so it never fired: dropped.
+- QA: the duel probe re-runs with the autopilot using E when ready and in reach; numbers are tuned once from it, then fixed.

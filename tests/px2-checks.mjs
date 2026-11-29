@@ -191,3 +191,49 @@ export async function px4Checks(g, check, page) {
     b.on && b.simFight === false && b.fights === 0 && b.champKills === 0, JSON.stringify(b));
   await g(() => { const G = __game; G.setMode('rumble'); G.setSeed(12345); G.reset(); });
 }
+
+// Batch PX6 check (1963): DG's Map Dagger 图穷匕见 (CONFIG.DG_KIT.strike; docs/DG-KIT.md PX6). Batch PX7 check (1964): DG's sheet fallback.
+export async function px6Checks(g, check, page, browser, URL0) {
+  const start = () => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); };
+  await g(start); await idle(page);
+  // 1963 The button shows in DG's run (its name from TEXT). E toward 农甲 (High armour; no damage-taken passive, unlike 儒 and 墨) 3 m ahead: the
+  // lunge stops short of it (moves, never past it) and the stab takes exactly dmg (pierce: its armour tier would cut a plain blow); at once
+  // again: nothing (cooldown, shown on the button); after the cooldown: exactly dmg again. lastHurt = the health the blow took.
+  const a = await g(() => {
+    const G = __game, d = G.dg(), S = G.config.DG_KIT.strike, k = d.champions.findIndex((c) => c.school === 'nong'), o = { k };
+    G.setHp(1e9);
+    for (let i = 0; i < d.botN; i++) if (i !== k) G.palSimSet(i, 'hall_' + d.champions[i].school, 100, 0);
+    G.palSimSet(k, d.room, 100, 0); const s = G.state(); G.placeBot(k, s.x + 3, s.z); G.step(3);
+    const p0 = G.state(), bx = s.x + 3; o.btn = G.dgStrikeInfo();
+    o.r1 = G.dgStrike(bx, s.z); G.step(20);
+    const s1 = G.state(); o.hit1 = G.court().champs[k].lastHurt; o.moved = s1.x - p0.x; o.past = s1.x > bx;
+    o.r2 = G.dgStrike(bx, s.z); o.cd = G.dgStrikeInfo();
+    let n = 0; while (n < 900 && G.dgStrikeInfo().t > 0) { G.step(10); n += 10; }
+    const c = G.court().champs[k]; o.n = n; o.alive = c.st === 'live';
+    G.teleport(c.x - 3, c.z); G.step(3); const c3 = G.court().champs[k];
+    o.r3 = G.dgStrike(c3.x, c3.z); G.step(20); o.hit2 = G.court().champs[k].lastHurt;
+    o.want = S.dmg; return o;
+  });
+  check('1963 Map Dagger: button shown (TEXT name); lunge stops short of the foe ahead; stab = dmg exactly on a High-armour champion (pierce); cooldown blocks a 2nd, shown; dmg again after it',
+    a.btn.btn === 'flex' && a.btn.name.startsWith(a.btn.want) && a.r1 === true && a.moved > 0.5 && !a.past && Math.abs(a.hit1 - a.want) < 1e-6
+    && a.r2 === false && a.cd.t > 0 && a.cd.cdText !== '' && a.alive && a.r3 === true && Math.abs(a.hit2 - a.want) < 1e-6, JSON.stringify(a));
+  await g(() => { const G = __game; G.setMode('rumble'); G.setSeed(12345); G.reset(); });
+
+  // 1964 DG's sheet blocked (its own page): after the retry the inline copy is used, DG is on and drawn in his run (never invisible), no page error
+  // but the blocked requests; the inline copy is byte-for-byte the sheet file (so a new sheet without a new copy fails here).
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage(), e = [];
+  let blocked = 0;
+  pg.on('pageerror', (x) => e.push(String(x).slice(0, 160)));
+  pg.on('console', (m) => { if (m.type() !== 'error') return; if (m.text() === 'Failed to load resource: net::ERR_FAILED') blocked++; else e.push(m.text().slice(0, 160)); });
+  await pg.route('**/assets/px/dg_idle.png', (r) => r.abort());
+  await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  await pg.evaluate(start); await pg.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  await pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const f = await pg.evaluate(() => { const x = __game.px(); return { on: x.dg.on, failed: x.dg.failed, src: x.dg.src, vis: x.dg.vis, run: __game.dg().on, copy: __game.dgSheetCopy() }; });
+  await ctx.close();
+  const { readFile } = await import('node:fs/promises');
+  const file = (await readFile(new URL('../assets/px/dg_idle.png', import.meta.url))).toString('base64');
+  check('1964 DG sheet blocked: inline copy used (src copy), DG on and drawn in his run, no other error; the copy equals assets/px/dg_idle.png byte for byte',
+    f.on && f.failed === '' && f.src === 'copy' && f.vis && f.run && blocked >= 1 && e.length === 0 && f.copy === 'data:image/png;base64,' + file,
+    JSON.stringify(Object.assign({}, f, { copy: f.copy.length, file: file.length, blocked, e })));
+}

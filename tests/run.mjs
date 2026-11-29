@@ -27,7 +27,7 @@ import { guardChecks } from './guard-checks.mjs';
 import { fanzeiChecks } from './fanzei-checks.mjs';
 import { load17Checks } from './load17-checks.mjs';
 import { px19Checks, px3Checks } from './px19-checks.mjs';
-import { px2Checks, px4Checks } from './px2-checks.mjs';
+import { px2Checks, px4Checks, px6Checks } from './px2-checks.mjs';
 import { proto17cChecks } from './proto17c-checks.mjs';
 const results = [], SIMS = [];
 function check(name, ok, detail) { results.push({ name, ok: !!ok, detail }); }
@@ -4078,6 +4078,7 @@ try {
   // 1950-1959 Batch PX2: DG's kit and the champion skill pick: tests/px2-checks.mjs.
   await px2Checks(g, check, page, browser, URL0);
   await px4Checks(g, check, page);
+  await px6Checks(g, check, page, browser, URL0);
 
   // 16 OpenGame resolutions: canvas follows the window, no errors.
   const sizes = [[1920, 1080], [1366, 768], [2560, 1440], [3440, 1440], [1024, 640]], bad = [];
