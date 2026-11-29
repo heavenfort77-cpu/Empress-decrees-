@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/1b13905/">
-<!-- single-file build of 1b13905; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/1b13905/ -->
+<base href="https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/0c2ae60/">
+<!-- single-file build of 0c2ae60; assets from https://raw.githubusercontent.com/heavenfort77-cpu/Empress-decrees-/0c2ae60/ -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Empress Decrees - box prototype (batch 8)</title>
@@ -16803,7 +16803,9 @@ var CHR = {
   // Rebel patch colours (FIX-A rebel_build.py PATCH_COL: olive, umber, madder; never a school colour); patch i wears [i % 3].
   patch: [7301684, 6965810, 9329234],
   // Suit outline (owner pick 25 Nov 02:1x: 2 px on screen, renderer-side): inverted hull, one extra draw per suit material.
-  outline: { on: true, px: 2, color: 723208 },
+  // skip: material names drawn without the hull (PX10, owner 29 Nov 20:03 "his face is only a few pixels": the hull ringed DG's small eyes, brows and
+  // nose and merged them into one dark bar; they have their own material sDGFace on DG's sheet).
+  outline: { on: true, px: 2, color: 723208, skip: ["sDGFace"] },
   // Suit cloth colour by suit id (owner 25 Nov 14:08 colour option A, art/Colour-Clarity-Study.md section 8): sRGB. A suit not listed keeps the
   // colour in its file (道 keeps its gold, section 9; 阴阳 keeps its near black).
   clothTint: { fa: 15722972, ru: 13143102, mo: 15097924, za: 14673650, ming: 10255072, zh: 2258250, nong: 5935844 },
@@ -17124,6 +17126,7 @@ function charMaterials(tex) {
     sBronze: () => std({ map: tex("suit_bronze"), metalness: 0.5, roughness: 0.45 }),
     // DG's own flat colour sheet (PX9: DG as a 3D model; art/tools/dg_sheet.py).
     sDG: () => std({ map: tex("dg_sheet"), metalness: 0, roughness: 0.85 }),
+    sDGFace: () => std({ map: tex("dg_sheet"), metalness: 0, roughness: 0.85 }),
     gdBronze: () => std({ map: tex("bronze_trim_brass"), metalness: 0.4, roughness: 0.6 }),
     gdLacquer: () => std({ map: tex("fodder_trim"), metalness: 0.05, roughness: 0.8 }),
     treadBelt: (s2) => std({ map: tex("tread_belt"), color: s2 === "dormant" ? 9079418 : 16777215, metalness: 0.4, roughness: 0.6 }),
@@ -17239,7 +17242,7 @@ function spawnRig(tpl, opts = {}) {
       sm.name = tpl.id + "_l" + i2 + "_" + p2.matName;
       grp.add(sm);
       parts.push({ mesh: sm, mats, matName: p2.matName });
-      if (outline) {
+      if (outline && !CHR.outline.skip.includes(p2.matName)) {
         const o2 = new No(p2.geo, outlineMaterial());
         o2.bind(skel, I4);
         o2.boundingSphere = L2.sphere;
@@ -35060,6 +35063,15 @@ function chrBodies(on2) {
   P22.dorm.material = on2 ? CHR_HIDE : M2.bronze;
   P22.wake.material = on2 ? CHR_HIDE : p2GlowMat;
 }
+function chrOlCount(r2) {
+  const n3 = { face: 0, faceOl: 0, ol: 0 };
+  r2.root.traverse((o2) => {
+    if (/_sDGFace$/.test(o2.name)) n3.face++;
+    if (/_sDGFace_ol$/.test(o2.name)) n3.faceOl++;
+    if (/_ol$/.test(o2.name)) n3.ol++;
+  });
+  return n3;
+}
 function dg3d() {
   return G3.dgOn && !!CHRS.dgRig;
 }
@@ -36237,7 +36249,7 @@ window.__game = {
     return !!OPT && OPT.isOpen();
   },
   chars() {
-    return { dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: CHRS.dgRig.once || CHRS.dgRig.base ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : "", x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r2) => r2.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m2) => m2.visible && m2.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: stats(), bodies: playerBody.visible };
+    return { dgRig: CHRS.dgRig ? { on: CHRS.dgRig.on, clip: CHRS.dgRig.once || CHRS.dgRig.base ? (CHRS.dgRig.once || CHRS.dgRig.base).getClip().name : "", x: CHRS.dgRig.root.position.x, z: CHRS.dgRig.root.position.z, ol: chrOlCount(CHRS.dgRig) } : null, ready: CHRS.ready, failed: CHRS.failed.slice(), rigs: CHRS.rigs.length, on: CHRS.rigs.filter((r2) => r2.on).length, crowd: CHRS.crowd ? CHRS.crowd.drawn : -1, crowdMeshes: CHRS.crowd ? CHRS.crowd.meshes.filter((m2) => m2.visible && m2.count > 0).length : 0, crowdDrawn: CHRS.drawN, stats: stats(), bodies: playerBody.visible };
   },
   chrFrame(dt2) {
     placeView(1);
