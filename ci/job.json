@@ -1,1 +1,1 @@
-{"mode": "shard", "shards": 6, "label": "px10-suite-0c2ae60"}
+{"mode": "mut", "label": "px10-mut-0c2ae60", "muts": [{"name": "dg-face-hull-back", "want": "1966", "a": "function chrOlCount(r) {", "b": "CHR.CHR.outline.skip.length = 0; function chrOlCount(r) {"}]}
