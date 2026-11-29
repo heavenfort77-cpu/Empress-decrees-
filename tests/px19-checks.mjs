@@ -80,3 +80,22 @@ export async function px3Checks(g, check, page) {
   await g(toRumble);
   await g(() => { const G = __game; G.setMode('rumble'); G.setSeed(12345); G.reset(); });
 }
+
+// Batch PX8 check (1965): the palace camera moves in whole buffer pixels (CONFIG.PIXEL.camSnap; owner 29 Nov 16:18 "pixels still look wobbly").
+export async function px8Checks(g, check, page) {
+  const start = () => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); };
+  await g(start);
+  await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  // 1965 DG moved east in 24 steps of 0.037 m (sub-pixel steps): a fixed floor point beside him keeps the same fractional buffer-pixel position
+  // in x and y every time (the world moves in whole pixels), and the camera itself moved (it follows DG).
+  const a = await g(() => {
+    const G = __game, s = G.state(), fr = (v) => v - Math.floor(v), xs = [], ys = [];
+    G.setHp(1e9); let c0 = null, c1 = null;
+    for (let i = 0; i < 24; i++) { G.teleport(s.x + i * 0.037, s.z); G.step(1); G.teleport(s.x + i * 0.037, s.z); const p = G.pxProject(s.x + 1.5, s.y, s.z); xs.push(fr(p.x)); ys.push(fr(p.y)); if (!c0) c0 = p; c1 = p; }
+    const spread = (L) => { const d = L.map((v) => Math.min(Math.abs(v - L[0]), 1 - Math.abs(v - L[0]))); return Math.max(...d); };
+    return { sx: spread(xs), sy: spread(ys), moved: Math.abs(c1.cx - c0.cx), snap: G.config.PIXEL.camSnap, xs: xs.slice(0, 6).map((v) => +v.toFixed(3)) };
+  });
+  check('1965 pixel camera: a floor point keeps its sub-pixel phase while DG walks in sub-pixel steps (world moves in whole buffer pixels); camera follows',
+    a.snap && a.sx < 0.02 && a.sy < 0.02 && a.moved > 0.3, JSON.stringify(a));
+  await g(() => { const G = __game; G.setMode('rumble'); G.setSeed(12345); G.reset(); });
+}
