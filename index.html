@@ -7942,6 +7942,7 @@ function spawnBots() {
 }
 // New run: resets everything the run changes (time, waves, sections, floors, player, banner, shadows).
 function reset() {
+  chrResetShown();
   P.pt[0] = P.pt[1] = 0; P.pk[0] = P.pk[1] = ''; P.plates = 0; P.boons = 0; P.cause = ''; P.diedAt = -1; P.killer = null; G.platesTaken = 0; G.hits = 0; G.minTell = 99; G.hitDmg = 0; G.bleedDmg = 0;
   G.seed = G.seedFixed >= 0 ? G.seedFixed : (Date.now() >>> 0); RNG.s = G.seed | 0; BRNG.s = (G.seed ^ 0x5bd1e995) | 0; DRNG.s = (G.seed ^ 0x2545f491) | 0;
   for (const k in BAGS) BAGS[k].i = BAGS[k].a.length;
@@ -8208,6 +8209,8 @@ function chrBodies(on) {
 function chrOlCount(r) { const n = { face: 0, faceOl: 0, ol: 0 }; r.root.traverse((o) => { if (/_sDGFace$/.test(o.name)) n.face++; if (/_sDGFace_ol$/.test(o.name)) n.faceOl++; if (/_ol$/.test(o.name)) n.ol++; }); return n; }
 // PX9: in DG's run with his 3D model, the player's rig is CHRS.dgRig.
 function dg3d() { return G.dgOn && !!CHRS.dgRig; }
+// PX11: a new run starts with the suit rigs and DG's rig hidden (scene change); chrFrame shows the ones in sight, each picking its LOD afresh.
+function chrResetShown() { for (const k in CHRS.suit) if (CHRS.suit[k].on) CHRS.suit[k].hide(); if (CHRS.dgRig && CHRS.dgRig.on) CHRS.dgRig.hide(); }
 function chrSuitClip(s, name) { if (!CHRS.ready) return; const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
 function chrUnitClip(u, k) { if (!CHRS.ready || !u.rig) return; const a = u.rig.actions; u.rig.play(a[k] ? k : a.attack ? 'attack' : a.pounce ? 'pounce' : 'move'); }
 // PERFRAME-BEGIN
@@ -8233,8 +8236,6 @@ function palOcclude() {
 function chrFrame(dt) {
   if (!CHRS.ready) return;
   CHR.beginFrame(camera);
-  // PX11: DG's 3D rig leaves the scene when his run ends (check 406 found it drawn in the Royal Rumble after a palace run).
-  if (CHRS.dgRig && CHRS.dgRig.on && !dg3d()) CHRS.dgRig.hide();
   for (let i = 0; i < SUITS.length; i++) {
     const s = SUITS[i], r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school];
     // DG (batch PX2: in his own run he has no school, so no rig; in a suit run his school's rig stays hidden under the sprite).

@@ -402,7 +402,9 @@ class Rig {
   }
   // Game facing (fx, fz) -> yaw for a +Z-front model. Event and per-frame safe (no allocation).
   place(x, y, z, fx, fz) { this.x = x; this.y = y; this.z = z; this.root.position.set(x, y, z); this.root.rotation.y = Math.atan2(fx, fz); }
-  show(scene) { if (!this.root.parent) scene.add(this.root); this.on = true; }
+  // PX11: a rig shown again picks its LOD level from the distance alone (level 0 marked as last drawn), never from the scene it was in before
+  // (check 406: the same rig at the same spot drew LOD 1 or LOD 0 depending on the run before).
+  show(scene) { if (!this.root.parent) scene.add(this.root); this.on = true; const L = this.lod.levels; for (let i = 0; i < L.length; i++) L[i].object.visible = i === 0; }
   // Pool rule: a hidden unit leaves the scene graph (no matrix updates, no draw); its clip state resets on the next play().
   hide() { if (this.root.parent) this.root.parent.remove(this.root); this.on = false; }
   // Loops become the base clip; others play once (hit, attack return to the base; death and wake hold their last pose).
