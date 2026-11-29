@@ -160,3 +160,34 @@ export async function px2Checks(g, check, page) {
   await g(() => { const G = __game; G.setDg(false); G.setSelectOn(false); G.setBots(0); G.setLayout('proto'); G.setMode('palace'); G.reset(); });
   await idle(page);
 }
+
+// Batch PX4 checks (1961-1962): the court against DG (CONFIG.DG_KIT.court; owner 29 Nov 14:57: champions target DG, not each other).
+export async function px4Checks(g, check, page) {
+  const start = () => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); };
+  await g(start); await idle(page);
+  // 1961 In sight: two champions placed 8-9 m from DG and 1 m from each other both take DG as their target within 120 steps (the nearest suit
+  // to each is the other champion); a champion's blow on another champion does nothing; DG's blow still hurts a champion.
+  const a = await g(() => {
+    const G = __game, d = G.dg(), s = G.state(); G.setHp(1e9);
+    for (let k = 2; k < d.botN; k++) G.palSimSet(k, 'hall_' + d.champions[k].school, 100, 0);
+    G.palSimSet(0, d.room, 100, 0); G.palSimSet(1, d.room, 100, 0);
+    G.placeBot(0, s.x + 8, s.z); G.placeBot(1, s.x + 9, s.z);
+    let n = 0, c = G.court();
+    while (n < 120 && !(c.champs[0].tgt && c.champs[1].tgt)) { G.step(1); n++; c = G.court(); }
+    const h1 = c.champs[1].hp; G.hitBy(0, 1, 50); const h2 = G.court().champs[1].hp; G.hitBy(-1, 1, 10); const h3 = G.court().champs[1].hp;
+    return { n, on: c.on, t0: c.champs[0].tgt, t1: c.champs[1].tgt, st: [c.champs[0].st, c.champs[1].st], h1, h2, h3, hurtOk: c.hurtOk };
+  });
+  check('1961 court in sight: champions target DG (not the nearer champion); champion blows on champions land nothing; DG\'s blows hurt',
+    a.on && a.st[0] === 'live' && a.st[1] === 'live' && a.t0 === 'dg' && a.t1 === 'dg' && a.h2 === a.h1 && a.h3 < a.h2 && a.hurtOk === false, JSON.stringify(a));
+  // 1962 Out of sight: two champions may not start a fight (palCanFight), and 3000 steps of DG's run (DG unhurt, standing in his start room,
+  // champions moving room to room) log no champion-on-champion kill and hold no off-screen fight.
+  await g(start); await idle(page);
+  const b = await g(() => {
+    const G = __game; G.setHp(1e9); let fights = 0;
+    for (let i = 0; i < 30; i++) { G.setHp(1e9); G.step(100); fights += G.court().fights; }
+    const c = G.court(); return { on: c.on, simFight: c.simFight, fights, champKills: c.champKills, standing: G.palSim().standing };
+  });
+  check('1962 court out of sight: no off-screen fight may start; 3000 steps: 0 champion-on-champion kills, 0 fights held',
+    b.on && b.simFight === false && b.fights === 0 && b.champKills === 0, JSON.stringify(b));
+  await g(() => { const G = __game; G.setMode('rumble'); G.setSeed(12345); G.reset(); });
+}

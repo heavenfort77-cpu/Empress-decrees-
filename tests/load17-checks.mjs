@@ -75,6 +75,8 @@ export async function load17Checks(g, check, page, browser, URL0) {
     pg.on('pageerror', (x) => e.push(String(x).slice(0, 160)));
     pg.on('console', (m) => { if (m.type() !== 'error') return; if (m.text() === BLOCKED) f4.blocked++; else e.push(m.text().slice(0, 160)); });
     await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+    // PX3: this page tests the painted set's KTX2/PNG fallback too, so its pixel room textures are off (as in the main page above).
+    await pg.evaluate(() => { __game.config.PIXEL.tex.on = false; });
     await pg.route('**/assets/c/desk/door.ktx2', (r) => r.abort());
     await pg.evaluate(toPalace); await idle(pg); f4.f1 = await pg.evaluate(() => __game.load());
     await pg.route('**/assets/tex/door.png', (r) => r.abort());
