@@ -1,0 +1,32 @@
+GATE rows measured 9 PASS
+GATE gpu real "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version" PASS
+GATE webglmin frames and no page error frames 4857 errs 0  PASS
+GATE reference frames and no page error frames 6349 errs 0  PASS
+GATE heavy_base frames and no page error frames 4425 errs 0  PASS
+GATE palace_heavy frames and no page error frames 4000 errs 0  PASS
+GATE heavy_base frames and no page error frames 4170 errs 0  PASS
+GATE palace_heavy frames and no page error frames 3688 errs 0  PASS
+GATE reference frames and no page error frames 5035 errs 0  PASS
+GATE palace_heavy frames and no page error frames 3690 errs 0  PASS
+GATE heavy_base frames and no page error frames 3257 errs 0  PASS
+GATE heavy runs measured 3 PASS
+GATE heavy#1 calls < 500 104 PASS
+GATE heavy#1 tris < 500k 63876 PASS
+GATE heavy#1 p95 <= 20 ms 11.8 PASS
+GATE heavy#1 worst <= 100 ms 66.5 PASS
+GATE heavy#1 geometries and textures flat 913-913 / 95-95 PASS
+GATE heavy#1 heap growth <= 10 MB 190-190 PASS
+GATE heavy#2 calls < 500 95 PASS
+GATE heavy#2 tris < 500k 60730 PASS
+GATE heavy#2 p95 <= 20 ms 13.1 PASS
+GATE heavy#2 worst <= 100 ms 55.5 PASS
+GATE heavy#2 geometries and textures flat 913-913 / 95-95 PASS
+GATE heavy#2 heap growth <= 10 MB 190-190 PASS
+GATE heavy#3 calls < 500 94 PASS
+GATE heavy#3 tris < 500k 56414 PASS
+GATE heavy#3 p95 <= 20 ms 14.1 PASS
+GATE heavy#3 worst <= 100 ms 61.4 PASS
+GATE heavy#3 geometries and textures flat 913-913 / 95-95 PASS
+GATE heavy#3 heap growth <= 10 MB 202-202 PASS
+RATIO heavy/reference fps 0.666 (heavy 189.4, reference 284.2; reported, not gated)
+GATES 30 of 30 pass
