@@ -1,0 +1,45 @@
+{
+ "dg": {
+  "w": 29,
+  "h": 46,
+  "colours": 27,
+  "iso_pct": 3.5,
+  "semi": 0,
+  "pieces_ok": true,
+  "feet_row": 47,
+  "frame": [
+   32,
+   48
+  ]
+ },
+ "champ_mo": {
+  "w": 48,
+  "h": 56,
+  "colours": 23,
+  "iso_pct": 6.1,
+  "semi": 0,
+  "pieces_ok": true,
+  "feet_row": 56,
+  "frame": [
+   48,
+   58
+  ]
+ },
+ "contrast": {
+  "ink_vs_red_floor": 3.9,
+  "ink_vs_stone_floor": 7.17,
+  "dg_robe_mid_vs_red_floor": 1.07,
+  "champ_lacquer_lit_vs_red_floor": 2.38,
+  "champ_bronze_vs_red_floor": 1.36,
+  "dg_robe_mid_vs_stone_floor": 1.72,
+  "champ_lacquer_vs_stone_floor": 5.96
+ },
+ "floor_red_mean_sat": 0.509,
+ "floor_stone_mean_sat": 0.199,
+ "tex_colours": {
+  "floor_red": 5,
+  "floor_stone": 4,
+  "wall_plaster": 12,
+  "earth": 4
+ }
+}
