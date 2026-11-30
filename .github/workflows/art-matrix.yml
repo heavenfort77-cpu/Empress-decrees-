@@ -1,6 +1,6 @@
 # PX35 renders on GitHub runners (owner rule: heavy work never on the session machine). Push to ci-art-px* with a commit message "ci job ...".
 # render: one job per subject (an attack_render.py subject). pack: klad sheets, line-up, one commit to ci-out
-# under out/art/<branch>/<run id>/px40/.
+# under out/art/<branch>/<run id>/px41/.
 name: art-matrix
 on:
   push:
@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        s: [dg_attack]
+        s: [dg_attack, dun_shove, gold_bell_slam, gold_bell_sweep, gold_drum_slam, gold_drum_sweep, gold_chime_slam, gold_chime_sweep, gold_axe_slam, gold_axe_sweep, gold_ding_slam, gold_ding_sweep, gold_lamp_slam, gold_lamp_sweep, gold_sword_slam, gold_sword_sweep, gold_jie_slam, gold_jie_sweep, gold_mirror_slam, gold_mirror_sweep, gold_ji_slam, gold_ji_sweep, gold_sheng_slam, gold_sheng_sweep, gold_chain_slam, gold_chain_sweep]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,13 +51,13 @@ jobs:
       - name: Render
         working-directory: art/px/qin-chibi
         run: |
-          S=${{ matrix.s }}; T0=$(date +%s); mkdir -p out/px40/$S
-          set +e; python -I tools/dg_attack.py pixellab/characters/Idle/Idle/rotations out/dg-robe-options-4x.png out/px40 > out/px40/$S/check.txt 2>&1; E=$?; set -e
-          echo "EXIT $E in $(( $(date +%s) - T0 )) s" >> out/px40/$S/check.txt; tail -5 out/px40/$S/check.txt
+          S=${{ matrix.s }}; T0=$(date +%s); mkdir -p out/px41/$S
+          set +e; if [ $S = dg_attack ]; then python -I tools/dg_attack.py pixellab/characters/Idle/Idle/rotations out/dg-robe-options-4x.png out/px41 > out/px41/$S/check.txt 2>&1; else python -I tools/attack_render.py out/px41 $S > out/px41/$S/check.txt 2>&1; fi; E=$?; set -e
+          echo "EXIT $E in $(( $(date +%s) - T0 )) s" >> out/px41/$S/check.txt; tail -5 out/px41/$S/check.txt
       - uses: actions/upload-artifact@v4
         with:
           name: r-${{ matrix.s }}
-          path: art/px/qin-chibi/out/px40
+          path: art/px/qin-chibi/out/px41
           retention-days: 1
   pack:
     needs: [klad, render]
@@ -74,7 +74,7 @@ jobs:
         with:
           pattern: r-*
           merge-multiple: true
-          path: art/px/qin-chibi/out/px40
+          path: art/px/qin-chibi/out/px41
       - uses: actions/download-artifact@v4
         with:
           name: klad
@@ -83,7 +83,7 @@ jobs:
         working-directory: art/px/qin-chibi
         run: |
           K=$GITHUB_WORKSPACE/kladbin/klad; chmod +x $K; $K --version
-          O=out/px40; : > $O/summary.txt
+          O=out/px41; : > $O/summary.txt
           set +e
           for d in $O/*/; do
             [ -f $d/check.txt ] || continue
@@ -94,7 +94,7 @@ jobs:
       - name: Commit to ci-out
         run: |
           B=${GITHUB_REF_NAME}; D=out/art/$B/${GITHUB_RUN_ID}
-          mkdir -p /tmp/o && cp -r art/px/qin-chibi/out/px40 /tmp/o/
+          mkdir -p /tmp/o && cp -r art/px/qin-chibi/out/px41 /tmp/o/
           git config user.name Claude && git config user.email noreply@anthropic.com
           git fetch -q --depth=1 origin ci-out && git checkout -q -B ci-out origin/ci-out
           mkdir -p $D && cp -r /tmp/o/. $D/

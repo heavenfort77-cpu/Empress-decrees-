@@ -14,14 +14,17 @@ from move_loops import gif
 CONFIG = {
     # the game file whose DG_KIT.attack.interval sets the length of the swing
     'GAME': os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'index.html'),
-    # where the blade starts in each view (the scroll hand or the scroll's leading end, read off the 64 px sprites), sprite pixels; None = the
-    # blade is behind his body (north)
-    'HAND': {'south': (38, 41), 'south-east': (44, 41), 'east': (49, 35), 'north-east': (44, 32), 'north': None,
+    # where the blade starts in each view (the scroll hand or the scroll's leading end, read off the 64 px sprites), sprite pixels.
+    # north (owner 1 Dec: the stab was hidden behind him): the blade comes up over his right shoulder (NORTH_DIR), drawn where it clears his body
+    'HAND': {'south': (38, 41), 'south-east': (44, 41), 'east': (49, 35), 'north-east': (44, 32), 'north': (45, 36),
              'north-west': (20, 30), 'west': (15, 35), 'south-west': (35, 43)},
     # full blade length on screen: side view, diagonal views, front view (seen end-on it is short), pixels
-    'BLADE': {'side': 10, 'diag': 8, 'front': 7},
+    # (front 9: owner 1 Dec, the front stab read small at 7)
+    'BLADE': {'side': 10, 'diag': 8, 'front': 9},
+    # facing north the blade rises over his right shoulder instead of pointing away (screen x right, y down)
+    'NORTH_DIR': (0.55, -0.85),
     # views that face away from the camera: the blade is drawn only where it clears his body
-    'BEHIND': ('north-east', 'north-west'),
+    'BEHIND': ('north-east', 'north-west', 'north'),
     # colours, all taken from DG's own sprite: blade core, blade edge, smear, hilt
     'C_CORE': (230, 233, 230), 'C_EDGE': (160, 164, 171), 'C_SMEAR': (197, 200, 203), 'C_HILT': (93, 38, 32),
     # frames: ms, lean (pixels toward the facing, head rows / chest rows), blade share out, smear; the sum must be the attack interval
@@ -55,8 +58,8 @@ def blade(img, body, name, share, smear):
     pal = np.array(sorted({tuple(int(v) for v in p[:3]) for p in body[body[..., 3] > 0]}))
     C = {k: snap(CONFIG[k], pal) for k in ('C_CORE', 'C_EDGE', 'C_SMEAR', 'C_HILT')}
     before = img[..., 3] > 0; drawn = np.zeros(before.shape, bool)
-    f = np.array(D.DIRS[name]['f'], float); u = f / np.linalg.norm(f)
-    kind = 'side' if abs(f[1]) < 0.1 else 'front' if abs(f[0]) < 0.1 else 'diag'
+    f = np.array(CONFIG['NORTH_DIR'] if name == 'north' else D.DIRS[name]['f'], float); u = f / np.linalg.norm(f)
+    kind = 'diag' if name == 'north' else 'side' if abs(f[1]) < 0.1 else 'front' if abs(f[0]) < 0.1 else 'diag'
     n = max(1, int(round(CONFIG['BLADE'][kind] * share))); perp = np.array([-u[1], u[0]])
     def put(x, y, c):
         if not (0 < x < 63 and 0 < y < 63): return
@@ -90,7 +93,10 @@ def main(rot, opts, outdir):
         ground = int(np.where(base[..., 3].any(1))[0].max()); sx = int(np.sign(d['f'][0]))
         frames = []
         for ms, (lh, lc), share, smear, tag in F:
-            img = (lean(base, d, lh * sx, lc * sx, 1 if (sx == 0 and tag == 'windup') else 0) if tag != 'stand' else base.copy())
+            # seen from the front or back the chest dips 1 px in the wind-up and pushes 1 px toward the facing on the strike and hit
+            # (facing north a push up opened a one-row gap across his back: no push there)
+            push = 1 if (sx == 0 and tag == 'windup') else (1 if (sx == 0 and d['f'][1] > 0 and tag in ('strike', 'hit')) else 0)
+            img = (lean(base, d, lh * sx, lc * sx, push) if tag != 'stand' else base.copy())
             blade(img, base, name, share, smear)
             frames.append(img)
         fails += D.checks(name + ' attack', frames, base, ground)
