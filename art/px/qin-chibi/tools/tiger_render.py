@@ -70,8 +70,24 @@ def rings(axis_pt0, axis_pt1, gap, w, mat2):
         return m
     return f
 
-def model():
-    P = []; LIFT = np.array([0.0, CONFIG['LIFT'], 0.0])
+# Poses: how high the body is carried and where each leg joint and the tail sit (x is the half width; mirrored for the other side).
+POSES = {
+    'stand': dict(lift=7.0,
+        front=dict(top=(12.0, 36, 18), elbow=(12.6, 22, 22), wrist=(12.6, 6.5, 18.5), paw=(12.6, 3.0, 21.5), claw=1),
+        hind=dict(top=(11.0, 37, -23), knee=(12.0, 24, -11), hock=(11.8, 15, -31), ankle=(11.8, 6.0, -28), paw=(11.8, 3.0, -24.5), claw=1),
+        # a standing stride: how far each leg is set forward (+) or back (-) of the square stance, (left, right)
+        stagger=dict(front=(3.0, -5.0), hind=(-3.0, 6.0)),
+        tail=[(0, 38, -33), (0, 40, -42), (0, 45, -49), (0, 52, -53), (0, 59, -52), (0, 64, -47)], blade=(0, 72, -38)),
+    # the statue under the throne: belly down, forelegs stretched out in front, hind legs folded, tail laid along the flank
+    'crouch': dict(lift=-16.0,
+        front=dict(top=(12.0, 17, 20), elbow=(12.8, 6.0, 26), wrist=(12.8, 4.0, 40), paw=(12.8, 3.0, 44), claw=1),
+        hind=dict(top=(11.5, 18, -22), knee=(13.5, 9.0, -8), hock=(13.0, 4.5, -27), ankle=(13.0, 3.6, -20), paw=(13.0, 3.0, -15), claw=1),
+        tail=[(0, 20, -33), (4, 14, -41), (11, 8, -44), (18, 5, -40), (21, 4, -31), (21, 4, -21)], blade=(21, 4.5, -9)),
+}
+
+def model(pose='stand'):
+    PZ = POSES[pose]
+    P = []; LIFT = np.array([0.0, PZ['lift'], 0.0])
     def add(name, f, mat, pat=None, leg=False):
         # everything but the legs is carried LIFT units higher (long legs under the body, as on the reference machine)
         if not leg:
@@ -93,27 +109,28 @@ def model():
     both('shoulder', lambda s: ell((s * 10.5, 34, 18), (6.6, 11.0, 9.5)), 'plate', stripes('z', 5))
     both('shub', lambda s: sph((s * 17.2, 32.5, 18), 4.6), 'hub')
     both('shubc', lambda s: sph((s * 21.0, 32.5, 18), 2.0), 'core')
-    both('haunch', lambda s: ell((s * 9.6, 33, -23), (6.8, 11.5, 11.0)), 'plate', stripes('z', 0))
-    both('hhub', lambda s: sph((s * 16.6, 31.5, -23), 4.8), 'hub')
-    both('hhubc', lambda s: sph((s * 20.6, 31.5, -23), 2.1), 'core')
-    # front legs: upper, knee hub, lower, paw, claws
-    both('fup', lambda s: cap((s * 12.0, 36, 18), (s * 12.5, 22, 22), 5.2, 4.2), 'plate', rings((0, 36, 18), (0, 22, 22), 5, 1.3, 'inlay'), leg=True)
-    both('fknee', lambda s: sph((s * 12.8, 22, 22), 4.2), 'hub', leg=True)
-    both('fkneec', lambda s: sph((s * 16.0, 22, 22), 1.7), 'core', leg=True)
-    both('flow', lambda s: cap((s * 12.5, 22, 22), (s * 12.5, 6.5, 18.5), 3.8, 3.3), 'plate', rings((0, 22, 22), (0, 6.5, 18.5), 4.5, 1.1, 'core'), leg=True)
-    both('fpaw', lambda s: ell((s * 12.5, 3.0, 21.5), (5.2, 3.1, 6.8)), 'plate', leg=True)
+    both('haunch', lambda s: ell((s * 9.0, 33, -23), (6.0, 10.5, 10.5)), 'plate', stripes('z', 0))
+    both('hhub', lambda s: sph((s * 15.6, 32.0, -23), 3.6), 'hub')
+    # front legs: a tapered upper arm, a small elbow hub, a slim forearm, paw and claws
+    SG = PZ.get('stagger', dict(front=(0, 0), hind=(0, 0)))
+    F = PZ['front']; fx_ = lambda p, s, dz=0.0: (s * p[0], p[1], p[2] + dz)
+    fz = lambda s: SG['front'][0 if s > 0 else 1]; hz = lambda s: SG['hind'][0 if s > 0 else 1]
+    both('fup', lambda s: cap(fx_(F['top'], s), fx_(F['elbow'], s, fz(s) * 0.6), 5.4, 3.2), 'plate', rings((0,) + F['top'][1:], (0,) + F['elbow'][1:], 5, 1.3, 'inlay'), leg=True)
+    both('felbow', lambda s: sph(fx_(F['elbow'], s, fz(s) * 0.6), 3.0), 'hub', leg=True)
+    both('flow', lambda s: cap(fx_(F['elbow'], s, fz(s) * 0.6), fx_(F['wrist'], s, fz(s)), 2.9, 2.5), 'plate', rings((0,) + F['elbow'][1:], (0,) + F['wrist'][1:], 4.5, 1.1, 'core'), leg=True)
+    both('fpaw', lambda s: ell(fx_(F['paw'], s, fz(s)), (5.0, 3.0, 6.4)), 'plate', leg=True)
     for c in (-3.0, 0, 3.0):
-        both('fclaw%d' % (c * 10), lambda s, c=c: cap((s * 12.5 + c, 2.4, 27.4), (s * 12.5 + c, 0.6, 31.0), 1.2, 0.4), 'edge', leg=True)
-    # hind legs: thigh, knee hub, shank back to the hock, cannon bone down, paw, claws
-    both('hthigh', lambda s: cap((s * 11.0, 36, -23), (s * 11.5, 24, -15), 5.8, 4.6), 'plate', rings((0, 36, -23), (0, 24, -15), 5, 1.3, 'inlay'), leg=True)
-    both('hknee', lambda s: sph((s * 12.0, 24, -15), 4.2), 'hub', leg=True)
-    both('hkneec', lambda s: sph((s * 15.2, 24, -15), 1.7), 'core', leg=True)
-    both('hshank', lambda s: cap((s * 11.5, 24, -15), (s * 11.5, 12, -28), 3.8, 3.2), 'plate', leg=True)
-    both('hhock', lambda s: sph((s * 11.5, 12, -28), 3.4), 'hub', leg=True)
-    both('hcannon', lambda s: cap((s * 11.5, 12, -28), (s * 11.5, 5.0, -24.5), 3.1, 3.0), 'plate', rings((0, 12, -28), (0, 5, -24.5), 3, 0.9, 'core'), leg=True)
-    both('hpaw', lambda s: ell((s * 11.5, 3.0, -21.5), (5.0, 3.1, 6.6)), 'plate', leg=True)
+        both('fclaw%d' % (c * 10), lambda s, c=c: cap((s * F['paw'][0] + c, 2.4, F['paw'][2] + 5.6 + fz(s)), (s * F['paw'][0] + c, 0.6, F['paw'][2] + 9.2 + fz(s)), 1.2, 0.4), 'edge', leg=True)
+    # hind legs, a cat's: a big thigh tapering to the knee, a slim shank running back to the hock, a short cannon bone down to the paw
+    Hd = PZ['hind']
+    both('hthigh', lambda s: cap(fx_(Hd['top'], s), fx_(Hd['knee'], s, hz(s) * 0.7), 6.6, 3.2), 'plate', rings((0,) + Hd['top'][1:], (0,) + Hd['knee'][1:], 5.5, 1.4, 'inlay'), leg=True)
+    both('hknee', lambda s: sph(fx_(Hd['knee'], s, hz(s) * 0.7), 2.9), 'hub', leg=True)
+    both('hshank', lambda s: cap(fx_(Hd['knee'], s, hz(s) * 0.7), fx_(Hd['hock'], s, hz(s)), 2.7, 2.1), 'plate', rings((0,) + Hd['knee'][1:], (0,) + Hd['hock'][1:], 4.5, 1.0, 'core'), leg=True)
+    both('hhock', lambda s: sph(fx_(Hd['hock'], s, hz(s)), 2.6), 'hub', leg=True)
+    both('hcannon', lambda s: cap(fx_(Hd['hock'], s, hz(s)), fx_(Hd['ankle'], s, hz(s)), 2.1, 2.3), 'plate', leg=True)
+    both('hpaw', lambda s: ell(fx_(Hd['paw'], s, hz(s)), (4.8, 3.0, 6.2)), 'plate', leg=True)
     for c in (-2.8, 0, 2.8):
-        both('hclaw%d' % (c * 10), lambda s, c=c: cap((s * 11.5 + c, 2.4, -16.0), (s * 11.5 + c, 0.6, -12.4), 1.2, 0.4), 'edge', leg=True)
+        both('hclaw%d' % (c * 10), lambda s, c=c: cap((s * Hd['paw'][0] + c, 2.4, Hd['paw'][2] + 5.4 + hz(s)), (s * Hd['paw'][0] + c, 0.6, Hd['paw'][2] + 9.0 + hz(s)), 1.2, 0.4), 'edge', leg=True)
     # neck with collar rings and the throat core (the roar)
     add('neck', cap((0, 38, 26), (0, 42, 37), 9.0, 8.2), 'core', rings((0, 38, 26), (0, 42, 37), 4, 1.6, 'plate'))
     add('throat', sph((0, 31.5, 31), 3.2), 'hub')
@@ -130,18 +147,22 @@ def model():
     both('brow', lambda s: cap((s * 3.2, 49.6, 52.6), (s * 9.6, 50.2, 48.6), 1.4), 'inlay')
     both('fang', lambda s: cap((s * 3.8, 39.4, 56.0), (s * 3.8, 34.2, 56.6), 1.2, 0.35), 'edge')
     # tail: ringed segments curling up, ending in a bronze blade
-    tp = [(0, 38, -33), (0, 40, -42), (0, 45, -49), (0, 52, -53), (0, 59, -52), (0, 64, -47)]
+    tp = PZ['tail']
     for i in range(len(tp) - 1):
-        add('tail%d' % i, cap(tp[i], tp[i + 1], 2.8 - i * 0.25, 2.6 - i * 0.25), 'plate' if i % 2 == 0 else 'core', rings(tp[i], tp[i + 1], 3.2, 1.0, 'inlay') if i % 2 == 0 else None)
-    add('tailblade', cap((0, 64, -47), (0, 72, -38), 1.9, 0.3), 'edge')
-    # back: the multiple-bolt crossbow (连弩) on a gold mount, in place of guns
-    add('mount', sph((0, 48, 2), 4.4), 'hub')
-    add('stock', box((0, 51.4, 3), (2.0, 1.6, 15.5), 0.7), 'wood')
-    both('prod', lambda s: cap((s * 1.5, 52.2, 15.5), (s * 19.5, 50.0, 7.5), 1.5, 0.9), 'plate')
-    both('prodtip', lambda s: cap((s * 19.5, 50.0, 7.5), (s * 21.5, 51.5, 10.5), 0.9, 0.5), 'hub')
-    add('rack', box((0, 54.6, -3), (3.8, 1.5, 6.5), 0.6), 'hub')
-    for c in (-2.4, 0, 2.4):
-        add('bolt%d' % (c * 10), cap((c, 54.2, 4), (c, 54.2, 21), 0.75, 0.35), 'edge')
+        add('tail%d' % i, cap(tp[i], tp[i + 1], 2.8 - i * 0.25, 2.6 - i * 0.25), 'plate' if i % 2 == 0 else 'core', rings(tp[i], tp[i + 1], 3.2, 1.0, 'inlay') if i % 2 == 0 else None, leg=True)
+    add('tailblade', cap(tp[-1], PZ['blade'], 1.9, 0.3), 'edge', leg=True)
+    # back: the multiple-bolt crossbow (连弩), aimed up and forward on a short gold pedestal:
+    # a long lacquer tiller, a wide recurved bronze bow across its front, the drawn string, three bolts lying in the groove, a slim magazine
+    add('pedestal', cap((0, 46, 2), (0, 51, 4), 3.6, 2.6), 'hub')
+    add('tiller', cap((0, 51.0, -9), (0, 57.5, 22), 1.9, 1.5), 'wood', rings((0, 51, -9), (0, 57.5, 22), 6, 1.2, 'hub'))
+    both('prod', lambda s: cap((0, 57.2, 20.5), (s * 15, 56.0, 15.5), 2.2, 1.5), 'plate')
+    both('prod2', lambda s: cap((s * 15, 56.0, 15.5), (s * 23, 55.2, 6.5), 1.5, 1.0), 'plate')
+    both('prodtip', lambda s: cap((s * 23, 55.2, 6.5), (s * 25.5, 56.6, 9.5), 1.1, 0.6), 'hub')
+    both('string', lambda s: cap((s * 24.5, 56.0, 8.0), (0, 53.4, 0.5), 0.55), 'edge')
+    add('nut', sph((0, 53.8, 0.5), 1.7), 'hub')
+    add('magazine', box((0, 56.8, 6), (2.4, 1.3, 5.0), 0.6), 'wood', rings((0, 56.8, 1), (0, 56.8, 11), 3.4, 1.0, 'hub'))
+    for c in (-1.9, 0, 1.9):
+        add('bolt%d' % (c * 10), cap((c, 57.6, 12), (c * 1.2, 60.4, 27), 0.7, 0.3), 'edge')
     # flanks: a long bronze blade (铍) on each side in a socket, pointing forward
     both('socket', lambda s: box((s * 16.6, 26.5, -2), (1.7, 2.8, 6.5), 0.7), 'plate')
     both('blade', lambda s: cap((s * 16.8, 26.5, 4), (s * 17.2, 26.0, 40), 1.9, 0.3), 'edge')
@@ -246,13 +267,15 @@ def stats(g):
     return dict(h=int(ys.max() - ys.min() + 1), w=int(xs.max() - xs.min() + 1), low=int(ys.max()), top=int(ys.min()), left=int(xs.min()), right=int(xs.max()),
                 colours=len(set(g[a].tolist())), single=100 * single / a.sum(), ink=100 * ink / max(1, edge))
 
+BUILDS = [('awake', 'stand', 'awake'), ('asleep', 'crouch', 'asleep'), ('asleep_stand', 'stand', 'asleep')]
+
 def main(out, views=None):
-    os.makedirs(out, exist_ok=True); M = model(); N = CONFIG['FRAME']
-    print('parts', len(M['parts']))
-    views = views or list(range(8)); rs = {}
-    for k in views: rs[k] = render(M, 45 * k)
-    fails = 0
-    for look in LOOKS:
+    os.makedirs(out, exist_ok=True); N = CONFIG['FRAME']
+    views = views or list(range(8)); fails = 0; cache = {}
+    for name, pose, look in BUILDS:
+        if pose not in cache:
+            M = model(pose); cache[pose] = (M, {k: render(M, 45 * k) for k in views})
+        M, rs = cache[pose]
         sheet = np.full((N, N * len(views)), -1, int); lines = []
         for i, k in enumerate(views):
             g, names = compose(M, rs[k], look); sheet[:, i * N:(i + 1) * N] = g; s = stats(g)
@@ -261,10 +284,10 @@ def main(out, views=None):
             if s['top'] <= 0 or s['left'] <= 0 or s['right'] >= N - 1: bad.append('touches the frame edge')
             if s['ink'] < 94: bad.append('outline %d%%' % s['ink'])
             if max(s['h'], s['w']) < 80: bad.append('not larger than a 64 px character')
-            lines.append(('PASS ' if not bad else 'FAIL ') + f"{look} {ORDER[k]}: {s['w']} x {s['h']} px, colours {s['colours']}, single {s['single']:.0f}%, ink edge {s['ink']:.0f}%" + ('' if not bad else '  <- ' + ', '.join(bad)))
+            lines.append(('PASS ' if not bad else 'FAIL ') + f"{name} {ORDER[k]}: {s['w']} x {s['h']} px, colours {s['colours']}, single {s['single']:.0f}%, ink edge {s['ink']:.0f}%" + ('' if not bad else '  <- ' + ', '.join(bad)))
             fails += len(bad)
-        Image.fromarray(to_png(sheet, names)).save(os.path.join(out, f'tiger_{look}_{len(views)}dir_1x.png'))
-        np.save(os.path.join(out, f'tiger_{look}_grid.npy'), sheet)
+        Image.fromarray(to_png(sheet, names)).save(os.path.join(out, f'tiger_{name}_{len(views)}dir_1x.png'))
+        np.save(os.path.join(out, f'tiger_{name}_grid.npy'), sheet)
         print('\n'.join(lines))
     open(os.path.join(out, 'palette.txt'), 'w').write('\n'.join(names))
     return fails == 0
