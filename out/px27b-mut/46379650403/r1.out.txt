@@ -1,0 +1,9 @@
+FAIL 42 bot sweep 9 runs: 0 broken invariants, every run ends, never-dodge always loses, 0.3 s and 0.15 s reaction each win at least once :: 99/012:lost 7s hp0 demon905 | 99/120:lost 8s hp0 demon915 | 99/210:lost 8s hp0 demon915 | 0.3/012:lost 16s hp0 demon745 | 0.3/120:lost 19s hp0 demon845 | 0.3/210:lost 50s hp0 demon245 | 0.15/012:lost 24s hp0 demon570 | 0.15/120:won 68s hp65 demon0 | 0.15/210:won 64s hp100 demon0
+FAIL runner :: page.evaluate: ReferenceError: def is not defined
+    at eval (eval at evaluate (:311:30), <anonymous>:1:35)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at g (/home/runner/work/Empress-decrees-/Empress-decrees-/tests/run.mjs:41:163)
+    at async fanzeiChecks (/home/runner/work/Empress-decrees-/Empress-decrees-/tests/fanzei-checks.mjs:8:53)
+    at async file:///home/runner/work/Empress-decrees-/Empress-decrees-/tests/run.mjs:3264:3
+RUNTIME 191 of 193 pass

@@ -1,0 +1,3 @@
+jobs 2; caught by named check 0 of 2
+{"i": 0, "fails": ["42", "runner"], "tot": ["RUNTIME 191 of 193 pass"], "s": 102, "name": "rebels-on", "want": "909", "applied": true, "caught_named": false}
+{"i": 1, "fails": ["42", "runner"], "tot": ["RUNTIME 191 of 193 pass"], "s": 83, "name": "room-draw-ungated", "want": "909", "applied": true, "caught_named": false}
