@@ -1,0 +1,111 @@
+# PX35 renders on GitHub runners (owner rule: heavy work never on the session machine). Push to ci-art-px* with a commit message "ci job ...".
+# render: one job per subject (asleep = the eleven asleep sheets; a man's name = his move loop). pack: klad sheets, line-up, one commit to ci-out
+# under out/art/<branch>/<run id>/px35/.
+name: art-matrix
+on:
+  push:
+    branches: ['ci-art-px**']
+permissions:
+  contents: write
+jobs:
+  klad:
+    if: startsWith(github.event.head_commit.message, 'ci job')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      KLAD_SHA: 240f627
+    steps:
+      - id: kc
+        uses: actions/cache@v4
+        with:
+          path: kladbin
+          key: klad-${{ env.KLAD_SHA }}-v1
+      - name: Build klad (first run only)
+        if: steps.kc.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq pkg-config libfreetype-dev libfontconfig1-dev libxkbcommon-dev libwayland-dev >/dev/null
+          git clone -q https://github.com/klad-app/klad kladsrc && git -C kladsrc checkout -q $KLAD_SHA
+          D=kladsrc; [ -f $D/Cargo.toml ] || D=kladsrc/src
+          (cd $D && CARGO_TARGET_DIR=$GITHUB_WORKSPACE/ktarget cargo build --release -p klad-cli -q)
+          mkdir -p kladbin && cp ktarget/release/klad kladbin/klad
+      - run: ./kladbin/klad --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klad
+          path: kladbin/klad
+          retention-days: 1
+  render:
+    if: startsWith(github.event.head_commit.message, 'ci job')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        s: [asleep, drum, chime, axe, ding, lamp, sword, jie, mirror, ji, sheng, chain]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -q pillow numpy
+      - name: Render
+        working-directory: art/px/qin-chibi
+        run: |
+          S=${{ matrix.s }}; T0=$(date +%s)
+          if [ $S = asleep ]; then
+            mkdir -p out/px35; set +e; python -I tools/gold_men_render.py out/px35 all all asleep > out/px35/check.txt 2>&1; E=$?; set -e
+            echo "EXIT $E in $(( $(date +%s) - T0 )) s" >> out/px35/check.txt; tail -3 out/px35/check.txt
+          else
+            mkdir -p out/px35/gold_$S; set +e; python -I tools/move_loops.py out/px35 gold_$S > out/px35/gold_$S/check.txt 2>&1; E=$?; set -e
+            echo "EXIT $E in $(( $(date +%s) - T0 )) s" >> out/px35/gold_$S/check.txt; tail -4 out/px35/gold_$S/check.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r-${{ matrix.s }}
+          path: art/px/qin-chibi/out/px35
+          retention-days: 1
+  pack:
+    needs: [klad, render]
+    if: always() && needs.klad.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -q pillow numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r-*
+          merge-multiple: true
+          path: art/px/qin-chibi/out/px35
+      - uses: actions/download-artifact@v4
+        with:
+          name: klad
+          path: kladbin
+      - name: klad sheets, line-up, summary
+        working-directory: art/px/qin-chibi
+        run: |
+          K=$GITHUB_WORKSPACE/kladbin/klad; chmod +x $K; $K --version
+          O=out/px35; : > $O/summary.txt
+          set +e
+          python -I tools/grid_to_klad.py $O $K > $O/klad-check.txt 2>&1; echo "EXIT $?" >> $O/klad-check.txt
+          python -I tools/gold_men_render.py $O lineup asleep r1 >> $O/klad-check.txt 2>&1
+          echo "== asleep sheets" >> $O/summary.txt; grep -E "^FAIL|^CHECKS|^EXIT|Traceback|Error" $O/check.txt >> $O/summary.txt; grep -E "^FAIL|^KLAD|^EXIT|Traceback|Error" $O/klad-check.txt >> $O/summary.txt
+          for d in $O/gold_*/; do
+            python -I tools/grid_to_klad.py $d $K > $d/klad-check.txt 2>&1; echo "EXIT $?" >> $d/klad-check.txt
+            rm -f $d/*_move_grid.npy
+            echo "== $(basename $d)" >> $O/summary.txt; grep -E "FAIL|^MOVE|^EXIT|Traceback|Error" $d/check.txt >> $O/summary.txt; grep -E "^FAIL|^KLAD|^EXIT|Traceback|Error" $d/klad-check.txt >> $O/summary.txt
+          done
+          set -e; find $O -name .cache -prune -exec rm -rf {} +; cat $O/summary.txt; du -sh $O
+      - name: Commit to ci-out
+        run: |
+          B=${GITHUB_REF_NAME}; D=out/art/$B/${GITHUB_RUN_ID}
+          mkdir -p /tmp/o && cp -r art/px/qin-chibi/out/px35 /tmp/o/
+          git config user.name Claude && git config user.email noreply@anthropic.com
+          git fetch -q --depth=1 origin ci-out && git checkout -q -B ci-out origin/ci-out
+          mkdir -p $D && cp -r /tmp/o/. $D/
+          git add -f out && git commit -qm "art $B ${GITHUB_RUN_ID}"
+          ok=0; for k in 1 2 3 4 5 6 7 8; do if git push -q origin ci-out; then ok=1; break; fi; s=$(( 2 ** k + RANDOM % 10 )); sleep $s; git pull -q --rebase origin ci-out; done
+          [ $ok = 1 ]

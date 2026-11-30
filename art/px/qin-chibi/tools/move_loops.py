@@ -3,7 +3,8 @@
 # and renders with that script's own renderer, tones and checks, so a loop frame is the approved sprite in another pose.
 # In the game the frame should follow the DISTANCE travelled (one cycle = STRIDE pixels), so planted feet and tread links hold at any speed;
 # the milliseconds below are for the preview GIFs and for a unit moving at the loop's own speed.
-# Run: python3 -I move_loops.py OUTDIR SUBJECT [views]     SUBJECT = nu | dun | wu | che | deer | crab | gold     (needs numpy, Pillow)
+# Run: python3 -I move_loops.py OUTDIR SUBJECT [views]     SUBJECT = nu | dun | wu | che | deer | crab | gold | gold_<man>     (needs numpy, Pillow)
+# gold_<man> (PX35) = one of the other eleven gold men (gold_men_render.py MEN) in the bell bearer's stomp: same legs, same timing; his head, motif and load ride on the body.
 import sys, os, math
 import numpy as np
 from PIL import Image
@@ -128,13 +129,14 @@ def crab():
     def check(k, g, M, r): return C.sheet_checks('crab', k, g)
     return C, 'awake', F, int(round(1000 * CONFIG['CRAB_CYCLE_S'] / F)), model_at, check, txt, least >= 3
 
-def gold():
+def gold(man=None):
     import gold_render as G
+    if man: import gold_men_render as GM
     F, D, S = CONFIG['GOLD_FRAMES'], CONFIG['GOLD_DUTY'], CONFIG['GOLD_STRIDE']; T = S * D
     legs = ('boot', 'toecap', 'heel', 'ankle', 'shin', 'greave', 'greaveridge', 'knee', 'kneeboss', 'kneepin', 'thigh')
     offs = {'L': 0.0, 'R': 0.5}
     def model_at(ph):
-        M = G.model(); parts = []
+        M = GM.model(man) if man else G.model(); parts = []
         # the body dips at each footfall and leans over the leg that carries it
         bob = -CONFIG['GOLD_BOB'] * abs(math.cos(2 * math.pi * ph)); sway = CONFIG['GOLD_SWAY'] * math.sin(2 * math.pi * (ph + D / 2))
         for p in M['parts']:
@@ -145,10 +147,13 @@ def gold():
     least = min(sum(1 for o in offs.values() if ((f / F + o) % 1.0) < D) for f in range(F))
     txt = (f"stiff-legged stomp, each leg one block, at least {least} foot down in every frame; a planted foot slides {S / F * G.CONFIG['SCALE']:.2f} px per frame = the body's advance "
            f"(stride {S * G.CONFIG['SCALE']:.1f} px per cycle); cycle {CONFIG['GOLD_CYCLE_S']} s scaled from a human walk by dynamic similarity (human figures not from a measured plate); the stride is a GUESS")
-    def check(k, g, M, r): return G.sheet_checks('awake', k, g)
+    def check(k, g, M, r): return G.sheet_checks(man or 'awake', k, g)
     return G, 'awake', F, int(round(1000 * CONFIG['GOLD_CYCLE_S'] / F)), model_at, check, txt, least >= 1
 
 SUBJECTS = {'nu': lambda: guard('nu'), 'dun': lambda: guard('dun'), 'wu': lambda: guard('wu'), 'che': lambda: guard('che'), 'deer': deer, 'crab': crab, 'gold': gold}
+# the other eleven gold men, by their MEN names in gold_men_render.py
+GOLD_MEN = ('drum', 'chime', 'axe', 'ding', 'lamp', 'sword', 'jie', 'mirror', 'ji', 'sheng', 'chain')
+SUBJECTS.update({'gold_' + n: (lambda n=n: gold(n)) for n in GOLD_MEN})
 
 def gif(frames, path, ms, scale, bg=(150, 84, 72, 255)):
     out = []
