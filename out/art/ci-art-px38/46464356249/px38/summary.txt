@@ -1,0 +1,120 @@
+== gold_axe_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 433 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_axe_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 368 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_bell_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 433 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_bell_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 660 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chain_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 325 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chain_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 345 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chime_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 249 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chime_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 338 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ding_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 446 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ding_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 361 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_drum_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 387 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_drum_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 485 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ji_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 223 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ji_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 238 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_jie_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 430 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_jie_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 435 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_lamp_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 436 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_lamp_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 500 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_mirror_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 317 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_mirror_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 338 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sheng_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 425 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sheng_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 514 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sword_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 325 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sword_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 251 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
