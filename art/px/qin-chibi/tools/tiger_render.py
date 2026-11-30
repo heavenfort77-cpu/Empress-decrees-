@@ -30,6 +30,13 @@ CONFIG = {
     'INK_STEP': 3.0, 'LINE_STEP': 1.2,
     # row of the lowest pixel in the frame
     'GROUND': 120,
+    # walk (a cat's lateral-sequence walk: left hind, left fore, right hind, right fore): frames per cycle,
+    # ground covered per cycle (model units = pixels), share of the cycle a paw is on the ground, paw lift in the swing, body bob
+    'WALK_FRAMES': 8, 'WALK_STRIDE': 24.0, 'WALK_DUTY': 0.75, 'WALK_LIFT': 5.0, 'WALK_BOB': 0.8,
+    # seconds per walk cycle: a GUESS (no big-cat timing reference was supplied), 130 ms per frame
+    'WALK_CYCLE_S': 1.04,
+    # leg segment lengths used by the walk's two-bone IK: fore (upper, forearm), hind (thigh, shank)
+    'LEG_FORE': (16.5, 17.5), 'LEG_HIND': (17.7, 21.9),
     # tiger stripes: spacing and width along the body, model units
     'STRIPE_GAP': 7.0, 'STRIPE_W': 2.4,
 }
@@ -85,9 +92,10 @@ POSES = {
         tail=[(0, 20, -33), (4, 14, -41), (11, 8, -44), (18, 5, -40), (21, 4, -31), (21, 4, -21)], blade=(21, 4.5, -9)),
 }
 
-def model(pose='stand'):
+def model(pose='stand', phase=None):
+    # phase = None: the pose as written in the table; phase 0..1: that point of the walk cycle (stand pose only)
     PZ = POSES[pose]
-    P = []; LIFT = np.array([0.0, PZ['lift'], 0.0])
+    P = []; LIFT = np.array([0.0, PZ['lift'] + (CONFIG['WALK_BOB'] * math.cos(4 * math.pi * phase) if phase is not None else 0.0), 0.0])
     def add(name, f, mat, pat=None, leg=False):
         # everything but the legs is carried LIFT units higher (long legs under the body, as on the reference machine)
         if not leg:
@@ -111,42 +119,76 @@ def model(pose='stand'):
     both('shubc', lambda s: sph((s * 21.0, 32.5, 18), 2.0), 'core')
     both('haunch', lambda s: ell((s * 9.0, 33, -23), (6.0, 10.5, 10.5)), 'plate', stripes('z', 0))
     both('hhub', lambda s: sph((s * 15.6, 32.0, -23), 3.6), 'hub')
-    # front legs: a tapered upper arm, a small elbow hub, a slim forearm, paw and claws
+    # ----- legs: joints per side come from the pose table, or from the walk phase by two-bone IK -----
     SG = PZ.get('stagger', dict(front=(0, 0), hind=(0, 0)))
-    F = PZ['front']; fx_ = lambda p, s, dz=0.0: (s * p[0], p[1], p[2] + dz)
-    fz = lambda s: SG['front'][0 if s > 0 else 1]; hz = lambda s: SG['hind'][0 if s > 0 else 1]
-    both('fup', lambda s: cap(fx_(F['top'], s), fx_(F['elbow'], s, fz(s) * 0.6), 5.4, 3.2), 'plate', rings((0,) + F['top'][1:], (0,) + F['elbow'][1:], 5, 1.3, 'inlay'), leg=True)
-    both('felbow', lambda s: sph(fx_(F['elbow'], s, fz(s) * 0.6), 3.0), 'hub', leg=True)
-    both('flow', lambda s: cap(fx_(F['elbow'], s, fz(s) * 0.6), fx_(F['wrist'], s, fz(s)), 2.9, 2.5), 'plate', rings((0,) + F['elbow'][1:], (0,) + F['wrist'][1:], 4.5, 1.1, 'core'), leg=True)
-    both('fpaw', lambda s: ell(fx_(F['paw'], s, fz(s)), (5.0, 3.0, 6.4)), 'plate', leg=True)
-    for c in (-3.0, 0, 3.0):
-        both('fclaw%d' % (c * 10), lambda s, c=c: cap((s * F['paw'][0] + c, 2.4, F['paw'][2] + 5.6 + fz(s)), (s * F['paw'][0] + c, 0.6, F['paw'][2] + 9.2 + fz(s)), 1.2, 0.4), 'edge', leg=True)
-    # hind legs, a cat's: a big thigh tapering to the knee, a slim shank running back to the hock, a short cannon bone down to the paw
-    Hd = PZ['hind']
-    both('hthigh', lambda s: cap(fx_(Hd['top'], s), fx_(Hd['knee'], s, hz(s) * 0.7), 6.6, 3.2), 'plate', rings((0,) + Hd['top'][1:], (0,) + Hd['knee'][1:], 5.5, 1.4, 'inlay'), leg=True)
-    both('hknee', lambda s: sph(fx_(Hd['knee'], s, hz(s) * 0.7), 2.9), 'hub', leg=True)
-    both('hshank', lambda s: cap(fx_(Hd['knee'], s, hz(s) * 0.7), fx_(Hd['hock'], s, hz(s)), 2.7, 2.1), 'plate', rings((0,) + Hd['knee'][1:], (0,) + Hd['hock'][1:], 4.5, 1.0, 'core'), leg=True)
-    both('hhock', lambda s: sph(fx_(Hd['hock'], s, hz(s)), 2.6), 'hub', leg=True)
-    both('hcannon', lambda s: cap(fx_(Hd['hock'], s, hz(s)), fx_(Hd['ankle'], s, hz(s)), 2.1, 2.3), 'plate', leg=True)
-    both('hpaw', lambda s: ell(fx_(Hd['paw'], s, hz(s)), (4.8, 3.0, 6.2)), 'plate', leg=True)
-    for c in (-2.8, 0, 2.8):
-        both('hclaw%d' % (c * 10), lambda s, c=c: cap((s * Hd['paw'][0] + c, 2.4, Hd['paw'][2] + 5.4 + hz(s)), (s * Hd['paw'][0] + c, 0.6, Hd['paw'][2] + 9.0 + hz(s)), 1.2, 0.4), 'edge', leg=True)
+    def ik(a, c, l1, l2, bend):
+        # joint between a and c in the y-z plane; bend = +1 puts the joint forward of the line, -1 behind it
+        dz, dy = c[2] - a[2], c[1] - a[1]; d = min(math.hypot(dz, dy), l1 + l2 - 0.05)
+        base = math.atan2(dy, dz); al = math.acos(max(-1, min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))))
+        cands = [(a[2] + l1 * math.cos(base + sg * al), a[1] + l1 * math.sin(base + sg * al)) for sg in (1, -1)]
+        z, y = max(cands, key=lambda q: bend * q[0])
+        return ((a[0] + c[0]) / 2, y, z)
+    def foot(z0, off):
+        # paw centre along the walk: on the ground and sliding back at body speed, then lifted and carried forward
+        u = (phase + off) % 1.0; D = CONFIG['WALK_DUTY']; T = CONFIG['WALK_STRIDE'] * D
+        if u < D: return z0 + T * (0.5 - u / D), 0.0
+        w = (u - D) / (1 - D); return z0 + T * (-0.5 + w), CONFIG['WALK_LIFT'] * math.sin(math.pi * w)
+    def joints(s):
+        F, Hd = PZ['front'], PZ['hind']; m = lambda p, dz=0.0, dy=0.0: (s * p[0], p[1] + dy, p[2] + dz)
+        if phase is None:
+            fz = SG['front'][0 if s > 0 else 1]; hz = SG['hind'][0 if s > 0 else 1]
+            return dict(ft=m(F['top']), fe=m(F['elbow'], fz * 0.6), fw=m(F['wrist'], fz), fp=m(F['paw'], fz),
+                        ht=m(Hd['top']), hk=m(Hd['knee'], hz * 0.7), hh=m(Hd['hock'], hz), ha=m(Hd['ankle'], hz), hp=m(Hd['paw'], hz))
+        offs = {(1, 'h'): 0.0, (1, 'f'): 0.25, (-1, 'h'): 0.5, (-1, 'f'): 0.75}
+        bob = CONFIG['WALK_BOB'] * math.cos(4 * math.pi * phase)
+        zf, lf = foot(F['paw'][2] - 1.5, offs[(s, 'f')]); zh, lh = foot(Hd['paw'][2], offs[(s, 'h')])
+        ft = m(F['top'], 0, bob); fp = (s * F['paw'][0], F['paw'][1] + lf, zf); fw = (s * F['wrist'][0], F['wrist'][1] + lf, zf - 3.0)
+        fe = ik(ft, fw, *CONFIG['LEG_FORE'], bend=-1); fe = (s * F['elbow'][0], fe[1], fe[2])
+        ht = m(Hd['top'], 0, bob); hp = (s * Hd['paw'][0], Hd['paw'][1] + lh, zh); ha = (s * Hd['ankle'][0], Hd['ankle'][1] + lh, zh - 3.5)
+        hh = (s * Hd['hock'][0], ha[1] + 9.0, ha[2] - 3.0)
+        hk = ik(ht, hh, *CONFIG['LEG_HIND'], bend=1); hk = (s * Hd['knee'][0], hk[1], hk[2])
+        return dict(ft=ft, fe=fe, fw=fw, fp=fp, ht=ht, hk=hk, hh=hh, ha=ha, hp=hp)
+    flat = lambda p: (0,) + tuple(p[1:])
+    for s, tag in ((1, 'L'), (-1, 'R')):
+        J = joints(s)
+        # fore leg: a heavy tapered upper arm, an elbow hub, a stout forearm, a broad paw with claws
+        add('fup' + tag, cap(J['ft'], J['fe'], 6.6, 4.4), 'plate', rings(flat(J['ft']), flat(J['fe']), 5, 1.3, 'inlay'), leg=True)
+        add('felbow' + tag, sph(J['fe'], 4.0), 'hub', leg=True)
+        add('flow' + tag, cap(J['fe'], J['fw'], 4.0, 3.4), 'plate', rings(flat(J['fe']), flat(J['fw']), 4.5, 1.1, 'core'), leg=True)
+        add('fpaw' + tag, ell(J['fp'], (5.8, 3.3, 7.0)), 'plate', leg=True)
+        for c in (-3.2, 0, 3.2):
+            add('fclaw%s%d' % (tag, c * 10), cap((J['fp'][0] + c, J['fp'][1] - 0.6, J['fp'][2] + 6.0), (J['fp'][0] + c, J['fp'][1] - 2.4, J['fp'][2] + 9.6), 1.2, 0.4), 'edge', leg=True)
+        # hind leg, a cat's: a big thigh tapering to the knee, a stout shank back to the hock, a short cannon bone, a broad paw
+        add('hthigh' + tag, cap(J['ht'], J['hk'], 7.8, 4.6), 'plate', rings(flat(J['ht']), flat(J['hk']), 5.5, 1.4, 'inlay'), leg=True)
+        add('hknee' + tag, sph(J['hk'], 3.8), 'hub', leg=True)
+        add('hshank' + tag, cap(J['hk'], J['hh'], 3.9, 3.1), 'plate', rings(flat(J['hk']), flat(J['hh']), 4.5, 1.0, 'core'), leg=True)
+        add('hhock' + tag, sph(J['hh'], 3.3), 'hub', leg=True)
+        add('hcannon' + tag, cap(J['hh'], J['ha'], 3.0, 3.1), 'plate', leg=True)
+        add('hpaw' + tag, ell(J['hp'], (5.6, 3.3, 6.8)), 'plate', leg=True)
+        for c in (-3.0, 0, 3.0):
+            add('hclaw%s%d' % (tag, c * 10), cap((J['hp'][0] + c, J['hp'][1] - 0.6, J['hp'][2] + 5.8), (J['hp'][0] + c, J['hp'][1] - 2.4, J['hp'][2] + 9.4), 1.2, 0.4), 'edge', leg=True)
     # neck with collar rings and the throat core (the roar)
     add('neck', cap((0, 38, 26), (0, 42, 37), 9.0, 8.2), 'core', rings((0, 38, 26), (0, 42, 37), 4, 1.6, 'plate'))
     add('throat', sph((0, 31.5, 31), 3.2), 'hub')
-    # head: broad skull, cheek ruffs, short muzzle, dropped jaw, nose, round ears, eyes, fangs
-    add('skull', ell((0, 45, 43), (11.6, 10.0, 10.6)), 'plate', stripes('y', 1))
-    both('ruff', lambda s: ell((s * 11.4, 41.0, 42.0), (3.6, 6.2, 6.8)), 'plate', stripes('y', 3))
-    add('muzzle', ell((0, 41.6, 52.6), (5.8, 4.0, 5.0)), 'hub')
-    add('jaw', box((0, 35.0, 50.5), (4.6, 1.5, 5.4), 1.2), 'plate')
-    add('mouth', box((0, 37.6, 51.0), (4.2, 1.2, 5.0), 0.6), 'eye')
-    add('nose', ell((0, 43.6, 57.2), (2.4, 1.6, 1.3)), 'core')
-    both('ear', lambda s: ell((s * 8.2, 55.0, 40.5), (3.8, 4.4, 2.2)), 'plate')
-    both('earin', lambda s: ell((s * 8.2, 54.8, 42.2), (2.2, 2.8, 1.2)), 'core')
-    both('eye', lambda s: ell((s * 6.4, 47.0, 51.2), (2.3, 1.7, 2.3)), 'eye')
-    both('brow', lambda s: cap((s * 3.2, 49.6, 52.6), (s * 9.6, 50.2, 48.6), 1.4), 'inlay')
-    both('fang', lambda s: cap((s * 3.8, 39.4, 56.0), (s * 3.8, 34.2, 56.6), 1.2, 0.35), 'edge')
-    # tail: ringed segments curling up, ending in a bronze blade
+    # head, a tiger's profile: a broad round skull, a sloping forehead, a short rounded muzzle set lower than the skull with a pale lip pad,
+    # a jaw hinged at the cheek and dropped open, cheek ruffs, round ears, eyes set to the side so they show in profile, fangs
+    add('skull', ell((0, 45.5, 42.5), (11.6, 10.2, 10.4)), 'plate', stripes('y', 1))
+    add('forehead', ell((0, 46.5, 48.5), (7.6, 5.6, 5.4)), 'plate', stripes('y', 2))
+    both('ruff', lambda s: ell((s * 11.4, 40.5, 41.0), (3.6, 6.6, 6.6)), 'plate', stripes('y', 3))
+    add('muzzle', ell((0, 42.0, 53.2), (5.6, 4.2, 5.2)), 'plate')
+    add('lip', ell((0, 40.6, 56.0), (4.6, 2.5, 3.2)), 'hub')
+    add('nose', ell((0, 43.8, 58.2), (2.2, 1.5, 1.2)), 'core')
+    add('mouth', cap((0, 38.2, 46.5), (0, 37.0, 55.0), 2.6, 2.0), 'eye')
+    add('jaw', cap((0, 37.0, 44.5), (0, 33.4, 54.6), 3.6, 2.5), 'plate')
+    add('chin', sph((0, 33.2, 55.2), 2.4), 'hub')
+    both('ear', lambda s: ell((s * 8.2, 55.4, 40.0), (3.8, 4.4, 2.2)), 'plate')
+    both('earin', lambda s: ell((s * 8.2, 55.2, 41.7), (2.2, 2.8, 1.2)), 'core')
+    both('socket', lambda s: ell((s * 7.6, 47.0, 49.0), (3.2, 2.7, 3.4)), 'inlay')
+    both('eye', lambda s: ell((s * 8.3, 47.0, 49.8), (2.5, 1.9, 2.6)), 'eye')
+    both('brow', lambda s: cap((s * 3.0, 50.4, 52.6), (s * 10.4, 50.6, 46.4), 1.5), 'inlay')
+    both('cheekbar', lambda s: cap((s * 10.6, 43.4, 47.0), (s * 12.6, 42.4, 41.0), 1.1), 'inlay')
+    both('fang', lambda s: cap((s * 3.6, 39.6, 56.6), (s * 3.6, 34.6, 57.4), 1.2, 0.35), 'edge')
+    both('lowfang', lambda s: cap((s * 2.6, 35.2, 54.4), (s * 2.6, 38.0, 54.8), 0.9, 0.3), 'edge')
     tp = PZ['tail']
     for i in range(len(tp) - 1):
         add('tail%d' % i, cap(tp[i], tp[i + 1], 2.8 - i * 0.25, 2.6 - i * 0.25), 'plate' if i % 2 == 0 else 'core', rings(tp[i], tp[i + 1], 3.2, 1.0, 'inlay') if i % 2 == 0 else None, leg=True)
@@ -269,29 +311,48 @@ def stats(g):
 
 BUILDS = [('awake', 'stand', 'awake'), ('asleep', 'crouch', 'asleep'), ('asleep_stand', 'stand', 'asleep')]
 
-def main(out, views=None):
+def sheet_checks(name, k, g, extra=()):
+    N = CONFIG['FRAME']; s = stats(g); bad = list(extra)
+    if s['low'] != CONFIG['GROUND']: bad.append('ground row %d' % s['low'])
+    if s['top'] <= 0 or s['left'] <= 0 or s['right'] >= N - 1: bad.append('touches the frame edge')
+    if s['ink'] < 94: bad.append('outline %d%%' % s['ink'])
+    if max(s['h'], s['w']) < 80: bad.append('not larger than a 64 px character')
+    return ('PASS ' if not bad else 'FAIL ') + f"{name} {ORDER[k]}: {s['w']} x {s['h']} px, colours {s['colours']}, single {s['single']:.0f}%, ink edge {s['ink']:.0f}%" + ('' if not bad else '  <- ' + ', '.join(bad)), len(bad)
+
+def main(out, views=None, walk=True):
     os.makedirs(out, exist_ok=True); N = CONFIG['FRAME']
-    views = views or list(range(8)); fails = 0; cache = {}
+    views = views or list(range(8)); fails = 0; cache = {}; names = None
     for name, pose, look in BUILDS:
         if pose not in cache:
             M = model(pose); cache[pose] = (M, {k: render(M, 45 * k) for k in views})
         M, rs = cache[pose]
-        sheet = np.full((N, N * len(views)), -1, int); lines = []
+        sheet = np.full((N, N * len(views)), -1, int)
         for i, k in enumerate(views):
-            g, names = compose(M, rs[k], look); sheet[:, i * N:(i + 1) * N] = g; s = stats(g)
-            bad = []
-            if s['low'] != CONFIG['GROUND']: bad.append('ground row')
-            if s['top'] <= 0 or s['left'] <= 0 or s['right'] >= N - 1: bad.append('touches the frame edge')
-            if s['ink'] < 94: bad.append('outline %d%%' % s['ink'])
-            if max(s['h'], s['w']) < 80: bad.append('not larger than a 64 px character')
-            lines.append(('PASS ' if not bad else 'FAIL ') + f"{name} {ORDER[k]}: {s['w']} x {s['h']} px, colours {s['colours']}, single {s['single']:.0f}%, ink edge {s['ink']:.0f}%" + ('' if not bad else '  <- ' + ', '.join(bad)))
-            fails += len(bad)
+            g, names = compose(M, rs[k], look); sheet[:, i * N:(i + 1) * N] = g
+            line, nb = sheet_checks(name, k, g); print(line); fails += nb
         Image.fromarray(to_png(sheet, names)).save(os.path.join(out, f'tiger_{name}_{len(views)}dir_1x.png'))
         np.save(os.path.join(out, f'tiger_{name}_grid.npy'), sheet)
-        print('\n'.join(lines))
+    if walk:
+        # walk: rows = directions, columns = frames. Checks per frame: the usual ones, and at least 3 paws on the ground.
+        F = CONFIG['WALK_FRAMES']; sheet = np.full((N * len(views), N * F), -1, int); wf = 0
+        for f in range(F):
+            M = model('stand', phase=f / F)
+            for i, k in enumerate(views):
+                g, names = compose(M, render(M, 45 * k), 'awake'); sheet[i * N:(i + 1) * N, f * N:(f + 1) * N] = g
+                line, nb = sheet_checks('walk f%d' % f, k, g)
+                if nb: print(line)
+                wf += nb
+        # paws on the ground per frame, from the walk rule itself
+        D = CONFIG['WALK_DUTY']; least = min(sum(1 for off in (0.0, 0.25, 0.5, 0.75) if ((f / F + off) % 1.0) < D) for f in range(F))
+        if least < 3: print('FAIL walk: only %d paws on the ground in some frame' % least); wf += 1
+        step = CONFIG['WALK_STRIDE'] / F
+        print(('PASS ' if not wf else 'FAIL ') + f"walk: {F} frames x {len(views)} directions, {F * len(views) - wf} of {F * len(views)} frames pass; at least {least} paws down in every frame; a planted paw slides {step:.2f} px per frame = the body's advance per frame; {int(round(1000 * CONFIG['WALK_CYCLE_S'] / F))} ms per frame (cycle time is a guess)")
+        fails += wf
+        Image.fromarray(to_png(sheet, names)).save(os.path.join(out, f'tiger_walk_{len(views)}dir_{F}f_1x.png'))
+        np.save(os.path.join(out, 'tiger_walk_grid.npy'), sheet)
     open(os.path.join(out, 'palette.txt'), 'w').write('\n'.join(names))
     return fails == 0
 
 if __name__ == '__main__':
-    v = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else None
-    sys.exit(0 if main(sys.argv[1], v) else 1)
+    v = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 and sys.argv[2] != 'all' else None
+    sys.exit(0 if main(sys.argv[1], v, walk='nowalk' not in sys.argv) else 1)
