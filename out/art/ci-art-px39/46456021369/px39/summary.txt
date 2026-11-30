@@ -1,0 +1,15 @@
+== tiger_claw
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 99 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== tiger_pounce
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 96 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== tiger_roar
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 135 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
