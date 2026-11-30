@@ -12,7 +12,7 @@
     {
       "color": "#000000",
       "name": "c0",
-      "id": "p57"
+      "id": "p56"
     },
     {
       "color": "#000105",
@@ -22,42 +22,42 @@
     {
       "color": "#010105",
       "name": "c2",
-      "id": "p53"
+      "id": "p52"
     },
     {
       "color": "#020304",
       "name": "c3",
-      "id": "p9"
+      "id": "p15"
     },
     {
       "color": "#07050d",
       "name": "c4",
-      "id": "p63"
+      "id": "p66"
     },
     {
       "color": "#08070a",
       "name": "c5",
-      "id": "p19"
+      "id": "p12"
     },
     {
       "color": "#0e0c16",
       "name": "c6",
-      "id": "p18"
+      "id": "p14"
     },
     {
       "color": "#120a1a",
       "name": "c7",
-      "id": "p62"
+      "id": "p65"
     },
     {
       "color": "#13111e",
       "name": "c8",
-      "id": "p20"
+      "id": "p13"
     },
     {
       "color": "#1d1b2c",
       "name": "c9",
-      "id": "p13"
+      "id": "p8"
     },
     {
       "color": "#282537",
@@ -67,62 +67,62 @@
     {
       "color": "#2a2d3e",
       "name": "c11",
-      "id": "p10"
+      "id": "p18"
     },
     {
       "color": "#322f3f",
       "name": "c12",
-      "id": "p17"
+      "id": "p11"
     },
     {
       "color": "#371917",
       "name": "c13",
-      "id": "p38"
+      "id": "p35"
     },
     {
       "color": "#393643",
       "name": "c14",
-      "id": "p14"
+      "id": "p10"
     },
     {
       "color": "#3f465d",
       "name": "c15",
-      "id": "p8"
+      "id": "p19"
     },
     {
       "color": "#40232b",
       "name": "c16",
-      "id": "p33"
+      "id": "p29"
     },
     {
       "color": "#40282d",
       "name": "c17",
-      "id": "p69"
+      "id": "p70"
     },
     {
       "color": "#424254",
       "name": "c18",
-      "id": "p12"
+      "id": "p9"
     },
     {
       "color": "#432a26",
       "name": "c19",
-      "id": "p64"
+      "id": "p67"
     },
     {
       "color": "#4e4f63",
       "name": "c20",
-      "id": "p30"
+      "id": "p36"
     },
     {
       "color": "#4f4b55",
       "name": "c21",
-      "id": "p15"
+      "id": "p33"
     },
     {
       "color": "#563629",
       "name": "c22",
-      "id": "p55"
+      "id": "p54"
     },
     {
       "color": "#56617c",
@@ -132,247 +132,262 @@
     {
       "color": "#595761",
       "name": "c24",
-      "id": "p21"
+      "id": "p45"
     },
     {
       "color": "#5d282f",
       "name": "c25",
-      "id": "p34"
-    },
-    {
-      "color": "#5d5f71",
-      "name": "c26",
-      "id": "p31"
+      "id": "p30"
     },
     {
       "color": "#5e3d27",
-      "name": "c27",
-      "id": "p65"
+      "name": "c26",
+      "id": "p68"
     },
     {
       "color": "#646778",
-      "name": "c28",
-      "id": "p47"
+      "name": "c27",
+      "id": "p46"
     },
     {
       "color": "#6a2e2e",
-      "name": "c29",
-      "id": "p52"
+      "name": "c28",
+      "id": "p51"
     },
     {
       "color": "#6a4529",
-      "name": "c30",
-      "id": "p71"
+      "name": "c29",
+      "id": "p74"
     },
     {
       "color": "#6c7081",
-      "name": "c31",
-      "id": "p45"
+      "name": "c30",
+      "id": "p43"
     },
     {
       "color": "#6e809b",
-      "name": "c32",
+      "name": "c31",
       "id": "p6"
     },
     {
       "color": "#744647",
-      "name": "c33",
-      "id": "p35"
+      "name": "c32",
+      "id": "p31"
     },
     {
       "color": "#76342d",
-      "name": "c34",
-      "id": "p36"
+      "name": "c33",
+      "id": "p32"
     },
     {
       "color": "#76512c",
-      "name": "c35",
-      "id": "p67"
+      "name": "c34",
+      "id": "p72"
     },
     {
       "color": "#775b51",
-      "name": "c36",
-      "id": "p40"
+      "name": "c35",
+      "id": "p38"
     },
     {
       "color": "#7c7c84",
-      "name": "c37",
-      "id": "p49"
+      "name": "c36",
+      "id": "p48"
     },
     {
       "color": "#7c8393",
-      "name": "c38",
-      "id": "p42"
+      "name": "c37",
+      "id": "p40"
     },
     {
       "color": "#896538",
-      "name": "c39",
-      "id": "p60"
+      "name": "c38",
+      "id": "p63"
     },
     {
       "color": "#89a1ba",
-      "name": "c40",
+      "name": "c39",
       "id": "p5"
     },
     {
       "color": "#8a4326",
-      "name": "c41",
-      "id": "p58"
+      "name": "c40",
+      "id": "p60"
     },
     {
       "color": "#8a93a1",
-      "name": "c42",
-      "id": "p41"
+      "name": "c41",
+      "id": "p39"
     },
     {
       "color": "#8d413b",
-      "name": "c43",
-      "id": "p37"
+      "name": "c42",
+      "id": "p34"
     },
     {
       "color": "#90612f",
-      "name": "c44",
-      "id": "p70"
+      "name": "c43",
+      "id": "p73"
     },
     {
       "color": "#924c25",
-      "name": "c45",
-      "id": "p59"
+      "name": "c44",
+      "id": "p58"
     },
     {
       "color": "#a0acb9",
-      "name": "c46",
-      "id": "p44"
+      "name": "c45",
+      "id": "p42"
     },
     {
       "color": "#a47263",
-      "name": "c47",
-      "id": "p50"
+      "name": "c46",
+      "id": "p49"
     },
     {
       "color": "#a7564a",
-      "name": "c48",
-      "id": "p22"
+      "name": "c47",
+      "id": "p20"
     },
     {
       "color": "#a8c6d9",
-      "name": "c49",
+      "name": "c48",
       "id": "p4"
     },
     {
       "color": "#a98041",
+      "name": "c49",
+      "id": "p71"
+    },
+    {
+      "color": "#ac6a26",
       "name": "c50",
-      "id": "p68"
+      "id": "p57"
+    },
+    {
+      "color": "#b37228",
+      "name": "c51",
+      "id": "p62"
     },
     {
       "color": "#b8c6d1",
-      "name": "c51",
-      "id": "p46"
+      "name": "c52",
+      "id": "p44"
     },
     {
       "color": "#bbb4ae",
-      "name": "c52",
-      "id": "p56"
+      "name": "c53",
+      "id": "p55"
     },
     {
       "color": "#be6755",
-      "name": "c53",
-      "id": "p32"
-    },
-    {
-      "color": "#c19348",
       "name": "c54",
-      "id": "p61"
-    },
-    {
-      "color": "#c3725d",
-      "name": "c55",
-      "id": "p23"
-    },
-    {
-      "color": "#caebf8",
-      "name": "c56",
-      "id": "p11"
-    },
-    {
-      "color": "#cbc8be",
-      "name": "c57",
-      "id": "p51"
-    },
-    {
-      "color": "#d08269",
-      "name": "c58",
       "id": "p28"
     },
     {
-      "color": "#da9274",
+      "color": "#c0812c",
+      "name": "c55",
+      "id": "p59"
+    },
+    {
+      "color": "#c19348",
+      "name": "c56",
+      "id": "p64"
+    },
+    {
+      "color": "#c3725d",
+      "name": "c57",
+      "id": "p21"
+    },
+    {
+      "color": "#caebf8",
+      "name": "c58",
+      "id": "p17"
+    },
+    {
+      "color": "#cb8d31",
       "name": "c59",
-      "id": "p24"
+      "id": "p61"
+    },
+    {
+      "color": "#cbc8be",
+      "name": "c60",
+      "id": "p50"
+    },
+    {
+      "color": "#d08269",
+      "name": "c61",
+      "id": "p26"
+    },
+    {
+      "color": "#da9274",
+      "name": "c62",
+      "id": "p22"
     },
     {
       "color": "#daa953",
-      "name": "c60",
-      "id": "p66"
+      "name": "c63",
+      "id": "p69"
     },
     {
       "color": "#df9e7e",
-      "name": "c61",
-      "id": "p27"
-    },
-    {
-      "color": "#e4956d",
-      "name": "c62",
-      "id": "p72"
-    },
-    {
-      "color": "#e6f1f4",
-      "name": "c63",
-      "id": "p48"
-    },
-    {
-      "color": "#e8ab88",
       "name": "c64",
       "id": "p25"
     },
     {
-      "color": "#eb9e70",
+      "color": "#e4956d",
       "name": "c65",
       "id": "p75"
     },
     {
-      "color": "#f1c76c",
+      "color": "#e6f1f4",
       "name": "c66",
-      "id": "p54"
+      "id": "p47"
+    },
+    {
+      "color": "#e8ab88",
+      "name": "c67",
+      "id": "p23"
+    },
+    {
+      "color": "#eb9e70",
+      "name": "c68",
+      "id": "p78"
+    },
+    {
+      "color": "#f1c76c",
+      "name": "c69",
+      "id": "p53"
     },
     {
       "color": "#f2bf9a",
-      "name": "c67",
-      "id": "p26"
+      "name": "c70",
+      "id": "p24"
     },
     {
       "color": "#f2f9fc",
-      "name": "c68",
-      "id": "p39"
+      "name": "c71",
+      "id": "p37"
     },
     {
       "color": "#f3ead2",
-      "name": "c69",
-      "id": "p43"
+      "name": "c72",
+      "id": "p41"
     },
     {
       "color": "#f4ae7b",
-      "name": "c70",
-      "id": "p74"
+      "name": "c73",
+      "id": "p77"
     },
     {
       "color": "#f8cea6",
-      "name": "c71",
-      "id": "p29"
+      "name": "c74",
+      "id": "p27"
     },
     {
       "color": "#f9ba8b",
-      "name": "c72",
-      "id": "p73"
+      "name": "c75",
+      "id": "p76"
     }
   ],
   "layers": [

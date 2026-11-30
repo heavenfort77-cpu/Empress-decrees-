@@ -10,8 +10,10 @@ from PIL import Image
 CONFIG = {
     # how far a transplanted head sinks into the collar, pixels
     'HEAD_SINK': 1,
-    # hair width (pixels) at which the skull starts; narrower rows above it are the topknot
-    'SKULL_W': 16,
+    # opening radius that separates the topknot from the skull, pixels
+    'KNOT_OPEN': 5,
+    # widest gap between a transplanted head and the collar that is bridged with a neck, pixels
+    'NECK_MAX': 9,
     # ink colour
     'INK': (0, 1, 5),
     # tones per generated ramp
@@ -152,9 +154,9 @@ def make_head(P, base_key, spec):
         for y, x in zip(*np.where(al)): _, sat[y, x], val[y, x] = colorsys.rgb_to_hsv(*[v / 255 for v in a[y, x, :3]])
         junk = al & ~face & (((sat < 0.22) & (val > 0.45)) | ((g == 'red') & (val > 0.3)) | ((g == 'blue') & (val > 0.42)) | (g == 'n_light'))    # scarf, cord, band, pin, collar
         hair = al & ~face & ~junk
-        if spec.get('cut_topknot'):
-            wid = (hair | face).sum(1); rows = np.where(wid > 0)[0]   # head width per row: the topknot is the narrow part above the skull
-            skull = next((y for y in rows if wid[y] >= CONFIG['SKULL_W']), rows.min()); hair[:skull] = False
+        if spec.get('cut_topknot'):                               # the topknot is the narrow lobe an opening of the head silhouette removes
+            whole = hair | face; lobe = whole & ~(dilate(erode(whole, CONFIG['KNOT_OPEN']), CONFIG['KNOT_OPEN']))
+            lobe[P['chin'] - 12:] = False; hair &= ~lobe
         hair = (dilate(erode(hair)) & hair) | (hair & dilate(face))
         a[al & ~face & ~hair] = 0
         if 'hair' in hm:
@@ -220,10 +222,20 @@ def build(bases, name, k):
     rx, ry = -fy, fx                                              # the character's right on screen, and how near the viewer it is
     B = bases[S['body']].parts(k); hb = S.get('head') or S['body']; H = bases[hb].parts(k)
     body = make_body(B, S['body'], S); head = make_head(H, hb, S)
-    hlow = int(np.where((head[..., 3] > 0).any(1))[0].max())      # the head's lowest pixel lands just inside the collar
-    dy = (B['chin'] + CONFIG['HEAD_SINK'] - hlow + S.get('head_dy', 0)) if hb != S['body'] else 0; dx = int(round(B['cx'] - H['hcx'])) if hb != S['body'] else 0
+    # a transplanted head goes where the body's own head was: head centre on head centre, chin row on chin row
+    dy = (B['chin'] - H['chin'] + CONFIG['HEAD_SINK'] + S.get('head_dy', 0)) if hb != S['body'] else 0; dx = int(round(B['hcx'] - H['hcx'])) if hb != S['body'] else 0
     hd = layer(); stamp(hd, head, dx, dy)
-    hm = hd[..., 3] > 0; hys, hxs = np.where(hm); dtop = int(hys.min()); dcx = float(hxs[hys <= dtop + 6].mean())
+    if hb != S['body']:                                           # neck: each central column of the head runs down until it meets the body
+        hmask = hd[..., 3] > 0; bmask = body[..., 3] > 0; c0 = int(round(B['hcx']))
+        for x in range(c0 - 4, c0 + 5):
+            col = np.where(hmask[:, x])[0]
+            if not len(col): continue
+            y0 = int(col.max()); below = np.where(bmask[y0 + 1:, x])[0]
+            if len(below) and 0 < below[0] <= CONFIG['NECK_MAX']:
+                src = hd[y0, x].copy()
+                if lum(src[:3]) < 30 and y0 > 0 and hmask[y0 - 1, x]: src = hd[y0 - 1, x].copy()
+                for y in range(y0, y0 + 1 + int(below[0])): hd[y, x] = src
+    hm = hd[..., 3] > 0; hys, hxs = np.where(hm); dtop = int(hys.min()); dcx = float(hxs[hys <= dtop + 9].mean())
     sh = np.where((body[B['chin'] - 2:B['chin'] + 9, :, 3] > 0).any(0))[0]; R = (sh.max() - sh.min()) / 2 + 1 if len(sh) else 12
     cx = B['cx']; ground = B['ground']; hy = B['chin'] + 19
     hands = {'R': (cx + rx * R + fx * 2, hy + ry * 2, ry), 'L': (cx - rx * R + fx * 2, hy - ry * 2, -ry)}
@@ -250,22 +262,25 @@ def build(bases, name, k):
         stamp(tgt(dep), inked(p))
     # two orbs for 阴阳: dark on the right hand, light on the left
     cr = layer(); c = S.get('crest')
-    if c == 'board' or c == 'crown':       # flat slanted board cap (儒) / the 冕 crown board with bead strings (Kaymuse)
-        ramp = RAMPS['lac_brown' if c == 'board' else 'blacksilk']; half = 5 + 3 * abs(fx)
-        for i in range(int(-half), int(half) + 1):
-            t = i / half; wy = dtop - 2 - (t * fx) * -2.0 * (1 if c == 'board' else 0.4)
-            for j in range(3):
-                for wv in range(-int(5 * abs(fy)) - 1, int(5 * abs(fy)) + 2):
-                    put(cr, dcx + i * (abs(fx) > 0.3) + wv * (abs(fy) > 0.3) * (1 if abs(fx) < 0.3 else 0.5), wy + j - (t * fx < 0) * 0, ramp[5 - j * 2] if j < 2 else ramp[1])
-        for j in range(3): put(cr, dcx - 1, dtop + 1 + j - 1, ramp[2]); put(cr, dcx, dtop + j, ramp[3]); put(cr, dcx + 1, dtop + j, ramp[2])
+    if c == 'board' or c == 'crown':       # flat board cap (儒, rising to the back) / the 冕 crown board with bead strings (Kaymuse)
+        ramp = RAMPS['lac_brown' if c == 'board' else 'blacksilk']; half = 6 if abs(fx) < 0.3 else 7
+        rise = 2.0 if c == 'board' else 0.0
+        for i in range(-half, half + 1):
+            y0 = dtop - 2 + int(round((i / half) * fx * rise)) - (2 if c == 'board' else 0)
+            put(cr, dcx + i, y0, ramp[6] if c == 'board' else ramp[5]); put(cr, dcx + i, y0 + 1, ramp[4] if c == 'board' else ramp[3]); put(cr, dcx + i, y0 + 2, ramp[2]) if (c == 'board' or abs(i) < 3) else None
+            if abs(i) < 3:
+                for j in range(3, 6 if c == 'board' else 4): put(cr, dcx + i, y0 + j, ramp[2 if j < 5 else 1])
         if c == 'board':
-            for i in range(int(-half), int(half) + 1): put(cr, dcx + i * (abs(fx) > 0.3) + (0 if abs(fx) > 0.3 else i), dtop - 3 + (i / half * fx) * 2.0, RAMPS['gold'][5])
+            put(cr, dcx + half * (1 if fx >= 0 else -1), dtop - 2 + int(round(fx * rise * (1 if fx >= 0 else -1))), RAMPS['gold'][5])
         else:
-            for sgn in (-1, 1):            # bead strings at the front and back edges
-                for b in range(-4, 5, 2):
-                    ex = dcx + sgn * half * fx + b * (abs(fy) > 0.3) * (1 if abs(fx) < 0.3 else 0.6); ey = dtop + 1 + sgn * fy * 1
-                    if sgn * fy < -0.3: continue
-                    for j in range(4): put(cr, ex, ey + j, RAMPS['jade'][5 if j % 2 == 0 else 2])
+            ends = []
+            if fy > 0.3 or abs(fx) > 0.3: ends.append(1)
+            if fy < -0.3 or abs(fx) > 0.3: ends.append(-1)
+            for e in ends:                 # bead strings: across the front (and back) edge when seen from the front or back, one string at each end from the side
+                if abs(fx) < 0.3: xs_ = [dcx + b for b in (-4, -2, 0, 2, 4)] if e == (1 if fy > 0 else -1) else []
+                else: xs_ = [dcx + e * (1 if fx > 0 else -1) * half, dcx + e * (1 if fx > 0 else -1) * (half - 2)]
+                for bx in xs_:
+                    for j in range(4): put(cr, bx, dtop + j, RAMPS['jade'][5 if j % 2 == 0 else 2])
     elif c == 'twinplume':                 # two tall plumes rising in a V (纵横)
         for sgn in (-1, 1):
             line(cr, (dcx + sgn * rx * 2 + fx * 1, dtop + 2), (dcx + sgn * rx * 5 + sgn * 0.8 - fx * 2, dtop - 9), 2, RAMPS['green'], taper=True)
@@ -274,9 +289,9 @@ def build(bases, name, k):
         line(cr, p0, p1, 3, RAMPS['purple']); line(cr, p1, p2, 3, RAMPS['purple'], taper=True)
     elif c == 'cap':                       # the soft retainer's cap rises a little above the skull (杂)
         ramp = RAMPS['paleblue']
-        for j in range(4):
-            half = (3.5, 5.5, 6.5, 7.0)[j]
-            for i in range(int(-half), int(half) + 1): put(cr, dcx + i, dtop - 3 + j, ramp[5 - j - (i > 2)])
+        for j in range(6):
+            half = (3.0, 4.5, 5.5, 6.5, 7.0, 7.0)[j]
+            for i in range(int(-half), int(half) + 1): put(cr, dcx + i, dtop - 5 + j, ramp[max(1, 5 - j // 2 - (i > 2))])
     elif c == 'disc':                      # sun disc between the crescent horns (阴阳)
         disc(cr, dcx + fx * 3, dtop + 5 - fy * 0, 2.2, RAMPS['gold'])
     cr = inked(cr)
@@ -310,20 +325,20 @@ def build(bases, name, k):
 
 # ---------- the cast as data ----------
 CHARS = {
-    'ru':   dict(title='儒甲 君子', body='fa', head='dao', cut_topknot=True, crest='board',
+    'ru':   dict(title='儒甲 君子', body='fa', head='dao', cut_topknot=True, crest='board', head_dy=-1,
                  body_map={'plate': 'lac_brown', 'metal': 'gold', 'cloth': 'ochre', 'gold': 'gold', 'belt': 'ochre'}, weapons=[('bow', 'L')]),
-    'yy':   dict(title='阴阳甲 太极', body='dao', head='fa', crest='disc', orbs=True, head_dy=1,
+    'yy':   dict(title='阴阳甲 太极', body='dao', head='fa', crest='disc', orbs=True,
                  body_map={'robe': 'blacksilk', 'plate': 'lac_black'}, head_map={'plate': 'lac_black', 'metal': 'silver', 'gold': 'silver', 'cloth': 'silver'}),
     'za':   dict(title='杂甲 门客', body='fa', head='dao', cut_topknot=True, trim=True, head_dy=-1, crest='cap', head_map={'hair': 'paleblue'},
                  body_map={'plate': 'lac_brown', 'metal': 'gold', 'cloth': 'paleblue', 'gold': 'gold', 'belt': 'paleblue'}, weapons=[('orb', 'R', 'paleblue')]),
     'ming': dict(title='名甲 辩者', body='fa', trim=True, crest='plume',
                  body_map={'plate': 'lac_brown', 'metal': 'silver', 'cloth': 'purple', 'gold': 'silver', 'belt': 'purple'},
                  head_map={'plate': 'lac_brown', 'metal': 'silver', 'gold': 'silver', 'cloth': 'silver'}, weapons=[('wheel', 'R')]),
-    'zh':   dict(title='纵横甲 说客', body='fa', head='dg', cut_topknot=True, trim=True, crest='twinplume', head_map={'hair': 'lac_black'}, brow_band='gold',
+    'zh':   dict(title='纵横甲 说客', body='fa', head='dao', cut_topknot=True, trim=True, crest='twinplume', head_map={'hair': 'lac_black'}, brow_band='gold',
                  body_map={'metal': 'gold', 'cloth': 'green', 'gold': 'gold', 'belt': 'green'}, weapons=[('staff', 'R')]),
     'nong': dict(title='农甲 耕者', body='mo', trim=True, mask_to_skin=True, head_map={'metal': 'straw'},
                  body_map={'cloth': 'blue'}, weapons=[('hoe', 'R')]),
-    'kaymuse': dict(title='Kaymuse', body='dao', head='dg', cut_topknot=True, crest='crown', lips=True, head_dy=-2,
+    'kaymuse': dict(title='Kaymuse', body='dao', head='dg', crest='crown', lips=True,
                     body_map={'robe': 'blacksilk', 'plate': 'blacksilk'}),
 }
 

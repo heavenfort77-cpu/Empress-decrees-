@@ -1,4 +1,4 @@
-# NEXT SESSION: read this first (handover 30 Nov 2026 11:4x Brunei, after PX17)
+# NEXT SESSION: read this first (handover 30 Nov 2026 11:4x Brunei, after PX18)
 
 READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.md (first bullets: 30 Nov art reset, PX11, PX10, PX9), then art/px/qin-chibi/STUDY.md. Unsure of a standard = ASK the owner.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
@@ -21,7 +21,7 @@ Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens 
 - Earlier days: see HANDOFF (29 Nov list still holds except option A, now undone).
 
 ## Waiting for the owner
-- PX17 cast round 1 (out/px17/cast-lineup-south-4x.png, cast-8dir-2x.png, cast-in-hall-3x.png): 儒, 阴阳, 杂, 名, 纵横, 农 and Kaymuse built by tools/champ_kit2.py from his four PixelLab sprites (DG, 墨, 法, 道; 12:53 "use, reuse and edit for all pixel characters"). Checks PASS 7 of 7. Not approved; weak spots listed in STUDY.md "PX17". His real 法甲 and 道甲 are used as generated.
+- PX17 cast round 1 (out/px17/cast-lineup-south-4x.png, cast-8dir-3x.png, cast-in-hall-3x.png): 儒, 阴阳, 杂, 名, 纵横, 农 and Kaymuse built by tools/champ_kit2.py from his four PixelLab sprites (DG, 墨, 法, 道; 12:53 "use, reuse and edit for all pixel characters"). Checks PASS 7 of 7. Heads fixed in PX18 after his 13:01 note (off position, detached, missing): see STUDY.md "PX18"; sheet out/px17/cast-8dir-3x.png. Not approved; weak spots in STUDY.md "PX17" and "PX18". His real 法甲 and 道甲 are used as generated.
 - His second export had a rhino battle mech (view "side") and no Kaymuse: ask what the mech is for (assumed: a base for the machines: guard, cubs, Tiger Demon, giants). Kaymuse was built from 道 + DG instead.
 - DG robe: two steps lighter is ASSUMED (CONFIG ROBE_STEPS in dg_move8.py; 0 undoes it).
 - Door round 1 (out/px12/qin-chibi-door-sample-r1-3x.png): not approved.
