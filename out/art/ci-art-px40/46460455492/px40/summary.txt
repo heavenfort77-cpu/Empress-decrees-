@@ -1,0 +1,5 @@
+== dg_attack
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 3 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
