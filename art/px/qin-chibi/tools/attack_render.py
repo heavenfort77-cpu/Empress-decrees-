@@ -219,8 +219,108 @@ def Mo_ground_shift(g, r):
     # how far compose rolled the render down to the ground row
     return int(np.where((g >= 0).any(1))[0].max() - np.where(r['hit'].any(1))[0].max() - 1)
 
+# ---------- gold men (十二金人): slam and sweep for the approved bell bearer ('bell') and the eleven ----------
+# Neither move lifts a fist over the head: the approved sheet check holds every frame to 172-198 px tall and inside the 224 px frame.
+# slam (game: CONFIG giant.slam, a ring around itself) = a stomp: the right leg lifts and stamps, both fists are driven down, the body dips.
+# sweep (giant.sweep, a line ahead) = the right arm and what it holds swing across the front, the body winding up to its right first.
+# Loads hung from a fist keep hanging (they ride the fist without turning); held weapons and staffs turn with the fist.
+# Pose keys: arm = (pitch, yaw) of the right arm about its shoulder (pitch - = forward and up, yaw - = out to its right, + = across to its left);
+# arms = pitch of both arms; staff = (slide down through the fist, extra turn about x) for the right hand's staff; leg = (lift, forward) of the right
+# leg block; rise = body up (+) or down (-); shift = body sideways (+ = toward its left leg); lean; twist; tag
+GOLD_RIGHT = r'(mallet|mallethead|hammer|hammerhead|ladle|ladlebowl)$'
+def gold_moves():
+    return {
+        'slam': [
+            # back-leans kept to 2-3 degrees: with the camera looking down 22 degrees, leaning back draws the head higher (the tall hats passed 198 px)
+            (200, dict(shift=3, lean=-1, arms=-15), 'windup'),
+            (300, dict(shift=4, leg=(14, 4), arms=-35, lean=-2), 'windup'),
+            (500, dict(shift=4, leg=(18, 5), arms=-45, lean=-3), 'windup'),
+            (60, dict(leg=(0, 6), rise=-4, arms=10, lean=6), 'strike'),
+            (160, dict(leg=(0, 6), rise=-5, arms=15, lean=8), 'hit'),
+            (220, dict(leg=(0, 3), rise=-2, arms=5, lean=3), 'recover'),
+            (250, dict(), 'stand')],
+        'sweep': [
+            # staff = (0, extra turn): the staff keeps its approved grip and leans (extra turn + arm pitch) = 30 degrees forward of upright
+            # (at 55-60 degrees the staffs, the halberd most, ran off the 224 px frame)
+            (200, dict(twist=-10, arm=(-15, -15), lean=-2), 'windup'),
+            # in the wind-up the staff stays upright (turned back by the arm's pitch): tilted and turned out to its right it ran off the frame
+            # the raised fist slides up the shaft (the staff slides down through it by 18-22 units; the fist rises 28-33), so a raised staff
+            # stands no taller than the approved still (the halberd stood 211 px) and its foot is lifted about 10 units off the floor
+            # (a foot left on the floor ahead of the feet drew below the ground row: 199-201 px)
+            (400, dict(twist=-12, arm=(-45, -18), staff=(18, 45), lean=-2), 'windup'),
+            (600, dict(twist=-15, arm=(-50, -22), staff=(22, 50), lean=-2), 'windup'),
+            (60, dict(twist=20, arm=(-50, 35), staff=(22, 80), lean=6), 'strike'),
+            (160, dict(twist=25, arm=(-45, 50), staff=(18, 75), lean=7), 'hit'),
+            (220, dict(twist=8, arm=(-20, 15), staff=(5, 50), lean=3), 'recover'),
+            (250, dict(), 'stand')],
+    }
+
+def gold_subject(name):
+    import gold_render as G
+    import move_loops as ML
+    _, man, mv = name.split('_')
+    if man != 'bell': import gold_men_render as GM
+    base_model = (lambda: GM.model(man)) if man != 'bell' else G.model
+    LD = ML.GOLD_LOADS[man]
+    legs = ('boot', 'toecap', 'heel', 'ankle', 'shin', 'greave', 'greaveridge', 'knee', 'kneeboss', 'kneepin', 'thigh')
+    arm = lambda t: (rf'(uparm|elbow|elbowpin|vambrace|cuff|fist){t}$', rf'knuckle{t}\d$')
+    SH = {'L': np.array([53.0, 136.0, 0.0]), 'R': np.array([-53.0, 136.0, 0.0])}
+    hips = np.array([0.0, 60.0, 0.0])
+    spec = dict(kind='gold', wpn=None, tip=None, hands='', move=mv, smear=False, frames=gold_moves()[mv],
+                still=os.path.join('px27', 'goldman_awake_grid.npy') if man == 'bell' else os.path.join('px34', f'gold_{man}_grid.npy'))
+    def side_of(nm, plant_names, hang):
+        if any(re.match(rx, nm) for rx in arm('R')) or re.match(GOLD_RIGHT, nm) or nm in plant_names: return 'R'
+        if any(re.match(rx, nm) for rx in arm('L')): return 'L'
+        for names, pv in hang:
+            if nm in names: return 'hR' if pv[0] < 0 else 'hL'
+        return None
+    def model_at(pose):
+        M = base_model(); parts = M['parts']
+        if not pose: return M
+        plant_names = set(); staff_axis = []
+        for rx, e0, a1 in LD['plant']:
+            ns = {p[0] for p in parts if re.match(rx, p[0])}; plant_names |= ns; staff_axis.append((ns, np.array(e0), np.array(a1)))
+        hang = [({p[0] for p in parts if re.match(rx, p[0])}, np.array(pv)) for rx, pv in LD['hang']]
+        side = {p[0]: side_of(p[0], plant_names, hang) for p in parts}
+        # arm turns about the shoulders
+        RA = {'L': np.eye(3), 'R': np.eye(3)}
+        if 'arms' in pose: RA = {'L': rotx(pose['arms']), 'R': rotx(pose['arms'])}
+        if 'arm' in pose: RA['R'] = roty(pose['arm'][1]) @ rotx(pose['arm'][0])
+        # staffs: slide down through the fist, an extra turn about the fist, then the arm's turn
+        fistR = np.array((-58.0, 76.0, 15.0))
+        if pose.get('staff'):
+            sl, ex = pose['staff']
+            # the halberd reaches 128 units above the fist (the lamp staff 74): it slides 10 units more and leans 10 degrees more forward
+            # so its blade stays under the 198 px height and its foot off the floor
+            if man == 'ji': sl, ex = sl + 10, ex + 10
+            for ns, e0, a1 in staff_axis:
+                parts = move_parts(parts, ns, np.eye(3), (0, 0, 0), (0, -sl, 0))
+                parts = move_parts(parts, ns, rotx(ex), fistR, fistR)
+        new = []
+        for p in parts:
+            s = side[p[0]]
+            if s in ('L', 'R'): new.append(rigid(p, RA[s], SH[s], SH[s]))
+            elif s in ('hL', 'hR'):
+                # a hung load rides its fist without turning: carried by where the arm's turn puts its pivot
+                t = 'L' if s == 'hL' else 'R'; pv = [pv for names, pv in hang if p[0] in names][0]
+                new.append(rigid(p, np.eye(3), (0, 0, 0), RA[t] @ (pv - SH[t]) + SH[t] - pv))
+            else: new.append(p)
+        parts = new
+        if pose.get('leg'):
+            lf, fw = pose['leg']
+            parts = [rigid(p, np.eye(3), (0, 0, 0), (0, lf, fw)) if (p[0][:-1] in legs and p[0][-1] == 'R') else p for p in parts]
+        upper = {p[0] for p in parts if not (p[0][:-1] in legs and p[0][-1] in 'LR')}
+        if pose.get('twist'): parts = move_parts(parts, upper, roty(pose['twist']), hips, hips)
+        if pose.get('lean'): parts = move_parts(parts, upper, rotx(pose['lean']), hips, hips)
+        if pose.get('rise') or pose.get('shift'):
+            parts = move_parts(parts, upper, np.eye(3), (0, 0, 0), (pose.get('shift', 0), pose.get('rise', 0), 0))
+        return dict(parts=parts, eyes=[])
+    def check(k, g, M, r): return G.sheet_checks(name, k, g)
+    def compose(M, r): return G.compose(M, r, 'awake')
+    return G, spec, model_at, check, compose, game_windup('giant: {', mv)
+
 def main(out, name, views=None):
-    Mo, spec, model_at, check, compose, tell = guard_subject(name)
+    Mo, spec, model_at, check, compose, tell = (gold_subject if name.startswith('gold_') else guard_subject)(name)
     N = Mo.CONFIG['FRAME']; F = len(spec['frames']); only_checks = views == 'checks'
     views = list(range(8)) if (views is None or only_checks) else views
     out = os.path.join(out, name); os.makedirs(out, exist_ok=True)
@@ -250,7 +350,9 @@ def main(out, name, views=None):
         res.append((d >= CONFIG['STRIKE_DIFF_MIN'], f"{name} strike reads: {d:.0f} % of the side view changes from the tell's last frame to the strike (min {CONFIG['STRIKE_DIFF_MIN']} %)"))
     # the last frame is the approved standing sprite, pixel for pixel, so the attack returns to idle without a jump
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out'); ref = None
-    for p in ([os.path.join(base, 'px26', 'guard_zu_grid.npy')] if spec['kind'] == 'zu' else [os.path.join(base, 'px31', f"guard_{spec['kind']}_grid.npy")]):
+    refs = ([os.path.join(base, spec['still'])] if spec.get('still') else
+            [os.path.join(base, 'px26', 'guard_zu_grid.npy')] if spec['kind'] == 'zu' else [os.path.join(base, 'px31', f"guard_{spec['kind']}_grid.npy")])
+    for p in refs:
         if os.path.exists(p): ref = np.load(p)
     if ref is not None and len(views) == 8:
         last = np.hstack([sheet[i * N:(i + 1) * N, (F - 1) * N:F * N] for i in range(8)])
