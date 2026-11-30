@@ -1,0 +1,4 @@
+ctxdg_d60_7301 init ctx_dg_fa_s.png denoise 0.6 seed 7301 411 s
+ctxdg_d60_7302 init ctx_dg_fa_s.png denoise 0.6 seed 7302 390 s
+ctxdg_d80_7301 init ctx_dg_fa_s.png denoise 0.8 seed 7301 390 s
+ctxdg_d80_7302 init ctx_dg_fa_s.png denoise 0.8 seed 7302 393 s
