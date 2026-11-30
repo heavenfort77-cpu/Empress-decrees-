@@ -20,6 +20,7 @@ Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens 
 - Earlier days: see HANDOFF (29 Nov list still holds except option A, now undone).
 
 ## Waiting for the owner
+- 12:30 he said the pixel-reuse 法甲 "work a lot better"; 12:32 he asked for prompts for 2 more suits and Kaymuse so more sprites can be reused: art/px/qin-chibi/pixellab/PROMPTS-3-more-bases.md (法甲, 道甲, Kaymuse). Waiting for his three PixelLab exports; then rebuild 法甲 from his real one and derive the rest (slim armoured from 法, robed from 道, broad from 墨).
 - 法甲 kit round 1 (out/px16/fa-kit-vs-anchor-r1.png): built from his own 墨甲 and DG pixels by tools/champ_kit.py (owner picked this route 30 Nov 11:4x; PX13 code model and PX14 image generator were both off, see STUDY.md). In range on colours, single pixels and run length; weak spots in STUDY.md "PX15-PX16" (helmet reads as hair, DG's face, 墨甲's shoulders, no apron). Needs his approval or notes before the other seven are made the same way (one SCHOOLS entry each: ramps, slim columns, crest, weapon; robed 道 and 阴阳 should take the DG body instead).
 - DG robe: two steps lighter is ASSUMED (CONFIG ROBE_STEPS in dg_move8.py; 0 undoes it).
 - Door round 1 (out/px12/qin-chibi-door-sample-r1-3x.png): not approved.
