@@ -71,10 +71,10 @@ def model(pose='stand', phase=None):
     def add(name, f, mat, pat=None): P.append((name, f, mat, pat))
     def both(name, mk, mat, pat=None):
         for s, tag in ((1, 'L'), (-1, 'R')): add(name + tag, mk(s), mat, pat)
-    # ----- body: a long egg of patina bronze in feather bands, folded wings with gold edges, a dark lacquer tail with silver tips -----
+    # ----- body: a long egg of patina bronze in feather bands, plain folded wings with gold edges (bands on the wings broke into single pixels in the diagonal views), a dark lacquer tail with silver tips -----
     add('body', ell((0, 28.5, -2.0), (8.2, 8.0, 13.5)), 'plate', rings((0, 0, -20), (0, 0, 20), 7.5, 1.9, 'inlay'))
     add('breast', ell((0, 29.5, 8.0), (6.4, 6.6, 5.5)), 'plate')
-    both('wing', lambda s: ell((s * 7.4, 30.0, -4.0), (2.6, 6.2, 11.5)), 'plate', rings((0, 22, -20), (0, 34, 20), 7.5, 1.9, 'inlay'))
+    both('wing', lambda s: ell((s * 7.4, 30.0, -4.0), (2.6, 6.2, 11.5)), 'plate')
     both('wingedge', lambda s: cap((s * 9.2, 25.0, 5.0), (s * 8.4, 26.5, -15.0), 1.0), 'hub')
     add('tail', cap((0, 29.5, -13.0), (0, 23.0, -23.0), 5.2, 2.0), 'core')
     for i, cx in enumerate((-3.0, 0.0, 3.0)):

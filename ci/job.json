@@ -1,1 +1,1 @@
-{"mode": "shard", "shards": 6, "label": "px27b-suite"}
+{"mode": "mut", "muts": [{"name": "rebels-on", "want": "909", "a": "  FANZEI_ON: false,", "b": "  FANZEI_ON: true,"}, {"name": "room-draw-ungated", "want": "909", "a": "srnd() < PS.rebelP && CONFIG.FANZEI_ON ? 1 : 0;", "b": "srnd() < PS.rebelP ? 1 : 0;"}], "label": "px27b-mut"}
