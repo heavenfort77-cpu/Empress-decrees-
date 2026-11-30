@@ -1,4 +1,4 @@
-# NEXT SESSION: read this first (handover 30 Nov 2026 11:4x Brunei, after PX20)
+# NEXT SESSION: read this first (handover 30 Nov 2026 11:4x Brunei, after PX21)
 
 READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.md (first bullets: 30 Nov art reset, PX11, PX10, PX9), then art/px/qin-chibi/STUDY.md. Unsure of a standard = ASK the owner.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
@@ -17,11 +17,13 @@ Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens 
 - 10:27 redraw all other characters with the two PixelLab characters as reference (cocolito + klad); push allowed.
 - 10:41 "generate an image generator to assist you": done as PX14 (ComfyUI on CPU runners; verdict off).
 - 12:30 the pixel-reuse result "work a lot better". 12:53 "use, reuse and edit for all pixel characters" (export 2: 法甲, 道甲, rhino mech).
+- 14:48 a second mech export (pixellab/export3, 48 px, low top-down) is also a reference for them.
 - 14:41 the rhino battle mech in export 2 (pixellab/export2, Idle_3; view "side") is his REFERENCE for the gold statues (十二金人) and the Tiger Demon. No Kaymuse export exists: she is built from 道 + DG.
 - 11:4x champions: REUSE HIS SPRITES' PIXELS (recolour 墨甲 and DG bodies per school, new helmets, shoulders, weapons in code; related bodies accepted).
 - Earlier days: see HANDOFF (29 Nov list still holds except option A, now undone).
 
 ## Waiting for the owner
+- PX21 round 1 (out/px21/tiger-demon-r1-3x.png, gold-statue-r1-4x.png, tiger-statue-in-hall-3x.png): Tiger Demon awake (brass-gold, striped) and asleep (verdigris) from the 64 px rhino mech, gold statue from the 48 px mech (export 3, 14:48), by tools/mech_kit.py. 3 of 3 checks. Not approved. His calls: does the tiger keep the shield and cannon; statue size (1x is shorter than a champion, 2x has double-size pixels); statue head (still the rhino). Weak spots in STUDY.md "PX21".
 - PX20 (his 14:40 note, "a cave in their head"): 儒, 杂, 纵横 got a full skull dome where the topknot was cut, and the centred caps no longer lose columns (out/px17/heads-vs-dao-5x.png; STUDY.md "PX20"). 7 of 7 checks. His look.
 - PX19 (his 14:10 note): 儒 got a moustache and chin beard, 杂 amber eyes and lifted brows, 纵横 a thin moustache, slanted brows and brown hair (edit_face in champ_kit2.py; out/px17/faces-ru-za-zh-7x.png). 7 of 7 checks. At 1x 杂's and 纵横's changes are subtle: his look.
 - PX17 cast round 1 (out/px17/cast-lineup-south-4x.png, cast-8dir-3x.png, cast-in-hall-3x.png): 儒, 阴阳, 杂, 名, 纵横, 农 and Kaymuse built by tools/champ_kit2.py from his four PixelLab sprites (DG, 墨, 法, 道; 12:53 "use, reuse and edit for all pixel characters"). Checks PASS 7 of 7. Heads fixed in PX18 after his 13:01 note (off position, detached, missing): see STUDY.md "PX18"; sheet out/px17/cast-8dir-3x.png. Not approved; weak spots in STUDY.md "PX17" and "PX18". His real 法甲 and 道甲 are used as generated.

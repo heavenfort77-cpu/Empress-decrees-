@@ -1,0 +1,145 @@
+{
+  "format": "klad/9",
+  "canvas": {
+    "width": 384,
+    "height": 48
+  },
+  "timeline": {
+    "fps": 12,
+    "frames": 1
+  },
+  "palette": [
+    {
+      "color": "#000000",
+      "name": "c0",
+      "id": "p5"
+    },
+    {
+      "color": "#000105",
+      "name": "c1",
+      "id": "p8"
+    },
+    {
+      "color": "#020105",
+      "name": "c2",
+      "id": "p4"
+    },
+    {
+      "color": "#040406",
+      "name": "c3",
+      "id": "p3"
+    },
+    {
+      "color": "#0f0e12",
+      "name": "c4",
+      "id": "p16"
+    },
+    {
+      "color": "#1f151a",
+      "name": "c5",
+      "id": "p11"
+    },
+    {
+      "color": "#2f1e2d",
+      "name": "c6",
+      "id": "p19"
+    },
+    {
+      "color": "#432a26",
+      "name": "c7",
+      "id": "p17"
+    },
+    {
+      "color": "#5e3d27",
+      "name": "c8",
+      "id": "p18"
+    },
+    {
+      "color": "#6a4529",
+      "name": "c9",
+      "id": "p13"
+    },
+    {
+      "color": "#76512c",
+      "name": "c10",
+      "id": "p24"
+    },
+    {
+      "color": "#8a6130",
+      "name": "c11",
+      "id": "p14"
+    },
+    {
+      "color": "#97723d",
+      "name": "c12",
+      "id": "p25"
+    },
+    {
+      "color": "#b08a3c",
+      "name": "c13",
+      "id": "p12"
+    },
+    {
+      "color": "#b98c45",
+      "name": "c14",
+      "id": "p22"
+    },
+    {
+      "color": "#cfa94a",
+      "name": "c15",
+      "id": "p6"
+    },
+    {
+      "color": "#d6aa55",
+      "name": "c16",
+      "id": "p21"
+    },
+    {
+      "color": "#e6c45e",
+      "name": "c17",
+      "id": "p10"
+    },
+    {
+      "color": "#f1c76c",
+      "name": "c18",
+      "id": "p23"
+    },
+    {
+      "color": "#f6dc84",
+      "name": "c19",
+      "id": "p9"
+    },
+    {
+      "color": "#fbe3a0",
+      "name": "c20",
+      "id": "p20"
+    },
+    {
+      "color": "#fdecae",
+      "name": "c21",
+      "id": "p7"
+    },
+    {
+      "color": "#fff6d6",
+      "name": "c22",
+      "id": "p15"
+    }
+  ],
+  "layers": [
+    {
+      "id": "l1",
+      "name": "pixel 1",
+      "kind": "paint",
+      "cels": [
+        {
+          "id": "c2",
+          "frame": 0
+        }
+      ],
+      "pixel": true,
+      "opacity": 1.0,
+      "blend": "normal",
+      "visible": true
+    }
+  ]
+}
