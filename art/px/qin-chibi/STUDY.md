@@ -78,7 +78,7 @@ Status: proposal. Tone approved by the owner 30 Nov 2026 09:58 ("yes but do up t
 - tools/champ_kit2.py (python3 tools/champ_kit2.py tools/kit_bases OUTDIR [names]): bases DG, 墨, 法, 道 in tools/kit_bases. A character = one base's body with materials remapped by brightness rank + another base's head (face kept; hair repainted or kept; topknot cut) + crest and weapon drawn in code. The cast is the CHARS table.
   - 儒: 法 body in brown lacquer, gold, ochre; 道 head, board cap; keeps the sword, bow added.
   - 阴阳: 道 body in black silk and black lacquer; 法 helmet head in silver, sun disc; dark and light orbs.
-  - 杂: 法 body in brown, gold, pale blue, sword cut; 道 head with the hair as a pale-blue cap; orb.
+  - 杂: 法 body in brown, gold, pale blue, sword cut; 道 head with the hair as a pale-blue cap plus a code-drawn cap top; orb.
   - 名: 法 body and helmet in brown, silver, purple; purple plume; bronze wheel.
   - 纵横: 法 body with gold and green; DG head, hair as a black helmet with a gold brow band, twin green plumes; staff.
   - 农: 墨 body with blue cord and cloth, hat toward straw, mask toward skin; hoe.

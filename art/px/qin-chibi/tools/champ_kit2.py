@@ -272,6 +272,11 @@ def build(bases, name, k):
     elif c == 'plume':                     # one long plume swept back and down (名)
         p0 = (dcx + fx * 1, dtop + 1); p1 = (dcx - fx * 6, dtop - 5 + abs(fx) * 1); p2 = (dcx - fx * 12, dtop + 6 - fy * 3)
         line(cr, p0, p1, 3, RAMPS['purple']); line(cr, p1, p2, 3, RAMPS['purple'], taper=True)
+    elif c == 'cap':                       # the soft retainer's cap rises a little above the skull (杂)
+        ramp = RAMPS['paleblue']
+        for j in range(4):
+            half = (3.5, 5.5, 6.5, 7.0)[j]
+            for i in range(int(-half), int(half) + 1): put(cr, dcx + i, dtop - 3 + j, ramp[5 - j - (i > 2)])
     elif c == 'disc':                      # sun disc between the crescent horns (阴阳)
         disc(cr, dcx + fx * 3, dtop + 5 - fy * 0, 2.2, RAMPS['gold'])
     cr = inked(cr)
@@ -309,7 +314,7 @@ CHARS = {
                  body_map={'plate': 'lac_brown', 'metal': 'gold', 'cloth': 'ochre', 'gold': 'gold', 'belt': 'ochre'}, weapons=[('bow', 'L')]),
     'yy':   dict(title='阴阳甲 太极', body='dao', head='fa', crest='disc', orbs=True, head_dy=1,
                  body_map={'robe': 'blacksilk', 'plate': 'lac_black'}, head_map={'plate': 'lac_black', 'metal': 'silver', 'gold': 'silver', 'cloth': 'silver'}),
-    'za':   dict(title='杂甲 门客', body='fa', head='dao', cut_topknot=True, trim=True, head_dy=-4, head_map={'hair': 'paleblue'},
+    'za':   dict(title='杂甲 门客', body='fa', head='dao', cut_topknot=True, trim=True, head_dy=-1, crest='cap', head_map={'hair': 'paleblue'},
                  body_map={'plate': 'lac_brown', 'metal': 'gold', 'cloth': 'paleblue', 'gold': 'gold', 'belt': 'paleblue'}, weapons=[('orb', 'R', 'paleblue')]),
     'ming': dict(title='名甲 辩者', body='fa', trim=True, crest='plume',
                  body_map={'plate': 'lac_brown', 'metal': 'silver', 'cloth': 'purple', 'gold': 'silver', 'belt': 'purple'},
