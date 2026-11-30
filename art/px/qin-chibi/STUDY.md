@@ -204,3 +204,24 @@ Owner 15:47 and 15:50: the 皇家 guard, the 十二金人, the crab and the Wand
 - Drum bearer: clean-shaven, round lacquer helmet with gold brow band, cheek flaps and spike; square chest plate with a coal pin; a great lacquer drum with gold bands and a bronze head on the left fist; a long gold-headed mallet leaning past the right shoulder. Body, armour, tones as approved.
 - Checks 8 of 9. FAIL: outline against the bell bearer differs 9 % in the south view (east 17 %; limit 15 %, the guard types' limit). Cause: the same approved body fills most of the outline. Owner's call: accept the shared body with a new head, motif and load per man (as he accepted related bodies for the champions, 30 Nov 11:4x) or ask for different builds. klad 1 of 1.
 - The other ten are not drawn until this sample is judged.
+
+## PX34 (30 Nov 21:13 onward): the other eleven gold men
+- Owner 30 Nov 21:13: "Gold men: accept the shared body with a new head, chest motif and load per man". The drum bearer and the move loops (PX32) were not named in that message: still not approved.
+- Round 1 of all eleven, NOT approved. tools/gold_men_render.py (imports the approved bell bearer's gold_render.py, not edited). A man is one row of the MEN table: a head, a motif, a load, each its own small function. out/px34: gold_<name>_8dir_1x.png and .klad for each, twelve-gold-men-south / east / north-r1-2x.png (the approved bell bearer first), check.txt, klad-check.txt. Run: python3 -I tools/gold_men_render.py out/px34 all (about 5 min for 88 views; run detached and wait in the same reply).
+- The twelve (own designs; the bearers of a court's ritual, music, law and arms):
+  1. 钟 bell (APPROVED 17:07): crown board and square beard, round mirror, bell and striking beam.
+  2. 鼓 drum: spiked lacquer helmet, square plate, hung drum and long mallet.
+  3. 磬 stone chime: hair knot with a silver pin and drooping moustache, crescent, hung chime stone and hammer.
+  4. 钺 great axe: horned bronze helmet with nasal bar and jaw guard, beast face, axe and a shackle ring.
+  5. 鼎 cauldron: shaved head with a back bun, fire-red brow band and round beard, ring, hung tripod with coals and a ladle.
+  6. 灯 lamp: tall lacquer hat, flame, hung fire lamp and a hooked staff.
+  7. 剑 sword: helmet with a gold comb, diamond, great sword point-down and a round shield.
+  8. 节 envoy: winged official's cap (keeps the moustache), three bars, staff with three red yak tails and a tiger tally.
+  9. 镜 mirror: lacquer hood with a brow jewel, sun, a great silver mirror held up.
+  10. 戟 halberd: helmet with a fire-red plume, three studs, halberd and a buckler.
+  11. 升 measure: round cap with a gold knob (keeps beard and moustache), cross, the standard measure and a weight on a chain.
+  12. 锁 chain: lacquer helmet and lower-face mask, linked rings, a chain over the shoulder and a great hook.
+- Check changed on purpose by the owner's 21:13 decision: the guard types' "15 % of the outline differs" does not apply to the gold men (PX33 failed it at 9 %). Their rule (CONFIG PIXEL_DIFF_MIN): no two men share a head, a motif or a load, and every pair (the bell bearer included) differs in at least 12 % of its pixels in the south and the east view. The 12 % is my pick, below the smallest measured pair (lamp and envoy, 17 %); it would catch a recolour-free copy with one small change.
+- Checks 92 of 92: 88 views pass the approved gold man's sheet checks (ground row, frame edge, outline, height 172-198 px, single pixels), 3 data checks (11 heads, 11 motifs, 11 loads all different), 66 of 66 pairs on pixels. klad 11 of 11.
+- Changed to pass, limits not loosened: the cauldron bearer got a back bun, the mirror bearer a taller hood, the chain bearer a helmet knob (their north views stood 169-170 px against the 172 px minimum once the crown board was gone).
+- Weak spots: from the side the men differ mostly by the head, because the left-hand loads sit behind the body; the mirror bearer's hood is a plain dark ball from the back; several loads are small beside the 5 m body (chime, hook, tally, weight); the motifs are 8-10 px and read as dots at 1x; only the awake look is drawn (asleep = the same sheets through the patina ramps, not rendered); no move loops for the eleven (the stomp in move_loops.py moves leg parts by name and would apply, not run).

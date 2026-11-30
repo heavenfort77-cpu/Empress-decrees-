@@ -4,6 +4,12 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
+## PX34 (30 Nov 21:13 onward; read this block first)
+- OWNER 30 Nov 21:13: "Gold men: accept the shared body with a new head, chest motif and load per man" (do NOT ask again). He did not name the PX32 move loops or the drum bearer in that message: both still wait.
+- PX34 = the other eleven gold men, round 1, NOT approved, shown to him: tools/gold_men_render.py (one row per man in MEN: head, motif, load), out/px34, checks 92 of 92 (out/px34/check.txt), klad 11 of 11. Bearers: 鼓 drum, 磬 chime, 钺 axe, 鼎 cauldron, 灯 lamp, 剑 sword, 节 envoy, 镜 mirror, 戟 halberd, 升 measure, 锁 chain; the approved 钟 bell bearer is the twelfth. The outline check is replaced for the gold men by his decision (CONFIG PIXEL_DIFF_MIN). Weak spots in STUDY.md "PX34".
+- Not done: asleep (patina) sheets and move loops for the eleven; the Project copy of STUDY.md holds PX12-PX33 (PX34 is in the repo copy only).
+- Waiting for him: PX32 move loops, PX33/PX34 gold men.
+
 ## PX32 + PX33 (30 Nov night; read this block first)
 - Owner 20:22 sent back the "not done" list (move loops; the other eleven gold men; Blender and the Project STUDY sync) = do them.
 - PX32 MOVE LOOPS, NOT approved, shown to him: tools/move_loops.py SUBJECT (nu, dun, wu, che, deer, crab, gold) imports the approved scripts unedited. out/px32/<subject>/: sheet, two GIFs, .klad, check.txt. Every subject: MOVE CHECKS 2 of 2, klad 1 of 1. Timing sources and the guesses (crab timing, gold stride, human figures) are in STUDY.md "PX32". Rule for the in-game batch: frame follows distance travelled, not the clock.
