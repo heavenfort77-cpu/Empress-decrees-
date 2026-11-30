@@ -1,0 +1,157 @@
+{
+ "_about": "PX14 round 2 (30 Nov): the same generator with an IP-Adapter style reference (ip-adapter-plus_sd15, Apache-2.0), because run 46342652422 showed plain SD 1.5 does not pick up the anchor's style. Jobs: 0 text-to-image with the 墨甲 reference; 1 image-to-image over the code 法甲 with the 墨甲 reference; 2 the same with the DG reference; 3 style-transfer weight type.",
+ "checkpoint": "v1-5-pruned-emaonly.safetensors",
+ "checkpoint_url": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors",
+ "lora": "lcm-lora-sdv1-5.safetensors",
+ "lora_url": "https://huggingface.co/latent-consistency/lcm-lora-sdv1-5/resolve/main/pytorch_lora_weights.safetensors",
+ "steps": 8,
+ "cfg": 1.5,
+ "sampler": "lcm",
+ "scheduler": "sgm_uniform",
+ "positive": "pixel art chibi warrior game sprite, ancient chinese qin dynasty black lacquered lamellar armour, small plates laced with white cord, dark helmet with one bronze horn, stern face, holding a straight sword, detailed pixel shading, crisp dark outline, flat brown background",
+ "negative": "text, watermark, samurai, japanese, katana, sci-fi, neon, glowing, gun, modern, blurry, photo, 3d render, smooth gradient, cropped",
+ "jobs": [
+  {
+   "items": [
+    {
+     "name": "t2i_mo_w60_8101",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.6,
+     "denoise": 1.0,
+     "seed": 8101
+    },
+    {
+     "name": "t2i_mo_w60_8102",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.6,
+     "denoise": 1.0,
+     "seed": 8102
+    },
+    {
+     "name": "t2i_mo_w90_8101",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.9,
+     "denoise": 1.0,
+     "seed": 8101
+    },
+    {
+     "name": "t2i_mo_w90_8102",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.9,
+     "denoise": 1.0,
+     "seed": 8102
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "name": "i2i_mo_d60_8201",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.6,
+     "seed": 8201
+    },
+    {
+     "name": "i2i_mo_d60_8202",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.6,
+     "seed": 8202
+    },
+    {
+     "name": "i2i_mo_d80_8201",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.8,
+     "seed": 8201
+    },
+    {
+     "name": "i2i_mo_d80_8202",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.8,
+     "seed": 8202
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "name": "i2i_dg_d60_8301",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_dg.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.6,
+     "seed": 8301
+    },
+    {
+     "name": "i2i_dg_d60_8302",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_dg.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.6,
+     "seed": 8302
+    },
+    {
+     "name": "i2i_dg_d80_8301",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_dg.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.8,
+     "seed": 8301
+    },
+    {
+     "name": "i2i_dg_d80_8302",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_dg.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.8,
+     "seed": 8302
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "name": "style_mo_i2i_8401",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 1.0,
+     "ipa_type": "style transfer",
+     "denoise": 0.75,
+     "seed": 8401
+    },
+    {
+     "name": "style_mo_i2i_8402",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 1.0,
+     "ipa_type": "style transfer",
+     "denoise": 0.75,
+     "seed": 8402
+    },
+    {
+     "name": "style_mo_t2i_8401",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 1.0,
+     "ipa_type": "style transfer",
+     "denoise": 1.0,
+     "seed": 8401
+    },
+    {
+     "name": "style_mo_t2i_8402",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 1.0,
+     "ipa_type": "style transfer",
+     "denoise": 1.0,
+     "seed": 8402
+    }
+   ]
+  }
+ ]
+}
