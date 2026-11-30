@@ -1,6 +1,6 @@
 # PX35 renders on GitHub runners (owner rule: heavy work never on the session machine). Push to ci-art-px* with a commit message "ci job ...".
-# render: one job per subject (asleep = the eleven asleep sheets; a man's name = his move loop). pack: klad sheets, line-up, one commit to ci-out
-# under out/art/<branch>/<run id>/px35/.
+# render: one job per subject (a move_loops.py subject: gold = the bell bearer, gold_<man> = one of the eleven). pack: klad sheets, line-up, one commit to ci-out
+# under out/art/<branch>/<run id>/px36/.
 name: art-matrix
 on:
   push:
@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        s: [asleep, drum, chime, axe, ding, lamp, sword, jie, mirror, ji, sheng, chain]
+        s: [gold, gold_drum, gold_chime, gold_axe, gold_ding, gold_lamp, gold_sword, gold_jie, gold_mirror, gold_ji, gold_sheng, gold_chain]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,18 +51,13 @@ jobs:
       - name: Render
         working-directory: art/px/qin-chibi
         run: |
-          S=${{ matrix.s }}; T0=$(date +%s)
-          if [ $S = asleep ]; then
-            mkdir -p out/px35; set +e; python -I tools/gold_men_render.py out/px35 all all asleep > out/px35/check.txt 2>&1; E=$?; set -e
-            echo "EXIT $E in $(( $(date +%s) - T0 )) s" >> out/px35/check.txt; tail -3 out/px35/check.txt
-          else
-            mkdir -p out/px35/gold_$S; set +e; python -I tools/move_loops.py out/px35 gold_$S > out/px35/gold_$S/check.txt 2>&1; E=$?; set -e
-            echo "EXIT $E in $(( $(date +%s) - T0 )) s" >> out/px35/gold_$S/check.txt; tail -4 out/px35/gold_$S/check.txt
-          fi
+          S=${{ matrix.s }}; T0=$(date +%s); mkdir -p out/px36/$S
+          set +e; python -I tools/move_loops.py out/px36 $S > out/px36/$S/check.txt 2>&1; E=$?; set -e
+          echo "EXIT $E in $(( $(date +%s) - T0 )) s" >> out/px36/$S/check.txt; tail -5 out/px36/$S/check.txt
       - uses: actions/upload-artifact@v4
         with:
           name: r-${{ matrix.s }}
-          path: art/px/qin-chibi/out/px35
+          path: art/px/qin-chibi/out/px36
           retention-days: 1
   pack:
     needs: [klad, render]
@@ -79,7 +74,7 @@ jobs:
         with:
           pattern: r-*
           merge-multiple: true
-          path: art/px/qin-chibi/out/px35
+          path: art/px/qin-chibi/out/px36
       - uses: actions/download-artifact@v4
         with:
           name: klad
@@ -88,12 +83,10 @@ jobs:
         working-directory: art/px/qin-chibi
         run: |
           K=$GITHUB_WORKSPACE/kladbin/klad; chmod +x $K; $K --version
-          O=out/px35; : > $O/summary.txt
+          O=out/px36; : > $O/summary.txt
           set +e
-          python -I tools/grid_to_klad.py $O $K > $O/klad-check.txt 2>&1; echo "EXIT $?" >> $O/klad-check.txt
-          python -I tools/gold_men_render.py $O lineup asleep r1 >> $O/klad-check.txt 2>&1
-          echo "== asleep sheets" >> $O/summary.txt; grep -E "^FAIL|^CHECKS|^EXIT|Traceback|Error" $O/check.txt >> $O/summary.txt; grep -E "^FAIL|^KLAD|^EXIT|Traceback|Error" $O/klad-check.txt >> $O/summary.txt
-          for d in $O/gold_*/; do
+          for d in $O/*/; do
+            [ -f $d/check.txt ] || continue
             python -I tools/grid_to_klad.py $d $K > $d/klad-check.txt 2>&1; echo "EXIT $?" >> $d/klad-check.txt
             rm -f $d/*_move_grid.npy
             echo "== $(basename $d)" >> $O/summary.txt; grep -E "FAIL|^MOVE|^EXIT|Traceback|Error" $d/check.txt >> $O/summary.txt; grep -E "^FAIL|^KLAD|^EXIT|Traceback|Error" $d/klad-check.txt >> $O/summary.txt
@@ -102,7 +95,7 @@ jobs:
       - name: Commit to ci-out
         run: |
           B=${GITHUB_REF_NAME}; D=out/art/$B/${GITHUB_RUN_ID}
-          mkdir -p /tmp/o && cp -r art/px/qin-chibi/out/px35 /tmp/o/
+          mkdir -p /tmp/o && cp -r art/px/qin-chibi/out/px36 /tmp/o/
           git config user.name Claude && git config user.email noreply@anthropic.com
           git fetch -q --depth=1 origin ci-out && git checkout -q -B ci-out origin/ci-out
           mkdir -p $D && cp -r /tmp/o/. $D/

@@ -37,6 +37,20 @@ CONFIG = {
     # Cycle time by dynamic similarity from a human walk (about 1.06 s on 0.9 m legs: general knowledge, NOT a measured plate)
     # x sqrt(2.05 m / 0.9 m); the stride is what the hip plates can cover, far shorter than a similar walk: a GUESS in that sense ---
     'GOLD_FRAMES': 12, 'GOLD_DUTY': 0.667, 'GOLD_STRIDE': 21.0, 'GOLD_CYCLE_S': 1.6, 'GOLD_LIFT': 4.0, 'GOLD_BOB': 1.0, 'GOLD_SWAY': 1.5,
+    # --- gold men's loads (PX36, owner 30 Nov 22:10: "loads do not swing or plant") ---
+    # feature switch: staffs, the sword and the bell bearer's beam plant their foot on the floor like a walking stick (down while the LEFT foot
+    # is down, i.e. with the leg opposite the right hand that holds them; their foot slides back with the ground; lifted and carried forward in the swing)
+    'GOLD_PLANT_ON': True,
+    # how high a staff's foot lifts in its swing, model units (a GUESS: small, so it reads as a step and not a wave)
+    'STAFF_LIFT': 2.5,
+    # feature switch: loads hung from a fist (on the loop, or the measure man's weight on its chain) swing as a pendulum driven by the body's sway
+    'GOLD_SWING_ON': True,
+    # pendulum damping ratio (a GUESS: a heavy casting on a metal loop; 0 = swings forever, 1 = no overshoot)
+    'SWING_DAMP': 0.1,
+    # check: a hung load's centre must swing at least this far side to side (1 px reads as jitter at 1x; my pick), sprite px
+    'SWING_MIN_PX': 2.0,
+    # check: a planted foot may sit this far off the floor and off the ground's track, model units
+    'PLANT_TOL': 0.6,
 }
 
 def foot(u, D, T):
@@ -129,26 +143,150 @@ def crab():
     def check(k, g, M, r): return C.sheet_checks('crab', k, g)
     return C, 'awake', F, int(round(1000 * CONFIG['CRAB_CYCLE_S'] / F)), model_at, check, txt, least >= 3
 
+# ---------- the gold men's loads: what plants (a staff foot on the floor) and what hangs (a pendulum from a fist) ----------
+# One row per man (the approved bell bearer = 'bell'). plant: (part names, axis foot, axis top); hang: (part names, pivot). Parts not named ride with the body.
+FL, FR = (58.0, 76.0, 15.0), (-58.0, 76.0, 15.0)
+PL = (FL[0], FL[1] - 9.0, FL[2])
+LOOPN = 'bellloop|bellcrown|'
+def _staff(top): return ((FR[0] - 1, 5.0, FR[2] + 3), (FR[0] - 1, top, FR[2] + 5))
+GOLD_LOADS = {
+    'bell':   dict(plant=[(r'beam(head|headring|foot)?$', (FR[0] - 1, 4.5, FR[2] + 3), (FR[0] - 1, 158.0, FR[2] + 5))],
+                   hang=[(r'bell(loop|crown|mouth|lip|stud\d+_\d+)?$', PL)]),
+    'drum':   dict(plant=[], hang=[(r'(' + LOOPN + r'drum|drumhead|drumboss)$', PL)]),
+    'chime':  dict(plant=[], hang=[(r'(' + LOOPN + r'chimea|chimeb|chimehole)$', PL)]),
+    'axe':    dict(plant=[(r'(haft|axeblade|axesocket|axecap)$',) + _staff(152.0)], hang=[(r'(' + LOOPN + r'shackle|shacklein)$', PL)]),
+    'ding':   dict(plant=[], hang=[(r'(' + LOOPN + r'ding|dingrim|dingcoal|dingleg\d)$', PL)]),
+    'lamp':   dict(plant=[(r'(lampstaff|lamphook|lamphooktip)$',) + _staff(150.0)], hang=[(r'(' + LOOPN + r'lamp|lamptop|lampfoot)$', PL)]),
+    'sword':  dict(plant=[(r'sword(blade|guard|grip|pommel)$', (FR[0] - 1, 6.0, FR[2] + 10), (FR[0] - 1, 108.0, FR[2] + 5))], hang=[]),
+    'jie':    dict(plant=[(r'(jie|jietail\d|jietop)$',) + _staff(172.0)], hang=[]),
+    'mirror': dict(plant=[], hang=[]),
+    'ji':     dict(plant=[(r'(ji|jitip|jiblade|jisocket)$',) + _staff(186.0)], hang=[]),
+    'sheng':  dict(plant=[], hang=[(r'(' + LOOPN + r'sheng|shengin|shenghandle)$', PL), (r'(quanchain|quan|quanband|quanknob)$', (FR[0], 66.0, FR[2] + 2))]),
+    'chain':  dict(plant=[], hang=[(r'(' + LOOPN + r'hook|hookbend|hooktip)$', PL)]),
+}
+
+def rigid(part, R, frm, to):
+    # the part turned by R about the point frm, which lands on to
+    name, f, mat, pat = part; R = np.array(R, float); frm = np.array(frm, float); to = np.array(to, float)
+    tf = lambda Q: (Q - to) @ R + frm
+    return (name, lambda Q, f=f: f(tf(Q)), mat, (lambda Q, pat=pat: pat(tf(Q))) if pat is not None else None)
+
+def turn(u0, u):
+    # rotation matrix taking the unit vector u0 onto u (Rodrigues)
+    u0 = np.array(u0, float) / np.linalg.norm(u0); u = np.array(u, float) / np.linalg.norm(u)
+    v = np.cross(u0, u); c = float(u0 @ u); k = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + k + k @ k / (1 + c)
+
+def rotz(a):
+    c, s_ = math.cos(a), math.sin(a); return np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1]])
+
+def inside(parts, lo, hi, step):
+    # the grid points inside the union of the parts, in the box lo..hi
+    ax = [np.arange(l, h + 1e-9, st) for l, h, st in zip(lo, hi, step)]
+    P = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3)
+    d = np.min([p[1](P) for p in parts], axis=0)
+    return P[d < 0]
+
+def pendulum(L_units, mpu, cycle, sway_u, sway_ph, frames, damp):
+    # small heavy load on a pivot that sways side to side: theta'' = -w0^2 sin(theta) - 2 z w0 theta' - a(t)/L cos(theta), in metres and seconds;
+    # run 40 cycles from rest (the swing settles) and sample the last one. Returns the side angle at each frame (+ = the load's bottom to +x).
+    L = L_units * mpu; w0 = math.sqrt(9.81 / L); w = 2 * math.pi / cycle
+    acc = lambda t: -sway_u * mpu * w * w * math.sin(w * t + 2 * math.pi * sway_ph)
+    def fd(t, y): return np.array([y[1], -w0 * w0 * math.sin(y[0]) - 2 * damp * w0 * y[1] - acc(t) / L * math.cos(y[0])])
+    n = 2000; dt = cycle / n; y = np.zeros(2); t = 0.0; out = []
+    for c in range(40):
+        for i in range(n):
+            if c == 39 and i % (n // frames) == 0: out.append(y[0])
+            k1 = fd(t, y); k2 = fd(t + dt / 2, y + dt / 2 * k1); k3 = fd(t + dt / 2, y + dt / 2 * k2); k4 = fd(t + dt, y + dt * k3)
+            y = y + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t += dt
+    return out[:frames], 2 * math.pi / w0
+
 def gold(man=None):
+    import re
     import gold_render as G
     if man: import gold_men_render as GM
     F, D, S = CONFIG['GOLD_FRAMES'], CONFIG['GOLD_DUTY'], CONFIG['GOLD_STRIDE']; T = S * D
     legs = ('boot', 'toecap', 'heel', 'ankle', 'shin', 'greave', 'greaveridge', 'knee', 'kneeboss', 'kneepin', 'thigh')
     offs = {'L': 0.0, 'R': 0.5}
+    base = GM.model(man) if man else G.model(); key = man or 'bell'; LD = GOLD_LOADS[key]
+    # metres per model unit: SCALE px per unit, DG's 63 px for about 1.7 m (gold_render CONFIG)
+    mpu = G.CONFIG['SCALE'] / (G.CONFIG['DG_H'] / 1.7)
+    pick = lambda rx: [p for p in base['parts'] if re.match(rx, p[0])]
+    boots = [p for p in base['parts'] if p[0] in ('bootL', 'bootR')]
+    floor = inside(boots, (-45, -6, -20), (45, 4, 30), (1.0, 0.1, 1.0))[:, 1].min()
+    plants = []
+    for rx, e0, a1 in (LD['plant'] if CONFIG['GOLD_PLANT_ON'] else []):
+        ps = pick(rx); e0 = np.array(e0); a1 = np.array(a1)
+        low = inside(ps, e0 + (-10, -12, -10), e0 + (10, 8, 10), (0.5, 0.1, 0.5))[:, 1].min()
+        g0 = e0 + (a1 - e0) * (FR[1] - e0[1]) / (a1[1] - e0[1])
+        plants.append(dict(rx=rx, names={p[0] for p in ps}, e0=e0, g0=g0, drop=low - floor, label=ps[0][0]))
+    hangs = []
+    sway_ph = D / 2
+    for rx, pv in (LD['hang'] if CONFIG['GOLD_SWING_ON'] else []):
+        ps = pick(rx); pv = np.array(pv)
+        pts = inside(ps, pv + (-40, -80, -40), pv + (40, 10, 40), (1.0, 1.0, 1.0)); cen = pts.mean(0)
+        L = float(np.linalg.norm(cen - pv))
+        th, period = pendulum(L, mpu, CONFIG['GOLD_CYCLE_S'], CONFIG['GOLD_SWAY'], sway_ph, F, CONFIG['SWING_DAMP'])
+        hangs.append(dict(rx=rx, names={p[0] for p in ps}, pv=pv, L=L, th=th, period=period, label=[p[0] for p in ps if not p[0].startswith('bell')][:1] or [ps[0][0]]))
+    def body(ph):
+        return (CONFIG['GOLD_SWAY'] * math.sin(2 * math.pi * (ph + sway_ph)), -CONFIG['GOLD_BOB'] * abs(math.cos(2 * math.pi * ph)))
     def model_at(ph):
-        M = GM.model(man) if man else G.model(); parts = []
-        # the body dips at each footfall and leans over the leg that carries it
-        bob = -CONFIG['GOLD_BOB'] * abs(math.cos(2 * math.pi * ph)); sway = CONFIG['GOLD_SWAY'] * math.sin(2 * math.pi * (ph + D / 2))
-        for p in M['parts']:
+        parts = []; sw, bob = body(ph); v = np.array((sw, bob, 0.0)); fi = int(round(ph * F)) % F
+        owner = {}
+        for k, pl in enumerate(plants):
+            for n in pl['names']: owner[n] = ('p', k)
+        for k, hg in enumerate(hangs):
+            for n in hg['names']: owner.setdefault(n, ('h', k))
+        xf = {}
+        for k, pl in enumerate(plants):
+            dz, lf = foot(ph + offs['L'], D, T)
+            e = pl['e0'] + (0.0, -pl['drop'] + lf * CONFIG['STAFF_LIFT'], dz); g = pl['g0'] + v
+            xf[('p', k)] = (turn(pl['g0'] - pl['e0'], g - e), pl['e0'], e)
+        for k, hg in enumerate(hangs):
+            xf[('h', k)] = (rotz(hg['th'][fi]), hg['pv'], hg['pv'] + v)
+        for p in base['parts']:
             if p[0][:-1] in legs and p[0][-1] in 'LR':
                 dz, lf = foot(ph + offs[p[0][-1]], D, T); parts.append(shifted(p, (0, lf * CONFIG['GOLD_LIFT'], dz)))
-            else: parts.append(shifted(p, (sway, bob, 0)))
+            elif p[0] in owner: parts.append(rigid(p, *xf[owner[p[0]]]))
+            else: parts.append(shifted(p, (sw, bob, 0)))
         return dict(parts=parts, eyes=[])
     least = min(sum(1 for o in offs.values() if ((f / F + o) % 1.0) < D) for f in range(F))
     txt = (f"stiff-legged stomp, each leg one block, at least {least} foot down in every frame; a planted foot slides {S / F * G.CONFIG['SCALE']:.2f} px per frame = the body's advance "
            f"(stride {S * G.CONFIG['SCALE']:.1f} px per cycle); cycle {CONFIG['GOLD_CYCLE_S']} s scaled from a human walk by dynamic similarity (human figures not from a measured plate); the stride is a GUESS")
+    # ----- load checks, measured on the finished parts of every frame (not on the transform numbers) -----
+    def load_checks():
+        out = []; frames = [model_at(f / F) for f in range(F)]; tol = CONFIG['PLANT_TOL']; sc = G.CONFIG['SCALE']
+        for k, pl in enumerate(plants):
+            e0 = pl['e0']; low = []; cz = []
+            for M in frames:
+                ps = [p for p in M['parts'] if p[0] in pl['names']]
+                pts = inside(ps, e0 + (-10, floor - e0[1] - 2, -T / 2 - 8), e0 + (10, floor - e0[1] + 8, T / 2 + 8), (0.5, 0.1, 0.5))
+                y0 = pts[:, 1].min() if len(pts) else 99.0; low.append(y0)
+                cz.append(pts[pts[:, 1] < y0 + 0.5, 2].mean() if len(pts) else 0.0)
+            down = [f for f in range(F) if ((f / F + offs['L']) % 1.0) < D]
+            on = all(abs(low[f] - floor) <= tol for f in down); never_under = min(low) >= floor - tol
+            steps = [cz[f + 1] - cz[f] for f in down if f + 1 in down]
+            slide = bool(steps) and all(abs(d + S / F) <= tol for d in steps)
+            lifts = max(low) - floor
+            ok = on and never_under and slide and lifts > tol
+            out.append((ok, f"plant {pl['label']}: foot on the floor in {sum(abs(low[f] - floor) <= tol for f in down)} of {len(down)} planted frames, "
+                            f"slides {(-np.mean(steps) if steps else 0):.2f} units per frame with the ground (feet {S / F:.2f}), lowest {min(low) - floor:+.2f} against the floor, "
+                            f"lifts {lifts:.1f} units in its swing; lowered {pl['drop']:.1f} units onto the floor against the approved still"))
+        for k, hg in enumerate(hangs):
+            pv = hg['pv']; off = []; sw = []
+            for f, M in enumerate(frames):
+                ps = [p for p in M['parts'] if p[0] in hg['names']]
+                c = inside(ps, pv + (-45, -85, -45), pv + (45, 12, 45), (1.0, 1.0, 1.0)).mean(0)
+                s_, _ = body(f / F); sw.append(s_); off.append(c[0] - (pv[0] + s_))
+            amp = (max(off) - min(off)) / 2 * sc
+            ph = lambda a: np.angle(np.sum(np.array(a) * np.exp(-2j * np.pi * np.arange(F) / F)))
+            lag = ((ph(sw) - ph(off)) / (2 * np.pi)) % 1.0
+            ok = amp >= CONFIG['SWING_MIN_PX']
+            out.append((ok, f"swing {hg['label'][0]}: centre swings {amp:.1f} px side to side (min {CONFIG['SWING_MIN_PX']}), {lag:.2f} of a cycle behind the body's sway; "
+                            f"hangs {hg['L'] * mpu:.2f} m, own period {hg['period']:.2f} s against the {CONFIG['GOLD_CYCLE_S']} s stride, damping {CONFIG['SWING_DAMP']} (guess)"))
+        return out
     def check(k, g, M, r): return G.sheet_checks(man or 'awake', k, g)
-    return G, 'awake', F, int(round(1000 * CONFIG['GOLD_CYCLE_S'] / F)), model_at, check, txt, least >= 1
+    return G, 'awake', F, int(round(1000 * CONFIG['GOLD_CYCLE_S'] / F)), model_at, check, txt, least >= 1, load_checks
 
 SUBJECTS = {'nu': lambda: guard('nu'), 'dun': lambda: guard('dun'), 'wu': lambda: guard('wu'), 'che': lambda: guard('che'), 'deer': deer, 'crab': crab, 'gold': gold}
 # the other eleven gold men, by their MEN names in gold_men_render.py
@@ -163,7 +301,11 @@ def gif(frames, path, ms, scale, bg=(150, 84, 72, 255)):
     out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0)
 
 def main(out, subject, views=None):
-    mod, look, F, ms, model_at, check, txt, gait_ok = SUBJECTS[subject]()
+    res = SUBJECTS[subject](); mod, look, F, ms, model_at, check, txt, gait_ok = res[:8]
+    extra = res[8]() if len(res) > 8 else []
+    if views == 'checks':
+        for ok, line in extra: print(('PASS ' if ok else 'FAIL ') + line)
+        print(f"LOAD CHECKS {sum(ok for ok, _ in extra)} of {len(extra)} PASS"); return all(ok for ok, _ in extra)
     out = os.path.join(out, subject); os.makedirs(out, exist_ok=True); N = mod.CONFIG['FRAME']
     views = views or list(range(8)); sheet = np.full((N * len(views), N * F), -1, int); bad = 0; names = None
     for f in range(F):
@@ -184,10 +326,11 @@ def main(out, subject, views=None):
         # all 8 directions in two rows of four, in the display order south, south-east, ... south-west
         sc2 = 1 if N > 128 else 2
         gif([np.vstack([np.hstack([cell(i, f) for i in row]) for row in ((0, 1, 2, 3), (4, 5, 6, 7))]) for f in range(F)], os.path.join(out, f'{subject}-move-8dir-{sc2}x.gif'), ms, sc2)
-    ok = (bad == 0) and gait_ok
-    print(f"MOVE CHECKS {int(bad == 0) + int(gait_ok)} of 2 PASS")
+    for ok_, line in extra: print(('PASS ' if ok_ else 'FAIL ') + line)
+    ok = (bad == 0) and gait_ok and all(o for o, _ in extra)
+    print(f"MOVE CHECKS {int(bad == 0) + int(gait_ok) + sum(o for o, _ in extra)} of {2 + len(extra)} PASS")
     return ok
 
 if __name__ == '__main__':
-    v = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else None
+    v = ('checks' if sys.argv[3] == 'checks' else [int(x) for x in sys.argv[3].split(',')]) if len(sys.argv) > 3 else None
     sys.exit(0 if main(sys.argv[1], sys.argv[2], v) else 1)
