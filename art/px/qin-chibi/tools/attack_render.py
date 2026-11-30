@@ -1,0 +1,284 @@
+# Qin Chibi Court: attack animations for the approved parts-model characters (guards first; gold men and the tiger machine use the same frame tables).
+# The approved scripts are imported and NOT edited. An attack is a table of key poses, each held for a number of milliseconds: the weapon turned and
+# moved about the hand, the arms re-posed by two-bone IK to the new hand, the upper body leaned or twisted about the waist, the whole unit lunged.
+# Every frame is rendered by the approved renderer and checked with the approved sheet checks. Timing: the frames before the strike add up to the
+# game's own tell (index.html CONFIG windup), so what the player sees is what the game waits for.
+# Run: python3 -I attack_render.py OUTDIR SUBJECT [views|checks]     SUBJECT = zu_thrust | nu_volley | dun_shove | wu_cut | che_charge
+import sys, os, re, math, json
+import numpy as np
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from champ_render import sph, cap
+from move_loops import rigid, ik, gif as _gif
+
+# ===== CONFIG =====
+CONFIG = {
+    # the game file whose windups set the tells (repo root index.html)
+    'GAME': os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'index.html'),
+    # check: the strike frame must differ from the tell's last frame in at least this share of the joined pixels in the side (east) view,
+    # so the release reads at 1x (my pick), percent
+    'STRIKE_DIFF_MIN': 10,
+    # smear on the strike frame: radius at the hand end and at the tip, model units
+    'SMEAR_R': (1.3, 0.5),
+}
+ORDER = ('south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west')
+
+def game_windup(group, move):
+    # the windup (tell) of a move as the game has it, read from index.html: the line "<move>: { ... windup: X" inside the named CONFIG block
+    src = open(CONFIG['GAME'], encoding='utf-8').read(); i = src.index(group)
+    m = re.search(r'\b' + move + r': \{[^}]*?windup: ([0-9.]+)', src[i:])
+    return float(m.group(1))
+
+def rotx(a):
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+def roty(a):
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+
+def move_parts(parts, names, R, frm, to):
+    return [rigid(p, R, frm, to) if p[0] in names else p for p in parts]
+
+# ---------- guards ----------
+GUARD_BASE = {'zu': ('tread', 'wheel', 'axle', 'chassis', 'apron'), 'nu': ('tread', 'wheel', 'axle', 'chassis', 'apron'),
+              'dun': ('tread', 'wheel', 'axle', 'chassis', 'apron'), 'wu': ('tread', 'wheel', 'axle', 'chassis', 'apron'),
+              'che': ('tread', 'wheel', 'axle', 'scythe', 'chassis', 'carbox', 'rail', 'dash', 'ram', 'lance', 'tall', 'apron', 'parasol', 'pole', 'ge')}
+# the approved arms of the guard types (guard_types_render.py model(), ARMS: right hand, right elbow, left hand, left elbow)
+GUARD_ARMS = {'nu': ((-6.5, 23.8, 11.4), (-16.5, 24.5, 4.0), (6.0, 30.3, 13.2), (16.5, 27.0, 5.5)),
+              'dun': ((-3.5, 25.0, 14.6), (-18.0, 25.5, 3.5), (11.0, 26.0, 13.0), (18.4, 26.0, 4.2)),
+              'wu': ((-19.5, 30.0, 8.0), (-18.5, 24.0, 1.0), (14.5, 20.0, 6.5), (17.4, 24.5, 0.5)),
+              'che': ((-5.5, 24.0, 9.6), (-16.5, 24.5, 3.0), (5.5, 24.0, 9.6), (16.5, 24.5, 3.0))}
+HEAD = ('face', 'hair', 'nape', 'braid', 'crown', 'crownpin', 'crownband', 'tallplume', 'knot', 'knottie', 'ear', 'socket', 'eye', 'brow', 'nose', 'mouth',
+        'chinseam', 'moustache', 'brim', 'cheek', 'crest', 'tuft')
+# each move: the module, the kind, the weapon parts, the weapon tip at rest (for the smear), which hands follow the weapon, the game's CONFIG move name,
+# and the key poses: ms, w = (slide along the shaft, rotate about x, about y, move x, y, z) of the weapon about the right hand, lean (deg forward),
+# twist (deg about the vertical, + = turn toward its left), head (deg, the head turns back toward the front), lunge (z), tag
+def guard_moves():
+    R = -1
+    return {
+        # 卒 line thrust: the spear comes down level, slides through the hand to a two-thirds grip, is drawn back (the tell), then driven forward
+        # thick: the level shaft is drawn 1.25 units thick instead of 0.95 (a level 0.95 shaft runs diagonally in the diagonal front views and broke
+        # into single pixels, 32-36 % against the 32 % limit); the frames with the spear upright keep the approved shaft
+        'zu_thrust': dict(kind='zu', wpn=r'spear(shaft|tassel|blade)$', tip=(R * 16.5, 79.0, 9.6), hands='R', move='thrust', smear=True, lean_shift=0.25,
+                          smear_name='spearsmear',
+                          thick=('spearshaft', (R * 16.5, 3.0, 6.5), (R * 16.5, 66.0, 9.0), 1.25, (9.0, 1.2, 'hub')), frames=[
+            # (a 45-degree spear broke into single pixels, 34-37 %: the spear goes from upright to level in one step and back)
+            (100, dict(w=(0, 0, 0, 0, 3, -2), lean=-3), 'windup'),
+            (150, dict(w=(24, 86, 0, 0, 5, -6), lean=-6), 'windup'),
+            (250, dict(w=(24, 88, 0, 0, 5, -8), lean=-9), 'windup'),
+            (50, dict(w=(24, 90, 0, 0, 4, 1.5), lean=8, lunge=1.5), 'strike'),
+            (120, dict(w=(24, 91, 0, 0, 4, 2.5), lean=9, lunge=1.5), 'hit'),
+            (150, dict(w=(24, 86, 0, 0, 5, 0), lean=4, lunge=1), 'recover'),
+            (120, dict(w=(0, 0, 0, 0, 2, 1), lean=1), 'recover'),
+            (160, dict(), 'stand')]),
+        # 弩手 volley: he turns side-on so the crossbow held across his body points ahead, leans back to lob the bolt (the tell), looses, kicks back
+        'nu_volley': dict(kind='nu', wpn=r'(tiller|bow[ab]|bowtip[ab]|string|bolt)$', tip=None, hands='', move='volley', smear=False, frames=[
+            (150, dict(twist=30, head=-12, lean=-3), 'windup'),
+            (200, dict(twist=62, head=-30, lean=-8), 'windup'),
+            (450, dict(twist=70, head=-34, lean=-11), 'windup'),
+            (60, dict(twist=72, head=-34, lean=-18, loose=True), 'strike'),
+            (120, dict(twist=68, head=-32, lean=-15, loose=True), 'hit'),
+            (150, dict(twist=35, head=-15, lean=-5), 'recover'),
+            (200, dict(), 'stand')]),
+        # 盾 shove: shield pulled in and shoulder turned back (the tell), then the whole unit drives the shield forward
+        'dun_shove': dict(kind='dun', wpn=r'shield(boss)?$', tip=None, hands='L', move='shove', smear=False, lean_shift=0.25, frames=[
+            (150, dict(w=(0, 0, 0, 0, 0, -3), lean=-4, twist=10), 'windup'),
+            (350, dict(w=(0, 0, 0, 0, -1, -5), lean=-8, twist=18), 'windup'),
+            (50, dict(w=(0, 0, 0, 0, 1, 6), lean=12, twist=-8, lunge=5), 'strike'),
+            (120, dict(w=(0, 0, 0, 0, 1, 7), lean=14, twist=-8, lunge=6), 'hit'),
+            (150, dict(w=(0, 0, 0, 0, 0, 2), lean=4, lunge=2), 'recover'),
+            (200, dict(), 'stand')]),
+        # 伍长 cut: the raised sword goes up and back over the shoulder (the tell), then cuts down and forward
+        # the sword's guard is renamed tallswordguard so the body-height check leaves it out with the sword (raised over the head it is not body)
+        'wu_cut': dict(kind='wu', wpn=r'(tallsword|tallswordguard)$', tip=(R * 23.5, 58.0, 12.0), hands='R', move='cut', smear=True, lean_shift=0.25,
+                       smear_name='tallsmear', rename={'swordguard': 'tallswordguard'}, frames=[
+            (150, dict(hand=(R * 15.0, 40.0, 4.0), w=(0, -20, 0, 0, 0, 0)), 'windup'),
+            (150, dict(hand=(R * 14.0, 45.0, 1.0), w=(0, -55, 0, 0, 0, 0), lean=-6), 'windup'),
+            (200, dict(hand=(R * 14.0, 46.0, 0.0), w=(0, -70, 0, 0, 0, 0), lean=-8), 'windup'),
+            (50, dict(hand=(R * 12.0, 30.0, 12.0), w=(0, 60, 0, 0, 0, 0), lean=10), 'strike'),
+            (120, dict(hand=(R * 11.0, 25.0, 12.0), w=(0, 100, 0, 0, 0, 0), lean=14, lunge=3), 'hit'),
+            (150, dict(hand=(R * 15.0, 28.0, 9.0), w=(0, 40, 0, 0, 0, 0), lean=5, lunge=1), 'recover'),
+            (200, dict(), 'stand')]),
+        # 车 line charge: the chariot rears on its back wheels and the driver leans back (the tell), then it drops and lunges with the ram level
+        'che_charge': dict(kind='che', wpn=None, tip=None, hands='', move='charge', smear=False, lean_shift=0.25, frames=[
+            (150, dict(pitch=-2, phase=0.0), 'windup'),
+            (250, dict(pitch=-6, lean=-8, phase=1 / 6), 'windup'),
+            (500, dict(pitch=-8, lean=-10, phase=2 / 6), 'windup'),
+            (60, dict(pitch=2, lean=10, lunge=6, phase=3 / 6), 'strike'),
+            (120, dict(pitch=2, lean=12, lunge=8, phase=4 / 6), 'hit'),
+            (150, dict(lean=3, lunge=3, phase=5 / 6), 'recover'),
+            (200, dict(), 'stand')]),
+    }
+
+def tip_at(spec, arms, off, pose):
+    # where the weapon tip is in a pose (same placement as model_at: slide, turn about the hand, carry the hand)
+    sl, ax, ay, tx, ty, tz = pose.get('w') or (0, 0, 0, 0, 0, 0)
+    hand = np.array(arms[spec['hands'] or 'R'][2]) + off; R = roty(ay) @ rotx(ax)
+    to = (np.array(pose['hand']) + off) if pose.get('hand') is not None else hand + (tx, ty, tz)
+    return R @ (np.array(spec['tip']) + off + (0, -sl, 0) - hand) + to
+
+def lerp(a, b, t, spec, arms, off, key):
+    # in-between of two pose values (a missing weapon move = none; a missing hand = where the weapon move puts it)
+    if key == 'w':
+        a = np.array(a if a is not None else (0, 0, 0, 0, 0, 0), float); b = np.array(b if b is not None else (0, 0, 0, 0, 0, 0), float)
+        return tuple(a + (b - a) * t)
+    return None if (a is None and b is None) else tuple(np.array(a if a is not None else b, float) + (np.array(b if b is not None else a, float) - np.array(a if a is not None else b, float)) * t)
+
+def guard_subject(name):
+    spec = guard_moves()[name]; kind = spec['kind']
+    if kind == 'zu':
+        import guard_render as Mo
+        base_model = lambda phase=None: Mo.model(phase=phase)
+        arms = {'R': ((-13.6, 32.0, 0.0), (-17.4, 25.0, 1.0), (-16.5, 21.0, 7.5)), 'L': ((13.6, 32.0, 0.0), (17.4, 24.5, 0.5), (14.5, 20.0, 6.5))}
+        upm = 'plate'; check = lambda k, g, M, r: Mo.sheet_checks('zu', k, g, M, r)
+        still = os.path.join('px26', 'guard_8dir_1x.png')
+    else:
+        import guard_types_render as Mo
+        base_model = lambda phase=None: Mo.model(kind, phase=phase)
+        hr, er, hl, el = GUARD_ARMS[kind]
+        arms = {'R': ((-13.6, 32.0, 0.0), er, hr), 'L': ((13.6, 32.0, 0.0), el, hl)}
+        upm = 'robe' if kind == 'nu' else 'plate'; check = lambda k, g, M, r: Mo.sheet_checks(kind, k, g, M, r)
+        still = None
+    off = np.array([0.0, 1.0, -6.0]) if kind == 'che' else np.zeros(3)
+    waist = np.array([0.0, 11.5, 0.0]) + off
+    basenames = GUARD_BASE[kind]
+    def model_at(pose):
+        M = base_model(phase=pose.get('phase')); parts = M['parts']
+        if not pose: return M
+        # parts renamed so the approved checks read them as the weapon they belong to (the name changes nothing drawn)
+        parts = [(spec['rename'].get(p[0], p[0]),) + tuple(p[1:]) for p in parts] if spec.get('rename') else parts
+        hand_new = {}
+        if spec['wpn']:
+            names = {p[0] for p in parts if re.match(spec['wpn'], p[0])}
+            sl, ax, ay, tx, ty, tz = pose.get('w', (0, 0, 0, 0, 0, 0))
+            if spec.get('thick') and abs(ax) >= 60:
+                tn, ta, tb, tr, (rg, rw, rm) = spec['thick']; ta = np.array(ta) + off; tb = np.array(tb) + off
+                parts = [(p[0], cap(ta, tb, tr), p[2], Mo.rings(ta, tb, rg, rw, rm)) if p[0] == tn else p for p in parts]
+            hand = np.array(arms[spec['hands'] or 'R'][2]) + off
+            R = roty(ay) @ rotx(ax)
+            to = (np.array(pose['hand']) + off) if 'hand' in pose else hand + (tx, ty, tz)
+            # slide along the shaft first (the shaft moves down through the hand), then turn about the hand, then carry the hand to its new place
+            parts = move_parts(parts, names, np.eye(3), (0.0, 0.0, 0.0), (0.0, -sl, 0.0))
+            parts = move_parts(parts, names, R, hand, to)
+            for t in spec['hands']: hand_new[t] = to
+            if spec['smear'] and pose.get('smear_prev') is not None:
+                # the smear follows the blade's path: tips of the weapon at in-between poses from the frame before to this one, joined by short
+                # segments that thicken toward the blade. Named like the weapon (spear..., tall...) so the approved body-height check leaves it
+                # out, as it leaves out the weapon.
+                a, b = pose['smear_prev'], pose; K = 6; tips = []
+                for t in np.linspace(0.0, 1.0, K):
+                    tips.append(tip_at(spec, arms, off, {k: lerp(a.get(k), b.get(k), t, spec, arms, off, k) for k in ('w', 'hand')}))
+                r0, r1 = CONFIG['SMEAR_R']
+                for i in range(K - 1):
+                    w0 = r1 + (r0 - r1) * i / (K - 1); w1 = r1 + (r0 - r1) * (i + 1) / (K - 1)
+                    parts = parts + [(spec.get('smear_name', 'smear') + str(i), cap(tips[i], tips[i + 1], w0, w1), 'edge', None)]
+        if pose.get('loose'):
+            # the bolt is gone (it flies as an effect), the string has snapped forward along the tiller
+            parts = [p for p in parts if p[0] != 'bolt']
+            parts = move_parts(parts, {'string'}, np.eye(3), (0, 0, 0), (-2.0, -0.4, 1.2))
+        # arms re-posed to the new hands: same bones, radii and materials as the approved arm
+        for t, hn in hand_new.items():
+            sh, el, hd = arms[t]; sh = np.array(sh) + off; l1 = np.linalg.norm(np.array(el) - np.array(sh[:3] - off)); l2 = np.linalg.norm(np.array(hd) - np.array(el))
+            s = 1 if t == 'L' else -1
+            e = ik(sh, hn, l1, l2, (s * 1.0, -0.4, -1.0))
+            new = {'uparm' + t: (cap(sh, e, 3.0, 2.6), upm, None), 'elbow' + t: (sph(e, 2.6), 'hub', None),
+                   'forearm' + t: (cap(e, hn, 2.7, 2.4), 'armor', Mo.rings(e, hn, 2.6, 0.8, 'cord')), 'hand' + t: (sph(hn, 2.8), 'plate', None)}
+            parts = [(p[0],) + new[p[0]] if p[0] in new else p for p in parts]
+        upper = {p[0] for p in parts if not p[0].startswith(basenames)}
+        head = {p[0] for p in parts if re.sub(r'[LR]$', '', p[0]) in HEAD}
+        if pose.get('head'): parts = move_parts(parts, head, roty(-pose['head']), waist, waist)
+        if pose.get('twist'): parts = move_parts(parts, upper, roty(-pose['twist']), waist, waist)
+        if pose.get('lean') and spec.get('lean_shift'):
+            # lean drawn as a slide of the upper body (lean x lean_shift units forward): a rotation re-samples the lamellar and the face at an
+            # angle and added about 3 % single pixels in the diagonal views (measured on the 卒)
+            parts = move_parts(parts, upper, np.eye(3), (0, 0, 0), (0, 0, pose['lean'] * spec['lean_shift']))
+        elif pose.get('lean'): parts = move_parts(parts, upper, rotx(pose['lean']), waist, waist)
+        if pose.get('pitch'):
+            rear = np.array([0.0, 2.0, -22.0])
+            parts = [rigid(p, rotx(pose['pitch']), rear, rear) for p in parts]
+        if pose.get('lunge'):
+            parts = [rigid(p, np.eye(3), (0, 0, 0), (0, 0, pose['lunge'])) for p in parts]
+        return dict(parts=parts, eyes=M.get('eyes', []))
+    def compose(M, r): return Mo.compose(M, r, 'zu')
+    return Mo, spec, model_at, check, compose, game_windup('GUARD', spec['move'])
+
+def tidy_weapon(g, r, M, rx):
+    # orphan merge on the weapon only (pixel-vfx bake rule): a weapon pixel with no same-colour neighbour takes the most common colour of its
+    # weapon neighbours. A long thin shaft seen on the diagonal draws as a staircase of lone pixels; the body keeps its approved pixels.
+    if not rx: return g
+    keep = np.array([bool(re.match(rx, p[0])) or 'smear' in p[0] for p in M['parts']])
+    sh = Mo_ground_shift(g, r); pid = np.roll(r['pid'], sh, axis=0); hit = np.roll(r['hit'], sh, axis=0)
+    wp = hit & keep[np.clip(pid, 0, len(keep) - 1)]; N = g.shape[0]; out = g.copy()
+    for y, x in zip(*np.where(wp & (g > 0))):
+        nb = [g[y + dy, x + dx] for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)) if 0 <= y + dy < N and 0 <= x + dx < N]
+        if g[y, x] in nb: continue
+        ww = [g[y + dy, x + dx] for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))
+              if 0 <= y + dy < N and 0 <= x + dx < N and wp[y + dy, x + dx] and g[y + dy, x + dx] > 0]
+        if ww: out[y, x] = max(set(ww), key=ww.count)
+    return out
+
+def Mo_ground_shift(g, r):
+    # how far compose rolled the render down to the ground row
+    return int(np.where((g >= 0).any(1))[0].max() - np.where(r['hit'].any(1))[0].max() - 1)
+
+def main(out, name, views=None):
+    Mo, spec, model_at, check, compose, tell = guard_subject(name)
+    N = Mo.CONFIG['FRAME']; F = len(spec['frames']); only_checks = views == 'checks'
+    views = list(range(8)) if (views is None or only_checks) else views
+    out = os.path.join(out, name); os.makedirs(out, exist_ok=True)
+    sheet = np.full((N * len(views), N * F), -1, int); bad = 0; names = None; lines = []; prev_tip = None
+    # the smear on the strike frame follows the blade from its pose on the frame before
+    poses = []; prev = {}
+    for ms, pose, tag in spec['frames']:
+        pose = dict(pose)
+        if tag == 'strike' and spec['smear']: pose['smear_prev'] = prev
+        prev = {k: v for k, v in pose.items() if k != 'smear_prev'}
+        poses.append(pose)
+    for f, pose in enumerate(poses):
+        M = model_at(dict(pose))
+        for i, k in enumerate(views):
+            r = Mo.render(M, 45 * k); g, names = compose(M, r)
+            if pose: g = tidy_weapon(g, r, M, spec['wpn'])
+            sheet[i * N:(i + 1) * N, f * N:(f + 1) * N] = g
+            line, nb = check(k, g, M, r)
+            if nb: bad += 1; print(f'frame {f}: ' + line, flush=True)
+    total = F * len(views); res = []
+    res.append((bad == 0, f"{name} frames: {total - bad} of {total} pass the approved sheet's checks ({F} frames x {len(views)} directions)"))
+    tags = [t for _, _, t in spec['frames']]; si = tags.index('strike'); wms = sum(ms for ms, _, _ in spec['frames'][:si])
+    res.append((abs(wms - 1000 * tell) < 1 and wms >= 400, f"{name} tell: the frames before the strike last {wms} ms; the game's {spec['move']} windup is {tell:.2f} s (index.html); fairness floor 400 ms"))
+    if 2 in views:
+        e = views.index(2); a = sheet[e * N:(e + 1) * N, (si - 1) * N:si * N]; b = sheet[e * N:(e + 1) * N, si * N:(si + 1) * N]
+        d = 100 * (a != b).sum() / ((a >= 0) | (b >= 0)).sum()
+        res.append((d >= CONFIG['STRIKE_DIFF_MIN'], f"{name} strike reads: {d:.0f} % of the side view changes from the tell's last frame to the strike (min {CONFIG['STRIKE_DIFF_MIN']} %)"))
+    # the last frame is the approved standing sprite, pixel for pixel, so the attack returns to idle without a jump
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out'); ref = None
+    for p in ([os.path.join(base, 'px26', 'guard_zu_grid.npy')] if spec['kind'] == 'zu' else [os.path.join(base, 'px31', f"guard_{spec['kind']}_grid.npy")]):
+        if os.path.exists(p): ref = np.load(p)
+    if ref is not None and len(views) == 8:
+        last = np.hstack([sheet[i * N:(i + 1) * N, (F - 1) * N:F * N] for i in range(8)])
+        same = last.shape == ref.shape and bool((last == ref).all())
+        res.append((same, f"{name} returns: the last frame equals the approved standing sheet in all 8 directions: {same}"))
+    for ok, line in res: print(('PASS ' if ok else 'FAIL ') + line, flush=True)
+    meta = dict(frame=N, ground=Mo.CONFIG['GROUND'], rows=[ORDER[k] for k in views], ms=[ms for ms, _, _ in spec['frames']], tags=tags,
+                strike=si, tell_s=tell, note='frame anchor = column (N-1)/2 at the ground row; rows = directions, columns = frames')
+    open(os.path.join(out, f'{name}.json'), 'w').write(json.dumps(meta, ensure_ascii=False, indent=1))
+    np.save(os.path.join(out, f'{name}_grid.npy'), sheet.astype(np.int16)); open(os.path.join(out, 'palette.txt'), 'w').write('\n'.join(names))
+    png = Mo.to_png(sheet, names); Image.fromarray(png).save(os.path.join(out, f'{name}_{len(views)}dir_1x.png'))
+    cell = lambda i, f: png[i * N:(i + 1) * N, f * N:(f + 1) * N]
+    ms = [m for m, _, _ in spec['frames']]
+    if 2 in views:
+        e = views.index(2); sc = 4 if N <= 128 else 2
+        gif_ms([cell(e, f) for f in range(F)], os.path.join(out, f'{name}-east-{sc}x.gif'), ms, sc)
+    if len(views) == 8:
+        sc2 = 2 if N <= 128 else 1
+        gif_ms([np.vstack([np.hstack([cell(i, f) for i in row]) for row in ((0, 1, 2, 3), (4, 5, 6, 7))]) for f in range(F)], os.path.join(out, f'{name}-8dir-{sc2}x.gif'), ms, sc2)
+    n_ok = sum(ok for ok, _ in res)
+    print(f"ATTACK CHECKS {n_ok} of {len(res)} PASS")
+    return n_ok == len(res)
+
+def gif_ms(frames, path, ms, scale):
+    # the shared exact-palette writer (move_loops.gif); a GIF whose decoded frames differ from the sheet stops the run
+    if not _gif(frames, path, ms, scale): raise SystemExit(f'GIF colours differ from the sheet: {path}')
+
+if __name__ == '__main__':
+    v = None
+    if len(sys.argv) > 3: v = 'checks' if sys.argv[3] == 'checks' else [int(x) for x in sys.argv[3].split(',')]
+    sys.exit(0 if main(sys.argv[1], sys.argv[2], v) else 1)

@@ -1,6 +1,6 @@
 # PX35 renders on GitHub runners (owner rule: heavy work never on the session machine). Push to ci-art-px* with a commit message "ci job ...".
-# render: one job per subject (a move_loops.py subject: gold = the bell bearer, gold_<man> = one of the eleven). pack: klad sheets, line-up, one commit to ci-out
-# under out/art/<branch>/<run id>/px36/.
+# render: one job per subject (an attack_render.py subject). pack: klad sheets, line-up, one commit to ci-out
+# under out/art/<branch>/<run id>/px37/.
 name: art-matrix
 on:
   push:
@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        s: [gold, gold_drum, gold_chime, gold_axe, gold_ding, gold_lamp, gold_sword, gold_jie, gold_mirror, gold_ji, gold_sheng, gold_chain]
+        s: [zu_thrust, nu_volley, dun_shove, wu_cut, che_charge]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,13 +51,13 @@ jobs:
       - name: Render
         working-directory: art/px/qin-chibi
         run: |
-          S=${{ matrix.s }}; T0=$(date +%s); mkdir -p out/px36/$S
-          set +e; python -I tools/move_loops.py out/px36 $S > out/px36/$S/check.txt 2>&1; E=$?; set -e
-          echo "EXIT $E in $(( $(date +%s) - T0 )) s" >> out/px36/$S/check.txt; tail -5 out/px36/$S/check.txt
+          S=${{ matrix.s }}; T0=$(date +%s); mkdir -p out/px37/$S
+          set +e; python -I tools/attack_render.py out/px37 $S > out/px37/$S/check.txt 2>&1; E=$?; set -e
+          echo "EXIT $E in $(( $(date +%s) - T0 )) s" >> out/px37/$S/check.txt; tail -5 out/px37/$S/check.txt
       - uses: actions/upload-artifact@v4
         with:
           name: r-${{ matrix.s }}
-          path: art/px/qin-chibi/out/px36
+          path: art/px/qin-chibi/out/px37
           retention-days: 1
   pack:
     needs: [klad, render]
@@ -74,7 +74,7 @@ jobs:
         with:
           pattern: r-*
           merge-multiple: true
-          path: art/px/qin-chibi/out/px36
+          path: art/px/qin-chibi/out/px37
       - uses: actions/download-artifact@v4
         with:
           name: klad
@@ -83,19 +83,18 @@ jobs:
         working-directory: art/px/qin-chibi
         run: |
           K=$GITHUB_WORKSPACE/kladbin/klad; chmod +x $K; $K --version
-          O=out/px36; : > $O/summary.txt
+          O=out/px37; : > $O/summary.txt
           set +e
           for d in $O/*/; do
             [ -f $d/check.txt ] || continue
             python -I tools/grid_to_klad.py $d $K > $d/klad-check.txt 2>&1; echo "EXIT $?" >> $d/klad-check.txt
-            rm -f $d/*_move_grid.npy
-            echo "== $(basename $d)" >> $O/summary.txt; grep -E "FAIL|^MOVE|^EXIT|Traceback|Error" $d/check.txt >> $O/summary.txt; grep -E "^FAIL|^KLAD|^EXIT|Traceback|Error" $d/klad-check.txt >> $O/summary.txt
+                        echo "== $(basename $d)" >> $O/summary.txt; grep -E "FAIL|^MOVE|^ATTACK|^EXIT|Traceback|Error" $d/check.txt >> $O/summary.txt; grep -E "^FAIL|^KLAD|^EXIT|Traceback|Error" $d/klad-check.txt >> $O/summary.txt
           done
           set -e; find $O -name .cache -prune -exec rm -rf {} +; cat $O/summary.txt; du -sh $O
       - name: Commit to ci-out
         run: |
           B=${GITHUB_REF_NAME}; D=out/art/$B/${GITHUB_RUN_ID}
-          mkdir -p /tmp/o && cp -r art/px/qin-chibi/out/px36 /tmp/o/
+          mkdir -p /tmp/o && cp -r art/px/qin-chibi/out/px37 /tmp/o/
           git config user.name Claude && git config user.email noreply@anthropic.com
           git fetch -q --depth=1 origin ci-out && git checkout -q -B ci-out origin/ci-out
           mkdir -p $D && cp -r /tmp/o/. $D/

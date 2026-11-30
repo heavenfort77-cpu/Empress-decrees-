@@ -294,11 +294,23 @@ GOLD_MEN = ('drum', 'chime', 'axe', 'ding', 'lamp', 'sword', 'jie', 'mirror', 'j
 SUBJECTS.update({'gold_' + n: (lambda n=n: gold(n)) for n in GOLD_MEN})
 
 def gif(frames, path, ms, scale, bg=(150, 84, 72, 255)):
-    out = []
+    # one shared palette of the frames' own exact colours (Pillow's ADAPTIVE conversion from RGBA changed the colours of every GIF made
+    # before 30 Nov 22:3x: PX26 loop, PX32, PX35). ms = one number or one per frame. Returns True when every decoded frame equals its source.
+    rgb = []
     for fr in frames:
-        im = Image.new('RGBA', (fr.shape[1], fr.shape[0]), bg); im.alpha_composite(Image.fromarray(fr))
-        out.append(im.resize((im.width * scale, im.height * scale), Image.NEAREST).convert('P', palette=Image.ADAPTIVE, colors=128))
-    out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0)
+        im = Image.new('RGBA', (fr.shape[1], fr.shape[0]), bg); im.alpha_composite(Image.fromarray(np.ascontiguousarray(fr)))
+        rgb.append(np.array(im.convert('RGB').resize((im.width * scale, im.height * scale), Image.NEAREST)))
+    cols = np.unique(np.concatenate([a.reshape(-1, 3) for a in rgb]), axis=0)
+    if len(cols) > 256: raise SystemExit(f'{len(cols)} colours: more than a GIF palette holds')
+    key = lambda a: (a[..., 0].astype(np.int64) << 16) | (a[..., 1].astype(np.int64) << 8) | a[..., 2]
+    kc = key(cols); flat = cols.reshape(-1).tolist() + [0] * (768 - 3 * len(cols)); out = []
+    for a in rgb:
+        p = Image.fromarray(np.searchsorted(kc, key(a)).astype(np.uint8), 'P'); p.putpalette(flat); out.append(p)
+    out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0, optimize=False, disposal=1)
+    g = Image.open(path); same = True
+    for i, a in enumerate(rgb):
+        g.seek(i); same = same and bool((np.array(g.convert('RGB')) == a).all())
+    return same
 
 def main(out, subject, views=None):
     res = SUBJECTS[subject](); mod, look, F, ms, model_at, check, txt, gait_ok = res[:8]
