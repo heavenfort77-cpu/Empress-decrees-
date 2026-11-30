@@ -1,0 +1,179 @@
+{
+ "_about": "PX14 sprite detail generator test (30 Nov): image-to-image over the code-rendered 法甲 (art/px/qin-chibi/tools/champ_render.py). Model: SD 1.5 + LCM LoRA (the settings that worked for the concept runs). Jobs: 0 south view at three denoise levels; 1 in-context beside the 墨甲 anchor (right half repainted); 2 in-context beside the DG anchor; 3 all 8 directions at one denoise.",
+ "checkpoint": "v1-5-pruned-emaonly.safetensors",
+ "checkpoint_url": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors",
+ "lora": "lcm-lora-sdv1-5.safetensors",
+ "lora_url": "https://huggingface.co/latent-consistency/lcm-lora-sdv1-5/resolve/main/pytorch_lora_weights.safetensors",
+ "steps": 8,
+ "cfg": 1.5,
+ "sampler": "lcm",
+ "scheduler": "sgm_uniform",
+ "positive": "pixel art chibi warrior game sprite, ancient chinese qin dynasty black lacquered lamellar armour, small plates laced with white cord, dark helmet with one bronze horn, stern face, holding a straight sword, detailed pixel shading, crisp dark outline, flat brown background",
+ "negative": "text, watermark, samurai, japanese, katana, sci-fi, neon, glowing, gun, modern, blurry, photo, 3d render, smooth gradient, cropped",
+ "jobs": [
+  {
+   "items": [
+    {
+     "name": "fa_s_d40_7101",
+     "init": "fa_s.png",
+     "denoise": 0.4,
+     "seed": 7101
+    },
+    {
+     "name": "fa_s_d40_7102",
+     "init": "fa_s.png",
+     "denoise": 0.4,
+     "seed": 7102
+    },
+    {
+     "name": "fa_s_d55_7101",
+     "init": "fa_s.png",
+     "denoise": 0.55,
+     "seed": 7101
+    },
+    {
+     "name": "fa_s_d55_7102",
+     "init": "fa_s.png",
+     "denoise": 0.55,
+     "seed": 7102
+    },
+    {
+     "name": "fa_s_d70_7101",
+     "init": "fa_s.png",
+     "denoise": 0.7,
+     "seed": 7101
+    },
+    {
+     "name": "fa_s_d70_7102",
+     "init": "fa_s.png",
+     "denoise": 0.7,
+     "seed": 7102
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "name": "ctxmo_d60_7201",
+     "init": "ctx_mo_fa_s.png",
+     "mask": "mask_right.png",
+     "denoise": 0.6,
+     "seed": 7201,
+     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
+    },
+    {
+     "name": "ctxmo_d60_7202",
+     "init": "ctx_mo_fa_s.png",
+     "mask": "mask_right.png",
+     "denoise": 0.6,
+     "seed": 7202,
+     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
+    },
+    {
+     "name": "ctxmo_d80_7201",
+     "init": "ctx_mo_fa_s.png",
+     "mask": "mask_right.png",
+     "denoise": 0.8,
+     "seed": 7201,
+     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
+    },
+    {
+     "name": "ctxmo_d80_7202",
+     "init": "ctx_mo_fa_s.png",
+     "mask": "mask_right.png",
+     "denoise": 0.8,
+     "seed": 7202,
+     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "name": "ctxdg_d60_7301",
+     "init": "ctx_dg_fa_s.png",
+     "mask": "mask_right.png",
+     "denoise": 0.6,
+     "seed": 7301,
+     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
+    },
+    {
+     "name": "ctxdg_d60_7302",
+     "init": "ctx_dg_fa_s.png",
+     "mask": "mask_right.png",
+     "denoise": 0.6,
+     "seed": 7302,
+     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
+    },
+    {
+     "name": "ctxdg_d80_7301",
+     "init": "ctx_dg_fa_s.png",
+     "mask": "mask_right.png",
+     "denoise": 0.8,
+     "seed": 7301,
+     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
+    },
+    {
+     "name": "ctxdg_d80_7302",
+     "init": "ctx_dg_fa_s.png",
+     "mask": "mask_right.png",
+     "denoise": 0.8,
+     "seed": 7302,
+     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "name": "fa_s_d55",
+     "init": "fa_s.png",
+     "denoise": 0.55,
+     "seed": 7400
+    },
+    {
+     "name": "fa_se_d55",
+     "init": "fa_se.png",
+     "denoise": 0.55,
+     "seed": 7401
+    },
+    {
+     "name": "fa_e_d55",
+     "init": "fa_e.png",
+     "denoise": 0.55,
+     "seed": 7402
+    },
+    {
+     "name": "fa_ne_d55",
+     "init": "fa_ne.png",
+     "denoise": 0.55,
+     "seed": 7403
+    },
+    {
+     "name": "fa_n_d55",
+     "init": "fa_n.png",
+     "denoise": 0.55,
+     "seed": 7404
+    },
+    {
+     "name": "fa_nw_d55",
+     "init": "fa_nw.png",
+     "denoise": 0.55,
+     "seed": 7405
+    },
+    {
+     "name": "fa_w_d55",
+     "init": "fa_w.png",
+     "denoise": 0.55,
+     "seed": 7406
+    },
+    {
+     "name": "fa_sw_d55",
+     "init": "fa_sw.png",
+     "denoise": 0.55,
+     "seed": 7407
+    }
+   ]
+  }
+ ]
+}
