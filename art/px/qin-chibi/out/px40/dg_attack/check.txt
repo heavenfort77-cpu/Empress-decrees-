@@ -1,0 +1,6 @@
+PASS dg_attack frames: 40 of 40 pass dg_move8's checks (ground row, never above the source, off the frame sides, no semi-alpha, only his own colours, one attached piece) and every last frame is his standing sprite
+PASS dg_attack timing: the frames last 450 ms; the game's DG_KIT.attack.interval is 0.45 s (index.html), so one swing fits one hit
+PASS dg_attack strike reads: 63 % of the side view changes from the windup to the strike (min 10 %)
+PASS dg_attack gifs: every decoded frame equals the sheet: True
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 3 s

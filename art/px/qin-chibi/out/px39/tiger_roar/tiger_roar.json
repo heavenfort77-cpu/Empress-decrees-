@@ -1,0 +1,33 @@
+{
+ "frame": 128,
+ "ground": 120,
+ "rows": [
+  "south",
+  "south-east",
+  "east",
+  "north-east",
+  "north",
+  "north-west",
+  "west",
+  "south-west"
+ ],
+ "ms": [
+  200,
+  500,
+  80,
+  300,
+  200,
+  200
+ ],
+ "tags": [
+  "windup",
+  "windup",
+  "strike",
+  "hit",
+  "recover",
+  "stand"
+ ],
+ "strike": 2,
+ "tell_s": 0.7,
+ "note": "frame anchor = column (N-1)/2 at the ground row; rows = directions, columns = frames"
+}
