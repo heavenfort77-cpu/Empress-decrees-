@@ -40,3 +40,20 @@ Status: proposal. Tone approved by the owner 30 Nov 2026 09:58 ("yes but do up t
 - Movement (owner's attachments, 30 Nov 09:48): Briar Prince kit (rain-silhouette-kit scripts/briar/prince_kit.py: idle 4 frames half-pixel rise + chin lift, run 8 frames legs half a cycle apart, lean, lift pattern, single poses jump/fall/dash/slash/down/hurt); character01 walk (step time from leg length and ground speed, planted stance, knee bend, bob); timing from each school's RUN values in art/tools/suit_blender.py (e.g. mo cad 4.0, lean 0.22, bob 0.02, attack windup 0.5 s). Per character: idle 4, run 8, attack (windup >= 0.4 s), hit 2, death 4.
 - The rest of the cast through PixelLab with the same settings and prompt tail (see pixellab/metadata.json).
 - References the owner sent 09:34 (technique only, not shipped): Met kneeling archer 640798, HK gov armoured general, Reed College terracotta and stone armour pages, Qin tiger tally (Wikimedia, CC), bronze chariots (Met 640803), SBMA hollow brick with tigers, Met hollow brick 700581, floor tile 717366, fire/smoke packs (Reactorcore CC0, stealthix CC0), Fusion Pixel Font (OFL-1.1, can ship).
+
+## Owner decisions 30 Nov, later
+- 10:27 hall round 2 APPROVED. Run animation: keep the code route (upper body static) for all 8 directions. Redraw all other characters with the two PixelLab characters as the reference, through cocolito and klad. Push allowed.
+
+## Samples, PX12-PX13 (30 Nov 2026)
+### Files
+- tools/dg_move8.py: DG idle 4 + run 8 in all 8 directions from pixellab/characters/Idle/Idle/rotations (Briar LEG_KEYS, legs half a cycle apart, lean and hem swing scaled by the facing, 1 px dip on the down frames, no rise: the sprites have no headroom). Run: python3 tools/dg_move8.py pixellab/characters/Idle/Idle/rotations out/dg-robe-options-4x.png OUTDIR. Output out/px13/dg_8dir_idle4_run8_1x.png (768 x 512: rows S, SE, E, NE, N, NW, W, SW; columns idle 0-3, run 0-7), GIFs dg_8dir_run_3x.gif, dg_8dir_idle_3x.gif. Timing: run 66 ms per frame, idle 250 ms.
+- tools/door_piece.py: door closed and locked (out/px12). Not approved.
+- tools/champ_render.py: champions from a small 3D parts model rendered at 64 px (cocolito method 2), ramps from the anchor's own colours, written into klad. Run: python3 tools/champ_render.py fa OUTDIR. Output out/px13/fa/: fa_8dir_1x.png, fa_8dir.klad, fa-vs-anchor-r1.png, fa-in-hall-r1-3x.png.
+### Checks run (code tool only)
+- DG 8 directions: PASS 8 of 8 (lowest pixel on the source's ground row, never above the source's top, no side-edge pixel, no semi-alpha, palette only, one connected piece).
+- 法甲 round 1: PASS 8 of 8 on height 57-62, feet row 62, outline closed 97-100%, klad export equal to the grid, 0 semi-alpha.
+- 法甲 against the anchor (south view): colours 26 (DG 35, 墨甲 59); single pixels 7% (30%, 46%); mean run 1.85 px (1.44, 1.30). Verdict: OFF. In range: size, outline, palette family, light side. Off: no painted detail, flat face with 3-pixel eyes, plate rows read as bricks, shapes are balls and tubes.
+### Open
+- 法甲 is NOT approved and not at the anchors' level. Other champions not started in code.
+- DG run: arms, sleeves and scroll are static by the owner's choice. South and north strides are short (feet move 4 px on screen at depth 0.5).
+- Robe: two steps lighter is still an assumption.
