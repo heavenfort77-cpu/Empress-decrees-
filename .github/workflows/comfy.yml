@@ -46,6 +46,11 @@ jobs:
         run: |
           (cd comfy && nohup python main.py --cpu --listen 127.0.0.1 --port 8188 > ../server.log 2>&1 &)
           cp ci_comfy/in/*.png comfy/input/
+          git clone --depth 1 https://github.com/cubiq/ComfyUI_IPAdapter_plus comfy/custom_nodes/ComfyUI_IPAdapter_plus
+          mkdir -p comfy/models/ipadapter comfy/models/clip_vision
+          curl -sL -o comfy/models/ipadapter/ip-adapter-plus_sd15.safetensors https://huggingface.co/h94/IP-Adapter/resolve/main/models/ip-adapter-plus_sd15.safetensors
+          curl -sL -o comfy/models/clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors
+          ls -la comfy/models/ipadapter comfy/models/clip_vision
           python ci_comfy/gen_px.py ci_comfy/prompts.json ${{ matrix.job }} out_img
           tail -5 server.log
       - name: Commit to ci-out

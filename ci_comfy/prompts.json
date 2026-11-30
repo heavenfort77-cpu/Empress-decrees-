@@ -1,5 +1,5 @@
 {
- "_about": "PX14 sprite detail generator test (30 Nov): image-to-image over the code-rendered 法甲 (art/px/qin-chibi/tools/champ_render.py). Model: SD 1.5 + LCM LoRA (the settings that worked for the concept runs). Jobs: 0 south view at three denoise levels; 1 in-context beside the 墨甲 anchor (right half repainted); 2 in-context beside the DG anchor; 3 all 8 directions at one denoise.",
+ "_about": "PX14 round 2 (30 Nov): the same generator with an IP-Adapter style reference (ip-adapter-plus_sd15, Apache-2.0), because run 46342652422 showed plain SD 1.5 does not pick up the anchor's style. Jobs: 0 text-to-image with the 墨甲 reference; 1 image-to-image over the code 法甲 with the 墨甲 reference; 2 the same with the DG reference; 3 style-transfer weight type.",
  "checkpoint": "v1-5-pruned-emaonly.safetensors",
  "checkpoint_url": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors",
  "lora": "lcm-lora-sdv1-5.safetensors",
@@ -14,164 +14,142 @@
   {
    "items": [
     {
-     "name": "fa_s_d40_7101",
-     "init": "fa_s.png",
-     "denoise": 0.4,
-     "seed": 7101
+     "name": "t2i_mo_w60_8101",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.6,
+     "denoise": 1.0,
+     "seed": 8101
     },
     {
-     "name": "fa_s_d40_7102",
-     "init": "fa_s.png",
-     "denoise": 0.4,
-     "seed": 7102
+     "name": "t2i_mo_w60_8102",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.6,
+     "denoise": 1.0,
+     "seed": 8102
     },
     {
-     "name": "fa_s_d55_7101",
-     "init": "fa_s.png",
-     "denoise": 0.55,
-     "seed": 7101
+     "name": "t2i_mo_w90_8101",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.9,
+     "denoise": 1.0,
+     "seed": 8101
     },
     {
-     "name": "fa_s_d55_7102",
-     "init": "fa_s.png",
-     "denoise": 0.55,
-     "seed": 7102
-    },
-    {
-     "name": "fa_s_d70_7101",
-     "init": "fa_s.png",
-     "denoise": 0.7,
-     "seed": 7101
-    },
-    {
-     "name": "fa_s_d70_7102",
-     "init": "fa_s.png",
-     "denoise": 0.7,
-     "seed": 7102
+     "name": "t2i_mo_w90_8102",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.9,
+     "denoise": 1.0,
+     "seed": 8102
     }
    ]
   },
   {
    "items": [
     {
-     "name": "ctxmo_d60_7201",
-     "init": "ctx_mo_fa_s.png",
-     "mask": "mask_right.png",
-     "denoise": 0.6,
-     "seed": 7201,
-     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
-    },
-    {
-     "name": "ctxmo_d60_7202",
-     "init": "ctx_mo_fa_s.png",
-     "mask": "mask_right.png",
-     "denoise": 0.6,
-     "seed": 7202,
-     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
-    },
-    {
-     "name": "ctxmo_d80_7201",
-     "init": "ctx_mo_fa_s.png",
-     "mask": "mask_right.png",
-     "denoise": 0.8,
-     "seed": 7201,
-     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
-    },
-    {
-     "name": "ctxmo_d80_7202",
-     "init": "ctx_mo_fa_s.png",
-     "mask": "mask_right.png",
-     "denoise": 0.8,
-     "seed": 7202,
-     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
-    }
-   ]
-  },
-  {
-   "items": [
-    {
-     "name": "ctxdg_d60_7301",
-     "init": "ctx_dg_fa_s.png",
-     "mask": "mask_right.png",
-     "denoise": 0.6,
-     "seed": 7301,
-     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
-    },
-    {
-     "name": "ctxdg_d60_7302",
-     "init": "ctx_dg_fa_s.png",
-     "mask": "mask_right.png",
-     "denoise": 0.6,
-     "seed": 7302,
-     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
-    },
-    {
-     "name": "ctxdg_d80_7301",
-     "init": "ctx_dg_fa_s.png",
-     "mask": "mask_right.png",
-     "denoise": 0.8,
-     "seed": 7301,
-     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
-    },
-    {
-     "name": "ctxdg_d80_7302",
-     "init": "ctx_dg_fa_s.png",
-     "mask": "mask_right.png",
-     "denoise": 0.8,
-     "seed": 7302,
-     "prompt": "two pixel art chibi warrior game sprites in the same art style, ancient chinese qin dynasty lamellar armour, detailed pixel shading, crisp dark outline, flat brown background"
-    }
-   ]
-  },
-  {
-   "items": [
-    {
-     "name": "fa_s_d55",
+     "name": "i2i_mo_d60_8201",
      "init": "fa_s.png",
-     "denoise": 0.55,
-     "seed": 7400
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.6,
+     "seed": 8201
     },
     {
-     "name": "fa_se_d55",
-     "init": "fa_se.png",
-     "denoise": 0.55,
-     "seed": 7401
+     "name": "i2i_mo_d60_8202",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.6,
+     "seed": 8202
     },
     {
-     "name": "fa_e_d55",
-     "init": "fa_e.png",
-     "denoise": 0.55,
-     "seed": 7402
+     "name": "i2i_mo_d80_8201",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.8,
+     "seed": 8201
     },
     {
-     "name": "fa_ne_d55",
-     "init": "fa_ne.png",
-     "denoise": 0.55,
-     "seed": 7403
+     "name": "i2i_mo_d80_8202",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.8,
+     "seed": 8202
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "name": "i2i_dg_d60_8301",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_dg.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.6,
+     "seed": 8301
     },
     {
-     "name": "fa_n_d55",
-     "init": "fa_n.png",
-     "denoise": 0.55,
-     "seed": 7404
+     "name": "i2i_dg_d60_8302",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_dg.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.6,
+     "seed": 8302
     },
     {
-     "name": "fa_nw_d55",
-     "init": "fa_nw.png",
-     "denoise": 0.55,
-     "seed": 7405
+     "name": "i2i_dg_d80_8301",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_dg.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.8,
+     "seed": 8301
     },
     {
-     "name": "fa_w_d55",
-     "init": "fa_w.png",
-     "denoise": 0.55,
-     "seed": 7406
+     "name": "i2i_dg_d80_8302",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_dg.png",
+     "ipa_weight": 0.8,
+     "denoise": 0.8,
+     "seed": 8302
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "name": "style_mo_i2i_8401",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 1.0,
+     "ipa_type": "style transfer",
+     "denoise": 0.75,
+     "seed": 8401
     },
     {
-     "name": "fa_sw_d55",
-     "init": "fa_sw.png",
-     "denoise": 0.55,
-     "seed": 7407
+     "name": "style_mo_i2i_8402",
+     "init": "fa_s.png",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 1.0,
+     "ipa_type": "style transfer",
+     "denoise": 0.75,
+     "seed": 8402
+    },
+    {
+     "name": "style_mo_t2i_8401",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 1.0,
+     "ipa_type": "style transfer",
+     "denoise": 1.0,
+     "seed": 8401
+    },
+    {
+     "name": "style_mo_t2i_8402",
+     "ipa_ref": "ref_mo.png",
+     "ipa_weight": 1.0,
+     "ipa_type": "style transfer",
+     "denoise": 1.0,
+     "seed": 8402
     }
    ]
   }

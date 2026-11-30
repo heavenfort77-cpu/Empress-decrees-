@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Queue image-to-image prompts on a local ComfyUI server (CPU) and save the images. Usage: python gen_px.py PROMPTS.json JOB_INDEX OUTDIR
 Graph: checkpoint (+ LCM LoRA) -> text encodes -> LoadImage -> VAEEncode -> (optional noise mask) -> KSampler(denoise) -> VAEDecode -> SaveImage.
-Each item of a job: init (file in comfy/input), optional mask (white = repaint), denoise, seed, optional prompt."""
+Each item of a job: optional init (file in comfy/input; none = text-to-image), optional mask (white = repaint), denoise, seed, optional prompt,
+optional ipa_ref / ipa_weight / ipa_type (IP-Adapter style reference image)."""
 import json, sys, time, urllib.request, urllib.parse, os
 
 CFG = json.load(open(sys.argv[1])); JOB = CFG['jobs'][int(sys.argv[2])]; OUT = sys.argv[3]
@@ -31,6 +32,16 @@ for it in JOB['items']:
         '6': {'class_type': 'VAEDecode', 'inputs': {'samples': ['5', 0], 'vae': ['1', 2]}},
         '7': {'class_type': 'SaveImage', 'inputs': {'images': ['6', 0], 'filename_prefix': name}},
     }
+    if not it.get('init'):   # text-to-image
+        del g['10'], g['11']
+        g['4'] = {'class_type': 'EmptyLatentImage', 'inputs': {'width': 512, 'height': 512, 'batch_size': 1}}
+        g['5']['inputs']['latent_image'] = ['4', 0]
+    if it.get('ipa_ref'):    # style reference through IP-Adapter (the anchor sprite)
+        g['20'] = {'class_type': 'IPAdapterUnifiedLoader', 'inputs': {'model': ['8', 0], 'preset': 'PLUS (high strength)'}}
+        g['21'] = {'class_type': 'LoadImage', 'inputs': {'image': it['ipa_ref']}}
+        g['22'] = {'class_type': 'IPAdapter', 'inputs': {'model': ['20', 0], 'ipadapter': ['20', 1], 'image': ['21', 0], 'weight': it.get('ipa_weight', 0.8),
+                   'start_at': 0.0, 'end_at': 1.0, 'weight_type': it.get('ipa_type', 'standard')}}
+        g['5']['inputs']['model'] = ['22', 0]
     if it.get('mask'):
         g['12'] = {'class_type': 'LoadImageMask', 'inputs': {'image': it['mask'], 'channel': 'red'}}
         g['13'] = {'class_type': 'SetLatentNoiseMask', 'inputs': {'samples': ['11', 0], 'mask': ['12', 0]}}
@@ -52,7 +63,7 @@ for it in JOB['items']:
     for img in h[pid]['outputs']['7']['images']:
         q = urllib.parse.urlencode({'filename': img['filename'], 'subfolder': img['subfolder'], 'type': img['type']})
         open(os.path.join(OUT, f'{name}.png'), 'wb').write(get('/view?' + q))
-    line = f'{name} init {it["init"]} denoise {it["denoise"]} seed {it["seed"]} {time.time() - t0:.0f} s'
+    line = f'{name} init {it.get("init")} ref {it.get("ipa_ref")} w {it.get("ipa_weight")} {it.get("ipa_type", "")} denoise {it["denoise"]} seed {it["seed"]} {time.time() - t0:.0f} s'
     print(line); log.append(line)
 open(os.path.join(OUT, 'gen.log'), 'w').write('\n'.join(log) + '\n')
 sys.exit(1 if any('ERROR' in l for l in log) else 0)
