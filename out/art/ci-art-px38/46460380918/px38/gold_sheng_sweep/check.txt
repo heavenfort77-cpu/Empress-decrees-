@@ -1,0 +1,6 @@
+PASS gold_sheng_sweep frames: 56 of 56 pass the approved sheet's checks (7 frames x 8 directions)
+PASS gold_sheng_sweep tell: the frames before the strike last 1200 ms; the game's sweep windup is 1.20 s (index.html); fairness floor 400 ms
+PASS gold_sheng_sweep strike reads: 77 % of the side view changes from the tell's last frame to the strike (min 10 %)
+PASS gold_sheng_sweep returns: the last frame equals the approved standing sheet in all 8 directions: True
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 484 s

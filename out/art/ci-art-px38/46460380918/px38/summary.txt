@@ -1,0 +1,125 @@
+== gold_axe_slam
+frame 4: FAIL gold_axe_slam south: 141 x 171 px (2.71 x DG's 63), colours 42, single 19%, ink edge 100%  <- height 171 outside 172-198
+FAIL gold_axe_slam frames: 55 of 56 pass the approved sheet's checks (7 frames x 8 directions)
+ATTACK CHECKS 3 of 4 PASS
+EXIT 1 in 452 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_axe_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 359 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_bell_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 607 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_bell_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 657 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chain_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 316 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chain_sweep
+frame 3: FAIL gold_chain_sweep south: 125 x 171 px (2.71 x DG's 63), colours 39, single 20%, ink edge 100%  <- height 171 outside 172-198
+frame 4: FAIL gold_chain_sweep south: 122 x 170 px (2.70 x DG's 63), colours 39, single 21%, ink edge 100%  <- height 170 outside 172-198
+FAIL gold_chain_sweep frames: 54 of 56 pass the approved sheet's checks (7 frames x 8 directions)
+ATTACK CHECKS 3 of 4 PASS
+EXIT 1 in 460 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chime_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 319 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chime_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 464 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ding_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 362 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ding_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 472 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_drum_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 453 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_drum_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 480 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ji_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 428 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ji_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 463 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_jie_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 253 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_jie_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 351 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_lamp_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 349 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_lamp_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 352 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_mirror_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 242 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_mirror_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 483 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sheng_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 455 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sheng_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 484 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sword_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 455 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sword_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 259 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
