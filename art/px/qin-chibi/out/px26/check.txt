@@ -1,0 +1,12 @@
+PASS zu south: 40 x 72 px with the spear, body 63 px (DG 63), colours 44, single 25%, ink edge 100%
+PASS zu south-east: 38 x 71 px with the spear, body 66 px (DG 63), colours 44, single 29%, ink edge 100%
+PASS zu east: 26 x 70 px with the spear, body 65 px (DG 63), colours 43, single 26%, ink edge 100%
+PASS zu north-east: 39 x 76 px with the spear, body 65 px (DG 63), colours 43, single 27%, ink edge 100%
+PASS zu north: 40 x 79 px with the spear, body 62 px (DG 63), colours 41, single 22%, ink edge 100%
+PASS zu north-west: 38 x 84 px with the spear, body 63 px (DG 63), colours 45, single 28%, ink edge 100%
+PASS zu west: 26 x 82 px with the spear, body 62 px (DG 63), colours 43, single 28%, ink edge 100%
+PASS zu south-west: 39 x 79 px with the spear, body 64 px (DG 63), colours 45, single 30%, ink edge 100%
+PASS move: 6 frames x 8 directions, 48 of 48 frames pass
+PASS move: neighbouring frames differ in 48 of 48 pairs
+PASS move: links travel 2.0 px per frame, link spacing 6 px, 6 frames = 2 whole link periods (loops cleanly; step under half the spacing, so it reads forward); 66 ms per frame is a GUESS
+CHECKS 11 of 11 PASS
