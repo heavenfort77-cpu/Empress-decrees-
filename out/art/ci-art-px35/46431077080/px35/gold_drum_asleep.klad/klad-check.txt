@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/runner/work/Empress-decrees-/Empress-decrees-/art/px/qin-chibi/tools/grid_to_klad.py", line 46, in <module>
+    sys.exit(0 if main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else CONFIG['KLAD']) else 1)
+                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Empress-decrees-/Empress-decrees-/art/px/qin-chibi/tools/grid_to_klad.py", line 31, in main
+    names = open(os.path.join(out, 'palette.txt')).read().split('\n')
+            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'out/px35/gold_drum_asleep.klad/palette.txt'
+EXIT 1
