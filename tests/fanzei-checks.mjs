@@ -1,11 +1,16 @@
 // 反贼 rebel checks (Burning Palace ticket 07), numbers 900+. Called from tests/run.mjs with its page helper g, check() and the load-time render (base).
 // Owner 30 Nov 15:50: the rebels are removed from the game (CONFIG.FANZEI_ON false). 900-908 keep the switched-off code proven: they run with
-// the switch forced on and it is put back off after them. 909 checks the game as shipped: no rebels anywhere.
+// the switch forced on and it is put back to its load value after them. 909 (fanzeiRemovedCheck) checks the game as shipped: no rebels anywhere.
 // Map as the guard checks: the player at A in the south centre courtyard (C2); squads at S, 10 m north; FAR = 28 m away (outside aggro).
 export async function fanzeiChecks(g, check, base) {
   const def = await g(() => __game.config.FANZEI_ON);
   await g(() => { __game.config.FANZEI_ON = true; });
-  try { await fanzeiOn(g, check, base); } finally { await g(() => { __game.config.FANZEI_ON = false; __game.reset(); }); }
+  try { await fanzeiOn(g, check, base); } finally { await g(() => { __game.config.FANZEI_ON = def; __game.reset(); }); }
+}
+// Called from tests/run.mjs beside the palace checks: it enters the palace, whose first frames compile the palace shaders, so it must
+// not run before check 10 (no shader compile during royale play) takes its reading.
+export async function fanzeiRemovedCheck(g, check) {
+  const def = await g(() => __game.config.FANZEI_ON);
   // 909 The game as shipped: the switch is off at load; no squad of the faction spawns; over five seeds of the full palace no room holds
   // a rebel squad and none is alive after 10 s of the palace sim; no suit holds a bootleg charge and the button is hidden.
   const d909 = await g(() => {

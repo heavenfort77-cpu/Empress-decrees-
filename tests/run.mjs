@@ -24,7 +24,7 @@ const server = createServer(async (req, res) => {
 const URL0 = `http://127.0.0.1:${server.address().port}/?lock&tier=medium&bots=0&pkit=placeholder&layout=proto`;
 
 import { guardChecks } from './guard-checks.mjs';
-import { fanzeiChecks } from './fanzei-checks.mjs';
+import { fanzeiChecks, fanzeiRemovedCheck } from './fanzei-checks.mjs';
 import { load17Checks } from './load17-checks.mjs';
 import { px19Checks, px3Checks, px8Checks } from './px19-checks.mjs';
 import { px2Checks, px4Checks, px6Checks, px9Checks } from './px2-checks.mjs';
@@ -4039,6 +4039,8 @@ try {
   await palace3Checks(g, check, base);
   await g(() => __game.setLayout('proto'));
   await bp09bChecks(g, check);
+  // 909 rebels removed (owner 30 Nov): tests/fanzei-checks.mjs.
+  await fanzeiRemovedCheck(g, check);
 
   // 1220 Text warm-up at load (item (g), 25 Nov): every CJK character of TEXT is laid out off screen in each CONFIG.FONT_WARM style, so the CJK
   // fallback fonts load under the load (cause: a 178 ms style/layout frame at the first CJK banner line, probe run 45460602692). TEXT is read
