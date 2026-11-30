@@ -1,0 +1,10 @@
+frame 1: FAIL gold_ji_sweep north-west: 123 x 207 px (3.29 x DG's 63), colours 45, single 20%, ink edge 100%  <- height 207 outside 172-198
+frame 1: FAIL gold_ji_sweep west: 73 x 205 px (3.25 x DG's 63), colours 46, single 19%, ink edge 100%  <- height 205 outside 172-198
+frame 2: FAIL gold_ji_sweep north-west: 125 x 207 px (3.29 x DG's 63), colours 45, single 20%, ink edge 100%  <- height 207 outside 172-198
+frame 2: FAIL gold_ji_sweep west: 73 x 208 px (3.30 x DG's 63), colours 46, single 19%, ink edge 100%  <- height 208 outside 172-198
+FAIL gold_ji_sweep frames: 52 of 56 pass the approved sheet's checks (7 frames x 8 directions)
+PASS gold_ji_sweep tell: the frames before the strike last 1200 ms; the game's sweep windup is 1.20 s (index.html); fairness floor 400 ms
+PASS gold_ji_sweep strike reads: 93 % of the side view changes from the tell's last frame to the strike (min 10 %)
+PASS gold_ji_sweep returns: the last frame equals the approved standing sheet in all 8 directions: True
+ATTACK CHECKS 3 of 4 PASS
+EXIT 1 in 258 s
