@@ -1,0 +1,3 @@
+PASS deer move frames: 96 of 96 pass the approved sheet's checks (12 frames x 8 directions)
+PASS deer gait: lateral-sequence walk, at least 3 hooves down in every frame; a planted hoof slides 1.43 px per frame = the body's advance (stride 17.2 px per cycle); cycle 1.11 s, duty 0.667 scaled from the measured tiger walk by dynamic similarity; 92 ms per frame in the preview
+MOVE CHECKS 2 of 2 PASS

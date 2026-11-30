@@ -1,0 +1,2 @@
+PASS klad dun_move: 576 x 768 px, 37 colours, export equals the grid: True, semi-transparent pixels 0
+KLAD CHECKS 1 of 1 PASS

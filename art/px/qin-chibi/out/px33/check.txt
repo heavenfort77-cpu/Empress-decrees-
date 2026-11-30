@@ -1,0 +1,10 @@
+PASS drum south: 142 x 181 px (2.87 x DG's 63), colours 37, single 19%, ink edge 100%
+PASS drum south-east: 118 x 188 px (2.98 x DG's 63), colours 34, single 19%, ink edge 100%
+PASS drum east: 61 x 185 px (2.94 x DG's 63), colours 30, single 19%, ink edge 100%
+PASS drum north-east: 107 x 185 px (2.94 x DG's 63), colours 28, single 18%, ink edge 100%
+PASS drum north: 142 x 177 px (2.81 x DG's 63), colours 28, single 18%, ink edge 100%
+PASS drum north-west: 118 x 185 px (2.94 x DG's 63), colours 28, single 19%, ink edge 100%
+PASS drum west: 61 x 189 px (3.00 x DG's 63), colours 30, single 19%, ink edge 100%
+PASS drum south-west: 107 x 188 px (2.98 x DG's 63), colours 35, single 18%, ink edge 100%
+FAIL shape bell vs drum: south 9%, east 17% of the joined outline differs (limit 15%)
+CHECKS 8 of 9 PASS

@@ -4,6 +4,13 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
+## PX32 + PX33 (30 Nov night; read this block first)
+- Owner 20:22 sent back the "not done" list (move loops; the other eleven gold men; Blender and the Project STUDY sync) = do them.
+- PX32 MOVE LOOPS, NOT approved, shown to him: tools/move_loops.py SUBJECT (nu, dun, wu, che, deer, crab, gold) imports the approved scripts unedited. out/px32/<subject>/: sheet, two GIFs, .klad, check.txt. Every subject: MOVE CHECKS 2 of 2, klad 1 of 1. Timing sources and the guesses (crab timing, gold stride, human figures) are in STUDY.md "PX32". Rule for the in-game batch: frame follows distance travelled, not the clock.
+- PX33 SECOND GOLD MAN (drum bearer 鼓), ONE sample, NOT approved: tools/gold_men_render.py (men are data in MEN), out/px33. 8 of 9: the outline check against the bell bearer FAILS in the south view (9 % against 15 %) because the approved body is shared. WAITING: his call on shared body + new head, motif and load per man, or different builds. The other ten wait for that.
+- Session tools: Blender bpy 5.3.0 installed in /home/claude/bpyenv (import proved); klad 1.0.2 built; Project claude/Qin-Chibi-Court-Study.md synced to the repo STUDY.md (PX12-PX33).
+- Timing of this session's renders: guard, deer, crab loops under 1 min each; the gold man's 96 frames 10 min (run it detached and wait in the same reply: setsid nohup, then a wait loop; a detached job dies when the reply ends).
+
 ## PX31 (30 Nov, session started 17:17; read this block first)
 - Session start: repo cloned read-only (px-19 at e152a30). Push access was refused at session start and worked after the owner's 19:07 "push"; PX31 is committed and pushed to px-19 (see git log). The Project also holds claude/art/guard_types_render.py.
 - PX31 = the other four guard types from the approved 卒: 弩手 (blue robe, board cap, crossbow, quiver), 盾 (helmet, heavy shoulders, tall shield, no weapon), 伍长 (pheasant-tail cap, cape, raised sword, back banner), 车 (long tread chariot with box, ram, lances, parasol, dagger-axe, a 卒 driver). tools/guard_types_render.py, out/px31, checks 42 of 42 (32 views + 10 pair shape checks), stills only. APPROVED 30 Nov 19:07. STUDY.md "PX31" has the weak spots.
