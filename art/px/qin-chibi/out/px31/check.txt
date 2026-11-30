@@ -1,0 +1,43 @@
+PASS nu south: 38 x 65 px, body 64 px (DG 63), colours 53, single 28%, ink edge 100%
+PASS nu south-east: 44 x 67 px, body 66 px (DG 63), colours 49, single 29%, ink edge 100%
+PASS nu east: 34 x 64 px, body 63 px (DG 63), colours 50, single 25%, ink edge 100%
+PASS nu north-east: 40 x 66 px, body 65 px (DG 63), colours 50, single 26%, ink edge 100%
+PASS nu north: 38 x 63 px, body 62 px (DG 63), colours 48, single 20%, ink edge 100%
+PASS nu north-west: 44 x 66 px, body 65 px (DG 63), colours 53, single 28%, ink edge 100%
+PASS nu west: 34 x 64 px, body 63 px (DG 63), colours 51, single 25%, ink edge 100%
+PASS nu south-west: 40 x 67 px, body 66 px (DG 63), colours 54, single 30%, ink edge 100%
+PASS dun south: 44 x 66 px, body 65 px (DG 63), colours 37, single 25%, ink edge 100%
+PASS dun south-east: 46 x 68 px, body 67 px (DG 63), colours 37, single 26%, ink edge 100%
+PASS dun east: 33 x 67 px, body 66 px (DG 63), colours 37, single 25%, ink edge 100%
+PASS dun north-east: 38 x 67 px, body 66 px (DG 63), colours 36, single 28%, ink edge 100%
+PASS dun north: 44 x 65 px, body 64 px (DG 63), colours 36, single 23%, ink edge 100%
+PASS dun north-west: 46 x 67 px, body 66 px (DG 63), colours 37, single 26%, ink edge 100%
+PASS dun west: 33 x 67 px, body 66 px (DG 63), colours 37, single 25%, ink edge 100%
+PASS dun south-west: 38 x 68 px, body 67 px (DG 63), colours 36, single 25%, ink edge 100%
+PASS wu south: 44 x 83 px, body 61 px (DG 63), colours 44, single 26%, ink edge 100%
+PASS wu south-east: 38 x 85 px, body 63 px (DG 63), colours 42, single 27%, ink edge 100%
+PASS wu east: 26 x 82 px, body 61 px (DG 63), colours 53, single 25%, ink edge 100%
+PASS wu north-east: 46 x 80 px, body 62 px (DG 63), colours 52, single 29%, ink edge 100%
+PASS wu north: 44 x 76 px, body 59 px (DG 63), colours 53, single 22%, ink edge 100%
+PASS wu north-west: 38 x 78 px, body 59 px (DG 63), colours 48, single 28%, ink edge 100%
+PASS wu west: 26 x 79 px, body 61 px (DG 63), colours 52, single 25%, ink edge 100%
+PASS wu south-west: 46 x 83 px, body 63 px (DG 63), colours 48, single 31%, ink edge 100%
+PASS che south: 54 x 88 px, body 70 px (DG 63), colours 46, single 26%, ink edge 100%
+PASS che south-east: 58 x 89 px, body 72 px (DG 63), colours 45, single 29%, ink edge 100%
+PASS che east: 56 x 82 px, body 67 px (DG 63), colours 45, single 25%, ink edge 100%
+PASS che north-east: 58 x 83 px, body 68 px (DG 63), colours 45, single 26%, ink edge 100%
+PASS che north: 54 x 80 px, body 65 px (DG 63), colours 44, single 22%, ink edge 100%
+PASS che north-west: 58 x 83 px, body 66 px (DG 63), colours 45, single 27%, ink edge 100%
+PASS che west: 56 x 82 px, body 64 px (DG 63), colours 46, single 26%, ink edge 100%
+PASS che south-west: 58 x 89 px, body 70 px (DG 63), colours 46, single 29%, ink edge 100%
+PASS shape zu vs nu: south 19%, east 26% of the joined outline differs (limit 15%)
+PASS shape zu vs dun: south 20%, east 24% of the joined outline differs (limit 15%)
+PASS shape zu vs wu: south 28%, east 22% of the joined outline differs (limit 15%)
+PASS shape zu vs che: south 37%, east 57% of the joined outline differs (limit 15%)
+PASS shape nu vs dun: south 16%, east 21% of the joined outline differs (limit 15%)
+PASS shape nu vs wu: south 27%, east 23% of the joined outline differs (limit 15%)
+PASS shape nu vs che: south 36%, east 50% of the joined outline differs (limit 15%)
+PASS shape dun vs wu: south 27%, east 31% of the joined outline differs (limit 15%)
+PASS shape dun vs che: south 34%, east 55% of the joined outline differs (limit 15%)
+PASS shape wu vs che: south 39%, east 48% of the joined outline differs (limit 15%)
+CHECKS 42 of 42 PASS
