@@ -1,0 +1,17 @@
+PASS awake south: 131 x 183 px (2.90 x DG's 63), colours 38, single 19%, ink edge 100%
+PASS awake south-east: 111 x 193 px (3.06 x DG's 63), colours 37, single 19%, ink edge 100%
+PASS awake east: 61 x 191 px (3.03 x DG's 63), colours 36, single 19%, ink edge 100%
+PASS awake north-east: 107 x 189 px (3.00 x DG's 63), colours 36, single 18%, ink edge 100%
+PASS awake north: 131 x 181 px (2.87 x DG's 63), colours 34, single 18%, ink edge 100%
+PASS awake north-west: 111 x 189 px (3.00 x DG's 63), colours 35, single 19%, ink edge 100%
+PASS awake west: 61 x 185 px (2.94 x DG's 63), colours 34, single 20%, ink edge 100%
+PASS awake south-west: 107 x 192 px (3.05 x DG's 63), colours 38, single 19%, ink edge 100%
+PASS asleep south: 131 x 183 px (2.90 x DG's 63), colours 19, single 18%, ink edge 100%
+PASS asleep south-east: 111 x 193 px (3.06 x DG's 63), colours 19, single 18%, ink edge 100%
+PASS asleep east: 61 x 191 px (3.03 x DG's 63), colours 19, single 18%, ink edge 100%
+PASS asleep north-east: 107 x 189 px (3.00 x DG's 63), colours 19, single 18%, ink edge 100%
+PASS asleep north: 131 x 181 px (2.87 x DG's 63), colours 19, single 17%, ink edge 100%
+PASS asleep north-west: 111 x 189 px (3.00 x DG's 63), colours 19, single 18%, ink edge 100%
+PASS asleep west: 61 x 185 px (2.94 x DG's 63), colours 19, single 19%, ink edge 100%
+PASS asleep south-west: 107 x 192 px (3.05 x DG's 63), colours 19, single 18%, ink edge 100%
+CHECKS 16 of 16 PASS
