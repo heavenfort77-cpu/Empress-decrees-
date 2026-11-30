@@ -1,0 +1,4 @@
+i2i_dg_d60_8301 init fa_s.png ref ref_dg.png w 0.8  denoise 0.6 seed 8301 123 s
+i2i_dg_d60_8302 init fa_s.png ref ref_dg.png w 0.8  denoise 0.6 seed 8302 96 s
+i2i_dg_d80_8301 init fa_s.png ref ref_dg.png w 0.8  denoise 0.8 seed 8301 93 s
+i2i_dg_d80_8302 init fa_s.png ref ref_dg.png w 0.8  denoise 0.8 seed 8302 96 s
