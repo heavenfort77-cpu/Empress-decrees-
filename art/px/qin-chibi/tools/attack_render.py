@@ -219,8 +219,214 @@ def Mo_ground_shift(g, r):
     # how far compose rolled the render down to the ground row
     return int(np.where((g >= 0).any(1))[0].max() - np.where(r['hit'].any(1))[0].max() - 1)
 
+# ---------- gold men (十二金人): slam and sweep for the approved bell bearer ('bell') and the eleven ----------
+# Neither move lifts a fist over the head: the approved sheet check holds every frame to 172-198 px tall and inside the 224 px frame.
+# slam (game: CONFIG giant.slam, a ring around itself) = a stomp: the right leg lifts and stamps, both fists are driven down, the body dips.
+# sweep (giant.sweep, a line ahead) = the right arm and what it holds swing across the front, the body winding up to its right first.
+# Loads hung from a fist keep hanging (they ride the fist without turning); held weapons and staffs turn with the fist.
+# Pose keys: arm = (pitch, yaw) of the right arm about its shoulder (pitch - = forward and up, yaw - = out to its right, + = across to its left);
+# arms = pitch of both arms; staff = (slide down through the fist, extra turn about x) for the right hand's staff; leg = (lift, forward) of the right
+# leg block; rise = body up (+) or down (-); shift = body sideways (+ = toward its left leg); lean; twist; tag
+GOLD_RIGHT = r'(mallet|mallethead|hammer|hammerhead|ladle|ladlebowl)$'
+def gold_moves():
+    return {
+        'slam': [
+            # back-leans kept to 2-3 degrees: with the camera looking down 22 degrees, leaning back draws the head higher (the tall hats passed 198 px)
+            (200, dict(shift=3, lean=-1, arms=-15), 'windup'),
+            (300, dict(shift=4, leg=(14, 4), arms=-35, lean=-2), 'windup'),
+            (500, dict(shift=4, leg=(18, 5), arms=-45, lean=-3), 'windup'),
+            (60, dict(leg=(0, 6), rise=-4, arms=10, lean=6), 'strike'),
+            (160, dict(leg=(0, 6), rise=-5, arms=15, lean=8), 'hit'),
+            (220, dict(leg=(0, 3), rise=-2, arms=5, lean=3), 'recover'),
+            (250, dict(), 'stand')],
+        'sweep': [
+            # staff = (0, extra turn): the staff keeps its approved grip and leans (extra turn + arm pitch) = 30 degrees forward of upright
+            # (at 55-60 degrees the staffs, the halberd most, ran off the 224 px frame)
+            (200, dict(twist=-10, arm=(-15, -15), lean=-2), 'windup'),
+            # in the wind-up the staff stays upright (turned back by the arm's pitch): tilted and turned out to its right it ran off the frame
+            # the raised fist slides up the shaft (the staff slides down through it by 18-22 units; the fist rises 28-33), so a raised staff
+            # stands no taller than the approved still (the halberd stood 211 px) and its foot is lifted about 10 units off the floor
+            # (a foot left on the floor ahead of the feet drew below the ground row: 199-201 px)
+            (400, dict(twist=-12, arm=(-45, -18), staff=(18, 45), lean=-2), 'windup'),
+            (600, dict(twist=-15, arm=(-50, -22), staff=(22, 50), lean=-2), 'windup'),
+            (60, dict(twist=20, arm=(-50, 35), staff=(22, 80), lean=6), 'strike'),
+            (160, dict(twist=25, arm=(-45, 50), staff=(18, 75), lean=7), 'hit'),
+            (220, dict(twist=8, arm=(-20, 15), staff=(5, 50), lean=3), 'recover'),
+            (250, dict(), 'stand')],
+    }
+
+def gold_subject(name):
+    import gold_render as G
+    import move_loops as ML
+    _, man, mv = name.split('_')
+    if man != 'bell': import gold_men_render as GM
+    base_model = (lambda: GM.model(man)) if man != 'bell' else G.model
+    LD = ML.GOLD_LOADS[man]
+    legs = ('boot', 'toecap', 'heel', 'ankle', 'shin', 'greave', 'greaveridge', 'knee', 'kneeboss', 'kneepin', 'thigh')
+    arm = lambda t: (rf'(uparm|elbow|elbowpin|vambrace|cuff|fist){t}$', rf'knuckle{t}\d$')
+    SH = {'L': np.array([53.0, 136.0, 0.0]), 'R': np.array([-53.0, 136.0, 0.0])}
+    hips = np.array([0.0, 60.0, 0.0])
+    spec = dict(kind='gold', wpn=None, tip=None, hands='', move=mv, smear=False, frames=gold_moves()[mv],
+                still=os.path.join('px27', 'goldman_awake_grid.npy') if man == 'bell' else os.path.join('px34', f'gold_{man}_grid.npy'))
+    def side_of(nm, plant_names, hang):
+        if any(re.match(rx, nm) for rx in arm('R')) or re.match(GOLD_RIGHT, nm) or nm in plant_names: return 'R'
+        if any(re.match(rx, nm) for rx in arm('L')): return 'L'
+        for names, pv in hang:
+            if nm in names: return 'hR' if pv[0] < 0 else 'hL'
+        return None
+    def model_at(pose):
+        M = base_model(); parts = M['parts']
+        if not pose: return M
+        plant_names = set(); staff_axis = []
+        for rx, e0, a1 in LD['plant']:
+            ns = {p[0] for p in parts if re.match(rx, p[0])}; plant_names |= ns; staff_axis.append((ns, np.array(e0), np.array(a1)))
+        hang = [({p[0] for p in parts if re.match(rx, p[0])}, np.array(pv)) for rx, pv in LD['hang']]
+        side = {p[0]: side_of(p[0], plant_names, hang) for p in parts}
+        # arm turns about the shoulders
+        RA = {'L': np.eye(3), 'R': np.eye(3)}
+        if 'arms' in pose: RA = {'L': rotx(pose['arms']), 'R': rotx(pose['arms'])}
+        if 'arm' in pose: RA['R'] = roty(pose['arm'][1]) @ rotx(pose['arm'][0])
+        # staffs: slide down through the fist, an extra turn about the fist, then the arm's turn
+        fistR = np.array((-58.0, 76.0, 15.0))
+        if pose.get('staff'):
+            sl, ex = pose['staff']
+            # the halberd reaches 128 units above the fist (the lamp staff 74): it slides 10 units more and leans 10 degrees more forward
+            # so its blade stays under the 198 px height and its foot off the floor
+            if man == 'ji': sl, ex = sl + 10, ex + 10
+            for ns, e0, a1 in staff_axis:
+                parts = move_parts(parts, ns, np.eye(3), (0, 0, 0), (0, -sl, 0))
+                parts = move_parts(parts, ns, rotx(ex), fistR, fistR)
+        new = []
+        for p in parts:
+            s = side[p[0]]
+            if s in ('L', 'R'): new.append(rigid(p, RA[s], SH[s], SH[s]))
+            elif s in ('hL', 'hR'):
+                # a hung load rides its fist without turning: carried by where the arm's turn puts its pivot
+                t = 'L' if s == 'hL' else 'R'; pv = [pv for names, pv in hang if p[0] in names][0]
+                new.append(rigid(p, np.eye(3), (0, 0, 0), RA[t] @ (pv - SH[t]) + SH[t] - pv))
+            else: new.append(p)
+        parts = new
+        if pose.get('leg'):
+            lf, fw = pose['leg']
+            parts = [rigid(p, np.eye(3), (0, 0, 0), (0, lf, fw)) if (p[0][:-1] in legs and p[0][-1] == 'R') else p for p in parts]
+        upper = {p[0] for p in parts if not (p[0][:-1] in legs and p[0][-1] in 'LR')}
+        if pose.get('twist'): parts = move_parts(parts, upper, roty(pose['twist']), hips, hips)
+        if pose.get('lean'): parts = move_parts(parts, upper, rotx(pose['lean']), hips, hips)
+        if pose.get('rise') or pose.get('shift'):
+            parts = move_parts(parts, upper, np.eye(3), (0, 0, 0), (pose.get('shift', 0), pose.get('rise', 0), 0))
+        return dict(parts=parts, eyes=[])
+    def check(k, g, M, r): return G.sheet_checks(name, k, g)
+    def compose(M, r): return G.compose(M, r, 'awake')
+    return G, spec, model_at, check, compose, game_windup('giant: {', mv)
+
+# ---------- the tiger machine (Tiger Demon): claw, pounce, roar ----------
+# The approved standing model (tiger_render.py, approved by the owner's 17:07 note) with its four legs rebuilt from new paw and body positions
+# by the tiger's own two-bone IK and hock rule, with the approved radii, materials and rings. Body parts turn and move together (pitch about the
+# middle of the back); the head turns about the neck; the jaw drops about its hinge. Game numbers: CONFIG MOVES claw, pounce, roar.
+# Pose keys: pitch (deg, + = nose up), dy (body up/down), dz (whole tiger forward), paw = {leg: (dy, dz)} offsets of a paw from where it stands
+# (leg = fL fR hL hR), head (deg, + = up), jaw (deg open), glow (throat core lit)
+def tiger_moves():
+    return {
+        # claw (tell 0.45 s): the right forepaw rises high with the body rocked back, then rakes down and forward
+        'claw': [
+            (150, dict(pitch=4, paw={'fR': (16, 8)}, head=-3), 'windup'),
+            (300, dict(pitch=9, dy=2, paw={'fR': (30, 14)}, head=-6, jaw=10), 'windup'),
+            # no lunge inside the cell: the standing tiger is already 116 of the 128 px wide from the side (a 2-8 unit lunge ran off the cell);
+            # the game moves the tiger itself
+            (50, dict(pitch=-2, paw={'fR': (10, 26)}, head=2, jaw=18), 'strike'),
+            (120, dict(pitch=-3, paw={'fR': (0, 22)}, head=0, jaw=12), 'hit'),
+            (150, dict(pitch=-1, paw={'fR': (0, 10)}, jaw=4), 'recover'),
+            (200, dict(), 'stand')],
+        # pounce (tell 0.5 s, then a 0.18 s dash in the game): crouches low and gathers its hind legs, then stretches out, forepaws reaching
+        'pounce': [
+            (150, dict(dy=-3, pitch=-2, paw={'hL': (0, 3), 'hR': (0, 3)}), 'windup'),
+            (350, dict(dy=-7, pitch=-4, head=-6, paw={'hL': (0, 6), 'hR': (0, 6), 'fL': (0, -2), 'fR': (0, -2)}, jaw=6), 'windup'),
+            (60, dict(dy=2, pitch=3, head=4, jaw=16, paw={'fL': (8, 14), 'fR': (6, 12), 'hL': (0, -10), 'hR': (2, -12)}), 'strike'),
+            (120, dict(dy=-2, pitch=-2, jaw=12, paw={'fL': (0, 14), 'fR': (0, 12), 'hL': (0, -4), 'hR': (0, -6)}), 'hit'),
+            (150, dict(dy=-1, jaw=4, paw={'fL': (0, 6), 'fR': (0, 6)}), 'recover'),
+            (200, dict(), 'stand')],
+        # roar (tell 0.7 s): draws in with the head low, rears its chest with the head lifting and the jaw opening, then roars forward with the
+        # throat core lit (the game's slow ring)
+        'roar': [
+            (200, dict(pitch=-2, head=-8, jaw=4), 'windup'),
+            (500, dict(pitch=7, dy=2, head=22, jaw=20), 'windup'),
+            (80, dict(pitch=-2, head=-6, jaw=36, glow=True), 'strike'),
+            (300, dict(pitch=-3, head=-8, jaw=36, glow=True), 'hit'),
+            (200, dict(pitch=-1, head=-2, jaw=10), 'recover'),
+            (200, dict(), 'stand')],
+    }
+
+def tiger_subject(name):
+    import tiger_render as T
+    mv = name.split('_')[1]; C = T.CONFIG; PZ = T.POSES['stand']
+    F, Hd = PZ['front'], PZ['hind']; D = C['WALK_DUTY']; Tz = C['WALK_STRIDE'] * D
+    offs = {('L', 'h'): 0.0, ('L', 'f'): 0.25, ('R', 'h'): 0.5, ('R', 'f'): 0.75}
+    def stand_z(tag, leg):
+        # where each paw stands in the approved standing pose (the walk at STAND_PHASE with every paw planted)
+        u = (C['STAND_PHASE'] + offs[(tag, leg)]) % 1.0
+        return (F['paw'][2] - 1.5 if leg == 'f' else Hd['paw'][2]) + Tz * (0.5 - u)
+    def tik(a, c, l1, l2, bend):
+        dz, dy = c[2] - a[2], c[1] - a[1]; d = min(math.hypot(dz, dy), l1 + l2 - 0.05)
+        base = math.atan2(dy, dz); al = math.acos(max(-1, min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))))
+        cands = [(a[2] + l1 * math.cos(base + sg * al), a[1] + l1 * math.sin(base + sg * al)) for sg in (1, -1)]
+        z, y = max(cands, key=lambda q: bend * q[0]); return ((a[0] + c[0]) / 2, y, z)
+    legnames = ('fup', 'felbow', 'flow', 'fpaw', 'fclaw', 'hthigh', 'hknee', 'hshank', 'hhock', 'hcannon', 'hpaw', 'hclaw')
+    HEAD = r'(skull|forehead|ruff[LR]|muzzle|lip|nose|mouth|jaw|chin|ear[LR]|earin[LR]|socket[LR]|eye[LR]|brow[LR]|cheekbar[LR]|fang[LR]|lowfang[LR])$'
+    JAW = r'(jaw|chin|lowfang[LR])$'
+    spec = dict(kind='tiger', wpn=None, tip=None, hands='', move=mv, smear=False, frames=tiger_moves()[mv],
+                still=os.path.join('px25', 'tiger_awake_8dir_1x.png'))
+    flat = lambda p: (0,) + tuple(p[1:])
+    def legs(pitch, dy, dz, paw):
+        # the four legs: tops ride the body (turned about the back's middle, moved), paws where the pose puts them, joints by the tiger's IK
+        P = []; piv = np.array([0.0, 36.0, 0.0]); R = rotx(-pitch)
+        for s, tag in ((1, 'L'), (-1, 'R')):
+            m = lambda p: np.array((s * p[0], p[1], p[2]), float)
+            ft = R @ (m(F['top']) - piv) + piv + (0, dy, dz); ht = R @ (m(Hd['top']) - piv) + piv + (0, dy, dz)
+            fy, fz = paw.get('f' + tag, (0, 0)); hy, hz = paw.get('h' + tag, (0, 0))
+            zf = stand_z(tag, 'f') + fz + dz; zh = stand_z(tag, 'h') + hz + dz
+            fp = (s * F['paw'][0], F['paw'][1] + fy, zf); fw = (s * F['wrist'][0], F['wrist'][1] + fy, zf - 3.0)
+            fe = tik(ft, fw, *C['LEG_FORE'], bend=-1); fe = (s * F['elbow'][0], fe[1], fe[2])
+            hp = (s * Hd['paw'][0], Hd['paw'][1] + hy, zh); ha = (s * Hd['ankle'][0], Hd['ankle'][1] + hy, zh - 3.5)
+            uy, uz = ht[1] - ha[1], ht[2] - ha[2]; n = math.hypot(uy, uz); ddy, ddz = uy / n, uz / n - C['HOCK_BACK']; n = math.hypot(ddy, ddz)
+            hh = (s * Hd['hock'][0], ha[1] + C['HOCK_LEN'] * ddy / n, ha[2] + C['HOCK_LEN'] * ddz / n)
+            hk = tik(ht, hh, *C['LEG_HIND'], bend=1); hk = (s * Hd['knee'][0], hk[1], hk[2])
+            ft, ht = tuple(ft), tuple(ht)
+            P += [('fup' + tag, cap(ft, fe, 6.6, 4.4), 'plate', T.rings(flat(ft), flat(fe), 5, 1.3, 'inlay')), ('felbow' + tag, sph(fe, 4.0), 'hub', None),
+                  ('flow' + tag, cap(fe, fw, 4.0, 3.4), 'plate', T.rings(flat(fe), flat(fw), 4.5, 1.1, 'core')), ('fpaw' + tag, ell_(fp, (5.8, 3.3, 7.0)), 'plate', None)]
+            for c in (-3.2, 0, 3.2):
+                P.append(('fclaw%s%d' % (tag, c * 10), cap((fp[0] + c, fp[1] - 0.6, fp[2] + 6.0), (fp[0] + c, fp[1] - 2.4, fp[2] + 9.6), 1.2, 0.4), 'edge', None))
+            P += [('hthigh' + tag, cap(ht, hk, 7.8, 4.6), 'plate', T.rings(flat(ht), flat(hk), 5.5, 1.4, 'inlay')), ('hknee' + tag, sph(hk, 3.8), 'hub', None),
+                  ('hshank' + tag, cap(hk, hh, 3.9, 3.1), 'plate', T.rings(flat(hk), flat(hh), 4.5, 1.0, 'core')), ('hhock' + tag, sph(hh, 3.3), 'hub', None),
+                  ('hcannon' + tag, cap(hh, ha, 3.0, 3.1), 'plate', None), ('hpaw' + tag, ell_(hp, (5.6, 3.3, 6.8)), 'plate', None)]
+            for c in (-3.0, 0, 3.0):
+                P.append(('hclaw%s%d' % (tag, c * 10), cap((hp[0] + c, hp[1] - 0.6, hp[2] + 5.8), (hp[0] + c, hp[1] - 2.4, hp[2] + 9.4), 1.2, 0.4), 'edge', None))
+        return P
+    def model_at(pose):
+        M = T.model('stand')
+        if not pose: return M
+        pitch, dy, dz = pose.get('pitch', 0.0), pose.get('dy', 0.0), pose.get('dz', 0.0); lift = PZ['lift']
+        new = {p[0]: p for p in legs(pitch, dy, dz, pose.get('paw', {}))}
+        parts = [new.get(p[0], p) if p[0].startswith(legnames) and p[0] != 'tailblade' else p for p in M['parts']]
+        body = {p[0] for p in parts if not p[0].startswith(legnames)}
+        head = {p[0] for p in parts if re.match(HEAD, p[0])}; jaw = {p[0] for p in parts if re.match(JAW, p[0])}
+        if pose.get('jaw'):
+            hinge = np.array([0.0, 37.0 + lift, 44.5]); parts = move_parts(parts, jaw, rotx(pose['jaw']), hinge, hinge)
+        if pose.get('head'):
+            neck = np.array([0.0, 42.0 + lift, 37.0]); parts = move_parts(parts, head, rotx(-pose['head']), neck, neck)
+        if pose.get('glow'): parts = [(p[0], p[1], 'eye', p[3]) if p[0] == 'throat' else p for p in parts]
+        piv = np.array([0.0, 36.0 + lift, 0.0])
+        parts = move_parts(parts, body, rotx(-pitch), piv, piv + (0, dy, dz))
+        return dict(parts=parts, eyes=M.get('eyes', []))
+    def check(k, g, M, r): return T.sheet_checks(name, k, g)
+    def compose(M, r): return T.compose(M, r, 'awake')
+    return T, spec, model_at, check, compose, game_windup('MOVES', mv)
+
+def ell_(c, r):
+    from champ_render import ell
+    return ell(c, r)
+
 def main(out, name, views=None):
-    Mo, spec, model_at, check, compose, tell = guard_subject(name)
+    Mo, spec, model_at, check, compose, tell = (gold_subject if name.startswith('gold_') else tiger_subject if name.startswith('tiger_') else guard_subject)(name)
     N = Mo.CONFIG['FRAME']; F = len(spec['frames']); only_checks = views == 'checks'
     views = list(range(8)) if (views is None or only_checks) else views
     out = os.path.join(out, name); os.makedirs(out, exist_ok=True)
@@ -250,10 +456,14 @@ def main(out, name, views=None):
         res.append((d >= CONFIG['STRIKE_DIFF_MIN'], f"{name} strike reads: {d:.0f} % of the side view changes from the tell's last frame to the strike (min {CONFIG['STRIKE_DIFF_MIN']} %)"))
     # the last frame is the approved standing sprite, pixel for pixel, so the attack returns to idle without a jump
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out'); ref = None
-    for p in ([os.path.join(base, 'px26', 'guard_zu_grid.npy')] if spec['kind'] == 'zu' else [os.path.join(base, 'px31', f"guard_{spec['kind']}_grid.npy")]):
-        if os.path.exists(p): ref = np.load(p)
+    refs = ([os.path.join(base, spec['still'])] if spec.get('still') else
+            [os.path.join(base, 'px26', 'guard_zu_grid.npy')] if spec['kind'] == 'zu' else [os.path.join(base, 'px31', f"guard_{spec['kind']}_grid.npy")])
+    for p in refs:
+        if os.path.exists(p): ref = np.load(p) if p.endswith('.npy') else np.array(Image.open(p).convert('RGBA'))
     if ref is not None and len(views) == 8:
         last = np.hstack([sheet[i * N:(i + 1) * N, (F - 1) * N:F * N] for i in range(8)])
+        # a saved grid is compared index for index; an approved PNG sheet colour for colour
+        if ref.ndim == 3: last = Mo.to_png(last, names)
         same = last.shape == ref.shape and bool((last == ref).all())
         res.append((same, f"{name} returns: the last frame equals the approved standing sheet in all 8 directions: {same}"))
     for ok, line in res: print(('PASS ' if ok else 'FAIL ') + line, flush=True)
