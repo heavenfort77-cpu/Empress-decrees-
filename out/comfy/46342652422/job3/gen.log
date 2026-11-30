@@ -1,0 +1,8 @@
+fa_s_d55 init fa_s.png denoise 0.55 seed 7400 129 s
+fa_se_d55 init fa_se.png denoise 0.55 seed 7401 123 s
+fa_e_d55 init fa_e.png denoise 0.55 seed 7402 123 s
+fa_ne_d55 init fa_ne.png denoise 0.55 seed 7403 123 s
+fa_n_d55 init fa_n.png denoise 0.55 seed 7404 123 s
+fa_nw_d55 init fa_nw.png denoise 0.55 seed 7405 123 s
+fa_w_d55 init fa_w.png denoise 0.55 seed 7406 123 s
+fa_sw_d55 init fa_sw.png denoise 0.55 seed 7407 123 s
