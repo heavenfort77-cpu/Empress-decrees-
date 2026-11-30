@@ -82,8 +82,10 @@ def guard_moves():
         'dun_shove': dict(kind='dun', wpn=r'shield(boss)?$', tip=None, hands='L', move='shove', smear=False, lean_shift=0.25, frames=[
             (150, dict(w=(0, 0, 0, 0, 0, -3), lean=-4, twist=10), 'windup'),
             (350, dict(w=(0, 0, 0, 0, -1, -5), lean=-8, twist=18), 'windup'),
-            (50, dict(w=(0, 0, 0, 0, 1, 6), lean=12, twist=-8, lunge=5), 'strike'),
-            (120, dict(w=(0, 0, 0, 0, 1, 7), lean=14, twist=-8, lunge=6), 'hit'),
+            # the shield leads (owner 1 Dec: the shove read weakest from the side): at the strike he turns 25-30 degrees toward his right, so
+            # the shield on his left arm swings out ahead of his body in the side views
+            (50, dict(w=(0, 0, 0, 0, 1, 6), lean=12, twist=-25, lunge=5), 'strike'),
+            (120, dict(w=(0, 0, 0, 0, 1, 7), lean=14, twist=-30, lunge=6), 'hit'),
             (150, dict(w=(0, 0, 0, 0, 0, 2), lean=4, lunge=2), 'recover'),
             (200, dict(), 'stand')]),
         # 伍长 cut: the raised sword goes up and back over the shoulder (the tell), then cuts down and forward
@@ -239,10 +241,13 @@ def gold_moves():
             # 14 px (run 46453414630). The slam is the fists: up and forward, then driven down, the body rising and settling; the dust ring
             # effect carries the impact
             (200, dict(arms=-20, rise=1), 'windup'),
+            # owner 1 Dec (the leans read small): the lean cannot grow (seen from the front it lowers the head, from behind it raises it, and
+            # the men span the whole 172-198 px window), so the fists rise higher and are driven down harder instead
+            # (a -70 wind-up tilted the staffs back off the frame, run 46515401901: the wind-up stays at -55, the drive down is harder)
             (300, dict(arms=-45, rise=2), 'windup'),
             (500, dict(arms=-55, rise=2), 'windup'),
-            (60, dict(rise=0, arms=12, lean=3), 'strike'),
-            (160, dict(arms=18, lean=3), 'hit'),
+            (60, dict(rise=0, arms=20, lean=3), 'strike'),
+            (160, dict(arms=26, lean=3), 'hit'),
             (220, dict(arms=6, lean=2), 'recover'),
             (250, dict(), 'stand')],
         'sweep': [
@@ -259,8 +264,9 @@ def gold_moves():
             (400, dict(twist=-12, arm=(-45, -18), staff=(18, 45), staff_ji=(48, 65)), 'windup'),
             (600, dict(twist=-15, arm=(-50, -22), staff=(22, 50), staff_ji=(48, 70)), 'windup'),
             # forward lean 4 degrees (6-7 took the chain man to 170-171 px seen from the front, run 46460380918)
-            (60, dict(twist=20, arm=(-50, 35), staff=(22, 80), staff_ji=(40, 80), lean=4), 'strike'),
-            (160, dict(twist=25, arm=(-45, 50), staff=(18, 75), staff_ji=(40, 75), lean=4), 'hit'),
+            # owner 1 Dec (the leans read small): the body turns through further (twist 35-40, no effect on the height) and the arm swings wider
+            (60, dict(twist=35, arm=(-50, 45), staff=(22, 80), staff_ji=(40, 80), lean=4), 'strike'),
+            (160, dict(twist=40, arm=(-45, 60), staff=(18, 75), staff_ji=(40, 75), lean=4), 'hit'),
             (220, dict(twist=8, arm=(-20, 15), staff=(5, 50), staff_ji=(20, 50), lean=3), 'recover'),
             (250, dict(), 'stand')],
     }
