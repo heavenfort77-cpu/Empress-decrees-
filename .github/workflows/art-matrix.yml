@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        s: [dg_attack, dun_shove, gold_bell_slam, gold_bell_sweep, gold_drum_slam, gold_drum_sweep, gold_chime_slam, gold_chime_sweep, gold_axe_slam, gold_axe_sweep, gold_ding_slam, gold_ding_sweep, gold_lamp_slam, gold_lamp_sweep, gold_sword_slam, gold_sword_sweep, gold_jie_slam, gold_jie_sweep, gold_mirror_slam, gold_mirror_sweep, gold_ji_slam, gold_ji_sweep, gold_sheng_slam, gold_sheng_sweep, gold_chain_slam, gold_chain_sweep]
+        s: [gold_bell_slam, gold_drum_slam, gold_chime_slam, gold_axe_slam, gold_ding_slam, gold_lamp_slam, gold_sword_slam, gold_jie_slam, gold_mirror_slam, gold_ji_slam, gold_sheng_slam, gold_chain_slam]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

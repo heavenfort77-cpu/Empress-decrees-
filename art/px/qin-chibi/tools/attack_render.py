@@ -243,8 +243,9 @@ def gold_moves():
             (200, dict(arms=-20, rise=1), 'windup'),
             # owner 1 Dec (the leans read small): the lean cannot grow (seen from the front it lowers the head, from behind it raises it, and
             # the men span the whole 172-198 px window), so the fists rise higher and are driven down harder instead
-            (300, dict(arms=-55, rise=2), 'windup'),
-            (500, dict(arms=-70, rise=2), 'windup'),
+            # (a -70 wind-up tilted the staffs back off the frame, run 46515401901: the wind-up stays at -55, the drive down is harder)
+            (300, dict(arms=-45, rise=2), 'windup'),
+            (500, dict(arms=-55, rise=2), 'windup'),
             (60, dict(rise=0, arms=20, lean=3), 'strike'),
             (160, dict(arms=26, lean=3), 'hit'),
             (220, dict(arms=6, lean=2), 'recover'),
