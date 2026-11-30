@@ -4,6 +4,12 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
+## PX43 (1 Dec 07:18 onward; read this block first)
+- OWNER 1 Dec 07:18: push allowed. Glyph flash: only the nine suits, and DG only when he uses a suit skill (do NOT ask again).
+- PX43 DONE, NOT approved, shown to him: 法甲's basic attack round 1 by the new route (tools/champ_attack.py: his painted blade cut out and turned about the guard, 3D-posed cut, arc smear). out/px43, ATTACK CHECKS 5 of 5 (out/px43/fa_attack/check.txt). klad sheet NOT made (klad build refused by the permission check this session; cargo is installed, source 240f627 cloned fine). STUDY.md "PX43" has the route and the weak spots.
+- WAITING: his look at 法甲. Then the other eight champions by the same tool (rows of CHAMPS; a champion with no painted weapon needs a drawn piece or projectile), then the glyph flash, pixelfx effects, DG's 2-skill rule (game batch).
+- Session setup this time: add_repo push was refused at start and worked after his "push"; clone took one call (1.9 GB .git with --no-single-branch).
+
 ## PX36-PX37 (30 Nov 22:10 onward; read this block first)
 - OWNER 22:10 quoted the PX35 loads weak spot (= fix it). 22:13 "do up attack animation for characters /klad-headless-cli /pixel-vfx /movement-2d-3d" + voidfx (https://toltecs101.github.io/voidfx/#crucible). 22:1x answers: ALL FOUR groups (DG's dagger, 法甲, all nine champions + DG, machines: guards, gold men, tiger); voidfx = look reference only (no licence on the page), shipped effects from pixelfx (MIT) or our own code. 22:17 "best to have chinese character flash out when suits attack" = a glyph pops on each suit hit (Fusion Pixel Font, OFL-1.1). 22:18 asked whether the 盾/车/伍长 attacks were pixel: answered (the guards are pixel sprites; their attacks are being made as pixel sheets).
 - PX36 DONE, not approved: the gold men's loads plant and swing (STUDY.md "PX36"), out/px36, run 46438048421, 39 of 40 load-and-frame checks (FAIL: the axe man's shackle 1.9 px against 2 px, cause and options in STUDY).

@@ -5,6 +5,7 @@ Owner decisions (29 Nov 2026, do not reopen):
 - 13:1x: DG starts with a basic attack and a dash; every champion he beats gives him one of its skills, and he CHOOSES which one in a menu. All nine champions stay as opponents.
 
 - 1 Dec 01:30-01:3x (owner): DG can only keep 2 taken skills or ultimates. After a defeat he chooses between 3 cards (the defeated suit's skills and ultimate, detailed). With 2 held, a new pick shows his 2 held skills and he chooses which one the new card replaces, or skips the new card. Glyph flash: DG's dagger and dash have none; a skill or ultimate he took from a suit flashes that suit's glyph when he uses it. NOT BUILT (game batch after the art; rule 5 below is the old 3-slot version).
+- 1 Dec 07:18 (owner, confirmed): glyph flash "only the nine suits and only when he use suit".
 
 ## Rules
 1. Menu: one mode, the Burning Palace. Royal Rumble stays in the code behind CONFIG (off), so its checks can still run through the test hooks.
