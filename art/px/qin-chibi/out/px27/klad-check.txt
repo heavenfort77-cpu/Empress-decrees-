@@ -1,0 +1,3 @@
+PASS klad goldman_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+PASS klad goldman_awake: 1792 x 224 px, 39 colours, export equals the grid: True, semi-transparent pixels 0
+KLAD CHECKS 2 of 2 PASS

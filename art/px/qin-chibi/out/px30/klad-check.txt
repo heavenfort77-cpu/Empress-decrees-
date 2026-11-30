@@ -1,0 +1,2 @@
+PASS klad wanderer: 768 x 96 px, 30 colours, export equals the grid: True, semi-transparent pixels 0
+KLAD CHECKS 1 of 1 PASS
