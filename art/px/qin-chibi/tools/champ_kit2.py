@@ -325,7 +325,7 @@ def build(bases, name, k):
 
 # ---------- the cast as data ----------
 CHARS = {
-    'ru':   dict(title='儒甲 君子', body='fa', head='dao', cut_topknot=True, crest='board', head_dy=-1,
+    'ru':   dict(title='儒甲 君子', body='fa', head='dao', cut_topknot=True, crest='board', head_dy=-2,
                  body_map={'plate': 'lac_brown', 'metal': 'gold', 'cloth': 'ochre', 'gold': 'gold', 'belt': 'ochre'}, weapons=[('bow', 'L')]),
     'yy':   dict(title='阴阳甲 太极', body='dao', head='fa', crest='disc', orbs=True,
                  body_map={'robe': 'blacksilk', 'plate': 'lac_black'}, head_map={'plate': 'lac_black', 'metal': 'silver', 'gold': 'silver', 'cloth': 'silver'}),

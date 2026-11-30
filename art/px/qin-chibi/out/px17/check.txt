@@ -1,0 +1,8 @@
+chin rows: {'dg': 27, 'mo': 24, 'fa': 26, 'dao': 27}
+PASS ru: h 54-62 colours 45-59 single 28-41%
+PASS yy: h 60-61 colours 36-72 single 26-38%
+PASS za: h 54-60 colours 37-58 single 32-42%
+PASS ming: h 62-63 colours 30-55 single 33-46%
+PASS zh: h 57-63 colours 51-70 single 30-43%
+PASS nong: h 60-62 colours 73-82 single 35-49%
+PASS kaymuse: h 61-63 colours 34-55 single 24-33%
