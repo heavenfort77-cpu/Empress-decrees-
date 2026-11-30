@@ -1,8 +1,14 @@
-# NEXT SESSION: read this first (handover 30 Nov 2026 11:4x Brunei, after PX25)
+# NEXT SESSION: read this first (handover 30 Nov 2026 15:5x Brunei, after PX25; owner asked for this handover at 15:47)
 
 READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.md (first bullets: 30 Nov art reset, PX11, PX10, PX9), then art/px/qin-chibi/STUDY.md. Unsure of a standard = ASK the owner.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
+
+## START HERE (owner 30 Nov 15:47: "handover use the same skill for guards and 12 gold man but remove rebel")
+1. 皇家 guard and 十二金人 (the twelve gold men) are built by the SAME route as the Tiger Demon machine, with the same three skills loaded first: /turnaround-to-cutaway-and-game-model, /cocolito, /movement-2d-3d. Route = art/px/qin-chibi/tools/tiger_render.py: a small parts model (SDF primitives) sphere-traced at sprite size, tone ramps (bronze, patina, lacquer, gold, silver), seams at part joins, ink outline, ground row, 8 directions, joints posed by two-bone IK, a pose table and a walk; sheets through klad; checks print PASS/FAIL. Copy that script per subject (one script, one out/pxNN folder each); do not edit the tiger's script for them.
+2. Order: ONE sample each at play size, beside DG in the hall, then wait for his approval. Guard first sample = 卒 foot soldier (bronze soldier on treads, court black and water-blue; 5 types in docs/BURNING-PALACE.md: 卒, 弩手, 盾, 车, 伍长; treads roll, so the "walk" is a tread scroll plus body bob, no leg IK). Gold man = bell-stand bearer giant, about 5 m in game (owner 25 Nov), so its frame is larger than the tiger's 128 px: measure against the 36 x 24 px per metre scale before choosing the frame; asleep = patina, awake = fresh brass-gold; his references = the rhino mech (pixellab/export2) and the 48 px mech (pixellab/export3). The PX21 kitbash gold statue (mech_kit.py) is superseded by this route; its three open questions are moot.
+3. REBELS REMOVED (反贼: 黄巾力士, 符水道人, 死士, 渠帅). ASSUMED reading, stated to the owner: cut from the game and from the art list, not only from this art batch. No rebel sprites are made. Game side NOT done yet (no game code changed on 30 Nov): set CONFIG.FANZEI_ON false (index.html line 372; spawn gates at 3742 and 7080 already honour it), then remove what the switch leaves visible (door "something stirs" text for rebels, her rebel announcement pal3_v_rebels / pal3_r_rebels, the F bootleg charge, rebel rows in chars.js crowd templates), and update the checks that change on purpose (the 900+ rebel checks, palace_heavy unit counts). Do it as its own small batch with the suite on CI; tell him the check numbers that change. Docs to edit in the same batch: docs/BURNING-PALACE.md "Third side", docs/GDD.md if it names them, HANDOFF.md, Project claude/ASSET-LIST.md.
+4. The Tiger Demon round 5 (PX25) still waits for his look; nothing else was approved today except hall round 2.
 
 ## State
 - Branch px-19. Game code: 69f4381 (PX3-PX11, DG 3D default; suite 46268703377 323/327, mutations 46269378848 4/4, exact file 46269457787 0 FAIL, real GPU 46270445403 30/30). Build empress-decrees-69f4381.html. No game code changed on 30 Nov.
@@ -18,6 +24,7 @@ RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chai
 - 10:27 redraw all other characters with the two PixelLab characters as reference (cocolito + klad); push allowed.
 - 10:41 "generate an image generator to assist you": done as PX14 (ComfyUI on CPU runners; verdict off).
 - 12:30 the pixel-reuse result "work a lot better". 12:53 "use, reuse and edit for all pixel characters" (export 2: 法甲, 道甲, rhino mech).
+- 15:47 guards and 十二金人 by the same route and skills as the tiger machine; rebels (反贼) removed.
 - 15:37 the crouched tiger statue may be lower than a character from the front and the back (check exempts those two views; CONFIG CROUCH_FRONT_BACK_EXEMPT in tiger_render.py).
 - 15:14 TIGER DEMON = a four-legged mechanical tiger after his picture, built with his research note; same tone as the cast; larger than the characters.
 - 14:48 a second mech export (pixellab/export3, 48 px, low top-down) is also a reference for them.
@@ -40,13 +47,15 @@ RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chai
 
 ## Next (after his answers)
 1. In-game batch: approved hall floor and wall at the characters' pixel size (1 m = 36 x 24 buffer px; the approved 24 texel/m Qin Court Pixel floors get replaced: tell him), DG's 8-direction sheet through the existing sprite path (CONFIG.DG_KIT.model 'sprite'; 12 columns x 8 rows, 64 px cells, run 66 ms, idle 250 ms), the door, in-game screenshot. Checks that change on purpose: 1966 and the DG 3D lines (PX11) back to the sprite.
-2. Fix the PX17 weak spots he names; Tiger Demon and the gold statues (十二金人) with the rhino mech as the reference (one sample each, then approval; the mech is drawn in view "side", the cast in low top-down); guard, cubs and buff creatures after; then 墨甲 run through the same leg method (cad 4.0, lean 0.22) and attack, hit, death frames.
+2. Fix the PX17 weak spots he names; guard and 十二金人 per START HERE; cubs and buff creatures after (cubs = smaller four-legged versions of the tiger: tiger_render.py at a smaller scale is the obvious start, not tested); then 墨甲 run through the same leg method (cad 4.0, lean 0.22) and attack, hit, death frames.
 3. 墨甲 cleanup (colours ~28, plate rows with rivets, mask slits) and DG fixes (scroll hand, dagger tip).
 4. More palace pieces, one sample each: 石狮, 门海 vat, 水银 channel, 铜壶滴漏, 华表, 十二金人. The owner's research doc (docs/research/Qin-palace-medieval-tech-fusion.md): these props are inventions in Qin bronze, lacquer and earth; cinnabar is never the hazard colour.
-5. Prompts for Kaymuse, the 皇家 guard, cubs, Tiger Demon.
+5. (dropped 15:47: the guard and the Tiger Demon come from the parts-render route, not PixelLab prompts.) Prompts only if he asks: Kaymuse, cubs.
 6. Open from before: intermittent > 100 ms palace_heavy frame; DG loses 1v1 to 儒 and 阴阳; no real-phone run.
 
 ## Session setup (disk is wiped between sessions)
+- Tiger route needs: numpy, Pillow, tools/champ_render.py beside tiger_render.py (klad export helper; extend its legend with CR.CH + '!@#$%^&*()-_+[]{}<>?/|~:;,' for sheets over 60 colours), the klad binary. Run: python3 -I tiger_render.py OUTDIR [views|all] [nowalk]; full build 2 min 48 s measured (3 still sheets + 96 walk frames). Movement reference in use: Day and Jayne 2007 (tiger walk 0.69 Hz, duty 0.667; knee 135/125, ankle 133/125 deg). No reference yet for a tread vehicle or a walking giant: find one or label the timing a guess.
+- STUDY.md in the Project (claude/Qin-Chibi-Court-Study.md) stops at PX13; the repo copy has PX12-PX25. Sync it at the next session start.
 - add_repo heavenfort77-cpu/Empress-decrees- push (worked 30 Nov 10:28 after the owner said "push"); clone --depth 1 --no-single-branch; checkout px-19; push with -c push.negotiate=true; pre-push hook from batches-3-5 tools/pre-push.
 - klad: git clone --depth 1 https://github.com/klad-app/klad kladsrc; CARGO_TARGET_DIR=target/linux setsid nohup cargo build --release -p klad-cli (15 min measured, detached); binary kladsrc/target/linux/release/klad (main has --pixel; used for every grid here).
 - CI: tools/ci_git.sh <label> <job.json> <worktree> (ci-wt worktree of origin/ci-run, script in /home/claude/citools). Suite {"mode":"shard","shards":6}; mutations {"mode":"mut","muts":[...]} (index.html only). Do not edit or build from the tree until a queued job has pushed.
