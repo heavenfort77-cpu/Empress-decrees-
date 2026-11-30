@@ -11,7 +11,7 @@ RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chai
   - Move loops: tools/move_loops.py OUTDIR gold_<name>; out/px35/gold_<name>/ (sheet 12 frames x 8 directions, two GIFs, .klad, check.txt). Each of the eleven: MOVE CHECKS 2 of 2 (96 of 96 frames), klad 1 of 1.
   - Runner times read from the check files: asleep 500 s, one man's loop 341-638 s.
   - Pack-job bug (ours, in the CI branch only): its loop over gold_*/ also entered the eleven gold_<name>_asleep.klad folders and wrote an error file in each; those 11 stray files were deleted on copy-in and are not in px-19. Fix the glob (gold_*[!d]/ or test for check.txt) before reusing the workflow.
-- Project docs synced this session: claude/Qin-Chibi-Court-Study.md (PX12-PX35), claude/NEXT-SESSION.md, claude/HANDOFF.md.
+- Project docs synced this session: claude/Qin-Chibi-Court-Study.md (PX12-PX35) and claude/NEXT-SESSION.md. NOT synced: claude/HANDOFF.md (the Project copy is the 24-25 Nov text; the repo HANDOFF.md is current).
 - Session tools this time: no klad build and no Blender install on the session machine (klad 240f627 was built on the runner; nothing needed bpy).
 - Waiting for him: PX32 move loops; PX35 asleep sheets and loops.
 
