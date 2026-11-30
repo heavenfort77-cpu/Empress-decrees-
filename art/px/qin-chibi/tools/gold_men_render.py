@@ -1,7 +1,9 @@
 # Qin Chibi Court: the other eleven gold men (十二金人), built from the approved bell bearer (gold_render.py, approved 30 Nov 17:07; not edited).
 # Owner 30 Nov 21:13: "accept the shared body with a new head, chest motif and load per man". So each man keeps the approved body, armour,
 # tones and renderer and gets his own HEAD, chest MOTIF and LOAD (what the two fists carry). A man is DATA: one head, one motif, one load.
-# Run: python3 -I gold_men_render.py OUTDIR [views|all] [name,name]     (needs numpy, Pillow, gold_render.py and champ_render.py beside it)
+# Run: python3 -I gold_men_render.py OUTDIR [views|all] [name,name|all] [awake|asleep]     (needs numpy, Pillow, gold_render.py and champ_render.py beside it)
+# asleep (PX35) = the same men through the approved statue's patina ramps (gold_render LOOKS 'asleep'); files gold_<name>_asleep_*; the awake files keep their names.
+# Line-up of the twelve from the saved grids: python3 -I gold_men_render.py OUTDIR lineup [awake|asleep] [round tag]
 import sys, os
 import numpy as np
 from PIL import Image
@@ -192,21 +194,31 @@ def model(name):
     parts = [p for p in G.model()['parts'] if (keep and p[0].startswith(keep)) or not p[0].startswith(drop)]
     return dict(parts=parts + hadd + mf() + ladd, eyes=[])
 
-def main(out, views=None, names=None):
-    os.makedirs(out, exist_ok=True); N = G.CONFIG['FRAME']
+def lineup(out, look='awake', rnd='r1'):
+    # the approved bell bearer first, then the eleven in MEN order; south, east and north views at 2x on the hall floor tone
+    N = G.CONFIG['FRAME']; tag = '' if look == 'awake' else '_' + look; pal = open(os.path.join(out, 'palette.txt')).read().split('\n')
+    grids = [np.load(os.path.join(os.path.dirname(os.path.abspath(out)), 'px27', f'goldman_{look}_grid.npy'))] + [np.load(os.path.join(out, f'gold_{n}{tag}_grid.npy')) for n in MEN]
+    for v, vn in ((0, 'south'), (2, 'east'), (4, 'north')):
+        rows = [np.hstack([g[:, v * N:(v + 1) * N] for g in grids[i:i + 6]]) for i in (0, 6)]
+        png = G.to_png(np.vstack(rows), pal); im = Image.new('RGBA', (png.shape[1], png.shape[0]), (150, 84, 72, 255)); im.alpha_composite(Image.fromarray(png))
+        im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(os.path.join(out, f'twelve-gold-men{tag.replace("_", "-")}-{vn}-{rnd}-2x.png'))
+    return True
+
+def main(out, views=None, names=None, look='awake'):
+    os.makedirs(out, exist_ok=True); N = G.CONFIG['FRAME']; tag = '' if look == 'awake' else '_' + look
     views = views or list(range(8)); names = names or list(MEN); fails = 0; total = 0; pal = None; grids = {}
     for name in names:
         M = model(name); sheet = np.full((N, N * len(views)), -1, int)
         for i, k in enumerate(views):
-            g, pal = G.compose(M, G.render(M, 45 * k), 'awake'); sheet[:, i * N:(i + 1) * N] = g
-            line, nb = G.sheet_checks(name, k, g); print(line, flush=True); fails += 1 if nb else 0; total += 1
-        Image.fromarray(G.to_png(sheet, pal)).save(os.path.join(out, f'gold_{name}_{len(views)}dir_1x.png'))
-        np.save(os.path.join(out, f'gold_{name}_grid.npy'), sheet.astype(np.int16)); grids[name] = sheet
+            g, pal = G.compose(M, G.render(M, 45 * k), look); sheet[:, i * N:(i + 1) * N] = g
+            line, nb = G.sheet_checks(name + tag, k, g); print(line, flush=True); fails += 1 if nb else 0; total += 1
+        Image.fromarray(G.to_png(sheet, pal)).save(os.path.join(out, f'gold_{name}{tag}_{len(views)}dir_1x.png'))
+        np.save(os.path.join(out, f'gold_{name}{tag}_grid.npy'), sheet.astype(np.int16)); grids[name] = sheet
     # no two men share a head, a motif or a load (the approved bell bearer has his own three)
     for slot in (1, 2, 3):
         used = [MEN[n][slot].__name__ for n in MEN]; ok = len(set(used)) == len(used)
         print(('PASS ' if ok else 'FAIL ') + f"{('head', 'motif', 'load')[slot - 1]}: {len(set(used))} different among {len(used)} men"); fails += 0 if ok else 1; total += 1
-    ref = os.path.join(os.path.dirname(os.path.abspath(out)), 'px27', 'goldman_awake_grid.npy')
+    ref = os.path.join(os.path.dirname(os.path.abspath(out)), 'px27', f'goldman_{look}_grid.npy')
     if len(views) == 8:
         if os.path.exists(ref): grids = dict(bell=np.load(ref), **grids)
         ks = list(grids); low = (101, ''); bad = []
@@ -227,6 +239,7 @@ def main(out, views=None, names=None):
     return fails == 0
 
 if __name__ == '__main__':
-    v = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 and sys.argv[2] != 'all' else None
-    nm = sys.argv[3].split(',') if len(sys.argv) > 3 else None
-    sys.exit(0 if main(sys.argv[1], v, nm) else 1)
+    v = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 and sys.argv[2] not in ('all', 'lineup') else None
+    if len(sys.argv) > 2 and sys.argv[2] == 'lineup': sys.exit(0 if lineup(sys.argv[1], *sys.argv[3:5]) else 1)
+    nm = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] != 'all' else None
+    sys.exit(0 if main(sys.argv[1], v, nm, sys.argv[4] if len(sys.argv) > 4 else 'awake') else 1)

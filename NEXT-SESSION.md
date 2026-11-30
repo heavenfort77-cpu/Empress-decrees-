@@ -4,6 +4,17 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
+## PX35 (30 Nov 21:36 onward; read this block first)
+- OWNER 30 Nov 21:36: he sent back the PX34 "not done" list (asleep sheets, move loops for the eleven, the Project STUDY copy) with "approved". READ AS, and told to him: the eleven gold men (PX33 drum bearer + PX34) are APPROVED and the three open items are a go. ASSUMED NOT covered: the PX32 move loops (guards, deer, crab, bell bearer), still waiting for his word. Approved sheets are never replaced without telling him; sources = tools/gold_men_render.py and the grids in out/px34.
+- PX35 DONE, NOT approved, shown to him: asleep (patina) sheets and move loops for the eleven. Rendered on GitHub runners: branch ci-art-px35 (251039e, workflow .github/workflows/art-matrix.yml on that branch only: 12 render jobs, a klad job, a pack job), run 46431077080, results on ci-out out/art/ci-art-px35/46431077080/px35, copied to art/px/qin-chibi/out/px35.
+  - Asleep: tools/gold_men_render.py OUTDIR all all asleep; out/px35/gold_<name>_asleep_8dir_1x.png + .klad + grid, twelve-gold-men-asleep-south/east/north-r1-2x.png (the approved bell bearer first). Checks 92 of 92 (out/px35/check.txt), klad 11 of 11.
+  - Move loops: tools/move_loops.py OUTDIR gold_<name>; out/px35/gold_<name>/ (sheet 12 frames x 8 directions, two GIFs, .klad, check.txt). Each of the eleven: MOVE CHECKS 2 of 2 (96 of 96 frames), klad 1 of 1.
+  - Runner times read from the check files: asleep 500 s, one man's loop 341-638 s.
+  - Pack-job bug (ours, in the CI branch only): its loop over gold_*/ also entered the eleven gold_<name>_asleep.klad folders and wrote an error file in each; those 11 stray files were deleted on copy-in and are not in px-19. Fix the glob (gold_*[!d]/ or test for check.txt) before reusing the workflow.
+- Project docs synced this session: claude/Qin-Chibi-Court-Study.md (PX12-PX35), claude/NEXT-SESSION.md, claude/HANDOFF.md.
+- Session tools this time: no klad build and no Blender install on the session machine (klad 240f627 was built on the runner; nothing needed bpy).
+- Waiting for him: PX32 move loops; PX35 asleep sheets and loops.
+
 ## PX34 (30 Nov 21:13 onward; read this block first)
 - OWNER 30 Nov 21:13: "Gold men: accept the shared body with a new head, chest motif and load per man" (do NOT ask again). He did not name the PX32 move loops or the drum bearer in that message: both still wait.
 - PX34 = the other eleven gold men, round 1, NOT approved, shown to him: tools/gold_men_render.py (one row per man in MEN: head, motif, load), out/px34, checks 92 of 92 (out/px34/check.txt), klad 11 of 11. Bearers: 鼓 drum, 磬 chime, 钺 axe, 鼎 cauldron, 灯 lamp, 剑 sword, 节 envoy, 镜 mirror, 戟 halberd, 升 measure, 锁 chain; the approved 钟 bell bearer is the twelfth. The outline check is replaced for the gold men by his decision (CONFIG PIXEL_DIFF_MIN). Weak spots in STUDY.md "PX34".
