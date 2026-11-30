@@ -57,3 +57,9 @@ Status: proposal. Tone approved by the owner 30 Nov 2026 09:58 ("yes but do up t
 - 法甲 is NOT approved and not at the anchors' level. Other champions not started in code.
 - DG run: arms, sleeves and scroll are static by the owner's choice. South and north strides are short (feet move 4 px on screen at depth 0.5).
 - Robe: two steps lighter is still an assumption.
+
+## PX14: image generator test (30 Nov 2026, owner 10:41 "generate an image generator to assist you")
+- Built on the existing ComfyUI CPU-runner route: branch ci-comfy-px (.github/workflows/comfy.yml, ci_comfy/gen_px.py, ci_comfy/prompts.json, inputs in ci_comfy/in/). Image-to-image over the code-rendered sprite, optional noise mask, optional IP-Adapter style reference (ip-adapter-plus_sd15, Apache-2.0; node pack cubiq/ComfyUI_IPAdapter_plus). Model SD 1.5 + LCM LoRA, 8 steps. Results in ci-out out/comfy/<run>/job<N>/. tools/px_bake.py turns a 512 px result back into a 64 px sprite (our silhouette and outline, colours snapped to the anchor palette).
+- Run 46342652422 (plain image-to-image): 18 of 22 images back, 93-261 s each; job 2 (4 images) still running after 60 min when read. Sheets out/px14/raw_job0.png, raw_job1.png, fa_code_vs_baked_run1_3x.png.
+- Run 46345614555 (IP-Adapter): 10 of 16 images back, 93-188 s each; the 6 text-to-image items failed (cause not read). Sheet out/px14/raw_run2.png.
+- Verdict: the generator runs, but it does NOT reach the anchor. Plain SD 1.5 gives generic low-detail figures (no gain over the code render; at denoise 0.55 it invents a different character per direction and faces on back views). With IP-Adapter it copies the reference's content (a 墨甲 or DG lookalike), not a new champion in that style, and the pixel work is still crude. Not usable for shipped sprites. Usable for concept references only.

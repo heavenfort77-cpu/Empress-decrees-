@@ -1,4 +1,4 @@
-# NEXT SESSION: read this first (handover 30 Nov 2026 10:5x Brunei, after PX13)
+# NEXT SESSION: read this first (handover 30 Nov 2026 11:4x Brunei, after PX14)
 
 READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.md (first bullets: 30 Nov art reset, PX11, PX10, PX9), then art/px/qin-chibi/STUDY.md. Unsure of a standard = ASK the owner.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
@@ -6,7 +6,7 @@ Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens 
 ## State
 - Branch px-19. Game code: 69f4381 (PX3-PX11, DG 3D default; suite 46268703377 323/327, mutations 46269378848 4/4, exact file 46269457787 0 FAIL, real GPU 46270445403 30/30). Build empress-decrees-69f4381.html. No game code changed on 30 Nov.
 - Art reset 30 Nov: everything becomes pixel art in the PixelLab style; designs unchanged. Files in art/px/qin-chibi/ (STUDY.md has the PX12-PX13 section).
-- PX12 pushed as 6716490. PX13 pushed after it (see git log): DG 8 directions, 法甲 round 1, this file.
+- PX12 pushed as 6716490, PX13 as 0543b89. PX14 (image generator test) pushed after it; generator branch ci-comfy-px (3890180).
 
 ## OWNER DECISIONS 30 Nov (do NOT ask again)
 - 09:03 art is very bad. 09:11 redo all art as pixel art. 09:15 the design stays the same.
@@ -15,9 +15,11 @@ Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens 
 - 09:58 tone approved. 10:27 HALL ROUND 2 APPROVED.
 - 10:27 run animation: keep the code route (upper body static) for all 8 directions.
 - 10:27 redraw all other characters with the two PixelLab characters as reference (cocolito + klad); push allowed.
+- 10:41 "generate an image generator to assist you": done as PX14 (ComfyUI on CPU runners; verdict below).
 - Earlier days: see HANDOFF (29 Nov list still holds except option A, now undone).
 
 ## Waiting for the owner
+- PX14 result: the generator runs (runs 46342652422, 46345614555) but does not reach DG and 墨甲: plain SD 1.5 is generic, IP-Adapter copies the reference character. See STUDY.md "PX14". So the champion choice is still A or B below; a third route (a stronger model, e.g. SDXL with a pixel-art LoRA) is UNTESTED and SDXL stalled on these runners on 25 Nov.
 - 法甲 round 1 (out/px13/fa/fa-vs-anchor-r1.png): lead verdict OFF against DG and 墨甲 (colours 26 vs 35/59, single pixels 7% vs 30/46%, flat face). He must choose: A) he generates the eight champions in PixelLab from pixellab/PROMPTS-8-champions.md (the tool that made the anchors), or B) more code rounds on champ_render.py (painted detail per part, bigger face); B stays cleaner and flatter than the anchors.
 - DG robe: two steps lighter is ASSUMED (CONFIG ROBE_STEPS in dg_move8.py; 0 undoes it).
 - Door round 1 (out/px12/qin-chibi-door-sample-r1-3x.png): not approved.
