@@ -1,7 +1,9 @@
 # Qin Chibi Court: the "Wanderer" buff creature (GDD: a neutral creature that never attacks, walks a circle and gives a boon to the
 # last hitter; working name). Owner 30 Nov 15:50: built by the same three-skill route as the Tiger Demon machine.
-# Own design in Qin bronze: a bronze crane under green patina (bronze water birds stood by the first emperor's tomb), gold legs and beak,
-# banded feather plates, a dark lacquer tail, the crane's red crown as its one warm light. Game size: body radius 0.5 m (CONFIG.WANDERER.r).
+# Owner 30 Nov 17:07: "Wanderer needs another animal" (the crane of round 1 clashed with the 铜鹤 smoke prop, ASSET-LIST C4; the crane
+# script is kept as backups/wanderer_render_before_deer.py, its sheets in out/px29).
+# Round 2, own design in Qin bronze: a bronze deer under green patina (the Qin court's "point at a deer and call it a horse"), gold antlers,
+# gold spot inlay on the back, gold joints, dark hooves, one coal bead on its collar. Game size: body radius 0.5 m (CONFIG.WANDERER.r).
 # cocolito method 2: a parts model of signed-distance shapes sphere-traced at sprite size; renderer block copied from guard_render.py.
 # Run: python3 -I wanderer_render.py OUTDIR [views|all]     (needs numpy, Pillow, champ_render.py beside it)
 import sys, os, math
@@ -15,7 +17,7 @@ CONFIG = {
     # frame size, pixels (the characters use 64)
     'FRAME': 96,
     # model scale: sprite pixels per model unit
-    'SCALE': 0.94,
+    'SCALE': 0.82,
     # camera pitch down from level, degrees (the cast's "low top-down" view)
     'PITCH': 22,
     # height of the view centre above the ground, model units
@@ -31,7 +33,7 @@ CONFIG = {
     'INK_STEP': 3.0, 'LINE_STEP': 1.2,
     # row of the lowest pixel in the frame
     'GROUND': 84,
-    # size: the game's Wanderer has a 0.5 m body radius (CONFIG.WANDERER.r); a crane of about 1.4 m to the crown, a little lower than DG
+    # size: the game's Wanderer has a 0.5 m body radius (CONFIG.WANDERER.r); a small deer, about DG's height with its antlers
     'DG_H': 63, 'DG_W': 40, 'H_MIN': 44, 'H_MAX': 62, 'W_MIN': 14, 'W_MAX': 60,
     # largest share of pixels with no same-colour neighbour (the tiger machine's sheets measure 26-30 %, out/px25/check.txt)
     'SINGLE_MAX': 32,
@@ -66,40 +68,60 @@ LOOKS = {
     'awake': {'plate': 'patina', 'core': 'lacquer', 'inlay': 'lacquer', 'hub': 'gold', 'edge': 'silver', 'eye': 'fire', 'wood': 'lacquer'},
 }
 
+def spots(mat2='hub'):
+    # a sika deer's pale spots as gold inlay dots along the back and flank, 2 px each, in staggered rows
+    def f(P):
+        k = np.floor(P[:, 2] / 6.0)
+        m = np.full(len(P), '', object)
+        on = (np.mod(P[:, 2], 6.0) < 2.0) & (np.mod(P[:, 1] + (k % 2) * 3.0, 6.0) < 2.0) & (P[:, 1] > 30.5)
+        m[on] = mat2
+        return m
+    return f
+
 def model(pose='stand', phase=None):
     P = []
     def add(name, f, mat, pat=None): P.append((name, f, mat, pat))
     def both(name, mk, mat, pat=None):
         for s, tag in ((1, 'L'), (-1, 'R')): add(name + tag, mk(s), mat, pat)
-    # ----- body: a long egg of patina bronze in feather bands, plain folded wings with gold edges (bands on the wings broke into single pixels in the diagonal views), a dark lacquer tail with silver tips -----
-    add('body', ell((0, 28.5, -2.0), (8.2, 8.0, 13.5)), 'plate', rings((0, 0, -20), (0, 0, 20), 7.5, 1.9, 'inlay'))
-    add('breast', ell((0, 29.5, 8.0), (6.4, 6.6, 5.5)), 'plate')
-    both('wing', lambda s: ell((s * 7.4, 30.0, -4.0), (2.6, 6.2, 11.5)), 'plate')
-    both('wingedge', lambda s: cap((s * 9.2, 25.0, 5.0), (s * 8.4, 26.5, -15.0), 1.0), 'hub')
-    add('tail', cap((0, 29.5, -13.0), (0, 23.0, -23.0), 5.2, 2.0), 'core')
-    for i, cx in enumerate((-3.0, 0.0, 3.0)):
-        add('tailtip%d' % i, cap((cx, 24.5, -20.5), (cx * 1.4, 20.0, -26.0), 1.3, 0.5), 'edge')
-    # ----- neck: a long S of ringed bronze with a gold collar at its root -----
-    n0 = (0, 33.0, 9.5); n1 = (0, 43.0, 13.5); n2 = (0, 52.0, 11.0)
-    add('collar', sph((0, 33.5, 9.5), 3.9), 'hub')
-    add('neck1', cap(n0, n1, 2.7, 2.1), 'plate', rings(n0, n1, 6.0, 1.8, 'inlay'))
-    add('neck2', cap(n1, n2, 2.1, 1.8), 'plate', rings(n1, n2, 6.0, 1.8, 'inlay'))
-    # ----- head: a small round head, the red crown, a long gold beak, dark eyes with a gold ring -----
-    add('head', ell((0, 53.5, 12.5), (3.6, 3.4, 4.2)), 'plate')
-    add('eyecrown', ell((0, 56.6, 12.0), (2.3, 1.5, 2.9)), 'eye')
-    add('beak', cap((0, 53.0, 16.0), (0, 50.5, 27.0), 1.7, 0.35), 'hub')
-    add('beakline', cap((0, 52.4, 17.0), (0, 50.6, 25.0), 0.5, 0.2), 'inlay')
-    both('eyering', lambda s: sph((s * 3.0, 54.0, 14.0), 1.35), 'hub')
-    both('pupil', lambda s: sph((s * 3.6, 54.0, 14.2), 0.85), 'inlay')
-    # ----- legs: long gold legs with a backward hock, three toes forward and one back, standing a little apart, one a half step ahead -----
-    for s, tag, dz in ((1, 'L', 2.5), (-1, 'R', -2.5)):
-        hip = (s * 3.4, 22.5, -1.0 + dz * 0.3); hock = (s * 3.6, 12.5, -4.0 + dz); foot = (s * 3.8, 1.8, 0.0 + dz)
-        add('thigh' + tag, cap((s * 3.4, 26.0, -1.5), hip, 3.2, 2.0), 'plate')
-        add('legup' + tag, cap(hip, hock, 1.25, 1.1), 'hub')
-        add('hock' + tag, sph(hock, 1.6), 'hub')
-        add('leglow' + tag, cap(hock, foot, 1.1, 1.0), 'hub')
-        for j, (tx, tz) in enumerate(((-3.0, 6.0), (0.0, 7.5), (3.0, 6.0), (0.0, -4.5))):
-            add('toe%s%d' % (tag, j), cap(foot, (foot[0] + tx, 1.2, foot[2] + tz), 1.1, 0.5), 'hub' if j < 3 else 'edge')
+    # ----- body: a slender barrel of patina bronze with gold spot inlay, a deeper chest, round haunches, a short gold tail -----
+    add('body', ell((0, 31.0, -2.0), (6.6, 7.2, 14.0)), 'plate', spots())
+    add('chest', ell((0, 31.0, 9.5), (6.0, 7.6, 6.0)), 'plate')
+    add('haunch', ell((0, 31.5, -12.0), (6.8, 7.6, 6.6)), 'plate', spots())
+    add('spine', cap((0, 38.2, -14.0), (0, 38.4, 8.0), 1.2), 'inlay')
+    add('tail', cap((0, 34.0, -17.0), (0, 30.0, -20.5), 2.1, 1.0), 'hub')
+    # ----- neck and collar: a long neck carried high, a gold collar with one small coal bead (the boon it carries) -----
+    n0 = (0, 35.0, 11.5); n1 = (0, 47.0, 17.0)
+    add('neck', cap(n0, n1, 4.3, 3.0), 'plate')
+    add('collar', cap((0, 37.0, 12.4), (0, 38.0, 12.9), 4.5), 'hub')
+    add('eyebead', sph((0, 34.6, 16.6), 1.9), 'eye')
+    # ----- head: a fine wedge head, dark nose, leaf ears held out, dark eyes with a gold ring -----
+    add('head', ell((0, 49.0, 19.5), (3.5, 3.6, 4.8)), 'plate')
+    add('muzzle', cap((0, 48.3, 22.0), (0, 46.6, 27.0), 2.5, 1.7), 'plate')
+    add('nose', sph((0, 46.6, 27.9), 1.25), 'core')
+    both('ear', lambda s: cap((s * 3.0, 51.0, 17.2), (s * 7.6, 53.0, 15.4), 1.7, 0.7), 'plate')
+    both('earin', lambda s: cap((s * 4.2, 51.4, 17.6), (s * 6.8, 52.6, 16.4), 0.7, 0.4), 'core')
+    both('eyering', lambda s: sph((s * 3.0, 50.0, 21.6), 1.35), 'hub')
+    both('pupil', lambda s: sph((s * 3.55, 50.0, 21.9), 0.85), 'inlay')
+    # ----- antlers: gold, a main beam sweeping up and back, a brow tine forward, a rear tine, a forked top -----
+    for s, tag in ((1, 'L'), (-1, 'R')):
+        a0 = (s * 1.9, 52.0, 18.0); a1 = (s * 5.6, 59.5, 14.5); a2 = (s * 5.0, 65.0, 11.5)
+        add('beam1' + tag, cap(a0, a1, 1.25, 1.0), 'hub')
+        add('beam2' + tag, cap(a1, a2, 1.0, 0.55), 'hub')
+        add('browtine' + tag, cap((s * 3.2, 54.8, 16.8), (s * 4.4, 58.8, 21.0), 0.9, 0.45), 'hub')
+        add('reartine' + tag, cap(a1, (s * 8.8, 62.5, 10.8), 0.9, 0.45), 'hub')
+        add('toptine' + tag, cap((s * 5.3, 62.5, 12.9), (s * 3.0, 66.0, 15.0), 0.75, 0.4), 'hub')
+    # ----- legs: long and fine, gold knee and hock joints, dark hooves; the near and far legs a short step apart -----
+    for s, tag, dz in ((1, 'L', 1.8), (-1, 'R', -1.8)):
+        ft = (s * 4.0, 27.0, 8.5); fk = (s * 4.0, 14.5, 9.2 + dz); fh = (s * 4.0, 2.6, 8.6 + dz)
+        add('fup' + tag, cap(ft, fk, 2.6, 1.6), 'plate')
+        add('fknee' + tag, sph(fk, 1.8), 'hub')
+        add('flow' + tag, cap(fk, fh, 1.35, 1.2), 'plate')
+        add('fhoof' + tag, cap(fh, (fh[0], 1.4, fh[2] + 1.4), 1.6, 1.4), 'core')
+        ht = (s * 4.6, 28.0, -11.5); hk = (s * 4.6, 15.0, -15.5 - dz); hh = (s * 4.6, 2.6, -13.0 - dz)
+        add('hup' + tag, cap(ht, hk, 3.4, 1.7), 'plate')
+        add('hhock' + tag, sph(hk, 1.8), 'hub')
+        add('hlow' + tag, cap(hk, hh, 1.35, 1.2), 'plate')
+        add('hhoof' + tag, cap(hh, (hh[0], 1.4, hh[2] + 1.4), 1.6, 1.4), 'core')
     return dict(parts=P, eyes=[])
 
 def render(M, yaw_deg):

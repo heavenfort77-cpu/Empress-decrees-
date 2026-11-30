@@ -1,0 +1,9 @@
+PASS wanderer south: 18 x 52 px (DG 40 x 63), colours 28, single 30%, ink edge 100%
+PASS wanderer south-east: 32 x 54 px (DG 40 x 63), colours 30, single 28%, ink edge 100%
+PASS wanderer east: 44 x 55 px (DG 40 x 63), colours 27, single 24%, ink edge 100%
+PASS wanderer north-east: 33 x 59 px (DG 40 x 63), colours 26, single 26%, ink edge 100%
+PASS wanderer north: 18 x 62 px (DG 40 x 63), colours 26, single 23%, ink edge 100%
+PASS wanderer north-west: 32 x 60 px (DG 40 x 63), colours 29, single 28%, ink edge 100%
+PASS wanderer west: 44 x 55 px (DG 40 x 63), colours 29, single 24%, ink edge 100%
+PASS wanderer south-west: 33 x 55 px (DG 40 x 63), colours 30, single 25%, ink edge 100%
+CHECKS 8 of 8 PASS
