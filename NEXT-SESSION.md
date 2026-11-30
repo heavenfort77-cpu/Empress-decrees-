@@ -19,6 +19,7 @@ Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens 
 - Earlier days: see HANDOFF (29 Nov list still holds except option A, now undone).
 
 ## Waiting for the owner
+- PX15 (11:36 "create artifact to achieve same results"): checked that an artifact page can only ask Claude for text (capability sample: images in, text out), so it cannot generate images. Tested instead a kitbash from his own 墨甲 pixels (tools/kit_test.py, out/px15/kit_test.png): the painted detail survives a material remap, but the result is a grey 墨甲 (same hat, crossbow, body) = a recolour, which his rule forbids; the brim cut did not work. Asked him which route he wants.
 - PX14 result: the generator runs (runs 46342652422, 46345614555) but does not reach DG and 墨甲: plain SD 1.5 is generic, IP-Adapter copies the reference character. See STUDY.md "PX14". So the champion choice is still A or B below; a third route (a stronger model, e.g. SDXL with a pixel-art LoRA) is UNTESTED and SDXL stalled on these runners on 25 Nov.
 - 法甲 round 1 (out/px13/fa/fa-vs-anchor-r1.png): lead verdict OFF against DG and 墨甲 (colours 26 vs 35/59, single pixels 7% vs 30/46%, flat face). He must choose: A) he generates the eight champions in PixelLab from pixellab/PROMPTS-8-champions.md (the tool that made the anchors), or B) more code rounds on champ_render.py (painted detail per part, bigger face); B stays cleaner and flatter than the anchors.
 - DG robe: two steps lighter is ASSUMED (CONFIG ROBE_STEPS in dg_move8.py; 0 undoes it).
