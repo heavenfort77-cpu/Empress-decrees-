@@ -5,7 +5,7 @@
 export async function fanzeiChecks(g, check, base) {
   const def = await g(() => __game.config.FANZEI_ON);
   await g(() => { __game.config.FANZEI_ON = true; });
-  try { await fanzeiOn(g, check, base); } finally { await g(() => { __game.config.FANZEI_ON = def; __game.reset(); }); }
+  try { await fanzeiOn(g, check, base); } finally { await (def ? g(() => { __game.config.FANZEI_ON = true; __game.reset(); }) : g(() => { __game.config.FANZEI_ON = false; __game.reset(); })); }
 }
 // Called from tests/run.mjs beside the palace checks: it enters the palace, whose first frames compile the palace shaders, so it must
 // not run before check 10 (no shader compile during royale play) takes its reading.
