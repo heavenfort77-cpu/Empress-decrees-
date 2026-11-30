@@ -186,11 +186,76 @@ def make_head(P, base_key, spec):
             a = remap(a, al2 & ~face, ROLES[base_key], hm)
         else:
             a = remap(a, al & ~face, ROLES[base_key], hm)
+    a = edit_face(a, P, skin, spec, spec.get('_fx', 0), spec['_fy'])
     if spec.get('lips'):
         ys, xs = np.where(skin)
         if len(ys) > 20 and spec['_fy'] > 0.3:
             my = int(ys.max()) - 2; mx = int(round(xs[ys >= ys.max() - 4].mean()))
             put(a, mx, my, RAMPS['vermilion'][4]); put(a, mx - 1, my, RAMPS['vermilion'][3])
+    return a
+
+def edit_face(a, P, skin, spec, fx, fy):
+    # Make a shared face its own: facial hair, eye colour, brows. Rows are counted up from the chin row (the PixelLab faces keep them in every view).
+    ops = spec.get('face', ()); chin = P['chin']
+    if not ops or fy < -0.3: return a
+    if abs(fx) > 0.9:                     # a profile's own chin row (it sits a row higher than in the other views)
+        rows = [y for y in range(chin - 6, chin + 1) if skin[y].sum() >= 3]
+        if not rows: return a
+        chin = max(rows)
+    lidrow, eyerow, browrow, mouthrow = chin - 7, chin - 6, chin - 9, chin - 2
+    span = np.where(skin[eyerow - 2:eyerow + 3].any(0))[0]
+    if len(span) < 6: return a
+    x0, x1 = int(span.min()), int(span.max())
+    skin_cols = [tuple(int(v) for v in a[y, x, :3]) for y, x in zip(*np.where(skin))]
+    mid = max(set(skin_cols), key=skin_cols.count)
+    dark = (27, 15, 32); hairc = (47, 30, 45); hl = (75, 69, 97)
+    def segs(row):
+        xs = [x for x in range(x0 + 1, x1) if a[row, x, 3] and lum(a[row, x, :3]) < 75]
+        out = []
+        for x in xs:
+            if out and x - out[-1][1] <= 1: out[-1][1] = x
+            else: out.append([x, x])
+        return [s_ for s_ in out if s_[1] - s_[0] >= 1][:2]
+    eyes = segs(lidrow); brows = segs(browrow)
+    if not eyes: return a
+    prof = abs(fx) > 0.9; side = 1 if fx > 0.3 else (-1 if fx < -0.3 else 0)
+    mx = [x for x in range(x0 + 1, x1) if a[mouthrow, x, 3] and skin[mouthrow, x] and lum(a[mouthrow, x, :3]) < lum(mid) - 14]
+    if prof:                              # in profile the mouth sits just inside the front edge of the face
+        fr = np.where(skin[mouthrow])[0]
+        if not len(fr): return a
+        mc = int(fr.max()) - 1 if side > 0 else int(fr.min()) + 1
+    elif mx: mc = int(round(sum(mx) / len(mx)))
+    else: mc = int(round(sum((e[0] + e[1]) / 2 for e in eyes) / len(eyes) + side * (2 if len(eyes) == 1 else 1)))
+    def put_(x, y, c):
+        if 0 <= y < 64 and 0 <= x < 64: a[y, x, :3] = c; a[y, x, 3] = 255
+    for op in ops:
+        if op == 'moustache_beard':       # 儒: a scholar's moustache and a long chin beard
+            xs = range(mc - 2, mc + 3) if not prof else (range(mc - 1, mc + 2) if side > 0 else range(mc - 1, mc + 2))
+            for x in xs: put_(x, mouthrow - 1, hairc if x != mc else dark)
+            if not prof: put_(mc - 3, mouthrow, dark); put_(mc + 3, mouthrow, dark)
+            for j, hw in enumerate((1, 1, 1, 0, 0)):          # beard: three wide at the chin, a point below it
+                for i in range(-hw, hw + 1): put_(mc + i, chin - 1 + j, hl if (hw and i == -hw and j < 2 and not prof) else (hairc if j < 3 else dark))
+        elif op == 'thin_moustache':      # 纵横: a thin split moustache with dropping ends
+            for sgn in (-1, 1):
+                if prof and sgn != side: continue
+                put_(mc + sgn * 1, mouthrow - 1, dark); put_(mc + sgn * 2, mouthrow - 1, dark); put_(mc + sgn * 3, mouthrow, dark)
+        elif op == 'slant_brows':         # 纵横: brows rise toward the outside
+            for b_ in brows:
+                c0 = (b_[0] + b_[1]) / 2; outer = (1 if c0 > (x0 + x1) / 2 else -1) if not prof else -side
+                for x in range(b_[0], b_[1] + 1):
+                    if (x - c0) * outer > 0:
+                        col = a[browrow, x].copy(); a[browrow, x, :3] = mid; put_(x, browrow - 1, tuple(int(v) for v in col[:3]))
+        elif op == 'amber_eyes':          # 杂: bright amber eyes with a white catch, brows lifted (alert)
+            iris = (193, 147, 72); white = (239, 243, 244)
+            for e in eyes:
+                c0 = (e[0] + e[1]) / 2; inner = (-1 if c0 > (x0 + x1) / 2 else 1) if not prof else side
+                xs = list(range(e[0], e[1] + 1))
+                for x in xs: put_(x, eyerow, iris)
+                put_(xs[0] if inner < 0 else xs[-1], eyerow, dark)            # pupil at the inner end
+                put_(xs[-1] if inner < 0 else xs[0], eyerow, white)           # catch light at the outer end
+            for b_ in brows:
+                for x in range(b_[0], b_[1] + 1):
+                    col = a[browrow, x].copy(); a[browrow, x, :3] = mid; put_(x, browrow - 1, tuple(int(v) for v in col[:3]))
     return a
 
 def make_body(P, base_key, spec):
@@ -218,7 +283,7 @@ def make_body(P, base_key, spec):
     return a
 
 def build(bases, name, k):
-    S = dict(CHARS[name]); yaw = math.radians(45 * k); fx, fy = math.sin(yaw), math.cos(yaw); S['_fy'] = fy
+    S = dict(CHARS[name]); yaw = math.radians(45 * k); fx, fy = math.sin(yaw), math.cos(yaw); S['_fy'] = fy; S['_fx'] = fx
     rx, ry = -fy, fx                                              # the character's right on screen, and how near the viewer it is
     B = bases[S['body']].parts(k); hb = S.get('head') or S['body']; H = bases[hb].parts(k)
     body = make_body(B, S['body'], S); head = make_head(H, hb, S)
@@ -228,13 +293,14 @@ def build(bases, name, k):
     if hb != S['body']:                                           # neck: each central column of the head runs down until it meets the body
         hmask = hd[..., 3] > 0; bmask = body[..., 3] > 0; c0 = int(round(B['hcx']))
         for x in range(c0 - 4, c0 + 5):
-            col = np.where(hmask[:, x])[0]
+            col = np.where(hmask[:H['chin'] + dy + 1, x])[0]
             if not len(col): continue
             y0 = int(col.max()); below = np.where(bmask[y0 + 1:, x])[0]
             if len(below) and 0 < below[0] <= CONFIG['NECK_MAX']:
                 src = hd[y0, x].copy()
                 if lum(src[:3]) < 30 and y0 > 0 and hmask[y0 - 1, x]: src = hd[y0 - 1, x].copy()
-                for y in range(y0, y0 + 1 + int(below[0])): hd[y, x] = src
+                for y in range(y0, y0 + 1 + int(below[0])):
+                    if not hmask[y, x] or y == y0: hd[y, x] = src
     hm = hd[..., 3] > 0; hys, hxs = np.where(hm); dtop = int(hys.min()); dcx = float(hxs[hys <= dtop + 9].mean())
     sh = np.where((body[B['chin'] - 2:B['chin'] + 9, :, 3] > 0).any(0))[0]; R = (sh.max() - sh.min()) / 2 + 1 if len(sh) else 12
     cx = B['cx']; ground = B['ground']; hy = B['chin'] + 19
@@ -325,16 +391,16 @@ def build(bases, name, k):
 
 # ---------- the cast as data ----------
 CHARS = {
-    'ru':   dict(title='儒甲 君子', body='fa', head='dao', cut_topknot=True, crest='board', head_dy=-2,
+    'ru':   dict(title='儒甲 君子', body='fa', head='dao', cut_topknot=True, crest='board', head_dy=-2, face=('moustache_beard',),
                  body_map={'plate': 'lac_brown', 'metal': 'gold', 'cloth': 'ochre', 'gold': 'gold', 'belt': 'ochre'}, weapons=[('bow', 'L')]),
     'yy':   dict(title='阴阳甲 太极', body='dao', head='fa', crest='disc', orbs=True,
                  body_map={'robe': 'blacksilk', 'plate': 'lac_black'}, head_map={'plate': 'lac_black', 'metal': 'silver', 'gold': 'silver', 'cloth': 'silver'}),
-    'za':   dict(title='杂甲 门客', body='fa', head='dao', cut_topknot=True, trim=True, head_dy=-1, crest='cap', head_map={'hair': 'paleblue'},
+    'za':   dict(title='杂甲 门客', body='fa', head='dao', cut_topknot=True, trim=True, head_dy=-1, crest='cap', face=('amber_eyes',), head_map={'hair': 'paleblue'},
                  body_map={'plate': 'lac_brown', 'metal': 'gold', 'cloth': 'paleblue', 'gold': 'gold', 'belt': 'paleblue'}, weapons=[('orb', 'R', 'paleblue')]),
     'ming': dict(title='名甲 辩者', body='fa', trim=True, crest='plume',
                  body_map={'plate': 'lac_brown', 'metal': 'silver', 'cloth': 'purple', 'gold': 'silver', 'belt': 'purple'},
                  head_map={'plate': 'lac_brown', 'metal': 'silver', 'gold': 'silver', 'cloth': 'silver'}, weapons=[('wheel', 'R')]),
-    'zh':   dict(title='纵横甲 说客', body='fa', head='dao', cut_topknot=True, trim=True, crest='twinplume', head_map={'hair': 'lac_black'}, brow_band='gold',
+    'zh':   dict(title='纵横甲 说客', body='fa', head='dao', cut_topknot=True, face=('thin_moustache', 'slant_brows'), trim=True, crest='twinplume', head_map={'hair': 'lac_brown'}, brow_band='gold',
                  body_map={'metal': 'gold', 'cloth': 'green', 'gold': 'gold', 'belt': 'green'}, weapons=[('staff', 'R')]),
     'nong': dict(title='农甲 耕者', body='mo', trim=True, mask_to_skin=True, head_map={'metal': 'straw'},
                  body_map={'cloth': 'blue'}, weapons=[('hoe', 'R')]),

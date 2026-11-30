@@ -93,3 +93,13 @@ Status: proposal. Tone approved by the owner 30 Nov 2026 09:58 ("yes but do up t
 - Removed by: head centre on the old head's centre and chin row on chin row (same rule in all 8 views); a neck bridge (the head's central columns run down to the body, at most 9 px); scarf, cord and band are deleted only when light or saturated; the topknot is the lobe an opening of the whole head silhouette removes (radius 5); the board cap and the crown are drawn centred on the head; 纵横 uses the 道 head; Kaymuse keeps her pinned-up hair under the crown.
 - Proof: out/px17/cast-8dir-3x.png (rebuilt), out/px17/check.txt: PASS 7 of 7 characters in 8 directions (commit ba98457 claimed this while 儒 north was 53 px against the 54 limit; fixed in the next commit by lifting its head 1 px); klad export equals the sheet for the 4 sheets with at most 87 colours (儒, 杂, 名, Kaymuse); 阴阳 89, 纵横 91, 农 117 colours are PNG only. Backup of the earlier script: backups/champ_kit2_before_heads.py.
 - Still weak: 儒, 杂 and 纵横 share 道's face; 杂's cap is a plain cone; the crown's jade beads sit on the hair, not hanging clear; weapon leftovers as listed under PX17.
+
+## PX19: three faces made distinct (owner 30 Nov 14:10: "儒, 杂 and 纵横 share 道's face. change eyes, hair or give facial hair")
+- edit_face() in tools/champ_kit2.py, set per character by face=(...) in the CHARS table. Features are placed by rows counted up from the chin row (a profile uses its own chin row, one higher) and by the detected eye and mouth columns; applied in the 5 views that show the face (S, SE, E, W, SW).
+  - 儒: moustache and a long chin beard (scholar). Hair stays black.
+  - 杂: amber eyes with a pupil and a catch light, brows lifted one row (alert). Hair is under the cap.
+  - 纵横: thin split moustache with dropping ends, brows rising to the outside, hair repainted dark brown.
+- Files: out/px17/faces-ru-za-zh-7x.png (close-up), cast-lineup-south-4x.png, cast-8dir-3x.png, cast-in-hall-3x.png, the 8-direction sheets and .klad files rebuilt. Backup backups/champ_kit2_before_faces.py.
+- Checks: out/px17/check.txt PASS 7 of 7 characters, 8 directions; klad export equals the sheet 4 of 4 (儒, 杂, 名, Kaymuse); 阴阳 89, 纵横 89, 农 117 colours are PNG only.
+- Pixels changed in the head rows against the PX18 sprites: 儒 14-21 per face view, 杂 16-22, 纵横 10-27 (plus its hair in the back views); 0 in 儒's and 杂's back views.
+- Weak: at play size (1x) the edits are 1-3 pixels each: 儒's beard reads, 杂's eye colour and 纵横's moustache are subtle. Not approved.
