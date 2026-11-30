@@ -242,7 +242,7 @@ def gold_moves():
             (300, dict(arms=-45, rise=2), 'windup'),
             (500, dict(arms=-55, rise=2), 'windup'),
             (60, dict(rise=0, arms=12, lean=3), 'strike'),
-            (160, dict(rise=-1, arms=18, lean=4), 'hit'),
+            (160, dict(arms=18, lean=3), 'hit'),
             (220, dict(arms=6, lean=2), 'recover'),
             (250, dict(), 'stand')],
         'sweep': [
@@ -258,8 +258,9 @@ def gold_moves():
             # it ran off the frame in the front views, so it slides 40 units and leans 20 degrees (top about 187 units)
             (400, dict(twist=-12, arm=(-45, -18), staff=(18, 45), staff_ji=(48, 65)), 'windup'),
             (600, dict(twist=-15, arm=(-50, -22), staff=(22, 50), staff_ji=(48, 70)), 'windup'),
-            (60, dict(twist=20, arm=(-50, 35), staff=(22, 80), staff_ji=(40, 80), lean=6), 'strike'),
-            (160, dict(twist=25, arm=(-45, 50), staff=(18, 75), staff_ji=(40, 75), lean=7), 'hit'),
+            # forward lean 4 degrees (6-7 took the chain man to 170-171 px seen from the front, run 46460380918)
+            (60, dict(twist=20, arm=(-50, 35), staff=(22, 80), staff_ji=(40, 80), lean=4), 'strike'),
+            (160, dict(twist=25, arm=(-45, 50), staff=(18, 75), staff_ji=(40, 75), lean=4), 'hit'),
             (220, dict(twist=8, arm=(-20, 15), staff=(5, 50), staff_ji=(20, 50), lean=3), 'recover'),
             (250, dict(), 'stand')],
     }
