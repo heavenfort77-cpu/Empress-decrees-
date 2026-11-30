@@ -1,0 +1,160 @@
+== dg_attack
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 2 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== dun_shove
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 38 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_axe_slam
+frame 2: FAIL gold_axe_slam east: 141 x 190 px (3.02 x DG's 63), colours 37, single 18%, ink edge 99%  <- touches the frame edge
+frame 2: FAIL gold_axe_slam north-east: 162 x 189 px (3.00 x DG's 63), colours 36, single 19%, ink edge 99%  <- touches the frame edge
+frame 2: FAIL gold_axe_slam west: 141 x 190 px (3.02 x DG's 63), colours 30, single 18%, ink edge 99%  <- touches the frame edge
+frame 2: FAIL gold_axe_slam south-west: 162 x 190 px (3.02 x DG's 63), colours 39, single 21%, ink edge 99%  <- touches the frame edge
+FAIL gold_axe_slam frames: 52 of 56 pass the approved sheet's checks (7 frames x 8 directions)
+ATTACK CHECKS 3 of 4 PASS
+EXIT 1 in 247 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_axe_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 366 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_bell_slam
+frame 2: FAIL gold_bell_slam east: 141 x 186 px (2.95 x DG's 63), colours 36, single 18%, ink edge 99%  <- touches the frame edge
+frame 2: FAIL gold_bell_slam north-east: 162 x 191 px (3.03 x DG's 63), colours 35, single 19%, ink edge 98%  <- touches the frame edge
+frame 2: FAIL gold_bell_slam west: 141 x 186 px (2.95 x DG's 63), colours 35, single 18%, ink edge 99%  <- touches the frame edge
+frame 2: FAIL gold_bell_slam south-west: 162 x 193 px (3.06 x DG's 63), colours 38, single 21%, ink edge 98%  <- touches the frame edge
+FAIL gold_bell_slam frames: 52 of 56 pass the approved sheet's checks (7 frames x 8 directions)
+ATTACK CHECKS 3 of 4 PASS
+EXIT 1 in 588 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_bell_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 620 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chain_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 306 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chain_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 434 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chime_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 402 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_chime_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 339 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ding_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 469 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ding_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 473 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_drum_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 330 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_drum_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 482 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ji_slam
+frame 2: FAIL gold_ji_slam east: 161 x 184 px (2.92 x DG's 63), colours 46, single 19%, ink edge 100%  <- touches the frame edge
+frame 2: FAIL gold_ji_slam north-east: 162 x 183 px (2.90 x DG's 63), colours 44, single 19%, ink edge 99%  <- touches the frame edge
+frame 2: FAIL gold_ji_slam west: 161 x 184 px (2.92 x DG's 63), colours 45, single 19%, ink edge 100%  <- touches the frame edge
+frame 2: FAIL gold_ji_slam south-west: 162 x 188 px (2.98 x DG's 63), colours 43, single 21%, ink edge 99%  <- touches the frame edge
+FAIL gold_ji_slam frames: 52 of 56 pass the approved sheet's checks (7 frames x 8 directions)
+ATTACK CHECKS 3 of 4 PASS
+EXIT 1 in 234 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_ji_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 466 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_jie_slam
+frame 2: FAIL gold_jie_slam east: 142 x 186 px (2.95 x DG's 63), colours 37, single 19%, ink edge 100%  <- touches the frame edge
+frame 2: FAIL gold_jie_slam north-east: 162 x 185 px (2.94 x DG's 63), colours 37, single 19%, ink edge 99%  <- touches the frame edge
+frame 2: FAIL gold_jie_slam west: 142 x 186 px (2.95 x DG's 63), colours 37, single 19%, ink edge 100%  <- touches the frame edge
+frame 2: FAIL gold_jie_slam south-west: 162 x 188 px (2.98 x DG's 63), colours 35, single 21%, ink edge 99%  <- touches the frame edge
+FAIL gold_jie_slam frames: 52 of 56 pass the approved sheet's checks (7 frames x 8 directions)
+ATTACK CHECKS 3 of 4 PASS
+EXIT 1 in 431 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_jie_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 275 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_lamp_slam
+frame 2: FAIL gold_lamp_slam east: 141 x 190 px (3.02 x DG's 63), colours 37, single 18%, ink edge 100%  <- touches the frame edge
+frame 2: FAIL gold_lamp_slam north-east: 162 x 191 px (3.03 x DG's 63), colours 28, single 19%, ink edge 99%  <- touches the frame edge
+frame 2: FAIL gold_lamp_slam west: 141 x 190 px (3.02 x DG's 63), colours 37, single 18%, ink edge 100%  <- touches the frame edge
+frame 2: FAIL gold_lamp_slam south-west: 162 x 193 px (3.06 x DG's 63), colours 37, single 21%, ink edge 99%  <- touches the frame edge
+FAIL gold_lamp_slam frames: 52 of 56 pass the approved sheet's checks (7 frames x 8 directions)
+ATTACK CHECKS 3 of 4 PASS
+EXIT 1 in 239 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_lamp_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 355 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_mirror_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 375 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_mirror_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 334 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sheng_slam
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 323 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sheng_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 492 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sword_slam
+frame 2: FAIL gold_sword_slam east: 141 x 184 px (2.92 x DG's 63), colours 36, single 18%, ink edge 100%  <- touches the frame edge
+frame 2: FAIL gold_sword_slam north-east: 162 x 188 px (2.98 x DG's 63), colours 33, single 19%, ink edge 100%  <- touches the frame edge
+frame 2: FAIL gold_sword_slam west: 141 x 184 px (2.92 x DG's 63), colours 39, single 18%, ink edge 100%  <- touches the frame edge
+frame 2: FAIL gold_sword_slam south-west: 162 x 191 px (3.03 x DG's 63), colours 38, single 21%, ink edge 99%  <- touches the frame edge
+FAIL gold_sword_slam frames: 52 of 56 pass the approved sheet's checks (7 frames x 8 directions)
+ATTACK CHECKS 3 of 4 PASS
+EXIT 1 in 234 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
+== gold_sword_sweep
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 251 s
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
