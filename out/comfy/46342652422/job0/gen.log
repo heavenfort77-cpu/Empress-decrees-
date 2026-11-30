@@ -1,0 +1,6 @@
+fa_s_d40_7101 init fa_s.png denoise 0.4 seed 7101 102 s
+fa_s_d40_7102 init fa_s.png denoise 0.4 seed 7102 93 s
+fa_s_d55_7101 init fa_s.png denoise 0.55 seed 7101 93 s
+fa_s_d55_7102 init fa_s.png denoise 0.55 seed 7102 93 s
+fa_s_d70_7101 init fa_s.png denoise 0.7 seed 7101 93 s
+fa_s_d70_7102 init fa_s.png denoise 0.7 seed 7102 93 s
