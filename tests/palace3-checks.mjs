@@ -288,8 +288,8 @@ export async function palace3Checks(g, check, base) {
       o.run = { s: +(t * C.STEP).toFixed(0), phase: G.palace().phase, pcause: G.player().cause, falls: b.falls, out: s.outN, bad: b.bad, drop: s.qDrop, giantLog: s.log.filter((l) => l.startsWith('giant')).length };
       G.autoPlayer(false); G.setLayout('proto'); __p3end(); return o;
     });
-    check('511 full palace: rivals start in their own halls, squads from the escalation table (none in the start hall or core), rebels in some rooms; bot run with the burning: bad 0, no locked warned/fallen room, no rival in a fallen room, nothing dropped, >= 3 wings fall',
-      d511.layout === 'full' && d511.rivals === 8 && d511.home === 8 && d511.startLeft === 0 && d511.coreLeft === 0 && d511.escOk && d511.rebelRooms > 0
+    check('511 full palace: rivals start in their own halls, squads from the escalation table (none in the start hall or core), no rebel room (removed, owner 30 Nov); bot run with the burning: bad 0, no locked warned/fallen room, no rival in a fallen room, nothing dropped, >= 3 wings fall',
+      d511.layout === 'full' && d511.rivals === 8 && d511.home === 8 && d511.startLeft === 0 && d511.coreLeft === 0 && d511.escOk && d511.rebelRooms === 0
       && d511.viol.length === 0 && d511.run.bad === 0 && d511.run.drop === 0 && d511.run.falls >= 3, JSON.stringify(d511));
   }
 }
