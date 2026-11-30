@@ -41,6 +41,7 @@ Kaymuse's own imperial household guard, not 兵家: the 兵家 is the tiger unde
 - Rivals farm them too (off-screen in the simulation, on-screen with the bot brain).
 
 ## Third side: the 反贼 (owner 24 Nov 13:47; ideology picked by the lead: 黄巾, with assassins inside it)
+REMOVED FROM THE GAME (owner 30 Nov 15:50: "remove rebel from game"). CONFIG.FANZEI_ON is false: no room holds a rebel squad, no door card stirs for one, her rebel line never plays, no bootleg charge. No rebel pixel art is made. The text below is kept as the record of the design; the code stays behind the switch (its checks 900-908 run with the switch forced on), and check 909 proves the game as shipped has none.
 Rebels of the 太平道 in yellow headbands, wearing bootleg 甲: cheap copies of the nine suits. Slogan reworked for the suits: 岁在甲子 (the year of the 甲). They are out to assassinate Kaymuse, and anyone wearing a real suit is in their way, so they come for the player too.
 - Bootleg 甲: each rebel copies one move of one school (a random school per squad), weaker and flawed: longer tell, the suit sparks and stalls after a few uses. Visual: yellow headband, patched armour in the school's colour, so you can read which move is coming.
 - 黄巾力士: the mob; packs of 4-8; die in 1-2 hits; the bootleg move.
