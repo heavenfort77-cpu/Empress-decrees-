@@ -1,0 +1,4 @@
+PASS gold_mirror move frames: 96 of 96 pass the approved sheet's checks (12 frames x 8 directions)
+PASS gold_mirror gait: stiff-legged stomp, each leg one block, at least 1 foot down in every frame; a planted foot slides 1.47 px per frame = the body's advance (stride 17.6 px per cycle); cycle 1.6 s scaled from a human walk by dynamic similarity (human figures not from a measured plate); the stride is a GUESS; 133 ms per frame in the preview
+MOVE CHECKS 2 of 2 PASS
+EXIT 0 in 622 s

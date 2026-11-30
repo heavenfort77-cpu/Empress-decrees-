@@ -1,0 +1,5 @@
+PASS gold_chain move frames: 96 of 96 pass the approved sheet's checks (12 frames x 8 directions)
+PASS gold_chain gait: stiff-legged stomp, each leg one block, at least 1 foot down in every frame; a planted foot slides 1.47 px per frame = the body's advance (stride 17.6 px per cycle); cycle 1.6 s scaled from a human walk by dynamic similarity (human figures not from a measured plate); the stride is a GUESS; 133 ms per frame in the preview
+PASS swing hook: centre swings 3.5 px side to side (min 2.0), 0.11 of a cycle behind the body's sway; hangs 0.50 m, own period 1.42 s against the 1.6 s stride, damping 0.1 (guess)
+MOVE CHECKS 3 of 3 PASS
+EXIT 0 in 595 s
