@@ -1,0 +1,4 @@
+i2i_mo_d60_8201 init fa_s.png ref ref_mo.png w 0.8  denoise 0.6 seed 8201 188 s
+i2i_mo_d60_8202 init fa_s.png ref ref_mo.png w 0.8  denoise 0.6 seed 8202 147 s
+i2i_mo_d80_8201 init fa_s.png ref ref_mo.png w 0.8  denoise 0.8 seed 8201 147 s
+i2i_mo_d80_8202 init fa_s.png ref ref_mo.png w 0.8  denoise 0.8 seed 8202 147 s
