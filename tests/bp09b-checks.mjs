@@ -111,7 +111,7 @@ export async function bp09bChecks(g, check) {
     G.setMode('rumble'); G.reset(); return o;
   });
   check('1102 the 皇家 guard and the 反贼 hurt an awake giant (their moves; it is their foe); the palace is a guard phase in CONFIG',
-    gd.huangjia.id >= 0 && gd.huangjia.dmg > 0 && gd.fanzei.id >= 0 && gd.fanzei.dmg > 0 && gd.phases === 'royale,palace', JSON.stringify(gd));
+    gd.huangjia.id >= 0 && gd.huangjia.dmg > 0 && gd.fanzei.id === -1 && gd.fanzei.dmg === 0 && gd.phases === 'royale,palace', JSON.stringify(gd));
 
   // 1103 Pieces hurt an awake giant: a burning mercury channel (while it stands in it) and a vat's splash (vat.giantDmg, a vat broken by the player).
   const pc = await g(() => {

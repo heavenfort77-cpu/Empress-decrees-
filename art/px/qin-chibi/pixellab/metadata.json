@@ -1,0 +1,136 @@
+{
+  "groups": [
+    {
+      "group_id": "b62a8241-f68d-41e2-b69d-53bf1fe7fd10",
+      "folder": "characters/Idle",
+      "states": [
+        {
+          "character": {
+            "id": "78b4ca55-f046-4367-a045-ac7b397e3196",
+            "name": "Idle",
+            "prompt": "Young assassin in a plain grey-blue Qin dynasty robe, wide sleeves, red sash tied at the waist with hanging ends, white mourning scarf around the neck, black hair in a topknot tied with a red cord. Holds a rolled bamboo map scroll in his right hand with a short bronze dagger tip showing from its end. Slim build, calm determined face, dark eyes and brows. Chibi proportions: big head about 40% of height, short body. Clean anime RPG pixel art, crisp dark outline, light from the upper left, original design.",
+            "size": {
+              "width": 64,
+              "height": 64
+            },
+            "template_id": "mannequin",
+            "directions": 8,
+            "view": "low top-down",
+            "created_at": "2026-11-30T01:38:34.666505+00:00"
+          },
+          "folder": "characters/Idle/Idle",
+          "frames": {
+            "rotations": {
+              "south": "characters/Idle/Idle/rotations/south.png",
+              "south-east": "characters/Idle/Idle/rotations/south-east.png",
+              "east": "characters/Idle/Idle/rotations/east.png",
+              "north-east": "characters/Idle/Idle/rotations/north-east.png",
+              "north": "characters/Idle/Idle/rotations/north.png",
+              "north-west": "characters/Idle/Idle/rotations/north-west.png",
+              "west": "characters/Idle/Idle/rotations/west.png",
+              "south-west": "characters/Idle/Idle/rotations/south-west.png"
+            },
+            "animations": {}
+          }
+        }
+      ]
+    },
+    {
+      "group_id": "5a2e8f4b-aeea-4a24-8f85-179e5f2a4d22",
+      "folder": "characters/Idle_2",
+      "states": [
+        {
+          "character": {
+            "id": "1a766cb2-1b3f-47cb-b66f-dc079a7453b9",
+            "name": "Idle",
+            "prompt": "Heavy armoured champion of the Mohist school, Qin dynasty lamellar armour: rows of small rectangular dark brown lacquered plates with a bronze rivet on each, laced with red cord, two-row plated skirt, big domed shoulder plates with gold rims. Round bronze dome helmet with a flat brim, bronze face mask with narrow dark eye slits. Red-orange cloth showing at sleeves and hem, bracers and shin guards. Repeating crossbow with a box magazine held at the right hip. Very stocky and broad, planted wide stance. Chibi proportions: big head about 40% of height. Clean anime RPG pixel art, crisp dark outline, light from the upper left, original design.",
+            "size": {
+              "width": 64,
+              "height": 64
+            },
+            "template_id": "mannequin",
+            "directions": 8,
+            "view": "low top-down",
+            "created_at": "2026-11-30T01:40:06.288733+00:00"
+          },
+          "folder": "characters/Idle_2/Idle",
+          "frames": {
+            "rotations": {
+              "south": "characters/Idle_2/Idle/rotations/south.png",
+              "south-east": "characters/Idle_2/Idle/rotations/south-east.png",
+              "east": "characters/Idle_2/Idle/rotations/east.png",
+              "north-east": "characters/Idle_2/Idle/rotations/north-east.png",
+              "north": "characters/Idle_2/Idle/rotations/north.png",
+              "north-west": "characters/Idle_2/Idle/rotations/north-west.png",
+              "west": "characters/Idle_2/Idle/rotations/west.png",
+              "south-west": "characters/Idle_2/Idle/rotations/south-west.png"
+            },
+            "animations": {}
+          }
+        }
+      ]
+    }
+  ],
+  "states": [
+    {
+      "character": {
+        "id": "78b4ca55-f046-4367-a045-ac7b397e3196",
+        "name": "Idle",
+        "prompt": "Young assassin in a plain grey-blue Qin dynasty robe, wide sleeves, red sash tied at the waist with hanging ends, white mourning scarf around the neck, black hair in a topknot tied with a red cord. Holds a rolled bamboo map scroll in his right hand with a short bronze dagger tip showing from its end. Slim build, calm determined face, dark eyes and brows. Chibi proportions: big head about 40% of height, short body. Clean anime RPG pixel art, crisp dark outline, light from the upper left, original design.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-11-30T01:38:34.666505+00:00"
+      },
+      "folder": "characters/Idle/Idle",
+      "frames": {
+        "rotations": {
+          "south": "characters/Idle/Idle/rotations/south.png",
+          "south-east": "characters/Idle/Idle/rotations/south-east.png",
+          "east": "characters/Idle/Idle/rotations/east.png",
+          "north-east": "characters/Idle/Idle/rotations/north-east.png",
+          "north": "characters/Idle/Idle/rotations/north.png",
+          "north-west": "characters/Idle/Idle/rotations/north-west.png",
+          "west": "characters/Idle/Idle/rotations/west.png",
+          "south-west": "characters/Idle/Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "1a766cb2-1b3f-47cb-b66f-dc079a7453b9",
+        "name": "Idle",
+        "prompt": "Heavy armoured champion of the Mohist school, Qin dynasty lamellar armour: rows of small rectangular dark brown lacquered plates with a bronze rivet on each, laced with red cord, two-row plated skirt, big domed shoulder plates with gold rims. Round bronze dome helmet with a flat brim, bronze face mask with narrow dark eye slits. Red-orange cloth showing at sleeves and hem, bracers and shin guards. Repeating crossbow with a box magazine held at the right hip. Very stocky and broad, planted wide stance. Chibi proportions: big head about 40% of height. Clean anime RPG pixel art, crisp dark outline, light from the upper left, original design.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-11-30T01:40:06.288733+00:00"
+      },
+      "folder": "characters/Idle_2/Idle",
+      "frames": {
+        "rotations": {
+          "south": "characters/Idle_2/Idle/rotations/south.png",
+          "south-east": "characters/Idle_2/Idle/rotations/south-east.png",
+          "east": "characters/Idle_2/Idle/rotations/east.png",
+          "north-east": "characters/Idle_2/Idle/rotations/north-east.png",
+          "north": "characters/Idle_2/Idle/rotations/north.png",
+          "north-west": "characters/Idle_2/Idle/rotations/north-west.png",
+          "west": "characters/Idle_2/Idle/rotations/west.png",
+          "south-west": "characters/Idle_2/Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-11-30T01:47:05.060706"
+}

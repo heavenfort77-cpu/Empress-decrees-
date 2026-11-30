@@ -1,6 +1,38 @@
 // 反贼 rebel checks (Burning Palace ticket 07), numbers 900+. Called from tests/run.mjs with its page helper g, check() and the load-time render (base).
+// Owner 30 Nov 15:50: the rebels are removed from the game (CONFIG.FANZEI_ON false). 900-908 keep the switched-off code proven: they run with
+// the switch forced on and it is put back off after them. 909 checks the game as shipped: no rebels anywhere.
 // Map as the guard checks: the player at A in the south centre courtyard (C2); squads at S, 10 m north; FAR = 28 m away (outside aggro).
 export async function fanzeiChecks(g, check, base) {
+  const def = await g(() => __game.config.FANZEI_ON);
+  await g(() => { __game.config.FANZEI_ON = true; });
+  try { await fanzeiOn(g, check, base); } finally { await g(() => { __game.config.FANZEI_ON = false; __game.reset(); }); }
+  // 909 The game as shipped: the switch is off at load; no squad of the faction spawns; over five seeds of the full palace no room holds
+  // a rebel squad and none is alive after 10 s of the palace sim; no suit holds a bootleg charge and the button is hidden.
+  const d909 = await g(() => {
+    const G = __game, o = { rooms: 0, alive: 0, seeds: 0, full: 0 };
+    G.setSeed(12345); G.setBots(0); G.reset(); G.teleport(-7, -6);
+    o.spawn = G.guardSpawn('fanzei', ['qs', 'ls', 'ls', 'fs', 'ss'], -7, 4, { fz: -1, school: 'mo' });
+    o.guard = G.guardSpawn('huangjia', ['wz', 'zu'], -7, 4);
+    const has = typeof G.setLayout === 'function' && typeof G.palSim === 'function'; o.has = has;
+    if (has) {
+      G.setLayout('full');
+      for (const seed of [12345, 1, 2, 3, 4]) {
+        G.setSeed(seed); G.setMode('palace'); G.setBots(8); G.reset(); G.setHp(1e9);
+        if (G.palPlan().layout === 'full') o.full++;
+        o.rooms += G.palSim().rebelLeft.filter((v) => v > 0).length; G.step(600);
+        o.rooms += G.palSim().rebelLeft.filter((v) => v > 0).length;
+        o.alive += G.guards().list.filter((u) => u.alive && u.faction === 'fanzei').length; o.seeds++;
+      }
+      G.setLayout('proto'); G.setBots(0); G.setMode('rumble'); G.reset();
+    }
+    const f = G.fz(); o.on = f.on; o.charge = f.suits.some((s) => s.n > 0 || s.sk);
+    const b = document.querySelector('.sk.skill.fz'); o.btn = b ? b.style.display : 'missing';
+    return o;
+  });
+  check('909 rebels removed (owner 30 Nov): switch off at load; no 反贼 squad spawns (the 皇家 guard still does); 5 full-palace seeds: no rebel room, none alive; no charge, button hidden',
+    def === false && d909.on === false && d909.spawn === -1 && d909.guard >= 0 && d909.has && d909.seeds === 5 && d909.full === 5 && d909.rooms === 0 && d909.alive === 0 && !d909.charge && d909.btn === 'none', JSON.stringify({ def, ...d909 }));
+}
+async function fanzeiOn(g, check, base) {
   const SETUP = () => {
     window.__fs = (bots) => {
       const G = __game; G.setSeed(12345); G.setBots(bots || 0); G.reset(); G.teleport(-7, -6); return { A: [-7, -6], S: [-7, 4], FAR: [5, -22] };

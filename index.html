@@ -369,7 +369,8 @@ const CONFIG = {
     },
   },
   // Feature switch: the 反贼 rebels (Burning Palace ticket 07, owner 24 Nov 13:47). Squads come only from spawnSquad('fanzei', ...); the Royal Rumble spawns none.
-  FANZEI_ON: true,
+  // Owner 30 Nov 15:50: "remove rebel from game" = off. No room holds a rebel squad, no door card stirs for one, no rebel line, no bootleg charge.
+  FANZEI_ON: false,
   // 反贼 numbers (worker's picks, not tuned: owner "results first"). Types, pools, slots and moves sit in GUARD (one framework); these are the rebels' own rules.
   FANZEI: {
     // 力士 bootleg moves per school (guard move fields; joined to GUARD.moves as 'bl_<school>' at load): weaker copies of a school move, tells 0.8-1.0 s
@@ -3659,11 +3660,12 @@ function palSimStart() {
   PSIM.logN = 0; PSIM.outN = 0; PSIM.lockN = 0; PSIM.annN = 0; PSIM.liveN = 0;
   for (const m of TRACES) if (m.parent) m.parent.remove(m);
   // The start hall begins empty (no squad on the player at the start).
-  // Full palace (BP05 escalation, integration 24 Nov): squads by depth; a seeded share of rooms also hold a 反贼 squad. The six-room box keeps PS.guard.
+  // Full palace (BP05 escalation, integration 24 Nov): squads by depth; a seeded share of rooms also hold a 反贼 squad while FANZEI_ON
+  // (the draw is always taken, so the seeded layout is the same with the rebels off). The six-room box keeps PS.guard.
   const full = PAL.layout === 'full'; PSIM.late = 0;
   for (const r of PAL.rooms) {
     r.locked = false; r.guardLeft = PSIM.on && r !== PAL.start ? (full ? palEscSquads(r, 0) : PS.guard[r.type] || 0) : 0;
-    r.rebelLeft = PSIM.on && full && r !== PAL.start && r.type !== 'core' && srnd() < PS.rebelP ? 1 : 0;
+    r.rebelLeft = PSIM.on && full && r !== PAL.start && r.type !== 'core' && srnd() < PS.rebelP && CONFIG.FANZEI_ON ? 1 : 0;
   }
   while (PSIM.all.length < BOTLIST.length) PSIM.all.push({ idx: PSIM.all.length, b: BOTLIST[PSIM.all.length], st: 'out', room: null, hp: 0, ch: 0, plates: 0, moveT: 0, foe: null, fightT: 0, farmT: 0 });
   // Batch PX2: a DG run has a record per champion (nine); a suit run keeps CONFIG.BOTS.count records as before (both lists built once).

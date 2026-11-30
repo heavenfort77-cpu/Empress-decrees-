@@ -1,0 +1,17 @@
+parts 94
+PASS awake south: 48 x 102 px, colours 39, single 25%, ink edge 100%
+PASS awake south-east: 86 x 98 px, colours 40, single 31%, ink edge 100%
+PASS awake east: 116 x 82 px, colours 40, single 26%, ink edge 100%
+PASS awake north-east: 86 x 87 px, colours 39, single 26%, ink edge 100%
+PASS awake north: 48 x 88 px, colours 35, single 27%, ink edge 100%
+PASS awake north-west: 86 x 87 px, colours 38, single 28%, ink edge 100%
+PASS awake west: 116 x 82 px, colours 40, single 26%, ink edge 100%
+PASS awake south-west: 86 x 98 px, colours 40, single 29%, ink edge 100%
+PASS asleep south: 48 x 102 px, colours 19, single 25%, ink edge 100%
+PASS asleep south-east: 86 x 98 px, colours 19, single 31%, ink edge 100%
+PASS asleep east: 116 x 82 px, colours 19, single 25%, ink edge 100%
+PASS asleep north-east: 86 x 87 px, colours 19, single 25%, ink edge 100%
+PASS asleep north: 48 x 88 px, colours 19, single 27%, ink edge 100%
+PASS asleep north-west: 86 x 87 px, colours 19, single 28%, ink edge 100%
+PASS asleep west: 116 x 82 px, colours 19, single 25%, ink edge 100%
+PASS asleep south-west: 86 x 98 px, colours 19, single 29%, ink edge 100%

@@ -1,0 +1,200 @@
+{
+  "groups": [
+    {
+      "group_id": "c67aae18-2782-44bd-b291-6ed5b0169862",
+      "folder": "characters/Idle",
+      "states": [
+        {
+          "character": {
+            "id": "e0797a6c-f9c7-4f3b-bf79-b8544ffb376d",
+            "name": "Idle",
+            "prompt": "Stern armoured judge of the Legalist school, Qin dynasty lamellar armour: rows of small rectangular black lacquered plates laced with off-white cord, silver trim, small round shoulder caps, a split plated skirt with an off-white cloth apron panel at the front. Smooth round black lacquer helmet with a silver brow band, cheek guards and one tall bronze horn rising from the brow and hooking forward, face clearly visible. Bracers and shin guards. Straight bronze sword held out to the right side, point down, away from the body. Slim, upright, narrow shoulders, cold narrow eyes. Chibi proportions: big head about 40% of height. Clean anime RPG pixel art, crisp dark outline, light from the upper left, original design.",
+            "size": {
+              "width": 64,
+              "height": 64
+            },
+            "template_id": "mannequin",
+            "directions": 8,
+            "view": "low top-down",
+            "created_at": "2026-11-30T04:47:28.447273+00:00"
+          },
+          "folder": "characters/Idle/Idle",
+          "frames": {
+            "rotations": {
+              "south": "characters/Idle/Idle/rotations/south.png",
+              "south-east": "characters/Idle/Idle/rotations/south-east.png",
+              "east": "characters/Idle/Idle/rotations/east.png",
+              "north-east": "characters/Idle/Idle/rotations/north-east.png",
+              "north": "characters/Idle/Idle/rotations/north.png",
+              "north-west": "characters/Idle/Idle/rotations/north-west.png",
+              "west": "characters/Idle/Idle/rotations/west.png",
+              "south-west": "characters/Idle/Idle/rotations/south-west.png"
+            },
+            "animations": {}
+          }
+        }
+      ]
+    },
+    {
+      "group_id": "e877fc15-9c85-44e9-8cd6-eacb6fac5e0e",
+      "folder": "characters/Idle_2",
+      "states": [
+        {
+          "character": {
+            "id": "000a8941-ffc0-46d0-ba11-1315f9d0e8c1",
+            "name": "Idle",
+            "prompt": "Serene Daoist master, lightly armoured: two rows of small white lacquered plates on the chest laced with pale gold cord, silver trim, no shoulder armour. Long flowing golden-yellow robe down to the ankles with wide hanging sleeves, flaring at the hem, white inner collar. Bare head, black hair in a high topknot with a silver pin, no helmet. Empty hands, both arms relaxed at the sides, nothing held. Slim, light, relaxed upright stance, calm half-closed eyes. Chibi proportions: big head about 40% of height. Clean anime RPG pixel art, crisp dark outline, light from the upper left, original design.",
+            "size": {
+              "width": 64,
+              "height": 64
+            },
+            "template_id": "mannequin",
+            "directions": 8,
+            "view": "low top-down",
+            "created_at": "2026-11-30T04:49:34.108237+00:00"
+          },
+          "folder": "characters/Idle_2/Idle",
+          "frames": {
+            "rotations": {
+              "south": "characters/Idle_2/Idle/rotations/south.png",
+              "south-east": "characters/Idle_2/Idle/rotations/south-east.png",
+              "east": "characters/Idle_2/Idle/rotations/east.png",
+              "north-east": "characters/Idle_2/Idle/rotations/north-east.png",
+              "north": "characters/Idle_2/Idle/rotations/north.png",
+              "north-west": "characters/Idle_2/Idle/rotations/north-west.png",
+              "west": "characters/Idle_2/Idle/rotations/west.png",
+              "south-west": "characters/Idle_2/Idle/rotations/south-west.png"
+            },
+            "animations": {}
+          }
+        }
+      ]
+    },
+    {
+      "group_id": "e7d849ef-1476-4fec-9f69-75e2e22af751",
+      "folder": "characters/Idle_3",
+      "states": [
+        {
+          "character": {
+            "id": "f1493ae8-72bb-4a40-851f-1e5c5939ef09",
+            "name": "Idle",
+            "prompt": "Bipedal battle mech with a rhino motif: heavy rhino head with a great forward horn, very broad shoulders, thick overlapping armour plates, a tower shield on one arm and a heavy ram cannon on the other. Upright, planted stance, two arms, two legs. Neutral grey armour, dark brown joints, amber eye lights. Chunky 1990s console RPG pixel art, crisp dark outline, original design.",
+            "size": {
+              "width": 64,
+              "height": 64
+            },
+            "template_id": "mannequin",
+            "directions": 8,
+            "view": "side",
+            "created_at": "2026-10-19T06:13:30.397085+00:00"
+          },
+          "folder": "characters/Idle_3/Idle",
+          "frames": {
+            "rotations": {
+              "south": "characters/Idle_3/Idle/rotations/south.png",
+              "south-east": "characters/Idle_3/Idle/rotations/south-east.png",
+              "east": "characters/Idle_3/Idle/rotations/east.png",
+              "north-east": "characters/Idle_3/Idle/rotations/north-east.png",
+              "north": "characters/Idle_3/Idle/rotations/north.png",
+              "north-west": "characters/Idle_3/Idle/rotations/north-west.png",
+              "west": "characters/Idle_3/Idle/rotations/west.png",
+              "south-west": "characters/Idle_3/Idle/rotations/south-west.png"
+            },
+            "animations": {}
+          }
+        }
+      ]
+    }
+  ],
+  "states": [
+    {
+      "character": {
+        "id": "e0797a6c-f9c7-4f3b-bf79-b8544ffb376d",
+        "name": "Idle",
+        "prompt": "Stern armoured judge of the Legalist school, Qin dynasty lamellar armour: rows of small rectangular black lacquered plates laced with off-white cord, silver trim, small round shoulder caps, a split plated skirt with an off-white cloth apron panel at the front. Smooth round black lacquer helmet with a silver brow band, cheek guards and one tall bronze horn rising from the brow and hooking forward, face clearly visible. Bracers and shin guards. Straight bronze sword held out to the right side, point down, away from the body. Slim, upright, narrow shoulders, cold narrow eyes. Chibi proportions: big head about 40% of height. Clean anime RPG pixel art, crisp dark outline, light from the upper left, original design.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-11-30T04:47:28.447273+00:00"
+      },
+      "folder": "characters/Idle/Idle",
+      "frames": {
+        "rotations": {
+          "south": "characters/Idle/Idle/rotations/south.png",
+          "south-east": "characters/Idle/Idle/rotations/south-east.png",
+          "east": "characters/Idle/Idle/rotations/east.png",
+          "north-east": "characters/Idle/Idle/rotations/north-east.png",
+          "north": "characters/Idle/Idle/rotations/north.png",
+          "north-west": "characters/Idle/Idle/rotations/north-west.png",
+          "west": "characters/Idle/Idle/rotations/west.png",
+          "south-west": "characters/Idle/Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "000a8941-ffc0-46d0-ba11-1315f9d0e8c1",
+        "name": "Idle",
+        "prompt": "Serene Daoist master, lightly armoured: two rows of small white lacquered plates on the chest laced with pale gold cord, silver trim, no shoulder armour. Long flowing golden-yellow robe down to the ankles with wide hanging sleeves, flaring at the hem, white inner collar. Bare head, black hair in a high topknot with a silver pin, no helmet. Empty hands, both arms relaxed at the sides, nothing held. Slim, light, relaxed upright stance, calm half-closed eyes. Chibi proportions: big head about 40% of height. Clean anime RPG pixel art, crisp dark outline, light from the upper left, original design.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-11-30T04:49:34.108237+00:00"
+      },
+      "folder": "characters/Idle_2/Idle",
+      "frames": {
+        "rotations": {
+          "south": "characters/Idle_2/Idle/rotations/south.png",
+          "south-east": "characters/Idle_2/Idle/rotations/south-east.png",
+          "east": "characters/Idle_2/Idle/rotations/east.png",
+          "north-east": "characters/Idle_2/Idle/rotations/north-east.png",
+          "north": "characters/Idle_2/Idle/rotations/north.png",
+          "north-west": "characters/Idle_2/Idle/rotations/north-west.png",
+          "west": "characters/Idle_2/Idle/rotations/west.png",
+          "south-west": "characters/Idle_2/Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "f1493ae8-72bb-4a40-851f-1e5c5939ef09",
+        "name": "Idle",
+        "prompt": "Bipedal battle mech with a rhino motif: heavy rhino head with a great forward horn, very broad shoulders, thick overlapping armour plates, a tower shield on one arm and a heavy ram cannon on the other. Upright, planted stance, two arms, two legs. Neutral grey armour, dark brown joints, amber eye lights. Chunky 1990s console RPG pixel art, crisp dark outline, original design.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-19T06:13:30.397085+00:00"
+      },
+      "folder": "characters/Idle_3/Idle",
+      "frames": {
+        "rotations": {
+          "south": "characters/Idle_3/Idle/rotations/south.png",
+          "south-east": "characters/Idle_3/Idle/rotations/south-east.png",
+          "east": "characters/Idle_3/Idle/rotations/east.png",
+          "north-east": "characters/Idle_3/Idle/rotations/north-east.png",
+          "north": "characters/Idle_3/Idle/rotations/north.png",
+          "north-west": "characters/Idle_3/Idle/rotations/north-west.png",
+          "west": "characters/Idle_3/Idle/rotations/west.png",
+          "south-west": "characters/Idle_3/Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-11-30T04:52:07.959278"
+}

@@ -1,0 +1,30 @@
+PASS awake south: 54 x 96 px, colours 40, single 27%, ink edge 100%
+PASS awake south-east: 86 x 89 px, colours 40, single 30%, ink edge 100%
+PASS awake east: 117 x 77 px, colours 40, single 26%, ink edge 100%
+PASS awake north-east: 86 x 89 px, colours 39, single 29%, ink edge 100%
+PASS awake north: 54 x 91 px, colours 37, single 27%, ink edge 100%
+PASS awake north-west: 86 x 85 px, colours 39, single 29%, ink edge 100%
+PASS awake west: 117 x 77 px, colours 40, single 28%, ink edge 100%
+PASS awake south-west: 86 x 92 px, colours 40, single 30%, ink edge 100%
+PASS asleep south: 54 x 62 px, colours 19, single 27%, ink edge 100% (lower than a character: accepted by the owner 30 Nov 15:37)
+PASS asleep south-east: 84 x 64 px, colours 19, single 30%, ink edge 100%
+PASS asleep east: 109 x 56 px, colours 19, single 24%, ink edge 100%
+PASS asleep north-east: 95 x 66 px, colours 19, single 28%, ink edge 100%
+PASS asleep north: 54 x 71 px, colours 19, single 27%, ink edge 100% (lower than a character: accepted by the owner 30 Nov 15:37)
+PASS asleep north-west: 84 x 69 px, colours 19, single 29%, ink edge 100%
+PASS asleep west: 109 x 56 px, colours 19, single 26%, ink edge 100%
+PASS asleep south-west: 95 x 64 px, colours 19, single 30%, ink edge 100%
+PASS asleep_stand south: 54 x 96 px, colours 19, single 27%, ink edge 100%
+PASS asleep_stand south-east: 86 x 89 px, colours 19, single 29%, ink edge 100%
+PASS asleep_stand east: 117 x 77 px, colours 19, single 26%, ink edge 100%
+PASS asleep_stand north-east: 86 x 89 px, colours 19, single 28%, ink edge 100%
+PASS asleep_stand north: 54 x 91 px, colours 19, single 27%, ink edge 100%
+PASS asleep_stand north-west: 86 x 85 px, colours 19, single 28%, ink edge 100%
+PASS asleep_stand west: 117 x 77 px, colours 19, single 27%, ink edge 100%
+PASS asleep_stand south-west: 86 x 92 px, colours 19, single 29%, ink edge 100%
+PASS walk: 12 frames x 8 directions, 96 of 96 frames pass; at least 3 paws down in every frame; a planted paw slides 3.00 px per frame = the body's advance per frame; 121 ms per frame (cycle time and duty factor measured on tigers, Day and Jayne 2007)
+PASS klad export equals the sheet: awake
+PASS klad export equals the sheet: asleep
+PASS klad export equals the sheet: asleep_stand
+PASS klad export equals the sheet: walk
+klad: 4 of 4 equal
