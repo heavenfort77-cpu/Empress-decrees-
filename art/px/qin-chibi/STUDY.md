@@ -1,0 +1,42 @@
+# Qin Chibi Court (pixel, PixelLab anchor): study
+
+Status: proposal. Tone approved by the owner 30 Nov 2026 09:58 ("yes but do up the weak spot"); round 2 sample done, not yet approved. Type: single (Qin Court Pixel proposal of 29 Nov stays untouched). Where: Empress Decrees, every asset.
+
+## Owner decisions (30 Nov 2026)
+- 09:03 the art is very bad (panel: three looks mixed, placeholders, no fire/mood, debug-looking effects, champions blur, prototype UI).
+- 09:11 redo ALL art as pixel art; 09:15 "the design stays the same" (same characters, rooms, kits).
+- 09:37 PixelLab for characters; 09:48 owner generated DG and 墨甲 from Claude's prompts (pixellab/, metadata.json holds prompts and settings).
+- 09:54 every other asset in the same style and tone, made with cocolito + klad.
+- 09:58 tone approved; fix weak spots (round 2 done).
+- This undoes 29 Nov 19:14 option A (everything 3D). The 3D DG (default since 69f4381) is to be replaced by the PixelLab sprite when the in-game batch lands.
+
+## Anchor (measured, pixellab/ characters, 64 x 64, 8 directions, view low top-down, template mannequin)
+| | DG | 墨甲 | hero standard |
+|---|---|---|---|
+| height | 58-63 | 60-62 | |
+| colours | 35-52 | 59-64 | 26-28 |
+| single pixels | 24-30% | 44-46% | 9-12% |
+| semi-alpha | 0 | 0 | 0 |
+- Outline: closed near-black #000105 (94-98% of edge pixels). Shadows go purple-maroon #1b0f20 #241626 #2f1e2d; lights warm. Light mostly front-top. Mean same-colour run 1.3-1.45 px (very fine).
+- Licence: PixelLab terms 3.3, the user retains ownership of content created (checked 30 Nov).
+
+## Values (environment, from hall_mock.py CONFIG/PAL)
+- Ink #000105 on props and posts, never on floor tiles. Lacquer sh0-sh4 #1b0f20 #241626 #2f1e2d #432a26 #5e4038.
+- 涂朱 floor fl0-fl4 #6e3a34 #94594a #a06453 #ad715e #ba806b (ink vs fl1-fl4 3.76-6.35:1; mean saturation 0.49, cap 0.55).
+- Plaster pl0-pl3 #8f8172 #b4a78f #c9bea6 #dcd3bd; vermilion #7d2025 #a8321e; mineral green #2f4f4a #4f7a6c; bronze #5e3d27 #76512c #97723d #c39a52 #e2c27a; fire #b8401e #e8742a #f6aa48 #fde49a (steady, no ink outline).
+- Floor tile 1 m = 36 x 24 buffer pixels (40 deg camera); grout lower-right; chipped corners, cracks, 米 mark about 1 tile in 7.
+- Characters 64 px frame in a 360-px-tall buffer (Arifureta share of screen ~18%, measured on the owner's screenshot).
+
+## Samples
+- out/qin-chibi-hall-sample-r1-3x.png, round 1 (flat pillar, cone fire, zigzag frieze, floor too dark/saturated: fixed).
+- out/qin-chibi-hall-sample-r2-3x.png, round 2 (rounded pillar with 釭 sleeves, pilasters, 鼎 with loop handles and tongue fire, varied worn floor). env_1x.png = room only; scene_r2_1x.png = with DG (lighter robe) and 墨甲.
+- out/dg-robe-options-4x.png: DG as generated / 1 step darker / 2 steps lighter. Robe vs floor: 1.15-1.61 / 1.04-1.34 (fails the owner's 1.5 goal) / 1.56-2.18 (passes). Recommended: 2 lighter. OWNER HAS NOT PICKED.
+- Generator: hall_mock.py (python3 hall_mock.py OUTDIR; writes hall_mock.klad, one pixel layer per floor/wall/pillar/brazier, exports env_1x.png). Backups in backups/.
+
+## Open
+- Owner's robe pick.
+- 墨甲 cleanup: colours to ~28 on the Qin ramps, armour noise (44%) rebuilt as plate rows with a rivet each, mask slits visible.
+- DG: scroll in the same hand in every view; dagger tip visible.
+- Movement (owner's attachments, 30 Nov 09:48): Briar Prince kit (rain-silhouette-kit scripts/briar/prince_kit.py: idle 4 frames half-pixel rise + chin lift, run 8 frames legs half a cycle apart, lean, lift pattern, single poses jump/fall/dash/slash/down/hurt); character01 walk (step time from leg length and ground speed, planted stance, knee bend, bob); timing from each school's RUN values in art/tools/suit_blender.py (e.g. mo cad 4.0, lean 0.22, bob 0.02, attack windup 0.5 s). Per character: idle 4, run 8, attack (windup >= 0.4 s), hit 2, death 4.
+- The rest of the cast through PixelLab with the same settings and prompt tail (see pixellab/metadata.json).
+- References the owner sent 09:34 (technique only, not shipped): Met kneeling archer 640798, HK gov armoured general, Reed College terracotta and stone armour pages, Qin tiger tally (Wikimedia, CC), bronze chariots (Met 640803), SBMA hollow brick with tigers, Met hollow brick 700581, floor tile 717366, fire/smoke packs (Reactorcore CC0, stealthix CC0), Fusion Pixel Font (OFL-1.1, can ship).
