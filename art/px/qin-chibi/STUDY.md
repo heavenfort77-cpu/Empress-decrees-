@@ -103,3 +103,9 @@ Status: proposal. Tone approved by the owner 30 Nov 2026 09:58 ("yes but do up t
 - Checks: out/px17/check.txt PASS 7 of 7 characters, 8 directions; klad export equals the sheet 4 of 4 (儒, 杂, 名, Kaymuse); 阴阳 89, 纵横 89, 农 117 colours are PNG only.
 - Pixels changed in the head rows against the PX18 sprites: 儒 14-21 per face view, 杂 16-22, 纵横 10-27 (plus its hair in the back views); 0 in 儒's and 杂's back views.
 - Weak: at play size (1x) the edits are 1-3 pixels each: 儒's beard reads, 杂's eye colour and 纵横's moustache are subtle. Not approved.
+
+## PX20: caved-in heads (owner 30 Nov 14:40: "compare to other, there a cave in their head")
+- Cause: on 儒, 杂 and 纵横 the topknot was cut out of the 道 head and nothing replaced it, so the skull top was flat or dented and lower than on the PixelLab heads. A second fault showed only in the south view: put() used Python's round(), which sends x.5 to the even column, so the centred caps were drawn with every other column missing.
+- Removed by: the cut topknot is replaced by a full skull dome (CONFIG DOME_ROW 12, DOME_H 8.0, DOME_N 2.5: a rounded arch from the forehead row, as wide as the head there), filled from the nearest inner hair pixels, never from the old outline; put() rounds half up.
+- Proof: out/px17/heads-vs-dao-5x.png (the 道 head above the three, 8 directions); out/px17/check.txt PASS 7 of 7 (儒, 杂, 纵横 now 62-63 px tall, 道 itself 62-63); klad export equals the sheet 4 of 4. Backup backups/champ_kit2_before_dome.py.
+- The head lifts added earlier for height (儒 -2, 杂 -1) are still in the table; with the dome they are no longer needed for the height limit.

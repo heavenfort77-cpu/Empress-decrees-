@@ -10,8 +10,8 @@ from PIL import Image
 CONFIG = {
     # how far a transplanted head sinks into the collar, pixels
     'HEAD_SINK': 1,
-    # opening radius that separates the topknot from the skull, pixels
-    'KNOT_OPEN': 5,
+    # skull dome that replaces a cut topknot: the row it starts from (rows above the chin), its height and its roundness (2 = ellipse, higher = squarer)
+    'DOME_ROW': 12, 'DOME_H': 8.0, 'DOME_N': 2.5,
     # widest gap between a transplanted head and the collar that is bridged with a neck, pixels
     'NECK_MAX': 9,
     # ink colour
@@ -120,7 +120,7 @@ class Base:
 
 def layer(): return np.zeros((64, 64, 4), np.uint8)
 def put(img, x, y, c):
-    x, y = int(round(x)), int(round(y))
+    x, y = int(math.floor(x + 0.5)), int(math.floor(y + 0.5))   # round half up: Python's round() sends x.5 to the even column and leaves gaps
     if 1 <= y < 63 and 2 <= x < 62: img[y, x, :3] = c; img[y, x, 3] = 255
 def line(img, p0, p1, w, ramp, taper=False, tone=None):
     n = int(max(abs(p1[0] - p0[0]), abs(p1[1] - p0[1])) * 2) + 1
@@ -154,9 +154,31 @@ def make_head(P, base_key, spec):
         for y, x in zip(*np.where(al)): _, sat[y, x], val[y, x] = colorsys.rgb_to_hsv(*[v / 255 for v in a[y, x, :3]])
         junk = al & ~face & (((sat < 0.22) & (val > 0.45)) | ((g == 'red') & (val > 0.3)) | ((g == 'blue') & (val > 0.42)) | (g == 'n_light'))    # scarf, cord, band, pin, collar
         hair = al & ~face & ~junk
-        if spec.get('cut_topknot'):                               # the topknot is the narrow lobe an opening of the head silhouette removes
-            whole = hair | face; lobe = whole & ~(dilate(erode(whole, CONFIG['KNOT_OPEN']), CONFIG['KNOT_OPEN']))
-            lobe[P['chin'] - 12:] = False; hair &= ~lobe
+        if spec.get('cut_topknot'):                               # replace the topknot by a full round skull (no dent where the knot was)
+            whole = hair | face; r0 = P['chin'] - CONFIG['DOME_ROW']
+            xs = np.where(whole[r0])[0]
+            if len(xs) > 8:
+                aw = (xs.max() - xs.min()) / 2 + 0.5; cxh = (xs.max() + xs.min()) / 2; bh = CONFIG['DOME_H']; n = CONFIG['DOME_N']
+                yy, xx = np.mgrid[0:64, 0:64]
+                dome = (yy <= r0) & ((np.abs(xx - cxh) / aw) ** n + (np.clip(r0 - yy, 0, None) / bh) ** n <= 1.0)
+                hair[:r0 + 1] &= dome[:r0 + 1]                    # the knot and anything else above the skull line goes
+                add = dome & ~whole
+                inner = erode(hair & ~add, 1)                     # new skull pixels take the colour of the nearest inner hair pixel below them (never the old outline)
+                for y in range(r0, -1, -1):
+                    for x in np.where(add[y])[0]:
+                        src = None
+                        for k_ in range(1, 12):
+                            for dx_ in (0, -1, 1, -2, 2):
+                                y2, x2 = y + k_, x + dx_
+                                if 0 <= y2 < 64 and 0 <= x2 < 64 and inner[y2, x2] and lum(a[y2, x2, :3]) >= 14: src = a[y2, x2].copy(); break
+                            if src is not None: break
+                        a[y, x] = src if src is not None else np.array([27, 15, 32, 255], np.uint8)
+                edge_old = hair & ~add & ~inner & dome              # the old outline now inside the dome becomes hair too
+                for y, x in zip(*np.where(edge_old)):
+                    if lum(a[y, x, :3]) < 14:
+                        for k_ in range(1, 6):
+                            if y + k_ < 64 and inner[y + k_, x] and lum(a[y + k_, x, :3]) >= 14: a[y, x] = a[y + k_, x].copy(); break
+                hair |= add; al = al | add
         hair = (dilate(erode(hair)) & hair) | (hair & dilate(face))
         a[al & ~face & ~hair] = 0
         if 'hair' in hm:
