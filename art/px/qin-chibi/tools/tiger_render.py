@@ -30,13 +30,22 @@ CONFIG = {
     'INK_STEP': 3.0, 'LINE_STEP': 1.2,
     # row of the lowest pixel in the frame
     'GROUND': 120,
-    # walk (a cat's lateral-sequence walk: left hind, left fore, right hind, right fore): frames per cycle,
-    # ground covered per cycle (model units = pixels), share of the cycle a paw is on the ground, paw lift in the swing, body bob
-    'WALK_FRAMES': 8, 'WALK_STRIDE': 24.0, 'WALK_DUTY': 0.75, 'WALK_LIFT': 5.0, 'WALK_BOB': 0.8,
-    # seconds per walk cycle: a GUESS (no big-cat timing reference was supplied), 130 ms per frame
-    'WALK_CYCLE_S': 1.04,
-    # leg segment lengths used by the walk's two-bone IK: fore (upper, forearm), hind (thigh, shank)
-    'LEG_FORE': (16.5, 17.5), 'LEG_HIND': (17.7, 21.9),
+    # walk, a cat's lateral-sequence walk (left hind, left fore, right hind, right fore): frames per cycle, ground covered per cycle
+    # (model units = pixels), paw lift in the swing, body bob
+    'WALK_FRAMES': 12, 'WALK_STRIDE': 36.0, 'WALK_LIFT': 5.0, 'WALK_BOB': 0.8,
+    # share of the cycle a paw is on the ground, and seconds per cycle: MEASURED on walking tigers (Day and Jayne 2007, J. Exp. Biol.,
+    # table 2: duty factor 66-67 %, stride frequency 0.69 Hz = 1.45 s). 12 frames = 121 ms per frame
+    'WALK_DUTY': 0.667, 'WALK_CYCLE_S': 1.45,
+    # leg segment lengths for the two-bone IK: fore (upper, forearm), hind (thigh, shank); the hock-to-ankle bone and how far the hock
+    # sits behind the hip-ankle line. Hind values searched to come nearest the measured knee 135/125 and hock 133/125 degrees
+    # (footfall/midstance, same paper, table 5) that this stocky build allows: knee 118/115, hock 132/129
+    'LEG_FORE': (16.5, 17.5), 'LEG_HIND': (15.0, 13.0), 'HOCK_LEN': 8.0, 'HOCK_BACK': 0.2,
+    # the standing pose is this point of the walk with all four paws planted
+    'STAND_PHASE': 0.1,
+    # walk follow-through: head nod in pixels (twice per cycle), tail side sway at the tip in pixels (once per cycle)
+    'HEAD_NOD': 1.0, 'TAIL_SWAY': 4.0,
+    # owner 30 Nov 15:37: the crouched statue may be lower than a character from the front and the back
+    'CROUCH_FRONT_BACK_EXEMPT': True,
     # tiger stripes: spacing and width along the body, model units
     'STRIPE_GAP': 7.0, 'STRIPE_W': 2.4,
 }
@@ -58,13 +67,13 @@ LOOKS = {
     'asleep': {'plate': 'patina', 'core': 'lacquer', 'inlay': 'lacquer', 'hub': 'patina', 'edge': 'patina', 'eye': 'lacquer', 'wood': 'lacquer'},
 }
 
-def stripes(axis='z', off=0.0):
+def stripes(axis='z', off=0.0, zmax=None):
     # black inlay bands across a plate (a tiger's stripes), thinner toward the belly
     def f(P):
         g, w = CONFIG['STRIPE_GAP'], CONFIG['STRIPE_W']
         t = P[:, 2] if axis == 'z' else P[:, 1]
         m = np.full(len(P), '', object)
-        on = (np.mod(t + off + 0.25 * np.abs(P[:, 0]), g) < w) & (P[:, 1] > 22 if axis == 'z' else True)
+        on = (np.mod(t + off + 0.25 * np.abs(P[:, 0]), g) < w) & (P[:, 1] > 22 if axis == 'z' else True) & (P[:, 2] < zmax if zmax is not None else True)
         m[on] = 'inlay'
         return m
     return f
@@ -82,8 +91,6 @@ POSES = {
     'stand': dict(lift=7.0,
         front=dict(top=(12.0, 36, 18), elbow=(12.6, 22, 22), wrist=(12.6, 6.5, 18.5), paw=(12.6, 3.0, 21.5), claw=1),
         hind=dict(top=(11.0, 37, -23), knee=(12.0, 24, -11), hock=(11.8, 15, -31), ankle=(11.8, 6.0, -28), paw=(11.8, 3.0, -24.5), claw=1),
-        # a standing stride: how far each leg is set forward (+) or back (-) of the square stance, (left, right)
-        stagger=dict(front=(3.0, -5.0), hind=(-3.0, 6.0)),
         tail=[(0, 38, -33), (0, 40, -42), (0, 45, -49), (0, 52, -53), (0, 59, -52), (0, 64, -47)], blade=(0, 72, -38)),
     # the statue under the throne: belly down, forelegs stretched out in front, hind legs folded, tail laid along the flank
     'crouch': dict(lift=-16.0,
@@ -96,12 +103,14 @@ def model(pose='stand', phase=None):
     # phase = None: the pose as written in the table; phase 0..1: that point of the walk cycle (stand pose only)
     PZ = POSES[pose]
     P = []; LIFT = np.array([0.0, PZ['lift'] + (CONFIG['WALK_BOB'] * math.cos(4 * math.pi * phase) if phase is not None else 0.0), 0.0])
+    # extra lift for the parts added next (the head nod)
+    NOD = [0.0]
     def add(name, f, mat, pat=None, leg=False):
         # everything but the legs is carried LIFT units higher (long legs under the body, as on the reference machine)
         if not leg:
-            f0, p0 = f, pat
-            f = lambda Q, f0=f0: f0(Q - LIFT)
-            pat = (lambda Q, p0=p0: p0(Q - LIFT)) if p0 is not None else None
+            f0, p0 = f, pat; L = LIFT + np.array([0.0, NOD[0], 0.0])
+            f = lambda Q, f0=f0, L=L: f0(Q - L)
+            pat = (lambda Q, p0=p0, L=L: p0(Q - L)) if p0 is not None else None
         P.append((name, f, mat, pat))
     def both(name, mk, mat, pat=None, leg=False):
         for s, tag in ((1, 'L'), (-1, 'R')): add(name + tag, mk(s), mat, pat, leg)
@@ -120,7 +129,6 @@ def model(pose='stand', phase=None):
     both('haunch', lambda s: ell((s * 9.0, 33, -23), (6.0, 10.5, 10.5)), 'plate', stripes('z', 0))
     both('hhub', lambda s: sph((s * 15.6, 32.0, -23), 3.6), 'hub')
     # ----- legs: joints per side come from the pose table, or from the walk phase by two-bone IK -----
-    SG = PZ.get('stagger', dict(front=(0, 0), hind=(0, 0)))
     def ik(a, c, l1, l2, bend):
         # joint between a and c in the y-z plane; bend = +1 puts the joint forward of the line, -1 behind it
         dz, dy = c[2] - a[2], c[1] - a[1]; d = min(math.hypot(dz, dy), l1 + l2 - 0.05)
@@ -128,24 +136,28 @@ def model(pose='stand', phase=None):
         cands = [(a[2] + l1 * math.cos(base + sg * al), a[1] + l1 * math.sin(base + sg * al)) for sg in (1, -1)]
         z, y = max(cands, key=lambda q: bend * q[0])
         return ((a[0] + c[0]) / 2, y, z)
-    def foot(z0, off):
-        # paw centre along the walk: on the ground and sliding back at body speed, then lifted and carried forward
-        u = (phase + off) % 1.0; D = CONFIG['WALK_DUTY']; T = CONFIG['WALK_STRIDE'] * D
+    def foot(z0, off, ph, planted):
+        # paw centre along the walk: on the ground and sliding back at body speed, then lifted and carried forward.
+        # planted (the standing pose): the same spread of the four paws, all on the ground
+        u = (ph + off) % 1.0; D = CONFIG['WALK_DUTY']; T = CONFIG['WALK_STRIDE'] * D
+        if planted: return z0 + T * (0.5 - u), 0.0
         if u < D: return z0 + T * (0.5 - u / D), 0.0
         w = (u - D) / (1 - D); return z0 + T * (-0.5 + w), CONFIG['WALK_LIFT'] * math.sin(math.pi * w)
     def joints(s):
-        F, Hd = PZ['front'], PZ['hind']; m = lambda p, dz=0.0, dy=0.0: (s * p[0], p[1] + dy, p[2] + dz)
-        if phase is None:
-            fz = SG['front'][0 if s > 0 else 1]; hz = SG['hind'][0 if s > 0 else 1]
-            return dict(ft=m(F['top']), fe=m(F['elbow'], fz * 0.6), fw=m(F['wrist'], fz), fp=m(F['paw'], fz),
-                        ht=m(Hd['top']), hk=m(Hd['knee'], hz * 0.7), hh=m(Hd['hock'], hz), ha=m(Hd['ankle'], hz), hp=m(Hd['paw'], hz))
+        F, Hd = PZ['front'], PZ['hind']; m = lambda p, dy=0.0: (s * p[0], p[1] + dy, p[2])
+        if pose != 'stand':
+            return dict(ft=m(F['top']), fe=m(F['elbow']), fw=m(F['wrist']), fp=m(F['paw']),
+                        ht=m(Hd['top']), hk=m(Hd['knee']), hh=m(Hd['hock']), ha=m(Hd['ankle']), hp=m(Hd['paw']))
+        planted = phase is None; ph = CONFIG['STAND_PHASE'] if planted else phase
         offs = {(1, 'h'): 0.0, (1, 'f'): 0.25, (-1, 'h'): 0.5, (-1, 'f'): 0.75}
-        bob = CONFIG['WALK_BOB'] * math.cos(4 * math.pi * phase)
-        zf, lf = foot(F['paw'][2] - 1.5, offs[(s, 'f')]); zh, lh = foot(Hd['paw'][2], offs[(s, 'h')])
-        ft = m(F['top'], 0, bob); fp = (s * F['paw'][0], F['paw'][1] + lf, zf); fw = (s * F['wrist'][0], F['wrist'][1] + lf, zf - 3.0)
+        bob = 0.0 if planted else CONFIG['WALK_BOB'] * math.cos(4 * math.pi * ph)
+        zf, lf = foot(F['paw'][2] - 1.5, offs[(s, 'f')], ph, planted); zh, lh = foot(Hd['paw'][2], offs[(s, 'h')], ph, planted)
+        ft = m(F['top'], bob); fp = (s * F['paw'][0], F['paw'][1] + lf, zf); fw = (s * F['wrist'][0], F['wrist'][1] + lf, zf - 3.0)
         fe = ik(ft, fw, *CONFIG['LEG_FORE'], bend=-1); fe = (s * F['elbow'][0], fe[1], fe[2])
-        ht = m(Hd['top'], 0, bob); hp = (s * Hd['paw'][0], Hd['paw'][1] + lh, zh); ha = (s * Hd['ankle'][0], Hd['ankle'][1] + lh, zh - 3.5)
-        hh = (s * Hd['hock'][0], ha[1] + 9.0, ha[2] - 3.0)
+        ht = m(Hd['top'], bob); hp = (s * Hd['paw'][0], Hd['paw'][1] + lh, zh); ha = (s * Hd['ankle'][0], Hd['ankle'][1] + lh, zh - 3.5)
+        # the hock: a fixed bone up from the ankle, leaning toward the hip and a little back of that line
+        uy, uz = ht[1] - ha[1], ht[2] - ha[2]; n = math.hypot(uy, uz); dy, dz = uy / n, uz / n - CONFIG['HOCK_BACK']; n = math.hypot(dy, dz)
+        hh = (s * Hd['hock'][0], ha[1] + CONFIG['HOCK_LEN'] * dy / n, ha[2] + CONFIG['HOCK_LEN'] * dz / n)
         hk = ik(ht, hh, *CONFIG['LEG_HIND'], bend=1); hk = (s * Hd['knee'][0], hk[1], hk[2])
         return dict(ft=ft, fe=fe, fw=fw, fp=fp, ht=ht, hk=hk, hh=hh, ha=ha, hp=hp)
     flat = lambda p: (0,) + tuple(p[1:])
@@ -172,9 +184,10 @@ def model(pose='stand', phase=None):
     add('throat', sph((0, 31.5, 31), 3.2), 'hub')
     # head, a tiger's profile: a broad round skull, a sloping forehead, a short rounded muzzle set lower than the skull with a pale lip pad,
     # a jaw hinged at the cheek and dropped open, cheek ruffs, round ears, eyes set to the side so they show in profile, fangs
-    add('skull', ell((0, 45.5, 42.5), (11.6, 10.2, 10.4)), 'plate', stripes('y', 1))
-    add('forehead', ell((0, 46.5, 48.5), (7.6, 5.6, 5.4)), 'plate', stripes('y', 2))
-    both('ruff', lambda s: ell((s * 11.4, 40.5, 41.0), (3.6, 6.6, 6.6)), 'plate', stripes('y', 3))
+    NOD[0] = CONFIG['HEAD_NOD'] * math.cos(4 * math.pi * phase + 1.0) if phase is not None else 0.0
+    add('skull', ell((0, 45.5, 42.5), (11.6, 10.2, 10.4)), 'plate', stripes('z', 1, zmax=45.5))
+    add('forehead', ell((0, 46.5, 48.5), (7.6, 5.6, 5.4)), 'plate')
+    both('ruff', lambda s: ell((s * 11.4, 40.5, 41.0), (3.6, 6.6, 6.6)), 'plate', stripes('z', 3, zmax=44.0))
     add('muzzle', ell((0, 42.0, 53.2), (5.6, 4.2, 5.2)), 'plate')
     add('lip', ell((0, 40.6, 56.0), (4.6, 2.5, 3.2)), 'hub')
     add('nose', ell((0, 43.8, 58.2), (2.2, 1.5, 1.2)), 'core')
@@ -183,16 +196,20 @@ def model(pose='stand', phase=None):
     add('chin', sph((0, 33.2, 55.2), 2.4), 'hub')
     both('ear', lambda s: ell((s * 8.2, 55.4, 40.0), (3.8, 4.4, 2.2)), 'plate')
     both('earin', lambda s: ell((s * 8.2, 55.2, 41.7), (2.2, 2.8, 1.2)), 'core')
-    both('socket', lambda s: ell((s * 7.6, 47.0, 49.0), (3.2, 2.7, 3.4)), 'inlay')
+    both('socket', lambda s: ell((s * 7.7, 47.0, 49.2), (2.9, 2.4, 3.0)), 'inlay')
     both('eye', lambda s: ell((s * 8.3, 47.0, 49.8), (2.5, 1.9, 2.6)), 'eye')
-    both('brow', lambda s: cap((s * 3.0, 50.4, 52.6), (s * 10.4, 50.6, 46.4), 1.5), 'inlay')
+    both('brow', lambda s: cap((s * 3.0, 50.4, 52.6), (s * 10.4, 50.6, 46.4), 1.3), 'hub')
     both('cheekbar', lambda s: cap((s * 10.6, 43.4, 47.0), (s * 12.6, 42.4, 41.0), 1.1), 'inlay')
     both('fang', lambda s: cap((s * 3.6, 39.6, 56.6), (s * 3.6, 34.6, 57.4), 1.2, 0.35), 'edge')
     both('lowfang', lambda s: cap((s * 2.6, 35.2, 54.4), (s * 2.6, 38.0, 54.8), 0.9, 0.3), 'edge')
+    NOD[0] = 0.0
     tp = PZ['tail']
+    if phase is not None:
+        # the tail follows the hips: a side sway that grows toward the tip and arrives later there
+        tp = [(p[0] + CONFIG['TAIL_SWAY'] * (i / (len(tp) - 1)) * math.sin(2 * math.pi * phase - 0.7 * i), p[1], p[2]) for i, p in enumerate(tp)]
     for i in range(len(tp) - 1):
         add('tail%d' % i, cap(tp[i], tp[i + 1], 2.8 - i * 0.25, 2.6 - i * 0.25), 'plate' if i % 2 == 0 else 'core', rings(tp[i], tp[i + 1], 3.2, 1.0, 'inlay') if i % 2 == 0 else None, leg=True)
-    add('tailblade', cap(tp[-1], PZ['blade'], 1.9, 0.3), 'edge', leg=True)
+    add('tailblade', cap(tp[-1], (PZ['blade'][0] + tp[-1][0] - PZ['tail'][-1][0],) + tuple(PZ['blade'][1:]), 1.9, 0.3), 'edge', leg=True)
     # back: the multiple-bolt crossbow (连弩), aimed up and forward on a short gold pedestal:
     # a long lacquer tiller, a wide recurved bronze bow across its front, the drawn string, three bolts lying in the groove, a slim magazine
     add('pedestal', cap((0, 46, 2), (0, 51, 4), 3.6, 2.6), 'hub')
@@ -311,13 +328,14 @@ def stats(g):
 
 BUILDS = [('awake', 'stand', 'awake'), ('asleep', 'crouch', 'asleep'), ('asleep_stand', 'stand', 'asleep')]
 
-def sheet_checks(name, k, g, extra=()):
+def sheet_checks(name, k, g, extra=(), low_ok=False):
     N = CONFIG['FRAME']; s = stats(g); bad = list(extra)
     if s['low'] != CONFIG['GROUND']: bad.append('ground row %d' % s['low'])
     if s['top'] <= 0 or s['left'] <= 0 or s['right'] >= N - 1: bad.append('touches the frame edge')
     if s['ink'] < 94: bad.append('outline %d%%' % s['ink'])
-    if max(s['h'], s['w']) < 80: bad.append('not larger than a 64 px character')
-    return ('PASS ' if not bad else 'FAIL ') + f"{name} {ORDER[k]}: {s['w']} x {s['h']} px, colours {s['colours']}, single {s['single']:.0f}%, ink edge {s['ink']:.0f}%" + ('' if not bad else '  <- ' + ', '.join(bad)), len(bad)
+    small = max(s['h'], s['w']) < 80
+    if small and not low_ok: bad.append('not larger than a 64 px character')
+    return ('PASS ' if not bad else 'FAIL ') + f"{name} {ORDER[k]}: {s['w']} x {s['h']} px, colours {s['colours']}, single {s['single']:.0f}%, ink edge {s['ink']:.0f}%" + (' (lower than a character: accepted by the owner 30 Nov 15:37)' if small and low_ok else '') + ('' if not bad else '  <- ' + ', '.join(bad)), len(bad)
 
 def main(out, views=None, walk=True):
     os.makedirs(out, exist_ok=True); N = CONFIG['FRAME']
@@ -329,7 +347,7 @@ def main(out, views=None, walk=True):
         sheet = np.full((N, N * len(views)), -1, int)
         for i, k in enumerate(views):
             g, names = compose(M, rs[k], look); sheet[:, i * N:(i + 1) * N] = g
-            line, nb = sheet_checks(name, k, g); print(line); fails += nb
+            line, nb = sheet_checks(name, k, g, low_ok=CONFIG['CROUCH_FRONT_BACK_EXEMPT'] and pose == 'crouch' and ORDER[k] in ('south', 'north')); print(line); fails += nb
         Image.fromarray(to_png(sheet, names)).save(os.path.join(out, f'tiger_{name}_{len(views)}dir_1x.png'))
         np.save(os.path.join(out, f'tiger_{name}_grid.npy'), sheet)
     if walk:
@@ -344,9 +362,10 @@ def main(out, views=None, walk=True):
                 wf += nb
         # paws on the ground per frame, from the walk rule itself
         D = CONFIG['WALK_DUTY']; least = min(sum(1 for off in (0.0, 0.25, 0.5, 0.75) if ((f / F + off) % 1.0) < D) for f in range(F))
-        if least < 3: print('FAIL walk: only %d paws on the ground in some frame' % least); wf += 1
+        # a walk by definition keeps the duty factor above 0.5; at the measured 0.667 a lateral-sequence walk has 2 or 3 paws down
+        if least < 2 or D <= 0.5: print('FAIL walk: only %d paws on the ground in some frame' % least); wf += 1
         step = CONFIG['WALK_STRIDE'] / F
-        print(('PASS ' if not wf else 'FAIL ') + f"walk: {F} frames x {len(views)} directions, {F * len(views) - wf} of {F * len(views)} frames pass; at least {least} paws down in every frame; a planted paw slides {step:.2f} px per frame = the body's advance per frame; {int(round(1000 * CONFIG['WALK_CYCLE_S'] / F))} ms per frame (cycle time is a guess)")
+        print(('PASS ' if not wf else 'FAIL ') + f"walk: {F} frames x {len(views)} directions, {F * len(views) - wf} of {F * len(views)} frames pass; at least {least} paws down in every frame; a planted paw slides {step:.2f} px per frame = the body's advance per frame; {int(round(1000 * CONFIG['WALK_CYCLE_S'] / F))} ms per frame (cycle time and duty factor measured on tigers, Day and Jayne 2007)")
         fails += wf
         Image.fromarray(to_png(sheet, names)).save(os.path.join(out, f'tiger_walk_{len(views)}dir_{F}f_1x.png'))
         np.save(os.path.join(out, 'tiger_walk_grid.npy'), sheet)
