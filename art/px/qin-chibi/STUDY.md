@@ -71,3 +71,19 @@ Status: proposal. Tone approved by the owner 30 Nov 2026 09:58 ("yes but do up t
 - 法甲 kit round 1, out/px16/: fa_kit_8dir_1x.png, fa_kit_8dir.klad (export equals the sheet), fa-kit-vs-anchor-r1.png, fa-kit-in-hall-r1-3x.png. Checks PASS 8 of 8 (height 57-61, feet on 墨甲's ground row, outline 100% dark, 0 semi-alpha).
 - Against the anchor (south): colours 44 (DG 35, 墨甲 59); single pixels 42% (30%, 46%); mean run 1.27 px (1.44, 1.30); width 43 (墨甲 56). In range on every number. NOT approved.
 - Weak, seen by eye: the helmet still reads as long black hair with a horn; the face is DG's face; the shoulder plates and stance are 墨甲's; the off-white apron of the design is missing; crossbow leftovers sit at the hip in some views; the sword is a thin 2 px line.
+
+## PX17: the rest of the cast from the owner's sprites (30 Nov 2026)
+- Owner 12:30 "this work a lot better"; 12:53 sent a second PixelLab export (pixellab/export2: 法甲, 道甲, and a rhino battle mech in view "side"; no Kaymuse in it) with "use, reuse and edit for all pixel characters".
+- The real 法甲 and 道甲 are used as generated. The PX16 法甲 kit sample is superseded by his real 法甲 (it was never approved).
+- tools/champ_kit2.py (python3 tools/champ_kit2.py tools/kit_bases OUTDIR [names]): bases DG, 墨, 法, 道 in tools/kit_bases. A character = one base's body with materials remapped by brightness rank + another base's head (face kept; hair repainted or kept; topknot cut) + crest and weapon drawn in code. The cast is the CHARS table.
+  - 儒: 法 body in brown lacquer, gold, ochre; 道 head, board cap; keeps the sword, bow added.
+  - 阴阳: 道 body in black silk and black lacquer; 法 helmet head in silver, sun disc; dark and light orbs.
+  - 杂: 法 body in brown, gold, pale blue, sword cut; 道 head with the hair as a pale-blue cap; orb.
+  - 名: 法 body and helmet in brown, silver, purple; purple plume; bronze wheel.
+  - 纵横: 法 body with gold and green; DG head, hair as a black helmet with a gold brow band, twin green plumes; staff.
+  - 农: 墨 body with blue cord and cloth, hat toward straw, mask toward skin; hoe.
+  - Kaymuse: 道 body in black silk; DG head, topknot cut, red lips; 冕 crown board with jade bead strings. Standing.
+- Files out/px17/: <name>_8dir_1x.png for ru, yy, za, ming, zh, nong, kaymuse; .klad for ru, za, ming, zh, kaymuse (export equals the sheet 5 of 5; 阴阳 with 90 and 农 with 117 colours exceed the 87-symbol grid legend and are PNG only); cast-lineup-south-4x.png, cast-8dir-2x.png, cast-in-hall-3x.png.
+- Checks (height 54-63, feet on the base's ground row, outline at least 94% dark, 0 semi-alpha, no side-edge pixel): PASS 7 of 7 characters, 8 directions each. South view numbers: colours 42-73, single pixels 28-44% (anchors 35-59, 30-46%).
+- NOT approved. Weak, by eye: sword stubs left at the hand on 杂 and 纵横; crossbow leftovers on 农 and its face is a blur under the hat; the hoe, staff and bow are thin code lines; 儒, 杂 share 道's face and 纵横, Kaymuse share DG's; Kaymuse is not clearly a woman and has no throne pose; 杂's slips, 农's basket, 纵横's cape and 名's disc shoulders are missing; colours per sheet are above the 26-28 hero standard.
+- Not done: the 皇家 guard, cubs, Tiger Demon, giants, buff creatures (the rhino mech is a possible base for the machines; its view is "side", not low top-down); run and attack frames for anyone but DG.

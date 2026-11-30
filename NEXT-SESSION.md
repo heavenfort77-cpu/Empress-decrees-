@@ -1,4 +1,4 @@
-# NEXT SESSION: read this first (handover 30 Nov 2026 11:4x Brunei, after PX16)
+# NEXT SESSION: read this first (handover 30 Nov 2026 11:4x Brunei, after PX17)
 
 READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.md (first bullets: 30 Nov art reset, PX11, PX10, PX9), then art/px/qin-chibi/STUDY.md. Unsure of a standard = ASK the owner.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
@@ -16,19 +16,20 @@ Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens 
 - 10:27 run animation: keep the code route (upper body static) for all 8 directions.
 - 10:27 redraw all other characters with the two PixelLab characters as reference (cocolito + klad); push allowed.
 - 10:41 "generate an image generator to assist you": done as PX14 (ComfyUI on CPU runners; verdict off).
+- 12:30 the pixel-reuse result "work a lot better". 12:53 "use, reuse and edit for all pixel characters" (export 2: 法甲, 道甲, rhino mech).
 - 11:4x champions: REUSE HIS SPRITES' PIXELS (recolour 墨甲 and DG bodies per school, new helmets, shoulders, weapons in code; related bodies accepted).
 - Earlier days: see HANDOFF (29 Nov list still holds except option A, now undone).
 
 ## Waiting for the owner
-- 12:30 he said the pixel-reuse 法甲 "work a lot better"; 12:32 he asked for prompts for 2 more suits and Kaymuse so more sprites can be reused: art/px/qin-chibi/pixellab/PROMPTS-3-more-bases.md (法甲, 道甲, Kaymuse). Waiting for his three PixelLab exports; then rebuild 法甲 from his real one and derive the rest (slim armoured from 法, robed from 道, broad from 墨).
-- 法甲 kit round 1 (out/px16/fa-kit-vs-anchor-r1.png): built from his own 墨甲 and DG pixels by tools/champ_kit.py (owner picked this route 30 Nov 11:4x; PX13 code model and PX14 image generator were both off, see STUDY.md). In range on colours, single pixels and run length; weak spots in STUDY.md "PX15-PX16" (helmet reads as hair, DG's face, 墨甲's shoulders, no apron). Needs his approval or notes before the other seven are made the same way (one SCHOOLS entry each: ramps, slim columns, crest, weapon; robed 道 and 阴阳 should take the DG body instead).
+- PX17 cast round 1 (out/px17/cast-lineup-south-4x.png, cast-8dir-2x.png, cast-in-hall-3x.png): 儒, 阴阳, 杂, 名, 纵横, 农 and Kaymuse built by tools/champ_kit2.py from his four PixelLab sprites (DG, 墨, 法, 道; 12:53 "use, reuse and edit for all pixel characters"). Checks PASS 7 of 7. Not approved; weak spots listed in STUDY.md "PX17". His real 法甲 and 道甲 are used as generated.
+- His second export had a rhino battle mech (view "side") and no Kaymuse: ask what the mech is for (assumed: a base for the machines: guard, cubs, Tiger Demon, giants). Kaymuse was built from 道 + DG instead.
 - DG robe: two steps lighter is ASSUMED (CONFIG ROBE_STEPS in dg_move8.py; 0 undoes it).
 - Door round 1 (out/px12/qin-chibi-door-sample-r1-3x.png): not approved.
 - DG 8-direction run and idle (out/px13/dg_8dir_run_3x.gif, dg_8dir_idle_3x.gif): his look.
 
 ## Next (after his answers)
 1. In-game batch: approved hall floor and wall at the characters' pixel size (1 m = 36 x 24 buffer px; the approved 24 texel/m Qin Court Pixel floors get replaced: tell him), DG's 8-direction sheet through the existing sprite path (CONFIG.DG_KIT.model 'sprite'; 12 columns x 8 rows, 64 px cells, run 66 ms, idle 250 ms), the door, in-game screenshot. Checks that change on purpose: 1966 and the DG 3D lines (PX11) back to the sprite.
-2. The other seven champions with champ_kit.py after 法甲 is approved; then 墨甲 run through the same leg method (cad 4.0, lean 0.22) and attack, hit, death frames.
+2. Fix the PX17 weak spots he names; machines (guard, cubs, Tiger Demon, giants) and buff creatures by the same reuse; then 墨甲 run through the same leg method (cad 4.0, lean 0.22) and attack, hit, death frames.
 3. 墨甲 cleanup (colours ~28, plate rows with rivets, mask slits) and DG fixes (scroll hand, dagger tip).
 4. More palace pieces, one sample each: 石狮, 门海 vat, 水银 channel, 铜壶滴漏, 华表, 十二金人. The owner's research doc (docs/research/Qin-palace-medieval-tech-fusion.md): these props are inventions in Qin bronze, lacquer and earth; cinnabar is never the hazard colour.
 5. Prompts for Kaymuse, the 皇家 guard, cubs, Tiger Demon.
