@@ -44,7 +44,7 @@ Otherworld Legends (frames 197-212, 345-384 and 462-477 of 111104; 1-40 of 11100
 - Bosses flash as a tinted silhouette (red, black) when hit; arrows leave a long white streak about 1.5x a character's height.
 - Its bursts are soft glows (semi-transparent, off the pixel grid): this part breaks our one-grid, no-semi-alpha rule, so only its timing and the sound-word idea are usable.
 
-Compared with ours: our glyph flash (PX49) is 18 px on a 64 px sprite (about 0.36x the visible character), above the ATTACKER, 400 ms. Otherworld's sound word is about 0.65x, at the IMPACT, about 730 ms. Hyper Light Drifter's slash is wider than our 法甲 arc smear relative to the body (1.8x height against about 1.1x, our number from PX43, to be re-measured before the sample).
+Compared with ours: our glyph flash (PX49) is 18 px on a 64 px sprite (about 0.36x the visible character), above the ATTACKER, 400 ms. Otherworld's sound word is about 0.65x, at the IMPACT, about 730 ms. Hyper Light Drifter's slash is wide relative to the body (1.8x its height; our arc smear not measured yet, to be measured before the sample).
 
 ## Proposed plan (needs the owner's go)
 1. Measure first: footage of Otherworld Legends and Hyper Light Drifter hits. The session cannot download game images, so this needs his screenshots or a screen recording (phone is fine). Measure: spark size against the character, frames per spark, colours, flash length.
