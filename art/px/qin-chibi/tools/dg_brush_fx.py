@@ -63,6 +63,8 @@ CONFIG = {
         'uD0': 0.52,
         # the steel glint on the writing end lasts until here
         'uGlintTo': 0.34,
+        # write-on pace: 1 = eased in and out, 0 = even
+        'uEase': 1.0,
         # wet leading end: length along the stroke (share) and how much it lowers the ink threshold
         'uLeadW': 0.28, 'uLeadSwell': 0.3,
         # ink threshold in the body and at the tail; where the tail hands over to the hairs (0.98 = almost nowhere: the split tail is

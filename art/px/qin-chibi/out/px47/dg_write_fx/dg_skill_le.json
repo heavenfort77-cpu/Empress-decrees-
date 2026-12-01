@@ -13,6 +13,7 @@
   "uW1": 0.2,
   "uD0": 0.5,
   "uGlintTo": 0.23,
+  "uEase": 1.0,
   "uLeadW": 0.16,
   "uLeadSwell": 0.3,
   "uThrBody": 0.5,

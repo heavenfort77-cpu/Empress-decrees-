@@ -32,6 +32,8 @@ uniform float uW0;
 uniform float uW1;
 uniform float uD0;
 uniform float uGlintTo;
+// write-on pace: 1 = eased in and out (one stab), 0 = even (a character of several strokes, each stroke taking the same time)
+uniform float uEase;
 // wet leading end: its length along the stroke and how much it lowers the ink threshold
 uniform float uLeadW;
 uniform float uLeadSwell;
@@ -75,7 +77,8 @@ void main() {
   vec2 q = uM0 + uMx * px.x + uMy * px.y;
   vec4 m = vec4(0.0);
   if (q.x >= 0.0 && q.x <= 1.0 && q.y >= 0.0 && q.y <= 1.0) m = texture2D(uMap, uRect.xy + q * uRect.zw);
-  float head = smoothstep(uW0, uW1, uP) * 1.05;
+  float lin = clamp((uP - uW0) / (uW1 - uW0), 0.0, 1.0);
+  float head = mix(lin, smoothstep(uW0, uW1, uP), uEase) * 1.05;
   float dry = smoothstep(uD0, 1.0, uP);
   vec3 col = uInk;
   float on = 0.0;

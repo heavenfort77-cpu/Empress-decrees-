@@ -2,18 +2,20 @@ PASS skill GLSL: shader compiled and linked on ANGLE; uniforms not found in the 
 PASS skill: 0 semi-transparent pixels
 PASS skill colours: 4 used, 0 outside the four in CONFIG
 PASS skill map 512 x 96 px (max 1024), one map for every aim and range
-PASS skill: 0 cells with a pixel on the cell edge; at most 2 pixels left on the last step (max 6)
-PASS skill length on screen (largest ink piece) against the lunge (4 m): east 137/144 px, south 91/96 px, north-east 118/122 px, aim-20 134/139 px, east-long 188/196 px (within 8)
-PASS skill 勒 shape (east): thickness per tenth 5.3 4.9 2.8 3.0 3.0 3.0 3.0 3.7 5.3 5.4 px; head 1.8 x and stop 1.8 x the waist (min 1.6)
+PASS skill: 0 cells with a pixel on the cell edge; at most 0 pixels left on the last step (max 6)
+PASS skill length on screen (largest ink piece) against the lunge plus the reach of the stab (4 m): east 168/173 px, south 112/115 px, north-east 144/147 px, aim-20 164/167 px, east-long 220/225 px (within 8)
+PASS skill 勒 shape (east): ink rows per tenth 8.1 6.0 4.4 5.0 4.2 4.2 5.0 4.4 6.1 8.5; waist 4.2 (min 4.0); head 1.9 x and stop 2.0 x the waist (min 1.6)
 PASS skill is fullest after the lunge and before the drying: 0.47-0.47 (lunge ends 0.20)
+PASS skill aimed at the camera: 62 % of the ink shows beside his body at its fullest (min 35 %)
 PASS skill gifs: every decoded frame equals the composite: True
 PASS ult GLSL: shader compiled and linked on ANGLE; uniforms not found in the program: none; 1 views x 30 steps drawn
 PASS ult: 0 semi-transparent pixels
 PASS ult colours: 4 used, 0 outside the four in CONFIG
-PASS ult map 192 x 192 px (max 1024)
+PASS ult map 224 x 224 px (max 1024)
 PASS ult: 0 steps with a pixel on the cell edge; 0 pixels left on the last step (max 6)
-PASS ult strokes appear in writing order, each at least half written by step: 侧 3 勒 5 努 7 趯 9 策 10 掠 12 啄 13 磔 16 (of 30; must rise)
-PASS ult characters appear one per stroke, each no later than its stroke: 壮 1 士 4 一 6 去 8 兮 10 不 11 复 13 还 15
-PASS ult is fullest at 0.75 (writing ends 0.67) with all 8 characters and 1706 pixels
+PASS ult strokes appear in writing order, each at least half written by step: 侧 1 勒 4 努 6 趯 8 策 10 掠 13 啄 15 磔 18 (of 30; must rise, and the steps between strokes may differ by at most 2: even pace)
+PASS ult characters appear one per stroke, each no later than its stroke: 壮 0 士 2 一 5 去 7 兮 10 不 12 复 14 还 17
+PASS ult is fullest at 0.75 (writing ends 0.67) with all 8 characters and 2624 pixels
+PASS ult writing pose: he faces south, south-east, south-west by stroke (s s s s west west east east)
 PASS ult gif: every decoded frame equals the composite: True
-WRITE FX CHECKS 18 of 18 PASS
+WRITE FX CHECKS 20 of 20 PASS

@@ -1,9 +1,9 @@
 {
  "map": "dg_ult_yong_map.png",
- "cell": 192,
+ "cell": 224,
  "feet": [
-  96,
-  80
+  80,
+  78
  ],
  "write_s": 1.6,
  "life_s": 2.4,
@@ -12,6 +12,7 @@
   "uW1": 0.667,
   "uD0": 0.727,
   "uGlintTo": 0.677,
+  "uEase": 0.0,
   "uLeadW": 0.05,
   "uLeadSwell": 0.3,
   "uThrBody": 0.5,
@@ -58,6 +59,7 @@
   {
    "stroke": "\u4fa7",
    "char": "\u58ee",
+   "facing": "south",
    "from_m": [
     -0.18,
     0.2
@@ -66,11 +68,12 @@
     0.21,
     0.65
    ],
-   "done_s": 0.34
+   "done_s": 0.19
   },
   {
    "stroke": "\u52d2",
    "char": "\u58eb",
+   "facing": "south",
    "from_m": [
     -0.82,
     1.21
@@ -79,11 +82,12 @@
     0.18,
     1.07
    ],
-   "done_s": 0.51
+   "done_s": 0.38
   },
   {
    "stroke": "\u52aa",
    "char": "\u4e00",
+   "facing": "south",
    "from_m": [
     0.18,
     1.07
@@ -92,11 +96,12 @@
     0.18,
     3.28
    ],
-   "done_s": 0.65
+   "done_s": 0.57
   },
   {
    "stroke": "\u8daf",
    "char": "\u53bb",
+   "facing": "south",
    "from_m": [
     0.18,
     3.28
@@ -105,11 +110,12 @@
     -0.32,
     2.79
    ],
-   "done_s": 0.78
+   "done_s": 0.76
   },
   {
    "stroke": "\u7b56",
    "char": "\u516e",
+   "facing": "south-west",
    "from_m": [
     -1.49,
     2.12
@@ -118,11 +124,12 @@
     -0.43,
     1.59
    ],
-   "done_s": 0.9
+   "done_s": 0.95
   },
   {
    "stroke": "\u63a0",
    "char": "\u4e0d",
+   "facing": "south-west",
    "from_m": [
     -0.43,
     1.59
@@ -131,11 +138,12 @@
     -1.6,
     3.21
    ],
-   "done_s": 1.04
+   "done_s": 1.14
   },
   {
    "stroke": "\u5544",
    "char": "\u590d",
+   "facing": "south-east",
    "from_m": [
     1.42,
     1.04
@@ -144,11 +152,12 @@
     0.46,
     1.77
    ],
-   "done_s": 1.19
+   "done_s": 1.33
   },
   {
    "stroke": "\u78d4",
    "char": "\u8fd8",
+   "facing": "south-east",
    "from_m": [
     0.36,
     1.74
@@ -157,8 +166,8 @@
     1.67,
     3.28
    ],
-   "done_s": 1.39
+   "done_s": 1.52
   }
  ],
- "note": "floor effect: draw the rows under ROW_Y+16 before the characters and the row of poem characters after them; uP = time since the cast / life_s; strokes = each stroke as a line in metres from his feet (x right, y toward the camera) and the time it is fully written: the hit shapes"
+ "note": "floor effect, all of it drawn under him; uP = time since the cast / life_s; strokes = each stroke as a line in metres from his feet (x right, y toward the camera) and the time it is fully written: the hit shapes"
 }
