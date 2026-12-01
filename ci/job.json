@@ -1,1 +1,1 @@
-{"mode": "shard", "shards": 6, "label": "gb5b-suite"}
+{"mode": "mut", "muts": [{"name": "attack-frames-off", "want": "1909", "a": "  if (f >= 0) q.anim = 'attack';", "b": "  if (false) q.anim = 'attack';"}, {"name": "tint-off", "want": "1909", "a": "  q.mode = h < 0 ? 0 : h < H.whiteMs ? 1 : h < H.whiteMs + H.goldMs ? 2 : 0;", "b": "  q.mode = 0;"}, {"name": "km-rig", "want": "1910", "a": "  if (PXC.at.kaymuse) {", "b": "  if (false) {"}], "label": "gb2b-mut"}
