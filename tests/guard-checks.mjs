@@ -181,7 +181,7 @@ export async function guardChecks(g, check, base) {
   // character rig mesh or a painted-card batch (other) is the same number as in the empty scene, and no crowd batch draws in the empty scene;
   // no shader compile, geometry flat; after all are broken, no guard mesh stays in the scene.
   const d306 = await g(() => {
-    const G = __game, o = {}; const { A } = __gs(0);
+    const G = __game, o = {}; const { A } = __gs(0); const U = G.config.PXS; o.spr = U.on && U.units.on && U.units.guards;
     // One step first: sight is worked out in the step, so the empty scene shows what the fight rows show (a training dummy out of sight
     // was still drawn right after the new run: diag 45597082961, M.dummy + its M.camp base at 0,-18 in the empty scene only).
     G.step(1);
@@ -203,8 +203,10 @@ export async function guardChecks(g, check, base) {
     o.after = { n: ra.n, staged: Object.values(ra.draw).filter((d) => d.staged).length, tells: ra.list.filter((u) => u.tellStaged).length, geoms: after.geoms, programs: after.programs };
     G.reset(); return o;
   });
+  // Game changed on purpose (GB6, owner 30 Nov art reset, 1 Dec 13:09 "do it all"): with CONFIG.PXS.units guards on, the guards are pixel sprites
+  // (one draw per page in use, counted with the rigs), so no crowd batch draws; without it the crowd batches as before.
   check('306 budget two full squads: calls<500, tris<500k, every draw beyond tells, crowd batches, rigs and cards equals the empty scene for 24 instanced guards, all seen drawn, no shader compile, geometry flat; none staged after',
-    !!d306 && d306.q.every((q) => q >= 0) && d306.best.calls < 500 && d306.best.tris < 500000 && d306.best.batches > 0 && d306.empty.crowd === 0 && d306.best.other === d306.empty.other && d306.best.alive === 24 && d306.best.counts === d306.best.seen
+    !!d306 && d306.q.every((q) => q >= 0) && d306.best.calls < 500 && d306.best.tris < 500000 && (d306.spr ? d306.best.batches === 0 && d306.best.rigs > d306.empty.rigs : d306.best.batches > 0) && d306.empty.crowd === 0 && d306.best.other === d306.empty.other && d306.best.alive === 24 && d306.best.counts === d306.best.seen
     && d306.best.seen === 24 && d306.best.programs === base.programs && d306.best.geoms === base.geoms && d306.after.n === 0 && d306.after.staged === 0 && d306.after.tells === 0
     && d306.after.programs === base.programs && d306.after.geoms === base.geoms, JSON.stringify(d306));
 
