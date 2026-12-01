@@ -1,0 +1,30 @@
+{
+ "effect": "splash",
+ "source": "pixelfx water/splash (MIT)",
+ "cell": [
+  176,
+  100
+ ],
+ "centre": [
+  88,
+  78
+ ],
+ "rows": [
+  "any"
+ ],
+ "frame_ms": [
+  33,
+  33,
+  33,
+  33
+ ],
+ "hitstop_ms": 67,
+ "white_ms": 17,
+ "tint_ms": 33,
+ "tint": "#f6cb6e",
+ "tones": [
+  "#ffe298",
+  "#fcd87f"
+ ],
+ "note": "centre on the hit point; rows by the blow direction; glyph per <key>_glyph.json"
+}

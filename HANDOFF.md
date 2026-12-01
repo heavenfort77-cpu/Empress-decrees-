@@ -1,6 +1,7 @@
 # Handoff (2026-11-24 21:05: owner answered the three look questions (round 2 textures approved; lions become segmented bronze guardian beasts; 0.75x close zoom OK); next session: (g), then KTX2/per-level load/dispose/LOD). GDD: docs/GDD.md (also Project "empress decrees", claude/GDD.md)
 
 ## Fresh-session brief (read first)
+- 1 DEC 12:31 OWNER: rest of the hit effects + story. PX51 (art/px/qin-chibi/tools/hit_fx_all.py, out/px51, HIT FX ALL 60 of 60), NOT approved. docs/STORY-LINES.md tone brief and line proposals. Next: his look and line picks, then the game batch.
 - 1 DEC 11:16 OWNER: HLD flat hit style, glyph at the impact. PX50 hit effect sample (art/px/qin-chibi/tools/hit_fx_sample.py, out/px50, HIT FX CHECKS 8 of 8; glyph impact mode 78 of 78), NOT approved; mutation test refused. Next: his look, then the other ten attacks.
 - 1 DEC 10:17 OWNER "continue": PX49 glyph flash round 1 (art/px/qin-chibi/tools/glyph_flash.py, out/px49, GLYPH CHECKS 79 of 79), NOT approved; klad sheets not made (build refused). Next: his look, pixelfx hit effects, game batch.
 - 1 DEC 09:53 OWNER: 阴阳 two-tone robe; PX48 weak spots fixed (reaching arms, bow held out, 墨 flash), 10 of 10, klad 19 of 19. Next: glyph flash, hit effects, game batch (fresh session).

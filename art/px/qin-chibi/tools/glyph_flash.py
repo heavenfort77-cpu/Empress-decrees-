@@ -39,7 +39,8 @@ CONFIG = {
     'PLACE': 'impact',
     # impact mode: the glyph's bottom-centre sits this many pixels above the hit point (it pops up out of the hit), and is pushed
     # sideways by half its width + IMPACT_SIDE px toward the target's side so it clears the attacker's blade and the spark (sample PX50)
-    'IMPACT_LIFT': 2, 'IMPACT_SIDE': 2,
+    # side 4 (was 2): 道's palm reaches close to his hit point and 3 glyph pixels fell on his hand (PX51)
+    'IMPACT_LIFT': 2, 'IMPACT_SIDE': 4,
     # head mode: pixels between the glyph's bottom and the top of the attacker's standing sprite
     'GAP': 2,
     # the crack: pieces slide this many pixels apart on break and dust; spark length past the glyph box on pop
