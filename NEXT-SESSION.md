@@ -4,11 +4,16 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
-## PX44 (1 Dec 07:58 onward; read this block first)
+## PX45 (1 Dec 08:20 onward; read this block first)
+- OWNER 1 Dec 08:20: "ok for sword" = 法甲's basic attack (PX43) APPROVED (do not replace without telling him). "brushstroke need more flair use shader to assist".
+- PX45 DONE, NOT approved, shown to him: tools/dg_brush_fx.py + shaders/ink_stroke.frag/.vert + tools/ink_shader_render.js; out/px45; BRUSH FX CHECKS 12 of 12 (real GLSL on headless WebGL, software). STUDY.md "PX45". Needs: klad binary, a folder with npm packages gl and pngjs, xvfb-run.
+- WAITING: his look at the shader brushstroke. NEXT after it (his 01:30 order, 法甲 now approved): the other eight champions by tools/champ_attack.py, glyph flash, pixelfx effects, DG's 2-skill rule; the ink shader into the game as its own batch.
+
+## PX44 (1 Dec 07:58 onward)
 - OWNER 1 Dec 07:58: use klad (/klad-headless-cli); DG's attack uses brushstrokes, calligraphy style.
 - PX44 DONE, NOT approved, shown to him: tools/dg_brush.py (klad 'ink' and 'flat-bristle' strokes baked to pixels; an effect sheet in 128 px cells over dg_attack's frames), out/px44, BRUSH CHECKS 8 of 8, klad 1 of 1. STUDY.md "PX44" has the route and weak spots. Run: python3 -I tools/dg_brush.py pixellab/characters/Idle/Idle/rotations out/dg-robe-options-4x.png out/px41/dg_attack out/px44
 - klad: built in the FOREGROUND this session (a run_in_background build was refused by the permission check; the foreground call moved itself to the background after 10 min and finished at about 11 min). PX43's klad sheet is made (1 of 1).
-- WAITING: his look at 法甲 (PX43) and at DG's brushstroke (PX44).
+- PX44's three-frame sheet is superseded by PX45's shader route (kept as history).
 
 ## PX43 (1 Dec 07:18 onward)
 - OWNER 1 Dec 07:18: push allowed. Glyph flash: only the nine suits, and DG only when he uses a suit skill (do NOT ask again).
