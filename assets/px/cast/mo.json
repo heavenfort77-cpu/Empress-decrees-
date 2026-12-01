@@ -1,0 +1,68 @@
+{
+ "school": "mo",
+ "art": "mo",
+ "cell": 64,
+ "cols": 16,
+ "rows": 9,
+ "perDir": 17,
+ "idle": [
+  0,
+  4
+ ],
+ "run": [
+  4,
+  8
+ ],
+ "idleMs": 250,
+ "runMs": 62,
+ "attacks": [
+  {
+   "name": "mo_attack_8dir",
+   "first": 12,
+   "ms": [
+    180,
+    50,
+    150,
+    130,
+    90
+   ],
+   "strike": 1,
+   "interval_s": 0.6,
+   "release": [
+    [
+     3.612283287267965,
+     46.16070084945621
+    ],
+    [
+     59.16384456829152,
+     48.60978432705044
+    ],
+    [
+     55.5,
+     39.5
+    ],
+    [
+     50.16384456829152,
+     38.39021567294956
+    ],
+    [
+     56.387716712732036,
+     36.83929915054379
+    ],
+    [
+     0.8361554317084803,
+     35.39021567294956
+    ],
+    [
+     2.5,
+     37.5
+    ],
+    [
+     6.83615543170848,
+     43.60978432705044
+    ]
+   ]
+  }
+ ],
+ "note": "cell index = direction * perDir + frame; directions S, SE, E, NE, N, NW, W, SW; packed by art/px/qin-chibi/tools/pack_cast.py from out/px52 and the attack sheets"
+}

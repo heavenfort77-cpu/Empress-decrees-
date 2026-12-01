@@ -69,6 +69,12 @@ body.touch #school{left:auto;right:12px;top:124px}
 #mode{position:fixed;inset:0;display:none;background:#120d16;z-index:9;overflow:auto}
 /* Batch PX2: the champion skill pick (the game is paused under it; the last drawn frame stays behind the dimmed layer). Cards are 44 px or more. */
 #dgPick{position:fixed;inset:0;display:none;background:#120d16d9;z-index:9;overflow:auto}
+#talk{position:fixed;left:0;right:0;bottom:0;display:none;z-index:8;padding:12px;cursor:pointer}
+.talk__box{max-width:760px;margin:0 auto;padding:14px 18px;min-height:44px;background:#120d16e6;border:2px solid #c9a040;border-radius:8px;color:#fff;font:16px system-ui,sans-serif}
+.talk__who{font:bold 15px system-ui,sans-serif;color:#ffd98a;margin-bottom:6px}
+.talk__line{font:18px Georgia,serif;line-height:1.35}
+.talk__row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:12px;color:#bbb;font:13px system-ui,sans-serif}
+.talk__skip{min-width:44px;min-height:44px;padding:0 14px;background:#2a2030;color:#fff;border:1px solid #c9a040;border-radius:6px;cursor:pointer}
 .dgp__list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .dgp__card{min-width:44px;min-height:44px;padding:12px;text-align:left;font:14px system-ui,sans-serif;color:#fff;background:#2a2030;border:2px solid #c9a040;border-radius:8px;cursor:pointer}
 .dgp__head{font:bold 16px system-ui,sans-serif;color:#ffd98a}
@@ -126,6 +132,7 @@ body.touch .opts__hint{display:none}
 <div id="school"></div>
 <div id="select"><div class="sel__box"><div class="sel__title"></div><div class="sel__rule"></div><div class="sel__list"></div><button id="selMode" class="sel__btn sel__btn--mode"></button></div></div>
 <div id="mode"><div class="sel__box"><div class="sel__title"></div><div class="sel__rule"></div><div class="sel__list"></div></div></div>
+<div id="talk"><div class="talk__box"><div class="talk__who"></div><div class="talk__line"></div><div class="talk__row"><span class="talk__next"></span><button class="talk__skip"></button></div></div></div>
 <div id="dgPick"><div class="sel__box"><div class="sel__title"></div><div class="sel__rule"></div><div class="dgp__list"></div></div></div>
 <div id="load"><div class="sel__box"><div class="sel__title"></div><div class="load__step"></div><div class="load__spin"></div></div></div>
 <button id="btnHunt"></button>
@@ -139,6 +146,8 @@ import { IN as AUD_IN, INT_CONFIG, stepIntensity, resetIntensity } from './src/f
 import { buildOptions } from './src/audio/options.js';
 import { UNIT_ITEM, GUARD_ITEM } from './src/fx/fxmap.js';
 import * as CHR from './src/chars.js';
+import * as PXS from './src/pxs.js';
+import * as INKFX from './src/inkfx.js';
 import * as PA from './src/palace_art.js';
 import { GLTFLoader } from './lib/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/jsm/libs/meshopt_decoder.module.js';
@@ -369,7 +378,8 @@ const CONFIG = {
     },
   },
   // Feature switch: the 反贼 rebels (Burning Palace ticket 07, owner 24 Nov 13:47). Squads come only from spawnSquad('fanzei', ...); the Royal Rumble spawns none.
-  FANZEI_ON: true,
+  // Owner 30 Nov 15:50: "remove rebel from game" = off. No room holds a rebel squad, no door card stirs for one, no rebel line, no bootleg charge.
+  FANZEI_ON: false,
   // 反贼 numbers (worker's picks, not tuned: owner "results first"). Types, pools, slots and moves sit in GUARD (one framework); these are the rebels' own rules.
   FANZEI: {
     // 力士 bootleg moves per school (guard move fields; joined to GUARD.moves as 'bl_<school>' at load): weaker copies of a school move, tells 0.8-1.0 s
@@ -822,6 +832,78 @@ const CONFIG = {
       map: { hall_floor: 'floor_red', hall_wall: 'wall_plaster', mural_wall: 'wall_plaster', stone_paving: 'floor_stone', floor_tiles: 'floor_stone', rammed_earth: 'earth', rammed_earth_core: 'earth' },
     },
   },
+  // Pixel sprite layer (game batch GB1, docs/GAME-BATCH-PLAN.md; owner 30 Nov art reset: every character as pixel art; src/pxs.js): one draw
+  // call per atlas, the cell laid at its own size in buffer pixels with the anchor snapped to whole pixels (as DG's sprite since PX1).
+  PXS: {
+    // Switch: on = the kinds below with on true are drawn as pixel sprites; off = the 3D rigs and DG's 2-frame sprite as before GB1.
+    on: true,
+    // Depth pulled toward the camera, m, so a wall right behind a unit does not cut its sprite (the value of PIXEL.depthBias).
+    bias: 1.2,
+    // DG's 8-direction sheet (art/px/qin-chibi/tools/dg_move8.py, out/px13/dg_8dir_idle4_run8_1x.png): 64 px cells, rows S, SE, E, NE, N, NW,
+    // W, SW; columns idle 0-3 then run 0-7. A sheet that fails to load after LOAD.retry retries leaves DG on his 2-frame sprite (PIXEL.dgSheet).
+    dg: {
+      // DG as a PXS sprite.
+      on: true,
+      // Sheet file.
+      sheet: 'assets/px/dg_8dir.png',
+      // Columns and rows of cells in the sheet.
+      cols: 12, rows: 8,
+      // Cell size, px.
+      cell: 64,
+      // Anchor (the feet) in the cell: x as a fraction of the width from the left, y as a fraction of the height from the bottom (feet end on
+      // row 62 of 64 in all eight rows: 1 px below them).
+      pivot: [0.5, 1 / 64],
+      // First column and frame count of the idle and the run.
+      idle: [0, 4], run: [4, 8],
+      // Milliseconds per idle frame (art/px/qin-chibi/STUDY.md PX13: 250 ms).
+      idleMs: 250,
+      // Metres travelled per run frame: the run follows distance, not the clock (PX32 rule); 66 ms per frame at the Mid speed 6 m/s = 0.4 m.
+      runM: 0.4,
+      // Moved less than this in a drawn frame, m: he stands (idle).
+      standM: 0.004,
+    },
+    // The nine champions and Kaymuse (game batch GB2): one atlas per school (assets/px/cast/<school>.png + .json, packed by
+    // art/px/qin-chibi/tools/pack_cast.py from out/px52 idle 4 + run 8 and the basic attack sheets out/px43, out/px48). A school whose atlas fails
+    // keeps its 3D rig (the rigs still load as the fallback).
+    cast: {
+      // Champions and Kaymuse as PXS sprites.
+      on: true,
+      // Folder of the atlases.
+      dir: 'assets/px/cast/',
+      // Instances per school atlas (a school appears once in a run; two leaves room for a test that brings in a second).
+      max: 2,
+      // Moved less than this in a drawn frame, m: the champion stands (idle).
+      standM: 0.004,
+    },
+    // Hit feedback on a sprite (owner 1 Dec 11:16 "HLD flat", PX50 approved 12:51): the silhouette filled white for whiteMs, then filled with the gold
+    // tint for goldMs, milliseconds of game time; gold = the tint (sRGB hex, out/px50/hit_fx_fa.json and out/px51 tint).
+    hit: { whiteMs: 17, goldMs: 33, gold: '#f6cb6e' },
+    // The suits' attack effects (game batch GB4; owner 1 Dec 11:16 "HLD flat", glyph "move to impact"; PX49-PX51 approved 12:51): per attack key
+    // (the cast atlas's attack order) the glyph and the hit effect at the impact, the projectile (bolt, arrow, token as a flight from the attacker
+    // to the target over FX.boltS; orbs and the wheel drawn where the game's own are), and the overlay drawn with the attack cell (墨's flash, 道's
+    // wave). Files assets/px/fx/<key>_<part>.png + .json (art/px/qin-chibi/tools/pack_fx.py). DG never shows a glyph (owner 1 Dec 07:18).
+    fx: {
+      // Switch: on = these sprites, and the painted hit, swing and bolt cards of the suits' basic attacks are not drawn; off = the painted cards.
+      on: true,
+      // Folder of the effect sheets.
+      dir: 'assets/px/fx/',
+      // Attack keys per school, in the order of the school's attack sheets.
+      keys: { ru: ['ru_cut', 'ru_shot'], dao: ['dao'], fa: ['fa'], mo: ['mo'], yinyang: ['yy_dark', 'yy_light'], za: ['za'], ming: ['ming'], zongheng: ['zh'], nong: ['nong'] },
+      // Sheets each key has beyond its glyph and hit effect.
+      proj: ['ru_shot', 'mo', 'yy_dark', 'yy_light', 'za', 'ming', 'zh'], over: ['dao', 'mo'],
+      // The hit point stands this many buffer pixels above the target's feet (GUESS: about the middle of a 64 px sprite's body).
+      hitUpPx: 24,
+      // Projectiles leave from this many buffer pixels above the attacker's feet (GUESS: hand height).
+      handUpPx: 26,
+      // Live effects at once (glyphs, hits, flights), and instances per effect atlas.
+      slots: 24, max: 3,
+      // Hit-stop: longest hold, ms of real time (the per-attack value comes from the hit JSON's hitstop_ms; owner rule: tells and caps).
+      stopMaxMs: 100,
+    },
+  },
+  // Story lines in DG's run (game batch GB5, docs/STORY-LINES.md locked 1 Dec 12:51): on = the entry, hall and throne lines are shown (the game holds
+  // while a line is up); the checks' page turns them off with ?nostory and the story checks turn them back on (hook setStory).
+  STORY: { on: true },
   // The assassin run (batch PX2, docs/DG-KIT.md; owner 29 Nov 13:01: the menu shows only the Burning Palace, DG is not one of the nine suits).
   ASSASSIN: {
     // Feature switch: on = the player's flow is DG in the palace (no school pick) with the champion skill pick; off = the mode menu and school select as before PX2.
@@ -847,10 +929,38 @@ const CONFIG = {
     // cover them; it stops just short of the nearest foe ahead) then a stab of radius m where he lands: damage, cooldown s; pierce = the target's
     // armour tier does not reduce it; botNear = the test autopilot casts it when its target is this close, m.
     strike: { key: 'KeyE', type: 'dash', range: 4, radius: 1.2, dmg: 35, cd: 8, delay: 0, dash: true, dashS: 0.18, pierce: true, botNear: 4 },
+    // PX46 calligraphy kit (owner 1 Dec 08:58 "let DG attack, skill ult to be calligraphy and poetry inspired", 09:02 "yes to all"; docs/DG-KIT.md
+    // PX46; game batch GB3). Attack = a stroke of 掠 啄 磔 in turn per stab (numbers above unchanged); skill E = the Map Dagger written as 勒 (numbers
+    // above unchanged); ult R 不复还 = 永 written in eight strokes with 壮士一去兮不复还, charged on the meter (CONFIG.ULT) like the suits' charge ults.
+    ult: {
+      // Seconds to write the eight strokes (the art's write_s, assets/fx/ink/dg_ult_yong.json).
+      writeS: 1.6,
+      // Hit width of a stroke, m (a foe within half of it plus its radius of the stroke's line is hit, once per stroke).
+      width: 0.9,
+      // Damage of strokes 1-7 and of the eighth (磔, the heavy one). GUESS until the duel probe (tests/probe-dg-duel.mjs) on CI sets them so DG with no
+      // card wins about half of the nine duels (DG-KIT.md PX46 rule 3).
+      dmg: 10, heavy: 30,
+      // The autopilot (checks only) casts the ult when its target is this close, m.
+      botNear: 3,
+      // The eight strokes as lines on the floor from his feet at the cast, m (x east, y south = toward the camera) and the time each is fully written,
+      // s (from the art, assets/fx/ink/dg_ult_yong.json strokes; the 永 stays in front of him, owner 1 Dec 09:14). A check keeps the two equal.
+      strokes: [[-0.18, 0.2, 0.21, 0.65, 0.19], [-0.82, 1.21, 0.18, 1.07, 0.38], [0.18, 1.07, 0.18, 3.28, 0.57], [0.18, 3.28, -0.32, 2.79, 0.76],
+        [-1.49, 2.12, -0.43, 1.59, 0.95], [-0.43, 1.59, -1.6, 3.21, 1.14], [1.42, 1.04, 0.46, 1.77, 1.33], [0.36, 1.74, 1.67, 3.28, 1.52]],
+    },
+    // The upgrade a fallen champion gives (replaces the skill pick; owner 1 Dec 08:58 "defeat suit only allow him to choose increase range and power or
+    // other", 09:02 B = five cards, +12 %, three times each). Cards 1 and 2 are always 长锋 and 重墨; card 3 is one of the other three in turn; a full card
+    // is replaced by another that is not full. step = gain per take; max = takes per card; ink = ult charge gain per 余墨 take; flyK = 飞白's damage on
+    // the next foe behind the first (x the stab), flyM = how far behind, m, flySide = how far off the line, m.
+    cards: { ids: ['long', 'heavy', 'swift', 'fly', 'ink'], step: 0.12, max: 3, ink: 0.15, flyK: 0.5, flyM: 2.5, flySide: 0.9 },
+    // Ink strokes (assets/fx/ink: the art's shader, maps and JSON). pool = quads made once; skillExtendM = the 勒 runs this far past where he lands, m
+    // (PX47 round 2); skillCell = its effect cell, px (holds the longest stroke from its centre); depth pulls toward the camera, m: a stroke drawn
+    // over DG (the art's under false), under him, and the floor strokes (skill, ult) under every sprite.
+    ink: { on: true, dir: 'assets/fx/ink/', pool: 6, skillExtendM: 0.8, skillCell: 512, overBias: 1.4, underBias: 1.0, floorBias: 0.6 },
     // DG's body (PX9, owner 29 Nov 19:14, option A: everything 3D in the pixel view): 'sprite' = the pixel sprite (DG v4), '3d' = his 3D model
     // (assets/models/suits/dg.glb from art/tools/suit_blender.py, on the suits' skeleton and clips). Owner 29 Nov 21:04: the 3D model approved as the
-    // in-game DG (PX10 sample). If his model file fails to load, the sprite is drawn instead (the fallback).
-    model: '3d',
+    // in-game DG (PX10 sample). If his model file fails to load, the sprite is drawn instead (the fallback). Owner 30 Nov 09:11 art reset: all
+    // art as pixel art (the 3D DG stays until the in-game batch replaces it); GB1 (owner 1 Dec 13:09 "do it all"): 'sprite' = his PXS sheet.
+    model: 'sprite',
     // Touch Map Dagger button position: right, bottom px (left of the dash button).
     strikeBtnPos: [252, 22],
     // Credit window (owner 29 Nov 13:1x, docs/DG-KIT.md rule 5): a champion that dies within this many seconds of DG's last damage on it gives a pick.
@@ -1132,9 +1242,33 @@ const TEXT = {
   mode_rule_one: 'Press 1 or Enter, or tap, to begin.',
   hud_dg: 'DG',
   dg_slot_empty: 'Empty',
-  dg_dash: 'Dash', dg_dash_key: 'Space', dg_strike: 'Map Dagger', dg_strike_key: 'E',
-  dgp_title: '{who} is broken. Take one of its arts.',
+  dg_dash: 'Dash', dg_dash_key: 'Space', dg_strike: '一去 Once Gone', dg_strike_key: 'E',
+  // GB5 story lines (docs/STORY-LINES.md, all LOCKED by the owner 1 Dec 12:51 "all ok"): speakers, the entry, each hall's order / plea / answer,
+  // the throne; her closing line stays voice_won. One line per tap; skippable.
+  st_who_k: 'Kaymuse', st_who_dg: 'DG',
+  st_who_ru: 'Junzi', st_who_dao: 'Zhenren', st_who_fa: 'Law Officer', st_who_mo: 'Mo Defender', st_who_yinyang: 'Taiji', st_who_ming: 'Debater', st_who_zongheng: 'Persuader', st_who_nong: 'Tiller', st_who_za: 'Retainer',
+  st_next: 'Tap, click or press Space to continue', st_skip: 'Skip (Esc)',
+  st_entry_k: 'A map from Yan? Unroll it before Us.', st_entry_dg: 'The river Yi was cold. I will not cross it twice.',
+  st_ru_order: 'Junzi, teach Our guest the rites. Begin with kneeling.', st_ru_plea: 'A subject who strikes his ruler tears the rites that hold every family together. Put it down.', st_ru_answer: 'Your masters said a ruler without benevolence is just one man. I came for the man.',
+  st_dao_order: 'Zhenren, yield as water yieldeth. Then drown him.', st_dao_plea: 'Force breeds force. Sit down. Her reign will wear away, as every reign does.', st_dao_answer: 'Water wears stone in a thousand years. Her wall-builders do not have a thousand.',
+  st_fa_order: 'Thou art Our law, Law Officer. Pass sentence.', st_fa_plea: 'One law, one measure, for everyone. Kill her and every bandit writes his own.', st_fa_answer: 'One law for everyone, and one hand above it. The hand is all I came for.',
+  st_mo_order: 'Mo Defender, thou lovest all men. Hold this one fast.', st_mo_plea: 'We stop wars. Your blade starts one. There is always another way.', st_mo_answer: 'The smallest war there will ever be. One man, one blade, no army.',
+  st_yinyang_order: 'Taiji, read his season. Tell him it hath ended.', st_yinyang_plea: 'Heaven turned to water, and water chose her. Break the cycle and the balance breaks with it.', st_yinyang_answer: 'Every season ends. I am only the frost, come early.',
+  st_ming_order: 'Debater, name him. Then strike the name out.', st_ming_plea: "Define tyrant. Define justice. You can't, so you have no right to act.", st_ming_answer: 'Then call it something else. The dagger will not mind the word.',
+  st_zongheng_order: 'Persuader, talk him to his knees.', st_zongheng_plea: "Why die for Yan? Serve her. Give me an hour and I'll talk you a seat at court.", st_zongheng_answer: 'You talked six kingdoms into her hands. I know how your hours end.',
+  st_nong_order: 'Tiller, plough him under. Our fields hunger.', st_nong_plea: 'Her canals water the fields. The granaries were never fuller. Who feeds them if she falls?', st_nong_answer: 'The granaries are full. Now count the men who dug the canals.',
+  st_za_order: "Retainer, take every school's best. Leave Us his head.", st_za_plea: "Keep her roads, her script, her law. Leave the cruelty. You don't have to burn it all.", st_za_answer: "Then ask her to give up the cruelty. I'll wait.",
+  st_throne_k1: 'Thou hast come far, man of Yan. Unroll thy map.', st_throne_dg: 'One script. One axle. One measure. And one grave under every road.', st_throne_k2: 'Roads outlive the bones beneath them. So shall We.',
+  // GB3 (docs/DG-KIT.md PX46, owner 1 Dec 09:02): the ult and the five upgrade cards.
+  dg_ult: '不复还 No Return',
+  dgp_title: '{who} falls. Choose what the brush learns.',
   dgp_rule: 'Choose one: click or tap a card, or press 1, 2 or 3.',
+  dgp_card: '{n}. {name}  {k}/{max}',
+  dgu_long: '长锋 Long Tip', dgu_long_line: 'Attack, skill and ult reach 12 % further.',
+  dgu_heavy: '重墨 Heavy Ink', dgu_heavy_line: 'Attack, skill and ult strike 12 % harder.',
+  dgu_swift: '疾书 Swift Hand', dgu_swift_line: 'Attacks come 12 % faster.',
+  dgu_fly: '飞白 Flying White', dgu_fly_line: 'A stab also cuts the next foe behind the first, at half its damage (12 % more per further take).',
+  dgu_ink: '余墨 Ink Remains', dgu_ink_line: 'The ult charges 15 % faster.',
   dgp_slot_0: 'Q', dgp_slot_1: 'W', dgp_slot_2: 'R',
   dgp_head: '{n}. {slot} · {name}',
   dgp_replaces: 'Replaces {name}',
@@ -1462,6 +1596,7 @@ const el = {
   mini: $('mini'), bar: $('bar'), cancel: $('cancel'), boss: $('boss'), bossname: $('bossname'), bossfill: $('bossfill'),
   bossskills: $('bossskills'), status: $('status'), btnHunt: $('btnHunt'), leader: $('leader'), decree: $('decree'), school: $('school'), select: $('select'),
   door: $('door'), mode: $('mode'), selMode: $('selMode'), load: $('load'),
+  talk: $('talk'), talkWho: document.querySelector('#talk .talk__who'), talkLine: document.querySelector('#talk .talk__line'), talkNext: document.querySelector('#talk .talk__next'), talkSkip: document.querySelector('#talk .talk__skip'),
   dgPick: $('dgPick'), dgpTitle: document.querySelector('#dgPick .sel__title'), dgpRule: document.querySelector('#dgPick .sel__rule'), dgpList: document.querySelector('#dgPick .dgp__list'),
   loadTitle: document.querySelector('#load .sel__title'), loadStep: document.querySelector('#load .load__step'),
   modeTitle: document.querySelector('#mode .sel__title'), modeRule: document.querySelector('#mode .sel__rule'), modeList: document.querySelector('#mode .sel__list'),
@@ -1496,6 +1631,8 @@ function T(key, vars) {
 const params = new URLSearchParams(location.search);
 // PX9 sample shots only: ?dg3d shows DG's 3D model before it is the default.
 if (params.has('dg3d')) CONFIG.DG_KIT.model = '3d';
+// GB5 checks only: ?nostory keeps the story lines off (every check not about them steps DG's run without a line holding it).
+if (params.has('nostory')) CONFIG.STORY.on = false;
 const DEBUG = params.has('debug');
 const LOCK_TIER = params.has('lock');
 // Measurement only (?perf=1, real-GPU probe): per-part frame times in a ring of the last 4096 frames: [t, frame ms, logic, fx and sound,
@@ -2066,7 +2203,7 @@ function setStats(s, armorTier, speedTier) { const S = CONFIG.STATS; s.armor = S
 // The skill a suit has in a slot (common skill interface: player, bots and later kits all cast through this).
 // Slot 3 = the skill 杂甲's 一字千金 is casting as his own (ticket 10), so delayed hits, dashes and hanging lines read the copy.
 // Slot 4 = DG's own dash (batch PX2; not a Q/W/R slot, so a pick never replaces it). Slot 5 = his Map Dagger (PX6, the same rule).
-function skillOf(s, slot) { return slot === 3 ? s.copySk : slot === 4 ? CONFIG.DG_KIT.dash : slot === 5 ? CONFIG.DG_KIT.strike : s.kit.skills[slot]; }
+function skillOf(s, slot) { return slot === 3 ? s.copySk : slot === 4 ? CONFIG.DG_KIT.dash : slot === 5 ? DGK.strk : s.kit.skills[slot]; }
 // Decrees (reusable): text keys and length per decree; the bounty is the first.
 // Batch 12: the five bagged decrees (bag: true); hud = the HUD line while in force; idx = HUD code.
 const DECREES = { bounty: { voice: 'voice_bounty', rule: 'rule_bounty', idx: 0 },
@@ -2191,7 +2328,13 @@ const SK = CONFIG.SKILLS.map(() => ({ cdT: 0, shown: -1, btn: null, cdEl: null }
 // filled by picks, emptied every run); dashT = dash cooldown left, s; q = champions waiting to offer a pick (fixed ring, qh head, qn count);
 // cur = the champion whose cards are shown; cards = the three card elements (built once); opens, picks, noCredit, dashN = counters for the checks.
 const DG_EMPTY = { empty: true, nameKey: 'dg_slot_empty', type: 'circle', range: 0, radius: 0, dmg: 0, cd: 0, delay: 0, maxN: 0 };
-const DGK = { empty: DG_EMPTY, kit: { id: 'dg', built: true, armor: CONFIG.DG_KIT.armor, speed: CONFIG.DG_KIT.speed, ultMode: 'charge', attack: CONFIG.DG_KIT.attack, skills: [DG_EMPTY, DG_EMPTY, DG_EMPTY] },
+// GB3 (docs/DG-KIT.md PX46): his R is the ult 不复还 (dgUlt: castSkill starts dgUltStart); Q and W stay empty and hidden in his run. atk and strk are
+// his attack and Map Dagger with the cards applied (dgApplyUp; the CONFIG values are the base); up = takes per card (CONFIG.DG_KIT.cards.ids);
+// offer = the card ids shown (-1 = none); rot = turns of the third card; atkN = stabs (the stroke variant); ult = the ult being written.
+const DG_ULT = { nameKey: 'dg_ult', type: 'self', dgUlt: true, range: 0, radius: 0, dmg: 0, cd: 0, delay: 0, maxN: 0 };
+const DGK = { empty: DG_EMPTY, kit: { id: 'dg', built: true, armor: CONFIG.DG_KIT.armor, speed: CONFIG.DG_KIT.speed, ultMode: 'charge', attack: Object.assign({}, CONFIG.DG_KIT.attack), skills: [DG_EMPTY, DG_EMPTY, DG_ULT] },
+  strk: Object.assign({}, CONFIG.DG_KIT.strike), up: [0, 0, 0, 0, 0], offer: [-1, -1, -1], rot: 0, atkN: 0, flyN: 0, ultN: 0,
+  ult: { on: false, t: 0, k: 0, x: 0, z: 0, sc: 1, dk: 1, hits: 0 },
   dashT: 0, shown: -1, btn: null, cdEl: null, strikeT: 0, sShown: -1, sBtn: null, sCdEl: null, strikeN: 0, q: [null, null, null, null, null, null, null, null, null, null], qh: 0, qn: 0, cur: null, cards: [],
   opens: 0, picks: 0, noCredit: 0, dashN: 0, last: '', sp: [0, 0] };
 const DGP_VARS = { who: '', n: 0, slot: '', name: '' };
@@ -2210,6 +2353,7 @@ addEventListener('keydown', (e) => {
   if (G.selecting) { selectKey(e); return; }
   // Batch PX2: the skill pick takes every key while open (1-3 pick; nothing else runs).
   if (G.dgPick) { dgPickKey(e); return; }
+  if (G.talk) { talkKey(e); return; }
   for (let i = 0; i < CONFIG.SKILLS.length; i++) if (e.code === CONFIG.SKILLS[i].key) { startAim(i, 'key'); e.preventDefault(); return; }
   if (e.code === CONFIG.FANZEI.key) { fzKey(); e.preventDefault(); return; }
   if (e.code === CONFIG.DG_KIT.dash.key && G.dgOn) { dgDash(); e.preventDefault(); return; }
@@ -2395,7 +2539,8 @@ function castSkill(slot, tx, tz) {
   // The ultimate on the meter (royale) empties it and has no cooldown; every other cast starts its cooldown.
   if (slot === 2) spendUlt(P, sk); else st.cdT = sk.cd;
   fxCast(P, sk, x, z, dx, dz);
-  if (sk.self) castSelf(P, sk, true);
+  if (sk.dgUlt) dgUltStart();
+  else if (sk.self) castSelf(P, sk, true);
   else if (sk.link) tieCord(P, sk);
   else if (sk.swap) { }
   else if (sk.circle) castCircle(P, sk, x, z);
@@ -2456,7 +2601,10 @@ function hitTarget(by, d, n, basic, sk) {
   // PX6 Map Dagger: the blade finds the gap (pierce: a damage cut from the target's armour is undone here, hurtSuit applies it).
   if (sk && sk.pierce && d.kind === 'suit') n /= Math.min(1, armorKOf(d));
   // Batch 17c: the one home for every suit blow that lands (basic attacks and skills): its painted hit card and sound at the target.
-  if (by.kit) { const f = sk && sk.fx ? sk.fx : (by.kit.attack.fx || FX_NONE); fxE(f.hit, d.x, d.z, by.school, FX.fxO(d.x - by.x, d.z - by.z, 0, 0, CONFIG.FX.hitS, 0, d.y)); }
+  // GB4: a suit's basic attack shows its pixel glyph and hit effect instead of the painted hit card (CONFIG.PXS.fx); DG and skills keep theirs.
+  const pxHit = basic && by !== P && !!by.pxq && FXP.on && !!FXP.k[fxpKey(by)];
+  if (pxHit) fxpImpact(by, d);
+  if (by.kit && !pxHit) { const f = sk && sk.fx ? sk.fx : (by.kit.attack.fx || FX_NONE); fxE(f.hit, d.x, d.z, by.school, FX.fxO(d.x - by.x, d.z - by.z, 0, 0, CONFIG.FX.hitS, 0, d.y)); }
   if (sk && d.kind === 'suit') zaStore(d, sk);
   if (by.expArmT > 0) { if (d.kind === 'suit') expose(d, by.expS); by.expArmT = 0; }
   if (by.kit && by.kit.passive === 'halving') chainHit(by, d);
@@ -2487,6 +2635,8 @@ function ultCdK(s) { return (s.ultMode === 'lock' || s.ultMode === 'counters') &
 // Add charge to a suit (only on the meter and alive); the ult2x decree multiplies every gain.
 function gainCharge(s, v) {
   if (!onMeter(s) || s.dead || v <= 0) return;
+  // GB3: 余墨 Ink Remains, DG's ult charges ink x faster per take.
+  if (s === P && G.dgOn) v *= 1 + CONFIG.DG_KIT.cards.ink * DGK.up[4];
   const was = s.ch;
   s.ch = Math.min(CONFIG.ULT.full, s.ch + v * (decOn('ult2x') ? CONFIG.DECREES.ultK : 1));
   if (s === P && was < CONFIG.ULT.full && s.ch >= CONFIG.ULT.full) fxE('ult_ready:rel', P.x, P.z, '', null);
@@ -3659,11 +3809,12 @@ function palSimStart() {
   PSIM.logN = 0; PSIM.outN = 0; PSIM.lockN = 0; PSIM.annN = 0; PSIM.liveN = 0;
   for (const m of TRACES) if (m.parent) m.parent.remove(m);
   // The start hall begins empty (no squad on the player at the start).
-  // Full palace (BP05 escalation, integration 24 Nov): squads by depth; a seeded share of rooms also hold a 反贼 squad. The six-room box keeps PS.guard.
+  // Full palace (BP05 escalation, integration 24 Nov): squads by depth; a seeded share of rooms also hold a 反贼 squad while FANZEI_ON
+  // (the draw is always taken, so the seeded layout is the same with the rebels off). The six-room box keeps PS.guard.
   const full = PAL.layout === 'full'; PSIM.late = 0;
   for (const r of PAL.rooms) {
     r.locked = false; r.guardLeft = PSIM.on && r !== PAL.start ? (full ? palEscSquads(r, 0) : PS.guard[r.type] || 0) : 0;
-    r.rebelLeft = PSIM.on && full && r !== PAL.start && r.type !== 'core' && srnd() < PS.rebelP ? 1 : 0;
+    r.rebelLeft = PSIM.on && full && r !== PAL.start && r.type !== 'core' && srnd() < PS.rebelP && CONFIG.FANZEI_ON ? 1 : 0;
   }
   while (PSIM.all.length < BOTLIST.length) PSIM.all.push({ idx: PSIM.all.length, b: BOTLIST[PSIM.all.length], st: 'out', room: null, hp: 0, ch: 0, plates: 0, moveT: 0, foe: null, fightT: 0, farmT: 0 });
   // Batch PX2: a DG run has a record per champion (nine); a suit run keeps CONFIG.BOTS.count records as before (both lists built once).
@@ -3886,6 +4037,8 @@ function palLockStep() {
     r.locked = true; PSIM.lockN++; palDoorLocks();
     ANNX.a = ''; ANNX.b = ''; ANNX.room = r.name; ANNX.n = n; ANNX.voice = 'pal3_v_lock'; palAnnounce('pal3_r_lock', ANNX);
     if (PAL.pv) palCard();
+    // GB5: a school hall's champion is in it: her order, its plea, DG's answer (DG's run, once per school).
+    talkHall(r);
   } else if (r.locked && n === 0) { r.locked = false; palDoorLocks(); if (PAL.pv) palCard(); }
 }
 // The door card of a locked or sealed door (written on change only); true when it was shown.
@@ -3988,6 +4141,8 @@ function palApex() {
   leavePalace();
   for (const s of SECLIST) if (!s.group.parent) scene.add(s.group);
   startHunt();
+  // GB5: the throne lines (DG's run).
+  talkThrone();
 }
 // PERFRAME-END
 
@@ -4503,6 +4658,9 @@ function step(dt) {
   if (G.phase === 'won' || G.phase === 'lost' || G.phase === 'palend') return;
   // Batch PX2: the skill pick pauses everything (dt 0: no step runs while it is open).
   if (G.dgPick) return;
+  // GB5: a story line on screen holds the game (no step), as the pick does; the scene keeps drawing behind the box.
+  if (G.talk) return;
+  if (CONFIG.STORY.on && G.dgOn && !TALK.entry && G.phase === 'palace') { talkEntry(); if (G.talk) return; }
   G.time += dt;
   // Batch 17c: the card clock is game time in fixed steps (a paused frame never reaches step, so cards freeze).
   FX.fxStep(dt, false);
@@ -4593,6 +4751,7 @@ function step(dt) {
   // Movement source: test input, phone stick, attack chase, then path (desktop move order).
   let mx = 0, mz = 0;
   if (P.atkT > 0) P.atkT -= dt;
+  dgUltStep(dt);
   if (ORD.atkHeld && !ORD.attack) ORD.attack = autoTarget(CONFIG.ATTACK.acquire);
   if (testMove.on) { mx = testMove.x; mz = testMove.z; }
   else if (Math.abs(stick.x) + Math.abs(stick.y) > 0.15) { mx = stick.x; mz = stick.y; ORD.attack = null; PATH.n = 0; }
@@ -5132,11 +5291,18 @@ function basicAttack(s, d) {
   chrSuitClip(s, 'attack');
   // Batch 17c: the swing (melee) or the bolt toward the target (ranged: shown boltS, spanning the distance), from the attack's item.
   { const f = at.fx || FX_NONE, ax = d.x - s.x, az = d.z - s.z, far = !!at.wheel || !!at.orb || (at.closeR ? Math.hypot(ax, az) > at.closeR + d.r : at.range > CONFIG.MELEE_M);
-    if (far && f.trail !== '') fxE(f.trail, s.x, s.z, s.school, FX.fxO(ax, az, Math.hypot(ax, az), 0, CONFIG.FX.boltS, 0, s.y)); else fxE(f.rel, s.x, s.z, s.school, FX.fxO(ax, az, 0, 0, 0, 0, s.y)); }
+    // GB2: the sprite's attack sheet: 儒 cut (close) or shot (far), 阴阳 dark and light orbs in turn; one sheet for the others.
+    if (s.pxq) s.pxq.v = at.orb ? s.atkN % 2 : at.closeR && far ? 1 : 0;
+    // GB4: a suit's shot flies as its pixel projectile and its swing is in its attack frames (no painted swing or bolt card).
+    const pxA = s !== P && !!s.pxq && FXP.on && !!FXP.k[fxpKey(s)];
+    if (pxA) { if (far) fxpFly(s, d); }
+    else if (far && f.trail !== '') fxE(f.trail, s.x, s.z, s.school, FX.fxO(ax, az, Math.hypot(ax, az), 0, CONFIG.FX.boltS, 0, s.y)); else fxE(f.rel, s.x, s.z, s.school, FX.fxO(ax, az, 0, 0, 0, 0, s.y)); }
   // 名甲's wheel (ticket 05): thrown, it hits on its way out and back (a player order follows the player's targeting rule).
   if (at.wheel) { throwWheel(s, d, s === P && !G.autoP); return; }
   // 阴阳甲's 两仪 (ticket 06): an orb flies at the target and lands on the first target it reaches.
   if (at.orb) { s.atkN++; const ox = d.x - s.x, oz = d.z - s.z, ol = Math.hypot(ox, oz) || 1; fireOrb(s, 0, at, ox / ol, oz / ol, s === P && !G.autoP); return; }
+  // GB3: DG's stab in his run writes a stroke (and 飞白 cuts the next foe).
+  if (s === P && G.dgOn) { dgAttack(d); return; }
   // Bolts and arrows (attacks reaching past melee, MELEE_M) stop at a standing wall (墨甲's 距云梯); a cut does not.
   if (!at.closeR) { if (at.range <= CONFIG.MELEE_M || !wallCuts(s.x, s.z, d.x, d.z)) hitTarget(s, d, at.dmg, true); return; }
   s.atkN++;
@@ -6766,6 +6932,8 @@ function botUseSkills(b, q, d, ultOnly) {
     const sk = S[slot];
     // Batch PX2: an empty DG slot (the checks' autopilot driving DG) has nothing to cast.
     if (sk.empty) continue;
+    // GB3: DG's ult (the checks' autopilot): cast through the player's own cast at a target within botNear, when the meter is full.
+    if (sk.dgUlt) { if (b === P && d <= CONFIG.DG_KIT.ult.botNear + q.r) castSkill(2, q.x, q.z); continue; }
     // 道甲's stances are raised by botStance (against a blow about to land), not at a target.
     if (sk.tag === 'stanceBasic' || sk.tag === 'stanceSkill') continue;
     // 纵横甲's 连横 (ticket 09) is its way out of a warned section or a tell (botSwapOut), not a fighting skill.
@@ -7606,8 +7774,9 @@ function newRun() { if (G.dg) reset(); else if (G.selectOn) openSelect(); else r
 function assignSchools() {
   const L = CONFIG.SCHOOLS;
   if (G.dgOn) {
-    for (let i = 0; i < DGK.kit.skills.length; i++) DGK.kit.skills[i] = DGK.empty;
-    applyKit(P, '', DGK.kit); P.nameKey = 'suit_0'; P.storeSk = null;
+    DGK.kit.skills[0] = DGK.empty; DGK.kit.skills[1] = DGK.empty; DGK.kit.skills[2] = DG_ULT;
+    for (let i = 0; i < DGK.up.length; i++) DGK.up[i] = 0;
+    dgApplyUp(); applyKit(P, '', DGK.kit); P.nameKey = 'suit_0'; P.storeSk = null;
     for (let i = 0; i < BOTLIST.length; i++) { const b = BOTLIST[i]; if (i < L.length) { applyKit(b, L[i]); b.nameKey = 'school_' + L[i]; b.mat.color.setHex(COL.schools[i]); } else applyKit(b, null); }
     setText(el.school, T('hud_dg'));
   } else {
@@ -7622,16 +7791,49 @@ function assignSchools() {
   }
   if (DGK.btn) DGK.btn.style.display = G.dgOn ? 'flex' : 'none';
   if (DGK.sBtn) DGK.sBtn.style.display = G.dgOn ? 'flex' : 'none';
+  // GB3: DG has no Q and no W (his kit is the attack, 一去 on E, the dash and the ult on R): their buttons are hidden in his run.
+  for (let i = 0; i < 2; i++) if (SK[i].btn) SK[i].btn.style.display = G.dgOn ? 'none' : '';
   PCAM.atkKit = null; barNames();
 }
 // PX4: may two rivals out of sight start a fight? Never in DG's run with court.allies (champions are one side).
 function palCanFight(a, b) { return a !== b && !(G.dgOn && CONFIG.DG_KIT.court.allies); }
 // PX4: two champions in DG's run are allies (CONFIG.DG_KIT.court.allies): neither is the player.
 function courtAllies(a, b) { return G.dgOn && CONFIG.DG_KIT.court.allies && a !== b && a !== P && b !== P && a.kind === 'suit' && b.kind === 'suit'; }
+// ===================== GB5: the story lines (docs/STORY-LINES.md, locked 1 Dec 12:51) =====================
+// A queue of lines (speaker key, line key) shown one per tap, click, Space or Enter in the box at the bottom; Escape or Skip closes the rest. While a
+// line is up the game holds (step returns, like the pick). Lines are queued at the run start (entry), on a school hall's lock in DG's run (its order,
+// plea, answer; once per school per run) and on reaching the core (the throne). Her closing line stays on the win screen (voice_won).
+const TALK = { q: new Array(12).fill(null), w: new Array(12).fill(null), n: 0, i: 0, told: {}, entry: false, throne: false, opens: 0, skips: 0, shown: 0, last: '' };
+function talkReset() { TALK.n = 0; TALK.i = 0; TALK.told = {}; TALK.entry = false; TALK.throne = false; G.talk = false; setShow(el.talk, false); }
+function talkPush(who, key) { if (TALK.n < TALK.q.length) { TALK.w[TALK.n] = who; TALK.q[TALK.n] = key; TALK.n++; } }
+// Show the queued lines from the first (game held from now); on a phone or desktop alike one line at a time.
+function talkOpen() {
+  if (TALK.n === 0 || !G.dgOn) { TALK.n = 0; return; }
+  TALK.i = 0; G.talk = true; TALK.opens++; clearInput(); ORD.attack = null; ORD.atkHeld = false; PATH.n = 0; PATH.i = 0;
+  setText(el.talkNext, T('st_next')); setText(el.talkSkip, T('st_skip')); talkShow(); setShow(el.talk, true);
+}
+function talkShow() { setText(el.talkWho, T(TALK.w[TALK.i])); setText(el.talkLine, T(TALK.q[TALK.i])); TALK.shown++; TALK.last = TALK.q[TALK.i]; }
+function talkNext() { if (!G.talk) return; TALK.i++; if (TALK.i >= TALK.n) talkClose(); else talkShow(); }
+function talkClose() { G.talk = false; TALK.n = 0; TALK.i = 0; setShow(el.talk, false); }
+function talkSkip() { if (!G.talk) return; TALK.skips++; talkClose(); }
+// Keys while a line is up: Space, Enter (or keypad Enter) = next; Escape = skip the rest; nothing else.
+function talkKey(e) { if (e.repeat) return; const c = e.code; if (c === 'Space' || c === 'Enter' || c === 'NumpadEnter') { SND.unlock(); talkNext(); e.preventDefault(); } else if (c === 'Escape') { talkSkip(); e.preventDefault(); } }
+// The cues: the run starts (in DG's run, once), a school hall locks with its champion in it, the core is reached.
+function talkEntry() { if (!CONFIG.STORY.on || !G.dgOn || TALK.entry) return; TALK.entry = true; talkPush('st_who_k', 'st_entry_k'); talkPush('st_who_dg', 'st_entry_dg'); talkOpen(); }
+function talkHall(r) {
+  const sc = r && r.type === 'hall' ? r.school : ''; if (!CONFIG.STORY.on || !G.dgOn || !sc || TALK.told[sc]) return;
+  let here = false; for (let i = 0; i < G.botN; i++) { const b = BOTLIST[i]; if (b.school === sc && !b.dead && b.seen) here = true; }
+  if (!here) return;
+  TALK.told[sc] = true; talkPush('st_who_k', 'st_' + sc + '_order'); talkPush('st_who_' + sc, 'st_' + sc + '_plea'); talkPush('st_who_dg', 'st_' + sc + '_answer'); talkOpen();
+}
+function talkThrone() { if (!CONFIG.STORY.on || !G.dgOn || TALK.throne) return; TALK.throne = true; talkPush('st_who_k', 'st_throne_k1'); talkPush('st_who_dg', 'st_throne_dg'); talkPush('st_who_k', 'st_throne_k2'); talkOpen(); }
+el.talk.addEventListener('click', (e) => { if (e.target === el.talkSkip) return; SND.unlock(); talkNext(); });
+el.talkSkip.addEventListener('click', (e) => { e.stopPropagation(); talkSkip(); });
 // ----- DG's champion skill pick (batch PX2, docs/DG-KIT.md rules 5-6).
 // New run: the pick closed, no champion waiting, no credit, dash ready.
 function dgReset() {
   G.dgPick = false; DGK.cur = null; DGK.qh = 0; DGK.qn = 0; DGK.dashT = 0; DGK.strikeT = 0; DGK.strikeN = 0; DGK.opens = 0; DGK.picks = 0; DGK.noCredit = 0; DGK.dashN = 0; DGK.last = '';
+  DGK.rot = 0; DGK.atkN = 0; DGK.flyN = 0; DGK.ultN = 0; DGK.ult.on = false; DGK.ult.hits = 0; inkReset(); talkReset();
   for (let i = 0; i < DGK.q.length; i++) DGK.q[i] = null;
   for (const b of BOTLIST) b.dgT = -99;
   setShow(el.dgPick, false);
@@ -7643,34 +7845,94 @@ function dgOut(b) {
   if (DGK.qn < DGK.q.length) { DGK.q[(DGK.qh + DGK.qn) % DGK.q.length] = b; DGK.qn++; }
   if (!G.dgPick) dgOpen();
 }
-// Open the pick for the next waiting champion: the game pauses (no step runs), held keys and orders are released, the cards show its Q, W and R
-// (name, slot, one line, "replaces <name>" when DG holds that slot). Written here only (on open).
+// Open the pick for the next waiting champion: the game pauses (no step runs), held keys and orders are released, the cards show three upgrades
+// (GB3, DG-KIT.md PX46): 长锋 and 重墨, and one of 疾书, 飞白, 余墨 in turn; a full card (taken max times) gives its place to the next one not full.
+// Written here only (on open).
 function dgOpen() {
   if (DGK.qn === 0) return;
   const b = DGK.q[DGK.qh]; DGK.q[DGK.qh] = null; DGK.qh = (DGK.qh + 1) % DGK.q.length; DGK.qn--;
+  const C = CONFIG.DG_KIT.cards, n = C.ids.length, full = (u) => DGK.up[u] >= C.max, shown = (u, k) => { for (let j = 0; j < k; j++) if (DGK.offer[j] === u) return true; return false; };
+  // The wish for each place, then the next card (in the order of ids) that is neither full nor shown already.
+  for (let i = 0; i < 3; i++) {
+    let u = i < 2 ? i : 2 + (DGK.rot % 3), tries = 0;
+    while ((full(u) || shown(u, i)) && tries < n) { u = (u + 1) % n; tries++; }
+    DGK.offer[i] = tries >= n ? -1 : u;
+  }
+  DGK.rot++;
+  // Every card full: nothing left to learn, no pick (the next waiting champion is tried).
+  if (DGK.offer[0] < 0) { if (DGK.qn > 0) dgOpen(); return; }
   DGK.cur = b; G.dgPick = true; DGK.opens++;
   clearInput(); cancelAim(); ORD.attack = null; ORD.atkHeld = false; ORD.rightHeld = false; ORD.attackMove = false; PATH.n = 0; PATH.i = 0;
   if (ORD.drag.id >= 0) { ORD.drag.id = -1; setShow(el.cancel, false); }
   FX.fxPause(true);
   DGP_VARS.who = T(b.nameKey); setText(el.dgpTitle, T('dgp_title', DGP_VARS)); setText(el.dgpRule, T('dgp_rule'));
   for (let i = 0; i < DGK.cards.length; i++) {
-    const c = DGK.cards[i], sk = b.kit.skills[i], held = DGK.kit.skills[i];
-    DGP_VARS.n = i + 1; DGP_VARS.slot = T('dgp_slot_' + i); DGP_VARS.name = T(sk.nameKey);
-    setText(c.head, T('dgp_head', DGP_VARS)); setText(c.line, T('skd_' + sk.nameKey.slice(3)));
-    if (!held.empty) { DGP_VARS.name = T(held.nameKey); setText(c.rep, T('dgp_replaces', DGP_VARS)); }
-    setShow(c.rep, !held.empty);
+    const c = DGK.cards[i], u = DGK.offer[i];
+    c.b.style.display = u < 0 ? 'none' : '';
+    if (u < 0) continue;
+    const id = C.ids[u];
+    DGP_VARS.n = i + 1; DGP_VARS.name = T('dgu_' + id); DGP_VARS.k = DGK.up[u]; DGP_VARS.max = C.max;
+    setText(c.head, T('dgp_card', DGP_VARS)); setText(c.line, T('dgu_' + id + '_line'));
+    setShow(c.rep, false);
   }
   setShow(el.dgPick, true);
 }
-// Take card i (0 Q, 1 W, 2 R): the skill goes into its own slot, ready; the pick closes and play resumes (or the next waiting champion's pick opens).
+// Take card i: its upgrade counts one more take and his attack, skill and ult are set again from the base; the pick closes and play resumes
+// (or the next waiting champion's pick opens).
 function dgChoose(i) {
-  if (!G.dgPick || !DGK.cur || i < 0 || i >= DGK.cards.length) return false;
-  const b = DGK.cur;
-  DGK.kit.skills[i] = b.kit.skills[i]; SK[i].cdT = 0; SK[i].shown = -1; DGK.picks++; DGK.last = b.school + ':' + i;
+  if (!G.dgPick || !DGK.cur || i < 0 || i >= DGK.cards.length || DGK.offer[i] < 0) return false;
+  const b = DGK.cur, u = DGK.offer[i];
+  DGK.up[u]++; dgApplyUp(); DGK.picks++; DGK.last = b.school + ':' + CONFIG.DG_KIT.cards.ids[u];
   PCAM.atkKit = null; barNames();
   G.dgPick = false; DGK.cur = null; setShow(el.dgPick, false); FX.fxPause(G.paused);
   if (DGK.qn > 0) dgOpen();
   return true;
+}
+// His attack and Map Dagger from the CONFIG base with the cards: 长锋 range (and the dagger's stab radius), 重墨 damage, 疾书 attack speed. The ult
+// reads up at its cast (dgUltStart). Called at a run start and on every pick (never per frame).
+function dgApplyUp() {
+  const C = CONFIG.DG_KIT, k = C.cards.step, A = DGK.kit.attack, S = DGK.strk, L = 1 + k * DGK.up[0], H = 1 + k * DGK.up[1];
+  A.range = C.attack.range * L; A.dmg = C.attack.dmg * H; A.interval = C.attack.interval / (1 + k * DGK.up[2]);
+  S.range = C.strike.range * L; S.radius = C.strike.radius * L; S.dmg = C.strike.dmg * H;
+}
+// A stab of DG's (GB3, his run): the blow, the stroke of 掠 啄 磔 in turn, and 飞白's cut on the next foe behind the first (half damage, 12 % more
+// per further take) within flyM metres behind it and flySide off the line.
+function dgAttack(d) {
+  const at = DGK.kit.attack, C = CONFIG.DG_KIT.cards;
+  inkAttack(DGK.atkN % 3, PXD.dir); DGK.atkN++;
+  const landed = hitTarget(P, d, at.dmg, true);
+  if (!landed || DGK.up[3] <= 0) return;
+  const ax = d.x - P.x, az = d.z - P.z, l = Math.hypot(ax, az) || 1, ux = ax / l, uz = az / l;
+  let best = null, bd = 1e9;
+  for (let i = 0; i < TARGETS.length; i++) {
+    const t = TARGETS[i]; if (t === d || !skillTargetOk(P, t, true)) continue;
+    const px = t.x - d.x, pz = t.z - d.z, along = px * ux + pz * uz, side = Math.abs(px * uz - pz * ux);
+    if (along > 0 && along <= C.flyM + (t.r || 0) && side <= C.flySide + (t.r || 0) && along < bd) { bd = along; best = t; }
+  }
+  if (best) { hitTarget(P, best, at.dmg * C.flyK * (1 + C.step * (DGK.up[3] - 1)), true); DGK.flyN++; }
+}
+// The ult 不复还 (R): 永 written in eight strokes in front of him (the floor strokes stay where he cast); each stroke hits every foe on its line once
+// when it is fully written (dgUltStep, logic steps); the eighth (磔) is the heavy one. 长锋 lengthens the strokes from his feet, 重墨 adds damage.
+function dgUltStart() {
+  const U = DGK.ult, k = CONFIG.DG_KIT.cards.step;
+  U.on = true; U.t = 0; U.k = 0; U.x = P.x; U.z = P.z; U.sc = 1 + k * DGK.up[0]; U.dk = 1 + k * DGK.up[1]; DGK.ultN++;
+  inkUlt(P.x, P.y, P.z);
+}
+function dgUltStep(dt) {
+  const U = DGK.ult; if (!U.on) return;
+  const C = CONFIG.DG_KIT.ult, last = C.strokes.length - 1, pace = C.writeS / C.strokes[last][4] ;
+  U.t += dt;
+  while (U.k <= last && U.t >= C.strokes[U.k][4] * pace) {
+    const S = C.strokes[U.k], x0 = U.x + S[0] * U.sc, z0 = U.z + S[1] * U.sc, x1 = U.x + S[2] * U.sc, z1 = U.z + S[3] * U.sc;
+    const vx = x1 - x0, vz = z1 - z0, ll = vx * vx + vz * vz || 1, dmg = (U.k === last ? C.heavy : C.dmg) * U.dk;
+    for (let i = 0; i < TARGETS.length; i++) {
+      const t = TARGETS[i]; if (!skillTargetOk(P, t, true)) continue;
+      const f = Math.max(0, Math.min(1, ((t.x - x0) * vx + (t.z - z0) * vz) / ll)), ex = x0 + vx * f - t.x, ez = z0 + vz * f - t.z;
+      if (Math.hypot(ex, ez) <= C.width / 2 + (t.r || 0.5)) { hitTarget(P, t, dmg, false, DG_ULT); U.hits++; }
+    }
+    U.k++;
+  }
+  if (U.k > last || P.dead) U.on = false;
 }
 // Keys on the pick: 1, 2, 3 (top row or keypad) take that card; nothing else (no closing without a pick).
 function dgPickKey(e) {
@@ -7700,13 +7962,15 @@ function dgStrike() {
   let dx = P.faceX, dz = P.faceZ;
   if (!TOUCH && ORD.cursorOn) { const hp = cursorGround(); if (hp.ok) { const ax = hp.x - P.x, az = hp.z - P.z, l = Math.hypot(ax, az); if (l > 0.1) { dx = ax / l; dz = az / l; } } }
   // The lunge stops just short of the nearest foe ahead (within range + 1 m, 35 degrees either side of the aim) so the stab lands on it.
-  const S = CONFIG.DG_KIT.strike; let len = S.range;
+  const S = DGK.strk; let len = S.range;
   for (let i = 0; i < TARGETS.length; i++) {
     const t = TARGETS[i]; if (!skillTargetOk(P, t, true)) continue;
     const ax = t.x - P.x, az = t.z - P.z, l = Math.hypot(ax, az);
     if (l > 0.01 && l <= S.range + 1 && (ax * dx + az * dz) / l >= 0.82) len = Math.min(len, Math.max(0.3, l - (t.r || 0.5) - 0.3));
   }
   breakUnseen(P); P.faceX = dx; P.faceZ = dz; DGK.strikeT = S.cd; DGK.strikeN++;
+  // GB3: 勒, one horizontal stroke laid along the lunge on the floor, running CONFIG.DG_KIT.ink.skillExtendM past where he lands.
+  inkSkill(P.x, P.y, P.z, dx, dz, len);
   startDash(P, 5, dx, dz, true, len);
   return true;
 }
@@ -8109,6 +8373,311 @@ function dgPlace(g, s, dt, vis) {
   spr.center.set(0.5 + (px - Math.round(px)) / C.dgW, (py - Math.round(py)) / C.dgH);
 }
 // PERFRAME-END
+// ===================== GB1: DG as a PXS sprite (CONFIG.PXS.dg, src/pxs.js) =====================
+// His 8-direction idle 4 + run 8 sheet in one atlas (one draw). Loaded with the characters, built and compiled under the card; a sheet that
+// still fails after the retries leaves PXD off and DG on his 2-frame sprite (dgBuild), so he is never invisible.
+const PXD = { drop: [0, 0, 0, 0, 0, 0, 0, 0], tex: null, A: null, on: false, failed: '', vis: false, shown: 0, t: 0, f: 0, anim: 'idle', dir: 0, cell: 0, runD: 0, lx: 0, lz: 0, yaw: 0, ax: 0, ay: 0, az: 0 };
+const pxsDirV = new THREE.Vector3();
+// A sheet as a nearest-filtered texture (no mipmaps), fetched with CONFIG.LOAD.retry retries; drops(img) reads the unflipped image once (the
+// per-row feet drop, PXS.rowDrops) before it is closed.
+function pxsTex(url, drops) {
+  const one = () => fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); });
+  const tries = (n) => one().catch((e) => (n > 0 ? tries(n - 1) : Promise.reject(e)));
+  return tries(CONFIG.LOAD.retry).then((b) => Promise.all([createImageBitmap(b, { imageOrientation: 'flipY' }), createImageBitmap(b)])).then(([bm, raw]) => {
+    if (drops) drops(raw); raw.close();
+    const t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+    t.generateMipmaps = false; t.needsUpdate = true; return t;
+  });
+}
+function pxsDgFetch() {
+  const C = CONFIG.PXS.dg;
+  return pxsTex(C.sheet, (img) => { PXD.drop = PXS.rowDrops(img, C.cols, C.rows, C.cell, C.cell, C.pivot[1] * C.cell); }).then((t) => { PXD.tex = t; }, () => { PXD.failed = C.sheet; });
+}
+// Under the card: the atlas, its material compiled and its texture uploaded with one instance in view, then emptied.
+function pxsDgBuild() {
+  const C = CONFIG.PXS.dg; if (!PXD.tex) return;
+  const A = PXS.makeAtlas(PXD.tex, { cols: C.cols, rows: C.rows, cellW: C.cell, cellH: C.cell, max: 1, pivot: C.pivot, bias: CONFIG.PXS.bias, name: 'dg' });
+  A.mesh.onAfterRender = rigTick; scene.add(A.mesh); PXD.A = A;
+  // His ground shadow is the player's blob, sized to his sprite (as dgBuild, PX3).
+  playerBlob.scale.set(CONFIG.PIXEL.blobR / 0.6, 1, CONFIG.PIXEL.blobR / 0.6);
+  renderer.initTexture(PXD.tex);
+  // One real draw with one instance (not only a compile): the geometry's buffers upload here too, so nothing is first uploaded in play (checks
+  // 57-171, 306, 507, 907: geometry flat).
+  PXS.begin(A); PXS.put(A, camera.position.x, 0, camera.position.z - 5, 0, 0, 0, 0); PXS.end(A);
+  renderer.compile(scene, camera); renderer.render(scene, camera);
+  PXS.begin(A); PXS.end(A);
+  PXD.on = true;
+}
+// A new run: the sprite's animation starts afresh (idle, frame 0, no distance carried over).
+function pxsDgReset() { PXD.vis = false; PXD.t = 0; PXD.f = 0; PXD.anim = 'idle'; PXD.runD = 0; }
+// PERFRAME-BEGIN
+// Start of chrFrame: the camera's yaw for the 8-way rows (0 = looking toward -z, the palace camera from the south), every atlas emptied.
+function pxsFrameBegin() { camera.getWorldDirection(pxsDirV); PXD.yaw = Math.atan2(-pxsDirV.x, -pxsDirV.z); if (PXD.A) PXS.begin(PXD.A); }
+// End of chrFrame: each atlas uploads its instances once.
+function pxsFrameEnd() { if (PXD.A) PXS.end(PXD.A); }
+// Once per drawn frame for the player: row from his facing, run frame from the distance he moved, idle frame from drawn time.
+function pxsDgPlace(g, s, dt, vis) {
+  const C = CONFIG.PXS.dg;
+  if (!vis) { PXD.vis = false; return; }
+  const x = g.position.x, z = g.position.z;
+  if (!PXD.vis) { PXD.vis = true; PXD.shown++; PXD.lx = x; PXD.lz = z; }
+  const mv = Math.hypot(x - PXD.lx, z - PXD.lz); PXD.lx = x; PXD.lz = z;
+  PXD.dir = PXS.dir8(s.faceX, s.faceZ, PXD.yaw);
+  if (mv > C.standM && !s.dead) {
+    if (PXD.anim !== 'run') { PXD.anim = 'run'; PXD.runD = 0; }
+    PXD.runD += mv; PXD.f = Math.floor(PXD.runD / C.runM) % C.run[1]; PXD.cell = PXD.dir * C.cols + C.run[0] + PXD.f;
+  } else {
+    if (PXD.anim !== 'idle') { PXD.anim = 'idle'; PXD.t = 0; PXD.f = 0; }
+    PXD.t += dt * 1000; while (PXD.t >= C.idleMs) { PXD.t -= C.idleMs; PXD.f = (PXD.f + 1) % C.idle[1]; }
+    PXD.cell = PXD.dir * C.cols + C.idle[0] + PXD.f;
+  }
+  PXD.ax = x; PXD.ay = g.position.y; PXD.az = z;
+  PXS.put(PXD.A, x, g.position.y, z, PXD.cell, 0, 0, 0, PXD.drop[PXD.dir]);
+}
+// PERFRAME-END
+// ===================== GB3: DG's ink strokes (CONFIG.DG_KIT.ink, src/inkfx.js, assets/fx/ink) =====================
+// The art's shader and maps, loaded with the characters, pooled and compiled under the card. A file that fails leaves INK off: the kit still plays
+// (the blows land), only the strokes are not drawn (INK.failed names the file).
+const INK = { on: false, failed: '', P: null, frag: '', tex: {}, js: {}, seed: 0, live: 0, n: { atk: 0, skill: 0, ult: 0 }, v: new THREE.Vector3(), w: new THREE.Vector3() };
+function inkFetch() {
+  const C = CONFIG.DG_KIT.ink, d = C.dir, get = (f, how) => { const one = () => fetch(d + f).then((r) => { if (!r.ok) throw new Error(f); return r[how](); });
+    const tries = (n) => one().catch((e) => (n > 0 ? tries(n - 1) : Promise.reject(e))); return tries(CONFIG.LOAD.retry); };
+  const map = (k, f) => get(f, 'blob').then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((bm) => {
+    const t = new THREE.Texture(bm); t.flipY = false; t.premultiplyAlpha = false; t.colorSpace = THREE.NoColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.needsUpdate = true; INK.tex[k] = t; });
+  const js = (k, f) => get(f, 'json').then((j) => { INK.js[k] = j; });
+  const jobs = [get('ink_stroke.frag', 'text').then((t) => { INK.frag = t; }), js('atk', 'dg_brush_fx.json'), js('skill', 'dg_skill_le.json'), js('ult', 'dg_ult_yong.json'),
+    map('rise', 'dg_brush_map_rise.png'), map('fall', 'dg_brush_map_fall.png'), map('dash', 'dg_brush_map_dash.png'), map('skill', 'dg_skill_le_map.png'), map('ult', 'dg_ult_yong_map.png')];
+  return Promise.all(jobs).catch((e) => { INK.failed = String(e && e.message || e); });
+}
+// Under the card: the pool, every quad drawn once in view with each map so the program and the textures are on the GPU before play.
+function inkBuild() {
+  if (INK.failed || !INK.frag) return;
+  INK.P = INKFX.makePool(INK.frag, CONFIG.DG_KIT.ink.pool);
+  for (const k in INK.tex) renderer.initTexture(INK.tex[k]);
+  const s0 = INK.P.q[0]; s0.u.uMap.value = INK.tex.rise; s0.u.uAnchor.value.set(camera.position.x, 0, camera.position.z - 5); s0.u.uCellPx.value = 8;
+  scene.add(s0.mesh); renderer.compile(scene, camera); renderer.render(scene, camera); scene.remove(s0.mesh);
+  INK.on = true;
+}
+// A new run: every stroke put away.
+function inkReset() { if (!INK.P) return; for (const s of INK.P.q) if (s.on) { s.on = false; scene.remove(s.mesh); } INK.live = 0; }
+// A quad from the pool, set from a JSON's uniforms, a map, a cell and an anchor; in the scene from now until its life ends (inkFrame).
+function inkStart(kind, json, mapKey, cell, life, follow, x, y, z, px, py, bias) {
+  if (!INK.on) return null;
+  const s = INKFX.take(INK.P, G.time); if (!s.on) { scene.add(s.mesh); INK.live++; }
+  INKFX.setUniforms(s, json.uniforms); if (json.colours) for (const k in json.colours) { const c = json.colours[k]; s.u[k].value.set(parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255); }
+  s.u.uMap.value = INK.tex[mapKey]; s.u.uCell.value = cell; s.u.uCellPx.value = cell; s.u.uPivot.value.set(px, py); s.u.uBias.value = bias;
+  s.u.uAnchor.value.set(x, y, z); s.u.uSeed.value = ++INK.seed; s.u.uP.value = 0;
+  s.on = true; s.t0 = G.time; s.life = life; s.follow = follow; s.kind = kind; INK.n[kind]++;
+  return s;
+}
+// A stab: the next stroke variant (rise, fall, dash = 掠 啄 磔), his row's view, a 192 px cell centred on his 64 px sprite cell, over or under him as
+// the art drew it, following him while it is written (uP = time since the stab / the attack interval, as the art).
+function inkAttack(variant, dir) {
+  const J = INK.js.atk; if (!INK.on || !J) return;
+  const V = J.variants[variant], w = V.views[dir], C = CONFIG.DG_KIT.ink, cell = J.cell, pv = CONFIG.PXS.dg.pivot;
+  const s = inkStart('atk', J, V.name, cell, DGK.kit.attack.interval, true, P.x, P.y, P.z, (J.offset + pv[0] * J.sprite_frame) / cell, (cell - J.offset - J.sprite_frame + pv[1] * J.sprite_frame) / cell, w.under ? C.underBias : C.overBias);
+  if (!s) return;
+  s.u.uRect.value.set(w.rect[0], w.rect[1], w.rect[2], w.rect[3]); s.u.uTip.value.set(w.tip[0], w.tip[1]); s.u.uStart.value.set(w.start[0], w.start[1]); s.u.uDir.value.set(w.dir[0], w.dir[1]);
+  s.u.uM0.value.set(0, 0); s.u.uMx.value.set(1 / cell, 0); s.u.uMy.value.set(0, 1 / cell);
+}
+// Buffer pixels per metre along x and along z at a floor point (the camera's own scale there; the art drew 36 x 24 at the default framing).
+function inkScale(x, y, z, out) {
+  const v = INK.v, w = INK.w, H = PXV.h / 2, W = PXV.w / 2;
+  v.set(x, y, z).project(camera); w.set(x + 1, y, z).project(camera); const kx = Math.hypot((w.x - v.x) * W, (w.y - v.y) * H);
+  w.set(x, y, z + 1).project(camera); const kz = Math.hypot((w.x - v.x) * W, (w.y - v.y) * H);
+  out[0] = kx; out[1] = kz;
+}
+const INK_K = [36, 24];
+// 勒: one stroke laid along the lunge from where it starts (the cell's centre) toward the aim, len + skillExtendM metres long on the floor; the map
+// is read turned and stretched along it (the art's formula, tools/dg_write_fx.py skill(), with the camera's own pixels per metre).
+function inkSkill(x, y, z, dx, dz, len) {
+  const J = INK.js.skill; if (!INK.on || !J) return;
+  const C = CONFIG.DG_KIT.ink, cell = C.skillCell, W = J.map_px[0], H = J.map_px[1], mg = J.margin;
+  inkScale(x, y, z, INK_K); const kx = INK_K[0], kg = INK_K[1] / kx, l = Math.hypot(dx, dz) || 1, d0 = dx / l, d1 = dz / l, n0 = -d1, n1 = d0;
+  const Lg = (len + C.skillExtendM) * kx, A0 = cell / 2, A1 = cell / 2, sx = (1 - 2 * mg / W) / Lg, m0 = mg / W;
+  const s = inkStart('skill', J, 'skill', cell, J.life_s, false, x, y, z, 0.5, 0.5, C.floorBias); if (!s) return;
+  s.u.uRect.value.set(0, 0, 1, 1);
+  s.u.uM0.value.set(m0 - sx * (d0 * A0 + d1 * A1 / kg), 0.5 - (n0 * A0 + n1 * A1 / kg) / H); s.u.uMx.value.set(sx * d0, n0 / H); s.u.uMy.value.set(sx * d1 / kg, n1 / H / kg);
+  const B0 = A0 + d0 * Lg, B1 = A1 + d1 * Lg * kg, bl = Math.hypot(B0 - A0, B1 - A1) || 1;
+  s.u.uStart.value.set(A0, A1); s.u.uTip.value.set(B0, B1); s.u.uDir.value.set((B0 - A0) / bl, (B1 - A1) / bl);
+}
+// 永 with the poem: the art's cell with his feet at its feet point, on the floor where he cast; the flecks fly from the last stroke's end.
+function inkUlt(x, y, z) {
+  const J = INK.js.ult; if (!INK.on || !J) return;
+  const cell = J.cell, f = J.feet, S = J.strokes, a = S[0].from_m, b = S[S.length - 1].to_m, e = S[S.length - 1].from_m;
+  const s = inkStart('ult', J, 'ult', cell, J.life_s, false, x, y, z, f[0] / cell, (cell - f[1]) / cell, CONFIG.DG_KIT.ink.floorBias); if (!s) return;
+  s.u.uRect.value.set(0, 0, 1, 1); s.u.uM0.value.set(0, 0); s.u.uMx.value.set(1 / cell, 0); s.u.uMy.value.set(0, 1 / cell);
+  const tx = f[0] + b[0] * 36, ty = f[1] + b[1] * 24, dx = (b[0] - e[0]) * 36, dy = (b[1] - e[1]) * 24, dl = Math.hypot(dx, dy) || 1;
+  s.u.uStart.value.set(f[0] + a[0] * 36, f[1] + a[1] * 24); s.u.uTip.value.set(tx, ty); s.u.uDir.value.set(dx / dl, dy / dl);
+}
+// PERFRAME-BEGIN
+// Once per drawn frame: each live stroke's progress from game time (so a pause or the pick holds it), the stab's stroke follows DG, a finished
+// stroke leaves the scene graph.
+function inkFrame() {
+  if (!INK.P || INK.live === 0) return;
+  for (let i = 0; i < INK.P.q.length; i++) {
+    const s = INK.P.q[i]; if (!s.on) continue;
+    const p = (G.time - s.t0) / s.life;
+    if (p >= 1 || p < 0) { s.on = false; scene.remove(s.mesh); INK.live--; continue; }
+    s.u.uP.value = p;
+    if (s.follow) s.u.uAnchor.value.set(PXD.vis ? PXD.ax : P.x, PXD.vis ? PXD.ay : P.y, PXD.vis ? PXD.az : P.z);
+  }
+}
+// PERFRAME-END
+// ===================== GB2: the nine champions and Kaymuse as PXS sprites (CONFIG.PXS.cast) =====================
+// One atlas per school (one draw each). Per champion: s.px = its sprite state (animation, frame, time, distance, last place, attack start and variant,
+// hit time). Loaded with the characters and built under the card; a school whose atlas fails keeps its 3D rig.
+const PXC = { at: {}, meta: {}, tex: {}, drop: {}, failed: [], on: false, km: { vis: false, t: 0, f: 0, cell: 0, dir: 0, ax: 0, ay: 0, az: 0 } };
+const PXC_KEYS = CONFIG.SCHOOLS.concat(['kaymuse']);
+function pxcFetch() {
+  const C = CONFIG.PXS.cast, jobs = [];
+  for (const k of PXC_KEYS) {
+    jobs.push(fetch(C.dir + k + '.json').then((r) => { if (!r.ok) throw new Error(k); return r.json(); }).then((m) => {
+      PXC.meta[k] = m;
+      return pxsTex(C.dir + k + '.png', (img) => { PXC.drop[k] = PXS.dirDrops(img, m.cols, m.cell, m.cell, CONFIG.PXS.dg.pivot[1] * m.cell, m.perDir, m.idle[1] + m.run[1], 8); }).then((t) => { PXC.tex[k] = t; });
+    }).catch(() => { PXC.failed.push(k); }));
+  }
+  return Promise.all(jobs);
+}
+// The whole pixels a school's direction comes down so its feet stand on the anchor (PXS.dirDrops over its idle and run cells, measured at load).
+function pxcDropFor(k, dir) { const d = PXC.drop[k]; return d ? d[dir] : 0; }
+function pxcBuild() {
+  const C = CONFIG.PXS.cast, pv = CONFIG.PXS.dg.pivot;
+  for (const k of PXC_KEYS) {
+    if (!PXC.tex[k]) continue;
+    const m = PXC.meta[k], A = PXS.makeAtlas(PXC.tex[k], { cols: m.cols, rows: m.rows, cellW: m.cell, cellH: m.cell, max: k === 'kaymuse' ? 1 : C.max, pivot: pv, bias: CONFIG.PXS.bias, name: k, gold: CONFIG.PXS.hit.gold });
+    A.mesh.onAfterRender = rigTick; scene.add(A.mesh); PXC.at[k] = A; renderer.initTexture(PXC.tex[k]);
+    PXS.begin(A); PXS.put(A, camera.position.x, 0, camera.position.z - 5, 0, 0, 0, 0, 0); PXS.end(A);
+  }
+  renderer.compile(scene, camera); renderer.render(scene, camera);
+  for (const k in PXC.at) { PXS.begin(PXC.at[k]); PXS.end(PXC.at[k]); }
+  PXC.on = Object.keys(PXC.at).length > 0;
+}
+// A champion's sprite state, made once per suit (never per frame).
+function pxcState(s) { if (!s.pxq) s.pxq = { ax: 0, ay: 0, az: 0, vis: false, anim: 'idle', f: 0, t: 0, runD: 0, lx: 0, lz: 0, dir: 0, cell: 0, atk0: -1, v: 0, hit0: -99, mode: 0 }; return s.pxq; }
+// Clip cues from the game (chrSuitClip): an attack starts its frames, a hit starts the white-then-gold tint.
+function pxcCue(s, name) { const q = s.pxq; if (!q) return; if (name === 'attack') q.atk0 = G.time; else if (name === 'hit') q.hit0 = G.time; }
+// A new run: every champion's sprite starts afresh.
+function pxcReset() { for (const s of SUITS) if (s.pxq) { const q = s.pxq; q.vis = false; q.anim = 'idle'; q.f = 0; q.t = 0; q.runD = 0; q.atk0 = -1; q.hit0 = -99; q.mode = 0; } PXC.km.vis = false; }
+// PERFRAME-BEGIN
+function pxcFrameBegin() { for (const k in PXC.at) PXS.begin(PXC.at[k]); fxpBegin(); }
+function pxcFrameEnd() { fxpFrame(); for (const k in PXC.at) PXS.end(PXC.at[k]); fxpEnd(); }
+// Once per drawn frame for a champion in sight: row from its facing, attack frames while an attack plays (frame times from the sheet), else run
+// frames by distance (its speed x the sheet's run frame time) or idle frames by drawn time; the tint from its last hit.
+function pxcPlace(s, g, dt) {
+  const k = s.school, A = PXC.at[k], m = PXC.meta[k], q = s.pxq, x = g.position.x, z = g.position.z;
+  if (!q.vis) { q.vis = true; q.lx = x; q.lz = z; }
+  const mv = Math.hypot(x - q.lx, z - q.lz); q.lx = x; q.lz = z;
+  q.dir = PXS.dir8(s.faceX, s.faceZ, PXD.yaw);
+  let f = -1;
+  if (q.atk0 >= 0 && m.attacks.length) {
+    const a = m.attacks[Math.min(q.v, m.attacks.length - 1)]; let e = (G.time - q.atk0) * 1000;
+    for (let i = 0; i < a.ms.length; i++) { if (e < a.ms[i]) { f = a.first + i; break; } e -= a.ms[i]; }
+    if (f < 0) q.atk0 = -1;
+  }
+  if (f >= 0) q.anim = 'attack';
+  else if (mv > CONFIG.PXS.cast.standM) {
+    if (q.anim !== 'run') { q.anim = 'run'; q.runD = 0; }
+    q.runD += mv; q.f = Math.floor(q.runD / ((s.spd || 6) * m.runMs / 1000)) % m.run[1]; f = m.run[0] + q.f;
+  } else {
+    if (q.anim !== 'idle') { q.anim = 'idle'; q.t = 0; q.f = 0; }
+    q.t += dt * 1000; while (q.t >= m.idleMs) { q.t -= m.idleMs; q.f = (q.f + 1) % m.idle[1]; } f = m.idle[0] + q.f;
+  }
+  q.cell = q.dir * m.perDir + f;
+  const H = CONFIG.PXS.hit, h = (G.time - q.hit0) * 1000;
+  q.mode = h < 0 ? 0 : h < H.whiteMs ? 1 : h < H.whiteMs + H.goldMs ? 2 : 0;
+  q.ax = x; q.ay = g.position.y; q.az = z;
+  PXS.put(A, x, g.position.y, z, q.cell, 0, q.mode, q.mode ? 1 : 0, pxcDropFor(k, q.dir));
+  // GB4: 墨's muzzle flash and 道's wave drawn with the attack cell (same frame, same place).
+  if (q.anim === 'attack') { const fk = fxpKey(s), O = fk && FXP.k[fk] && FXP.k[fk].over; if (O && O.A) { const a = m.attacks[Math.min(q.v, m.attacks.length - 1)]; PXS.put(O.A, x, g.position.y, z, q.dir * 5 + (f - a.first), 0, 0, 0, pxcDropFor(k, q.dir)); } }
+  // GB4: its orb (阴阳, 杂) or wheel (名) where the game's own flies; the game's sphere is not drawn.
+  if (s.orbs && s.orbs[0].on) { const fk = fxpKey(s), J = fk && FXP.k[fk] && FXP.k[fk].proj; if (J && J.A) { const o = s.orbs[0]; if (o.mesh.visible) o.mesh.visible = false; PXS.put(J.A, o.x, o.y, o.z, PXS.dir8(o.dx, o.dz, PXD.yaw), 0, 0, 0, -CONFIG.PXS.fx.handUpPx); } }
+  if (s.wheel && s.wheel.on && s.school === 'ming') { const J = FXP.k.ming && FXP.k.ming.proj; if (J && J.A) { const w = s.wheel; if (w.mesh.visible) w.mesh.visible = false; PXS.put(J.A, w.x, w.y, w.z, Math.floor(G.time * 1000 / 50) % 4, 0, 0, 0, -CONFIG.PXS.fx.handUpPx); } }
+}
+// Kaymuse on her seat: facing the camera (south), idle frames by drawn time.
+function pxcKaymuse(x, y, z, dt) {
+  const A = PXC.at.kaymuse, m = PXC.meta.kaymuse, q = PXC.km;
+  q.vis = true; q.t += dt * 1000; while (q.t >= m.idleMs) { q.t -= m.idleMs; q.f = (q.f + 1) % m.idle[1]; }
+  q.cell = m.idle[0] + q.f; q.ax = x; q.ay = y; q.az = z; PXS.put(A, x, y, z, q.cell, 0, 0, 0, pxcDropFor('kaymuse', 0));
+}
+// PERFRAME-END
+// ===================== GB4: the suits' attack effects (CONFIG.PXS.fx) =====================
+// Per attack key: glyph, hit effect, projectile, overlay atlases (one draw each, only while one shows). Live effects sit in fixed slots (glyph and hit
+// at an impact; a flight from attacker to target); the hit-stop holds the logic steps for the attack's hitstop_ms of real time (frame()).
+const FXP = { k: {}, failed: [], on: false, slots: [], stopT: 0, stops: 0, glyphN: 0, hitN: 0, flyN: 0, last: '' };
+function fxpKey(s) { const L = CONFIG.PXS.fx.keys[s.school]; return L ? L[Math.min(s.pxq ? s.pxq.v : 0, L.length - 1)] : ''; }
+function fxpFetch() {
+  const C = CONFIG.PXS.fx, jobs = [];
+  const one = (key, part) => fetch(C.dir + key + '_' + part + '.json').then((r) => { if (!r.ok) throw new Error(key + part); return r.json(); })
+    .then((j) => pxsTex(C.dir + key + '_' + part + '.png').then((t) => { (FXP.k[key] = FXP.k[key] || {})[part] = { j, t, A: null }; })).catch(() => { FXP.failed.push(key + '_' + part); });
+  for (const sc in C.keys) for (const key of C.keys[sc]) { jobs.push(one(key, 'glyph'), one(key, 'hit')); if (C.proj.includes(key)) jobs.push(one(key, 'proj')); if (C.over.includes(key)) jobs.push(one(key, 'over')); }
+  return Promise.all(jobs);
+}
+// Under the card: an atlas per sheet (its grid and pivot from the art JSON), compiled with the scene; the slots.
+function fxpBuild() {
+  const C = CONFIG.PXS.fx, mk = (P, cols, rows, w, h, piv, bias, name, max) => { P.A = PXS.makeAtlas(P.t, { cols, rows, cellW: w, cellH: h, max, pivot: piv, bias, name }); P.A.mesh.onAfterRender = fxTick; scene.add(P.A.mesh); renderer.initTexture(P.t); P.cols = cols; P.rows = rows; };
+  for (const key in FXP.k) {
+    const K = FXP.k[key];
+    if (K.glyph) { const j = K.glyph.j, c = j.cell; mk(K.glyph, j.frames, 1, c, c, [-j.impact_offset[0] / c, (c + j.impact_offset[1]) / c], CONFIG.PXS.bias + 0.4, key + '_glyph', C.max); }
+    if (K.hit) {
+      const j = K.hit.j, fa = !!j.spark_cell, w = fa ? j.spark_cell : j.cell[0], h = fa ? j.spark_cell : j.cell[1], ms = fa ? j.spark_ms : j.frame_ms, dirs = !fa && !!j.rows && j.rows.length === 8;
+      const piv = fa ? [j.spark_pivot[0] / w, (h - j.spark_pivot[1]) / h] : [j.centre[0] / w, (h - j.centre[1]) / h];
+      mk(K.hit, ms.length, dirs ? 8 : 1, w, h, piv, CONFIG.PXS.bias + 0.3, key + '_hit', C.max); K.hit.ms = ms; K.hit.dirs = dirs; K.hit.stop = j.hitstop_ms || 0;
+    }
+    if (K.proj) { const j = K.proj.j, spin = !!j.spin_deg; mk(K.proj, spin ? 4 : 1, spin ? 1 : 8, j.cell, j.cell, [0.5, 0.5], CONFIG.PXS.bias + 0.2, key + '_proj', C.max); K.proj.spin = spin; }
+    if (K.over) { mk(K.over, 5, 8, 64, 64, CONFIG.PXS.dg.pivot, CONFIG.PXS.bias + 0.1, key + '_over', 2); }
+  }
+  for (let i = 0; i < C.slots; i++) FXP.slots.push({ on: false, kind: '', key: '', t0: 0, x: 0, y: 0, z: 0, x1: 0, z1: 0, dir: 0, side: 0, dur: 0, stopped: false });
+  for (const key in FXP.k) for (const part in FXP.k[key]) { const A = FXP.k[key][part].A; if (A) { PXS.begin(A); PXS.put(A, camera.position.x, 0, camera.position.z - 5, 0, 0, 0, 0, 0); PXS.end(A); } }
+  renderer.compile(scene, camera); renderer.render(scene, camera);
+  for (const key in FXP.k) for (const part in FXP.k[key]) { const A = FXP.k[key][part].A; if (A) { PXS.begin(A); PXS.end(A); } }
+  FXP.on = true;
+}
+function fxpSlot() { let best = null; for (let i = 0; i < FXP.slots.length; i++) { const q = FXP.slots[i]; if (!q.on) return q; if (!best || q.t0 < best.t0) best = q; } return best; }
+function fxpReset() { for (const q of FXP.slots) q.on = false; FXP.stopT = 0; }
+// A suit's basic attack lands on d: the glyph and the hit effect at the impact (melee: at the strike frame, the attack's windup later; a shot:
+// now, it has arrived), the target's white-then-gold tint from that moment, and the hit-stop then.
+function fxpImpact(by, d) {
+  const key = fxpKey(by), K = FXP.k[key]; if (!K || !K.hit || !K.hit.A) return;
+  const m = PXC.meta[by.school], a = m && m.attacks.length ? m.attacks[Math.min(by.pxq.v, m.attacks.length - 1)] : null, melee = !CONFIG.PXS.fx.proj.includes(key);
+  const t0 = G.time + (melee && a ? a.ms[0] / 1000 : 0), dir = PXS.dir8(d.x - by.x, d.z - by.z, PXD.yaw), side = d.x >= by.x ? 1 : -1;
+  for (let n = 0; n < 2; n++) {
+    const kind = n === 0 ? 'hit' : 'glyph', P = K[kind]; if (!P || !P.A) continue;
+    const q = fxpSlot(); q.on = true; q.kind = kind; q.key = key; q.t0 = t0; q.x = d.x; q.y = d.y || 0; q.z = d.z; q.dir = dir; q.side = side; q.stopped = kind !== 'hit';
+    let sum = 0; const ms = kind === 'hit' ? P.ms : P.j.ms; for (let i = 0; i < ms.length; i++) sum += ms[i]; q.dur = sum / 1000;
+    if (kind === 'hit') FXP.hitN++; else FXP.glyphN++;
+  }
+  if (d.pxq) d.pxq.hit0 = t0;
+  FXP.last = key;
+}
+// A shot (bolt, arrow, token): a flight from the attacker's hand to the target over FX.boltS (orbs and the wheel are drawn where the game's fly).
+function fxpFly(s, d) {
+  const key = fxpKey(s), K = FXP.k[key]; if (!K || !K.proj || !K.proj.A || K.proj.spin || key.startsWith('yy') || key === 'za') return false;
+  const q = fxpSlot(); q.on = true; q.kind = 'fly'; q.key = key; q.t0 = G.time; q.x = s.x; q.y = s.y || 0; q.z = s.z; q.x1 = d.x; q.z1 = d.z; q.dir = PXS.dir8(d.x - s.x, d.z - s.z, PXD.yaw); q.dur = CONFIG.FX.boltS; FXP.flyN++;
+  return true;
+}
+// PERFRAME-BEGIN
+function fxpBegin() { for (const key in FXP.k) { const K = FXP.k[key]; for (const part in K) if (K[part].A) PXS.begin(K[part].A); } }
+function fxpEnd() { for (const key in FXP.k) { const K = FXP.k[key]; for (const part in K) if (K[part].A) PXS.end(K[part].A); } }
+// Each live effect's frame from game time; the hit-stop starts when a hit effect first shows; an effect past its time is put away.
+function fxpFrame() {
+  if (!FXP.on) return;
+  const C = CONFIG.PXS.fx;
+  for (let i = 0; i < FXP.slots.length; i++) {
+    const q = FXP.slots[i]; if (!q.on) continue;
+    const e = G.time - q.t0; if (e < 0) continue;
+    if (e >= q.dur) { q.on = false; continue; }
+    const K = FXP.k[q.key];
+    if (q.kind === 'fly') { const u = e / q.dur; PXS.put(K.proj.A, q.x + (q.x1 - q.x) * u, q.y, q.z + (q.z1 - q.z) * u, q.dir, 0, 0, 0, -C.handUpPx); continue; }
+    const P = K[q.kind], ms = q.kind === 'hit' ? P.ms : P.j.ms; let t = e * 1000, f = 0;
+    while (f < ms.length - 1 && t >= ms[f]) { t -= ms[f]; f++; }
+    if (q.kind === 'hit' && !q.stopped) { q.stopped = true; FXP.stopT = Math.min(C.stopMaxMs, Math.max(FXP.stopT, P.stop)); FXP.stops++; }
+    if (q.kind === 'hit') PXS.put(P.A, q.x, q.y, q.z, (P.dirs ? q.dir * P.cols : 0) + f, 0, 0, 0, -C.hitUpPx);
+    else PXS.put(P.A, q.x, q.y, q.z, f, 0, 0, 0, -C.hitUpPx, P.j.impact_side * q.side);
+  }
+}
+// PERFRAME-END
 function chrFetch() {
   const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), gl = {}, fail = CHRS.failed;
   // PX11: DG's model is optional (loaded only for model '3d'): a miss sets CHRS.dgFail and DG is drawn as his sprite; it never fails the characters.
@@ -8125,7 +8694,15 @@ function chrFetch() {
     const t = f.t; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); t.flipY = false; t.needsUpdate = true; CHRS.tex[n] = t;
   }));
   jobs.push(fetch(CHR.CHR.suitInfo).then((r) => r.json()).then((j) => { CHRS.info = {}; for (const s of j) CHRS.info[s.id] = s; }, () => fail.push('suits_info')));
+  // GB1: DG's PXS sheet first; his 2-frame sheet is fetched too, as the fallback when the PXS sheet fails.
+  if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg && CONFIG.PXS.on && CONFIG.PXS.dg.on) jobs.push(pxsDgFetch());
   if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg) jobs.push(dgFetch());
+  // GB2: the champions' and Kaymuse's atlases (optional: a school that fails keeps its rig).
+  if (CONFIG.PXS.on && CONFIG.PXS.cast.on) jobs.push(pxcFetch());
+  // GB4: the suits' attack effects (optional: a sheet that fails leaves that effect undrawn).
+  if (CONFIG.PXS.on && CONFIG.PXS.fx.on) jobs.push(fxpFetch());
+  // GB3: DG's ink strokes (optional: a miss leaves the strokes undrawn, never the characters).
+  if (CONFIG.DG_KIT.ink.on) jobs.push(inkFetch());
   return Promise.all(jobs).then(() => { CHRS.gl = gl; });
 }
 // One template (or the spawn step) per call: false = more to do (the card asks again inside its slice).
@@ -8168,7 +8745,11 @@ function chrSpawn() {
   try { pcsBuild(); } catch (e) { PCS.failed.push('build'); }
   // PX9: DG's 3D model (CONFIG.DG_KIT.model '3d') is one more suit rig; the sprite is then not built.
   if (CONFIG.DG_KIT.model === '3d' && T.suit_dg) { CHRS.dgRig = CHR.spawnRig(T.suit_dg, { lodK: k }); CHRS.rigs.push(CHRS.dgRig); }
+  else if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg && PXD.tex) { try { pxsDgBuild(); } catch (e) { PXD.on = false; PXD.failed = 'build'; } if (!PXD.on) { try { dgBuild(); } catch (e) { DG.on = false; DG.failed = 'build'; } } }
   else if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg) { try { dgBuild(); } catch (e) { DG.on = false; DG.failed = 'build'; } }
+  if (CONFIG.DG_KIT.ink.on) { try { inkBuild(); } catch (e) { INK.on = false; INK.failed = 'build'; } }
+  if (CONFIG.PXS.on && CONFIG.PXS.cast.on) { try { pxcBuild(); } catch (e) { PXC.failed.push('build'); } for (const s of SUITS) pxcState(s); }
+  if (CONFIG.PXS.on && CONFIG.PXS.fx.on) { try { fxpBuild(); } catch (e) { FXP.failed.push('build'); FXP.on = false; } }
 }
 // Warm-up under the card: every rig level and both material states drawn once, every crowd batch drawn, then all hidden again.
 function chrWarm() {
@@ -8210,8 +8791,8 @@ function chrOlCount(r) { const n = { face: 0, faceOl: 0, ol: 0 }; r.root.travers
 // PX9: in DG's run with his 3D model, the player's rig is CHRS.dgRig.
 function dg3d() { return G.dgOn && !!CHRS.dgRig; }
 // PX11: a new run starts with the suit rigs and DG's rig hidden (scene change); chrFrame shows the ones in sight, each picking its LOD afresh.
-function chrResetShown() { for (const k in CHRS.suit) if (CHRS.suit[k].on) CHRS.suit[k].hide(); if (CHRS.dgRig && CHRS.dgRig.on) CHRS.dgRig.hide(); }
-function chrSuitClip(s, name) { if (!CHRS.ready) return; const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
+function chrResetShown() { pxsDgReset(); pxcReset(); fxpReset(); for (const k in CHRS.suit) if (CHRS.suit[k].on) CHRS.suit[k].hide(); if (CHRS.dgRig && CHRS.dgRig.on) CHRS.dgRig.hide(); }
+function chrSuitClip(s, name) { if (!CHRS.ready) return; if (s.pxq) pxcCue(s, name); const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
 function chrUnitClip(u, k) { if (!CHRS.ready || !u.rig) return; const a = u.rig.actions; u.rig.play(a[k] ? k : a.attack ? 'attack' : a.pounce ? 'pounce' : 'move'); }
 // PERFRAME-BEGIN
 // Once per drawn frame (palace art on): the cut-away of CONFIG.PAL_OCCL. Numbers only; a wall batch or door is written when its state changes.
@@ -8235,13 +8816,16 @@ function palOcclude() {
 // Once per drawn frame after placeView: suits, hunt units and cubs, giants placed from the game's own positions; animation only on screen (chars.js).
 function chrFrame(dt) {
   if (!CHRS.ready) return;
-  CHR.beginFrame(camera);
+  CHR.beginFrame(camera); pxsFrameBegin(); pxcFrameBegin();
   for (let i = 0; i < SUITS.length; i++) {
     const s = SUITS[i], r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school];
     // DG (batch PX2: in his own run he has no school, so no rig; in a suit run his school's rig stays hidden under the sprite).
+    if (s === P && PXD.on) { if (r && r.on && !G.dgOn) r.hide(); pxsDgPlace(playerGroup, s, dt, !!playerGroup.parent && playerGroup.visible !== false); continue; }
     if (s === P && DG.on) { if (r && r.on && !G.dgOn) r.hide(); dgPlace(playerGroup, s, dt, !!playerGroup.parent && playerGroup.visible !== false); continue; }
-    if (!r) continue;
+    if (!r && !(s.pxq && PXC.at[s.school])) continue;
     const g = s === P ? playerGroup : s.group, vis = !!g.parent && g.visible !== false && (s === P || s.seen);
+    // GB2: a champion with its school's atlas is its PXS sprite (its rig stays hidden); broken = not drawn (no death frames yet).
+    if (s !== P && s.pxq && PXC.at[s.school]) { if (r && r.on) r.hide(); if (!vis || s.dead) s.pxq.vis = false; else pxcPlace(s, g, dt); continue; }
     if (!vis) { if (r.on) r.hide(); continue; }
     if (!r.on) { r.show(scene); r.play(s.dead ? 'death' : 'idle'); }
     r.place(g.position.x, g.position.y, g.position.z, s.faceX, s.faceZ);
@@ -8261,7 +8845,15 @@ function chrFrame(dt) {
   }
   // Kaymuse on the throne (CONFIG.PIECES_ART.kaymuse): in the palace while the core hall is in the scene, at her seat on the dais; in Royal
   // Rumble on the box throne while the core section is in the scene (its plain empress box is hidden once her rig exists).
-  if (PCS.km) {
+  // GB2: Kaymuse as her PXS sprite at the same seat (her rig hidden).
+  PXC.km.vis = false;
+  if (PXC.at.kaymuse) {
+    const c = PAL.on ? PAL.byId.core : null, A = CONFIG.PIECES_ART.kaymuseAt;
+    if (PCS.km && PCS.km.on) PCS.km.hide();
+    if (PAL.on ? c && c.group.parent && c.spots && c.spots.dais : SEC.CORE.group.parent) {
+      if (PAL.on) pxcKaymuse(c.spots.dais[0] + A[0], A[1], c.spots.dais[1] + A[2], dt); else pxcKaymuse(EMPRESS_AT[0], CONFIG.PIECES_ART.kaymuseRumbleY, EMPRESS_AT[1], dt);
+    }
+  } else if (PCS.km) {
     const r = PCS.km, c = PAL.on ? PAL.byId.core : null, A = CONFIG.PIECES_ART.kaymuseAt;
     if (PAL.on ? !c || !c.group.parent || !c.spots || !c.spots.dais : !SEC.CORE.group.parent) { if (r.on) r.hide(); }
     else {
@@ -8282,6 +8874,7 @@ function chrFrame(dt) {
     r.place(g.x, 0, g.z, Math.sin(g.ry), Math.cos(g.ry));
     r.update(dt);
   }
+  pxsFrameEnd(); pxcFrameEnd(); inkFrame();
 }
 // PERFRAME-END
 // Palace art: src/palace_art.js (docs/HOOKS-17de.md), built under card P on the plan in use and applied all at once; Royal Rumble takes it away
@@ -8645,7 +9238,7 @@ function pxFit() {
   renderer.setPixelRatio(1); renderer.setSize(PXV.w, PXV.h, false);
   const s = renderer.domElement.style; s.width = PXV.w * k + 'px'; s.height = PXV.h * k + 'px';
   camera.aspect = PXV.w / PXV.h; camera.updateProjectionMatrix();
-  CHR.setOutlineSize(PXV.w, PXV.h, 1);
+  CHR.setOutlineSize(PXV.w, PXV.h, 1); PXS.BUF.value.set(PXV.w, PXV.h);
 }
 function applyTier(name, card) {
   tier = name; const t = CONFIG.TIER[name]; FX.fxSetTier(name);
@@ -8725,7 +9318,9 @@ function placeView(alpha) {
     u.group.position.set(u.px + (u.x - u.px) * alpha, u.y, u.pz + (u.z - u.pz) * alpha);
     u.body.rotation.y = Math.atan2(-u.fx, -u.fz);
   }
-  if (G.phase === 'royale') for (let i = 0; i < BOTLIST.length; i++) {
+  // GB2 fix (cause: a champion's group was moved only in the royale phase, so in the palace it stood where it went live while its body walked on;
+  // found by check 1908): the suits' groups follow them in the palace too.
+  if (G.phase === 'royale' || G.phase === 'palace') for (let i = 0; i < BOTLIST.length; i++) {
     const b = BOTLIST[i]; if (!b.seen) continue;
     b.group.position.set(b.px + (b.x - b.px) * alpha, b.py + (b.y - b.py) * alpha, b.pz + (b.z - b.pz) * alpha);
     b.body.rotation.y = Math.atan2(-b.faceX, -b.faceZ);
@@ -8746,7 +9341,8 @@ function frame(now) {
     if (G.paused || G.ctxLost || G.selecting || G.dgPick || LD.card) return;
     const dt = Math.min(realMs / 1000, CONFIG.MAX_DT);
     const pA = PERF.on ? performance.now() : 0;
-    acc += dt;
+    // GB4 hit-stop: while it holds, no logic step runs (the drawn frame still shows); real time spends it, capped by PXS.fx.stopMaxMs.
+    if (FXP.stopT > 0) FXP.stopT -= realMs; else acc += dt;
     while (acc >= CONFIG.STEP) { step(CONFIG.STEP); acc -= CONFIG.STEP; if (G.dgPick) { acc = 0; break; } }
     const pB = PERF.on ? performance.now() : 0;
     // Batch 17c: following cards, the listener at the player, music intensity and ambience (sound.js is called only on a change).
@@ -9221,6 +9817,11 @@ window.__game = {
   loadBusy: () => !!LD.jobs,
   pickMode(m) { pickMode(m); },
   tierInPlay(name) { applyTier(name, true); },
+  // GB1 (checks only): draw one frame as render() does and read a rectangle of the drawing buffer (x, y from the bottom-left, buffer pixels) as RGBA bytes.
+  pxRead(x, y, w, h) {
+    placeView(1); chrFrame(0); palOcclude(); renderer.render(scene, camera);
+    const gl = renderer.getContext(), b = new Uint8Array(w * h * 4); gl.readPixels(x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); return Array.from(b);
+  },
   // Batch PX1 (read-only): the pixel view (k, buffer size, canvas CSS size, antialias) and DG's sprite (on, shown, frame, flip, size in buffer
   // pixels from its scale, the anchor's buffer position after the snap, the player's suit rig hidden).
   px() {
@@ -9234,6 +9835,22 @@ window.__game = {
     }
     // PX3: ground shadows under the player (DG's own is gone; playerBlob stays) and the room textures per material (index materials and the art kit's).
     let blobIn = false; for (let q = playerBlob; q; q = q.parent) if (q === scene) blobIn = true;
+    // GB1: DG as a PXS sprite: state, row, frame, cell, the instance count, and where the shader lays his cell (anchor snapped to whole buffer
+    // pixels, cell laid from the pivot) in buffer pixels, bottom-left origin.
+    const C9 = CONFIG.PXS.dg, A9 = PXD.A;
+    o.pxs = { on: PXD.on, failed: PXD.failed, vis: PXD.vis, shown: PXD.shown, dir: PXD.dir, f: PXD.f, t: PXD.t, runD: PXD.runD, anim: PXD.anim, cell: PXD.cell, n: A9 ? A9.n : 0, ov: A9 ? A9.ov : 0,
+      drawn: !!A9 && A9.mesh.visible, inScene: !!A9 && A9.mesh.parent === scene, cellPx: C9.cell, cols: C9.cols, sheet: C9.sheet, buf: [PXS.BUF.value.x, PXS.BUF.value.y] };
+    if (A9 && PXD.vis) {
+      const v = new THREE.Vector3(PXD.ax, PXD.ay, PXD.az).project(camera), ax = Math.floor((v.x * 0.5 + 0.5) * PXV.w + 0.5), ay = Math.floor((v.y * 0.5 + 0.5) * PXV.h + 0.5);
+      o.pxs.left = ax - C9.pivot[0] * C9.cell; o.pxs.bottom = ay - C9.pivot[1] * C9.cell - PXD.drop[PXD.dir]; o.pxs.drop = PXD.drop.slice();
+    }
+    // GB2: each champion's sprite (school, shown, animation, frame, cell, row, tint, drop, the cell's bottom-left in buffer pixels) and Kaymuse's;
+    // the atlases (instances, overflow, in the scene), the files that failed, where her rumble seat is.
+    const rect = (x, y, z, drop) => { const v = new THREE.Vector3(x, y, z).project(camera); return [Math.floor((v.x * 0.5 + 0.5) * PXV.w + 0.5) - CONFIG.PXS.dg.pivot[0] * 64, Math.floor((v.y * 0.5 + 0.5) * PXV.h + 0.5) - CONFIG.PXS.dg.pivot[1] * 64 - drop]; };
+    o.cast = SUITS.filter((s) => s.pxq).map((s) => { const q = s.pxq, dr = pxcDropFor(s.school, q.dir); return { school: s.school, vis: q.vis, anim: q.anim, f: q.f, cell: q.cell, dir: q.dir, mode: q.mode, drop: dr, g: [q.ax, q.az], b: [s.x, s.z], rigOn: !!(CHRS.suit[s.school] && CHRS.suit[s.school].on), at: q.vis ? rect(q.ax, q.ay, q.az, dr) : null }; });
+    o.km = { vis: PXC.km.vis, cell: PXC.km.cell, at: PXC.km.vis ? rect(PXC.km.ax, PXC.km.ay, PXC.km.az, pxcDropFor('kaymuse', 0)) : null, rigOn: !!(PCS.km && PCS.km.on), seat: EMPRESS_AT.slice() };
+    o.atlas = {}; for (const k in PXC.at) o.atlas[k] = { n: PXC.at[k].n, ov: PXC.at[k].ov, inScene: PXC.at[k].mesh.parent === scene, perDir: PXC.meta[k].perDir, attacks: PXC.meta[k].attacks.map((a) => [a.first, a.ms.length]) };
+    o.castFailed = PXC.failed.slice();
     o.dg.ownShadow = 'shadow' in DG; o.dg.blob = playerBlob.visible && blobIn; o.dg.blobR = playerBlob.scale.x * 0.6;
     const kit = LD.art && LD.art.kit, tm = (m) => (m && m.map ? { w: m.map.image.width, h: m.map.image.height, mag: m.map.magFilter === THREE.NearestFilter, compressed: !!m.map.isCompressedTexture } : null);
     o.tex = { palFloor: tm(M.palFloor), palWall: tm(M.palWall), palPillar: tm(M.palPillar), palDoor: tm(M.palDoor) };
@@ -9372,7 +9989,29 @@ Object.assign(window.__game, {
     botN: G.botN, champions: BOTLIST.slice(0, G.botN).map((b) => ({ school: b.school, dead: b.dead, kit: b.kit.id || b.school })),
     title: el.dgpTitle.textContent, cards: DGK.cards.map((c) => { const r = c.b.getBoundingClientRect(); return { head: c.head.textContent, line: c.line.textContent, rep: c.rep.style.display === 'none' ? '' : c.rep.textContent, w: r.width, h: r.height }; }),
     hud: el.school.textContent, bar: SK.map((st) => (st.lb ? st.lb.textContent : '')), empty: SK.map((st) => !!st.btn && st.btn.classList.contains('is-empty')),
-    dashBtn: DGK.btn ? DGK.btn.style.display : '', cd: SK.map((st) => st.cdT) }),
+    dashBtn: DGK.btn ? DGK.btn.style.display : '', cd: SK.map((st) => st.cdT),
+    // GB3 (read): the cards taken, the cards shown, his attack and Map Dagger with them, the ult, the meter, the Q/W/R buttons shown, the cards shown,
+    // the ink strokes (on, failed, live quads, strokes started per kind, live kinds and whether each live quad is in the scene).
+    up: DGK.up.slice(), offer: DGK.offer.map((u) => (u < 0 ? '' : CONFIG.DG_KIT.cards.ids[u])), atk: Object.assign({}, DGK.kit.attack, { fx: null }), strk: { range: DGK.strk.range, radius: DGK.strk.radius, dmg: DGK.strk.dmg },
+    ult: { on: DGK.ult.on, k: DGK.ult.k, hits: DGK.ult.hits, n: DGK.ultN, x: DGK.ult.x, z: DGK.ult.z }, ch: P.ch, flyN: DGK.flyN, atkN: DGK.atkN,
+    btn: SK.map((st) => (st.btn ? st.btn.style.display : '')), cardShown: DGK.cards.map((c) => c.b.style.display !== 'none'),
+    ink: { on: INK.on, failed: INK.failed, live: INK.live, n: Object.assign({}, INK.n), kinds: INK.P ? INK.P.q.filter((q) => q.on).map((q) => q.kind) : [], inScene: INK.P ? INK.P.q.filter((q) => q.on).every((q) => q.mesh.parent === scene) && INK.P.q.filter((q) => !q.on).every((q) => !q.mesh.parent) : false } }),
+  // GB3 (checks only): set DG's card takes (array of 5) and apply them, as picks would.
+  dgUp(a) { for (let i = 0; i < DGK.up.length; i++) DGK.up[i] = a[i] || 0; dgApplyUp(); },
+  // GB3 (checks only): DG attacks champion i (as a click on it); every pooled ink quad shown or hidden (to read the buffer with and without the strokes).
+  attackBot(i) { ORD.attack = BOTLIST[i]; PATH.n = 0; }, stunBot(i, s) { BOTLIST[i].stunT = s; },
+  // GB5: story lines on or off (checks), the line state (read), next and skip as the keys do, and a hall lock's cue for room id.
+  setStory(on) { CONFIG.STORY.on = !!on; },
+  // GB4 (read): the suits' attack effects: on, failed sheets, counters, the hit-stop left, live slots (kind, key, shown yet), instances per atlas.
+  fxp: () => { const n = {}; for (const key in FXP.k) for (const part in FXP.k[key]) { const A = FXP.k[key][part].A; if (A) n[key + '_' + part] = A.n; }
+    return { on: FXP.on, failed: FXP.failed.slice(), hitN: FXP.hitN, glyphN: FXP.glyphN, flyN: FXP.flyN, stops: FXP.stops, stopT: FXP.stopT, last: FXP.last,
+      live: FXP.slots.filter((q) => q.on).map((q) => ({ kind: q.kind, key: q.key, t0: q.t0 })), n, cap: CONFIG.PXS.fx.stopMaxMs }; },
+  // GB4 (checks only): hold the logic for ms of real time as a hit-stop does; every effect atlas shown or hidden (buffer reads with and without).
+  setStop(ms) { FXP.stopT = ms; }, fxpVis(on) { for (const key in FXP.k) for (const part in FXP.k[key]) { const A = FXP.k[key][part].A; if (A) A.mesh.material.visible = !!on; } },
+  talk: () => ({ on: G.talk, shown: el.talk.style.display, who: el.talkWho.textContent, line: el.talkLine.textContent, key: TALK.last, i: TALK.i, n: TALK.n, opens: TALK.opens, skips: TALK.skips, told: Object.keys(TALK.told), entry: TALK.entry, throne: TALK.throne,
+    box: (() => { const r = el.talkSkip.getBoundingClientRect(); return [r.width, r.height]; })() }),
+  talkNext: () => talkNext(), talkSkip: () => talkSkip(), talkHallOf(id) { talkHall(PAL.byId[id]); },
+  inkVis(on) { if (INK.P) for (const q of INK.P.q) q.mesh.visible = !!on; },
   dgChoose: (i) => dgChoose(i), dgDash: () => dgDash(), setDg(on) { G.dg = !!on; },
   // PX6: the Map Dagger toward (x, z) as E does with the cursor there (checks aim by facing; the cursor is ignored for this call); strike (read).
   dgStrike(x, z) { const l = Math.hypot(x - P.x, z - P.z) || 1, c = ORD.cursorOn; P.faceX = (x - P.x) / l; P.faceZ = (z - P.z) / l; ORD.cursorOn = false; const r = dgStrike(); ORD.cursorOn = c; return r; },

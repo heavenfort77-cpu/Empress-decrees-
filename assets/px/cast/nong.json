@@ -1,0 +1,44 @@
+{
+ "school": "nong",
+ "art": "nong",
+ "cell": 64,
+ "cols": 16,
+ "rows": 9,
+ "perDir": 17,
+ "idle": [
+  0,
+  4
+ ],
+ "run": [
+  4,
+  8
+ ],
+ "idleMs": 250,
+ "runMs": 64,
+ "attacks": [
+  {
+   "name": "nong_attack_8dir",
+   "first": 12,
+   "ms": [
+    300,
+    60,
+    160,
+    160,
+    120
+   ],
+   "strike": 1,
+   "interval_s": 0.8,
+   "release": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ ],
+ "note": "cell index = direction * perDir + frame; directions S, SE, E, NE, N, NW, W, SW; packed by art/px/qin-chibi/tools/pack_cast.py from out/px52 and the attack sheets"
+}

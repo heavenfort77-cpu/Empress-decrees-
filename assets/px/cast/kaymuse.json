@@ -1,0 +1,20 @@
+{
+ "school": "kaymuse",
+ "art": "kaymuse",
+ "cell": 64,
+ "cols": 16,
+ "rows": 6,
+ "perDir": 12,
+ "idle": [
+  0,
+  4
+ ],
+ "run": [
+  4,
+  8
+ ],
+ "idleMs": 250,
+ "runMs": 71,
+ "attacks": [],
+ "note": "cell index = direction * perDir + frame; directions S, SE, E, NE, N, NW, W, SW; packed by art/px/qin-chibi/tools/pack_cast.py from out/px52 and the attack sheets"
+}

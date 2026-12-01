@@ -1,0 +1,16 @@
+{
+ "spark_cell": 18,
+ "spark_pivot": [
+  8,
+  8
+ ],
+ "spark_ms": [
+  33,
+  33
+ ],
+ "white_ms": 17,
+ "tint_ms": 33,
+ "tint": "#f6cb6e",
+ "hitstop_ms": 67,
+ "note": "at contact: target silhouette white then tint; spark pivot on the hit point; attacker and target hold for hitstop_ms; glyph per fa_glyph.json at the hit point"
+}

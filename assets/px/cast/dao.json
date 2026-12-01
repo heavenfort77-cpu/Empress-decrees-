@@ -1,0 +1,68 @@
+{
+ "school": "dao",
+ "art": "dao",
+ "cell": 64,
+ "cols": 16,
+ "rows": 9,
+ "perDir": 17,
+ "idle": [
+  0,
+  4
+ ],
+ "run": [
+  4,
+  8
+ ],
+ "idleMs": 250,
+ "runMs": 42,
+ "attacks": [
+  {
+   "name": "dao_attack_8dir",
+   "first": 12,
+   "ms": [
+    250,
+    60,
+    200,
+    170,
+    120
+   ],
+   "strike": 1,
+   "interval_s": 0.8,
+   "release": [
+    [
+     14.0,
+     47.0
+    ],
+    [
+     28.130631202281634,
+     47.242640687119284
+    ],
+    [
+     40.458015267175576,
+     45.0
+    ],
+    [
+     45.42499998067507,
+     41.5857864376269
+    ],
+    [
+     48.0,
+     39.0
+    ],
+    [
+     35.448493237120076,
+     38.757359312880716
+    ],
+    [
+     21.796747967479675,
+     41.0
+    ],
+    [
+     14.070378924495033,
+     44.4142135623731
+    ]
+   ]
+  }
+ ],
+ "note": "cell index = direction * perDir + frame; directions S, SE, E, NE, N, NW, W, SW; packed by art/px/qin-chibi/tools/pack_cast.py from out/px52 and the attack sheets"
+}
