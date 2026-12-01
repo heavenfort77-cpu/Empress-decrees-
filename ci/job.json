@@ -1,1 +1,1 @@
-{"mode": "shard", "shards": 6, "label": "gb13-suite"}
+{"mode": "cmd", "cmd": "node tests/probe-dg-duel.mjs 3 45", "label": "gb3-duel"}
