@@ -144,49 +144,56 @@ def slerp(a, b, t):
     w = math.acos(max(-1, min(1, float(a @ b))))
     return a if w < 1e-6 else (math.sin((1 - t) * w) * a + math.sin(t * w) * b) / math.sin(w)
 
+def view_frames(C, view, base, piece):
+    # one view of a champion's cut (split out of main in PX48 so 儒 can reuse it); returns the frames and whether the blade was found
+    F = C['frames']; L3 = C['blade']; dd = D.DIRS[view]; ground = int(np.where(base[..., 3].any(1))[0].max()); found = 0
+    pL = piece[4]
+    f2 = unit(FACE[view]); side2 = np.array([f2[1], -f2[0]]); sx = int(np.sign(FACE[view][0]))
+    if C['line'][view] is not None:
+        mask, o, u0, l0 = find_blade(base, *C['line'][view]); bare = cut(base, mask); found = 1
+    else: bare = base; o = np.array(C['hand'][view], float)
+    pal = np.array(sorted({tuple(int(v) for v in p[:3]) for p in base[base[..., 3] > 0]}))
+    snap = lambda c: tuple(int(v) for v in pal[np.argmin(((pal - np.array(c)) ** 2).sum(1))])
+    lum = pal @ np.array([0.3, 0.59, 0.11]); steel = pal[(pal.max(1) - pal.min(1)) < 24]
+    sl = steel @ np.array([0.3, 0.59, 0.11]); pale = tuple(int(v) for v in steel[np.argmax(sl)])
+    mid = tuple(int(v) for v in steel[np.argmin(np.abs(sl - 0.62 * sl.max()))])
+    def proj(b):
+        # 3D direction (facing, side, up weights) to a screen vector of the blade's length, and its ground depth toward the camera
+        g = f2 * b[0] + side2 * b[1]
+        v = np.array([g[0], g[1] * CONFIG['K_GROUND'] - b[2] * CONFIG['K_UP']]) * L3
+        if np.linalg.norm(v) < CONFIG['MIN_LEN']: v = unit(v) * CONFIG['MIN_LEN']
+        return v, g[1]
+    frames = []; prev = None
+    for ms, (lh, lc), w, smear, tag in F:
+        if tag == 'stand': frames.append(base.copy()); continue
+        w = C.get('alt', {}).get(view, {}).get(tag, w); og = o
+        o = og + np.array(C.get('lift', {}).get(view, {}).get(tag, (0, 0)), float)
+        img = lean(bare, dd, lh * sx, lc * sx); b = unit(w); v, gy = proj(b)
+        # keep the tip inside the frame and above the ground row
+        s = 1.0
+        while s > 0.3 and not (2 <= o[0] + v[0] * s <= 61 and 2 <= o[1] + v[1] * s <= ground - 2): s -= 0.05
+        v = v * s
+        before = img[..., 3] > 0
+        hand_d = side2[1] * CONFIG['HAND_SIDE']
+        if smear and prev is not None:
+            vs = []
+            for k in range(41):
+                bk = unit(slerp(prev, b, k / 40)); vk, gk = proj(bk); vs.append((vk * s, gk))
+            smear_band(img, bare, o, vs, lambda a, g: hand_d + g * a, pale, mid, L3)
+        turn_piece(img, bare, piece, o, v, lambda a: hand_d + gy * a * L3 / pL, snap)
+        ink_around(img, (img[..., 3] > 0) & ~before)
+        frames.append(img); prev = b; o = og
+    return frames, found
+
 def main(outdir, name):
     C = CHAMPS[name]; out = os.path.join(outdir, f'{name}_attack'); os.makedirs(out, exist_ok=True)
-    F = C['frames']; rows = []; fails = []; res = []; L3 = C['blade']
+    F = C['frames']; rows = []; fails = []; res = []
     load = lambda v: np.array(Image.open(os.path.join(C['base'], v + '.png')).convert('RGBA'))
     pb = load(C['piece']); pm, po, pu, pL = find_blade(pb, *C['line'][C['piece']]); piece = (pb, pm, po, pu, pL)
     found = 0
     for view in D.ORDER:
-        dd = D.DIRS[view]; base = load(view); ground = int(np.where(base[..., 3].any(1))[0].max())
-        f2 = unit(FACE[view]); side2 = np.array([f2[1], -f2[0]]); sx = int(np.sign(FACE[view][0]))
-        if C['line'][view] is not None:
-            mask, o, u0, l0 = find_blade(base, *C['line'][view]); bare = cut(base, mask); found += 1
-        else: bare = base; o = np.array(C['hand'][view], float)
-        pal = np.array(sorted({tuple(int(v) for v in p[:3]) for p in base[base[..., 3] > 0]}))
-        snap = lambda c: tuple(int(v) for v in pal[np.argmin(((pal - np.array(c)) ** 2).sum(1))])
-        lum = pal @ np.array([0.3, 0.59, 0.11]); steel = pal[(pal.max(1) - pal.min(1)) < 24]
-        sl = steel @ np.array([0.3, 0.59, 0.11]); pale = tuple(int(v) for v in steel[np.argmax(sl)])
-        mid = tuple(int(v) for v in steel[np.argmin(np.abs(sl - 0.62 * sl.max()))])
-        def proj(b):
-            # 3D direction (facing, side, up weights) to a screen vector of the blade's length, and its ground depth toward the camera
-            g = f2 * b[0] + side2 * b[1]
-            v = np.array([g[0], g[1] * CONFIG['K_GROUND'] - b[2] * CONFIG['K_UP']]) * L3
-            if np.linalg.norm(v) < CONFIG['MIN_LEN']: v = unit(v) * CONFIG['MIN_LEN']
-            return v, g[1]
-        frames = []; prev = None
-        for ms, (lh, lc), w, smear, tag in F:
-            if tag == 'stand': frames.append(base.copy()); continue
-            w = C.get('alt', {}).get(view, {}).get(tag, w); og = o
-            o = og + np.array(C.get('lift', {}).get(view, {}).get(tag, (0, 0)), float)
-            img = lean(bare, dd, lh * sx, lc * sx); b = unit(w); v, gy = proj(b)
-            # keep the tip inside the frame and above the ground row
-            s = 1.0
-            while s > 0.3 and not (2 <= o[0] + v[0] * s <= 61 and 2 <= o[1] + v[1] * s <= ground - 2): s -= 0.05
-            v = v * s
-            before = img[..., 3] > 0
-            hand_d = side2[1] * CONFIG['HAND_SIDE']
-            if smear and prev is not None:
-                vs = []
-                for k in range(41):
-                    bk = unit(slerp(prev, b, k / 40)); vk, gk = proj(bk); vs.append((vk * s, gk))
-                smear_band(img, bare, o, vs, lambda a, g: hand_d + g * a, pale, mid, L3)
-            turn_piece(img, bare, piece, o, v, lambda a: hand_d + gy * a * L3 / pL, snap)
-            ink_around(img, (img[..., 3] > 0) & ~before)
-            frames.append(img); prev = b; o = og
+        base = load(view); ground = int(np.where(base[..., 3].any(1))[0].max())
+        frames, fd = view_frames(C, view, base, piece); found += fd
         fails += D.checks(view + ' attack', frames, base, ground)
         rows.append(np.concatenate(frames, 1))
     sheet = np.concatenate(rows, 0); FN = len(F)

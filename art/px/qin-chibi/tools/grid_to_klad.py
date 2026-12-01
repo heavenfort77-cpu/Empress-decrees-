@@ -11,7 +11,8 @@ CONFIG = {
     'KLAD': '/home/claude/kladsrc/target/linux/release/klad',
 }
 # one legend character per colour used in a sheet
-CH = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()-_+[]{}<>?/|~:;,'
+# (PX48: Greek letters added for sheets over 87 colours; klad's pixel grid takes them, tested: export equal to the grid)
+CH = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()-_+[]{}<>?/|~:;,' + 'αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ'
 hx = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 
 def to_klad(sheet, names, doc, png, K):

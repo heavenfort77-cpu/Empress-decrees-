@@ -304,7 +304,7 @@ def make_body(P, base_key, spec):
         else: a[chin - 3:, c:63] = a[chin - 3:, c + 1:64].copy(); a[chin - 3:, 63] = 0
     return a
 
-def build(bases, name, k, xform=None):
+def build(bases, name, k, xform=None, raw=False):
     # xform (PX48 attacks): called with the weapon layers (front, back) and the pose numbers before they are stamped; returns new
     # (front, back). None = the standing sprite, unchanged.
     S = dict(CHARS[name]); yaw = math.radians(45 * k); fx, fy = math.sin(yaw), math.cos(yaw); S['_fy'] = fy; S['_fx'] = fx
@@ -398,6 +398,12 @@ def build(bases, name, k, xform=None):
     stamp(out, hd)
     if not crest_behind: stamp(out, cr)
     stamp(out, front)
+    if raw: return out, B, hd
+    return finish(out, B, hd), B
+
+def finish(out, B, hd):
+    # the outline pass and the one-piece cut on the stacked sprite (split out of build in PX48 so attack frames get the same pass)
+    out = out.copy(); cx = B['cx']; ground = B['ground']
     al = out[..., 3] > 0; edge = al & ~erode(al)
     for y, x in zip(*np.where(edge)):
         if lum(out[y, x, :3]) > 30: out[y, x, :3] = CONFIG['INK']
@@ -412,7 +418,7 @@ def build(bases, name, k, xform=None):
                 yy, xx = y + ddy, x + ddx
                 if 0 <= yy < 64 and 0 <= xx < 64 and al[yy, xx] and not seen[yy, xx]: seen[yy, xx] = True; st.append((yy, xx))
     out[~seen] = 0; out[ground + 1:] = 0
-    return out, B
+    return out
 
 # ---------- the cast as data ----------
 CHARS = {

@@ -1,0 +1,69 @@
+PASS nong: 40 of 40 frames pass (ground row, not above the standing sprite, off the frame sides, no semi-alpha, only the champion's own colours, no more pieces than the standing sprite); every last frame is the standing sprite
+PASS nong: the untouched weapons stacked on the bare body reproduce the standing sprite exactly in 8 of 8 views
+PASS nong: the weapon redrawn at rest equals the standing weapon pixel for pixel in 8 of 8 views
+PASS nong timing: the frames last 800 ms; the kit's attack interval is 0.80 s (index.html)
+PASS nong strike reads: 70 % of the side view changes from the wind-up to the strike (min 10 %)
+PASS nong gifs: every decoded frame equals the sheet: True
+nong ATTACK CHECKS 6 of 6 PASS
+PASS zh: 40 of 40 frames pass (ground row, not above the standing sprite, off the frame sides, no semi-alpha, only the champion's own colours, no more pieces than the standing sprite); every last frame is the standing sprite
+PASS zh: the untouched weapons stacked on the bare body reproduce the standing sprite exactly in 8 of 8 views
+PASS zh: the weapon redrawn at rest equals the standing weapon pixel for pixel in 8 of 8 views
+PASS zh timing: the frames last 800 ms; the kit's attack interval is 0.80 s (index.html)
+PASS zh strike reads: 77 % of the side view changes from the wind-up to the strike (min 10 %)
+PASS zh gifs: every decoded frame equals the sheet: True
+PASS zh projectile 'token': 1 x 8 cells of 32 px; semi-alpha False; 4 colours, 0 not from the champion's own sprite; pixel on a cell edge False
+zh ATTACK CHECKS 7 of 7 PASS
+PASS za: 40 of 40 frames pass (ground row, not above the standing sprite, off the frame sides, no semi-alpha, only the champion's own colours, no more pieces than the standing sprite); every last frame is the standing sprite
+PASS za: the untouched weapons stacked on the bare body reproduce the standing sprite exactly in 8 of 8 views
+PASS za timing: the frames last 800 ms; the kit's attack interval is 0.80 s (index.html)
+PASS za strike reads: 61 % of the side view changes from the wind-up to the strike (min 10 %)
+PASS za gifs: every decoded frame equals the sheet: True
+PASS za projectile 'orb': 1 x 8 cells of 32 px; semi-alpha False; 7 colours, 0 not from the champion's own sprite; pixel on a cell edge False
+za ATTACK CHECKS 6 of 6 PASS
+PASS yy_dark: 40 of 40 frames pass (ground row, not above the standing sprite, off the frame sides, no semi-alpha, only the champion's own colours, no more pieces than the standing sprite); every last frame is the standing sprite
+PASS yy_dark: the untouched weapons stacked on the bare body reproduce the standing sprite exactly in 8 of 8 views
+PASS yy_dark timing: the frames last 1000 ms; the kit's attack interval is 1.00 s (index.html)
+PASS yy_dark strike reads: 57 % of the side view changes from the wind-up to the strike (min 10 %)
+PASS yy_dark gifs: every decoded frame equals the sheet: True
+PASS yy_dark projectile 'orb': 1 x 8 cells of 32 px; semi-alpha False; 7 colours, 0 not from the champion's own sprite; pixel on a cell edge False
+yy_dark ATTACK CHECKS 6 of 6 PASS
+PASS yy_light: 40 of 40 frames pass (ground row, not above the standing sprite, off the frame sides, no semi-alpha, only the champion's own colours, no more pieces than the standing sprite); every last frame is the standing sprite
+PASS yy_light: the untouched weapons stacked on the bare body reproduce the standing sprite exactly in 8 of 8 views
+PASS yy_light timing: the frames last 1000 ms; the kit's attack interval is 1.00 s (index.html)
+PASS yy_light strike reads: 57 % of the side view changes from the wind-up to the strike (min 10 %)
+PASS yy_light gifs: every decoded frame equals the sheet: True
+PASS yy_light projectile 'orb': 1 x 8 cells of 32 px; semi-alpha False; 7 colours, 0 not from the champion's own sprite; pixel on a cell edge False
+yy_light ATTACK CHECKS 6 of 6 PASS
+PASS ming: 40 of 40 frames pass (ground row, not above the standing sprite, off the frame sides, no semi-alpha, only the champion's own colours, no more pieces than the standing sprite); every last frame is the standing sprite
+PASS ming: the untouched weapons stacked on the bare body reproduce the standing sprite exactly in 8 of 8 views
+PASS ming timing: the frames last 1000 ms; the kit's attack interval is 1.00 s (index.html)
+PASS ming strike reads: 83 % of the side view changes from the wind-up to the strike (min 10 %)
+PASS ming gifs: every decoded frame equals the sheet: True
+PASS ming projectile 'wheel': 4 x 1 cells of 32 px; semi-alpha False; 7 colours, 0 not from the champion's own sprite; pixel on a cell edge False
+ming ATTACK CHECKS 6 of 6 PASS
+PASS ru_shot: 40 of 40 frames pass (ground row, not above the standing sprite, off the frame sides, no semi-alpha, only the champion's own colours, no more pieces than the standing sprite); every last frame is the standing sprite
+PASS ru_shot: the untouched weapons stacked on the bare body reproduce the standing sprite exactly in 8 of 8 views
+PASS ru_shot timing: the frames last 800 ms; the kit's attack interval is 0.80 s (index.html)
+PASS ru_shot strike reads: 57 % of the side view changes from the wind-up to the strike (min 10 %)
+PASS ru_shot gifs: every decoded frame equals the sheet: True
+PASS ru_shot projectile 'arrow': 1 x 8 cells of 32 px; semi-alpha False; 4 colours, 0 not from the champion's own sprite; pixel on a cell edge False
+ru_shot ATTACK CHECKS 6 of 6 PASS
+PASS ru_cut: 40 of 40 frames pass (ground row, not above the standing sprite, off the frame sides, no semi-alpha, only the champion's own colours, no more pieces than the standing sprite); every last frame is the standing sprite
+PASS ru_cut: the untouched weapons stacked on the bare body reproduce the standing sprite exactly in 8 of 8 views
+PASS ru_cut timing: the frames last 800 ms; the kit's attack interval is 0.80 s (index.html)
+PASS ru_cut strike reads: 72 % of the side view changes from the wind-up to the strike (min 10 %)
+PASS ru_cut gifs: every decoded frame equals the sheet: True
+ru_cut ATTACK CHECKS 5 of 5 PASS
+PASS mo: 40 of 40 frames pass (ground row, not above the standing sprite, off the frame sides, no semi-alpha, only the champion's own colours, no more pieces than the standing sprite); every last frame is the standing sprite
+PASS mo timing: the frames last 600 ms; the kit's attack interval is 0.60 s (index.html)
+PASS mo strike reads: 47 % of the side view changes from the wind-up to the strike (min 10 %)
+PASS mo gifs: every decoded frame equals the sheet: True
+PASS mo projectile 'bolt': 1 x 8 cells of 32 px; semi-alpha False; 4 colours, 0 not from the champion's own sprite; pixel on a cell edge False
+mo ATTACK CHECKS 5 of 5 PASS
+PASS dao: 40 of 40 frames pass (ground row, not above the standing sprite, off the frame sides, no semi-alpha, only the champion's own colours, no more pieces than the standing sprite); every last frame is the standing sprite
+PASS dao timing: the frames last 800 ms; the kit's attack interval is 0.80 s (index.html)
+PASS dao strike reads: 58 % of the side view changes from the wind-up to the strike (min 10 %)
+PASS dao water wave: 1894 pixels over the strike, hit and recover frames, 0 semi-alpha, colours = the court water ramp + ink
+PASS dao gifs: every decoded frame equals the sheet: True
+dao ATTACK CHECKS 5 of 5 PASS
+CHAMPION ATTACKS 10 of 10 PASS ALL CHECKS

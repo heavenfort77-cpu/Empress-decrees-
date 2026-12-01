@@ -4,7 +4,12 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
-## PX47 (1 Dec 09:02 onward; read this block first)
+## PX48 (1 Dec 09:24 onward; read this block first)
+- OWNER 09:24: the three PX47 round-2 weak spots (done as PX47 round 3) + "do up on rest of characters as well".
+- PX48 DONE, NOT approved, shown: the other eight champions' attacks, tools/champ_attack2.py, out/px48 (10 sheets: 儒 cut and shot, 阴阳 dark and light, 杂, 名, 纵横, 农, 墨, 道; 5 projectile sheets; 道's wave), CHAMPION ATTACKS 10 of 10, klad 18 of 18, preview tools/attack_preview.py. STUDY.md "PX48".
+- WAITING: his look at PX47 round 3 and PX48. NEXT in his order: glyph flash on the suits' attacks (Cubic 11 in fonts/, OFL), pixelfx hit effects, then the game batch (DG kit, upgrade cards, these sheets in the game).
+
+## PX47 (1 Dec 09:02 onward)
 - OWNER 09:02: "yes to all" on PX46's A, B, C (ult = 永 in eight strokes with the poem; five cards +12 % x3; skill = Map Dagger restyled). Do NOT ask again.
 - PX47 DONE, NOT approved, shown: tools/dg_write_fx.py, out/px47 (skill 勒 as one map laid along the lunge by the shader; ult 永 with 壮士一去兮不复还), WRITE FX CHECKS 18 of 18. shaders/ink_stroke.frag gained uM0, uMx, uMy (PX45 output byte-identical after it). Font: art/px/qin-chibi/fonts (Cubic 11, OFL), CREDITS.md line added. STUDY.md "PX47".
 - OWNER 09:14: the 永 stays IN FRONT of him (decided). He sent back the seven weak spots: six fixed in round 2 (thicker skill body from a measured pen table, stroke 0.8 m past the landing, tools/dg_lunge.py lunge frame, even ult pace via uEase, 24 px poem in two columns, writing pose); WRITE FX CHECKS 20 of 20, LUNGE 2 of 2. The seventh (ult damage and charge) = the game batch, NOT started. STUDY.md "PX47 round 2".

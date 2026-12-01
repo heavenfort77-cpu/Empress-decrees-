@@ -1,0 +1,128 @@
+{
+ "frame": 64,
+ "rows": [
+  "south",
+  "south-east",
+  "east",
+  "north-east",
+  "north",
+  "north-west",
+  "west",
+  "south-west"
+ ],
+ "ms": [
+  250,
+  60,
+  200,
+  170,
+  120
+ ],
+ "tags": [
+  "windup",
+  "strike",
+  "hit",
+  "recover",
+  "stand"
+ ],
+ "strike": 1,
+ "interval_s": 0.8,
+ "views": [
+  {
+   "view": "south",
+   "release": [
+    11.277777777777779,
+    40.5
+   ],
+   "hand": [
+    12.672131147540984,
+    45.0
+   ],
+   "chin": 26
+  },
+  {
+   "view": "south-east",
+   "release": [
+    22.732142857142858,
+    40.892857142857146
+   ],
+   "hand": [
+    19.58332315247808,
+    46.41421356237309
+   ],
+   "chin": 26
+  },
+  {
+   "view": "east",
+   "release": [
+    38.5,
+    38.5
+   ],
+   "hand": [
+    31.88135593220339,
+    47.0
+   ],
+   "chin": 26
+  },
+  {
+   "view": "north-east",
+   "release": [
+    49.267857142857146,
+    34.892857142857146
+   ],
+   "hand": [
+    43.423975866913864,
+    46.41421356237309
+   ],
+   "chin": 26
+  },
+  {
+   "view": "north",
+   "release": [
+    48.64545454545455,
+    32.5
+   ],
+   "hand": [
+    46.2593220338983,
+    45.0
+   ],
+   "chin": 26
+  },
+  {
+   "view": "north-west",
+   "release": [
+    34.0,
+    32.0
+   ],
+   "hand": [
+    35.98178209757977,
+    43.58578643762691
+   ],
+   "chin": 26
+  },
+  {
+   "view": "west",
+   "release": [
+    23.5,
+    34.5
+   ],
+   "hand": [
+    28.876923076923077,
+    43.0
+   ],
+   "chin": 26
+  },
+  {
+   "view": "south-west",
+   "release": [
+    15.267857142857142,
+    38.107142857142854
+   ],
+   "hand": [
+    20.26489900554298,
+    43.58578643762691
+   ],
+   "chin": 26
+  }
+ ],
+ "note": "rows = directions, columns = frames; release = where the projectile leaves (pixels in the 64 px cell) on the strike frame"
+}
