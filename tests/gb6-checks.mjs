@@ -211,6 +211,10 @@ export async function gb8Checks(g, check, page, browser, URL0) {
   // (not drawn by the camera) with the shadow casters kept and the sun's shadow camera on layer 1; every prop in an attached room is drawn (one
   // instance each, no overflow) on the cell of its state (鼎 lit or dry, vat intact or cracked); every prop drawn alone inside the buffer matches its
   // page cell in the palette's colours (>= 98 %); the 鼎 drawn (its 3D flame and glow cards lie over it by design) and the vat and clock matched.
+  // A fresh palace set (Royal Rumble first takes the art away, as check 1960 does): the set built here is the one judged, not one kept from an
+  // earlier check.
+  await g(() => { const G = __game; G.setSeed(12345); G.pickMode('rumble'); G.pickSchool(0); });
+  await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
   await g(() => { const G = __game; G.setSeed(12345); G.pickMode('palace'); G.pickSchool(0); });
   await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
   const b = await g(async () => {
@@ -220,7 +224,7 @@ export async function gb8Checks(g, check, page, browser, URL0) {
     const over = (p, q) => p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3];
     for (const r of G.palace().rooms.filter((q) => q.type === 'hall' || q.type === 'core' || q.type === 'court')) {
       G.teleport((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2); G.step(20); G.pxRead(0, 0, 1, 1);
-      const x = G.px(), P = x.props, gl = document.querySelector('canvas').getContext('webgl2'); o.rooms++; o.on = P.on; o.sunL1 = P.sunL1;
+      const x = G.px(), P = x.props, gl = document.querySelector('canvas').getContext('webgl2'); o.rooms++; o.on = P.on; o.sunL1 = P.sunL1; o.diag = { kinds: P.kinds.length, pxOn: P.pxOn, list: P.list.length, art: G.load().palace, pxs: G.config.PXS.on && G.config.PXS.props.on };
       const shown = P.list.filter((q) => q.shown);
       // one instance per prop shown, plus the pixel fire over each lit 鼎 (CONFIG.PXS.props.fire)
       const fires = G.config.PXS.props.fire ? shown.filter((q) => q.kind === 'ding' && q.lit).length : 0;
