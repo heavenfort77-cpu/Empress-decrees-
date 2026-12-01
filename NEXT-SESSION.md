@@ -7,6 +7,7 @@ RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chai
 ## PX49 (1 Dec 10:17; read this block first)
 - OWNER 10:17 "continue" = glyph flash next. PX49 DONE, NOT approved, shown: tools/glyph_flash.py, out/px49 (11 basic attacks, one glyph each, LXGW WenKai Bold 18 px baked to fonts/suit_glyphs_kai_18px.png), GLYPH CHECKS 79 of 79. STUDY.md "PX49". Scope assumed: basic attacks only, glyph above the attacker's head on the strike frame.
 - NOT done: klad sheets for the glyphs (klad build refused twice by the permission check this session; grids saved). NEXT in his order: pixelfx hit effects, then the game batch.
+- OWNER 10:29 "/cocolito /pixel-vfx look for similar game for effect": research done, art/px/qin-chibi/FX-REFERENCE-STUDY.md (shortlist, guide numbers, 4-step plan). WAITING: his go and screenshots or recordings of the chosen games for measurement. Nothing drawn.
 - Font route: npm pack lxgw-wenkai-webfont@1.7.0, fontTools + brotli to turn the bold woff2 subsets into ttf (script in the session only; the FOUND_TXT lists char and ttf path).
 
 ## PX48 round 2 (1 Dec 09:53; read this block first)
