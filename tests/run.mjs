@@ -30,6 +30,7 @@ import { load17Checks } from './load17-checks.mjs';
 import { px19Checks, px3Checks, px8Checks } from './px19-checks.mjs';
 import { px2Checks, px4Checks, px6Checks, px9Checks, px46Checks, px5StoryChecks, px4FxChecks } from './px2-checks.mjs';
 import { proto17cChecks } from './proto17c-checks.mjs';
+import { gb6Checks } from './gb6-checks.mjs';
 const results = [], SIMS = [];
 function check(name, ok, detail) { results.push({ name, ok: !!ok, detail }); }
 
@@ -4087,6 +4088,8 @@ try {
   await px46Checks(g, check, page);
   await px5StoryChecks(g, check, page);
   await px4FxChecks(g, check, page);
+  // 1980-1986 Game batch GB6: enemies and neutrals as pixel sprites: tests/gb6-checks.mjs.
+  await gb6Checks(g, check, page, browser, URL0);
 
   // 16 OpenGame resolutions: canvas follows the window, no errors.
   const sizes = [[1920, 1080], [1366, 768], [2560, 1440], [3440, 1440], [1024, 640]], bad = [];
