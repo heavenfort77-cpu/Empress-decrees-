@@ -8401,8 +8401,10 @@ function pxsDgBuild() {
   // His ground shadow is the player's blob, sized to his sprite (as dgBuild, PX3).
   playerBlob.scale.set(CONFIG.PIXEL.blobR / 0.6, 1, CONFIG.PIXEL.blobR / 0.6);
   renderer.initTexture(PXD.tex);
+  // One real draw with one instance (not only a compile): the geometry's buffers upload here too, so nothing is first uploaded in play (checks
+  // 57-171, 306, 507, 907: geometry flat).
   PXS.begin(A); PXS.put(A, camera.position.x, 0, camera.position.z - 5, 0, 0, 0, 0); PXS.end(A);
-  renderer.compile(scene, camera);
+  renderer.compile(scene, camera); renderer.render(scene, camera);
   PXS.begin(A); PXS.end(A);
   PXD.on = true;
 }
@@ -8454,7 +8456,7 @@ function inkBuild() {
   INK.P = INKFX.makePool(INK.frag, CONFIG.DG_KIT.ink.pool);
   for (const k in INK.tex) renderer.initTexture(INK.tex[k]);
   const s0 = INK.P.q[0]; s0.u.uMap.value = INK.tex.rise; s0.u.uAnchor.value.set(camera.position.x, 0, camera.position.z - 5); s0.u.uCellPx.value = 8;
-  scene.add(s0.mesh); renderer.compile(scene, camera); scene.remove(s0.mesh);
+  scene.add(s0.mesh); renderer.compile(scene, camera); renderer.render(scene, camera); scene.remove(s0.mesh);
   INK.on = true;
 }
 // A new run: every stroke put away.
@@ -8548,7 +8550,7 @@ function pxcBuild() {
     A.mesh.onAfterRender = rigTick; scene.add(A.mesh); PXC.at[k] = A; renderer.initTexture(PXC.tex[k]);
     PXS.begin(A); PXS.put(A, camera.position.x, 0, camera.position.z - 5, 0, 0, 0, 0, 0); PXS.end(A);
   }
-  renderer.compile(scene, camera);
+  renderer.compile(scene, camera); renderer.render(scene, camera);
   for (const k in PXC.at) { PXS.begin(PXC.at[k]); PXS.end(PXC.at[k]); }
   PXC.on = Object.keys(PXC.at).length > 0;
 }
@@ -8628,7 +8630,7 @@ function fxpBuild() {
   }
   for (let i = 0; i < C.slots; i++) FXP.slots.push({ on: false, kind: '', key: '', t0: 0, x: 0, y: 0, z: 0, x1: 0, z1: 0, dir: 0, side: 0, dur: 0, stopped: false });
   for (const key in FXP.k) for (const part in FXP.k[key]) { const A = FXP.k[key][part].A; if (A) { PXS.begin(A); PXS.put(A, camera.position.x, 0, camera.position.z - 5, 0, 0, 0, 0, 0); PXS.end(A); } }
-  renderer.compile(scene, camera);
+  renderer.compile(scene, camera); renderer.render(scene, camera);
   for (const key in FXP.k) for (const part in FXP.k[key]) { const A = FXP.k[key][part].A; if (A) { PXS.begin(A); PXS.end(A); } }
   FXP.on = true;
 }
@@ -9997,7 +9999,7 @@ Object.assign(window.__game, {
   // GB3 (checks only): set DG's card takes (array of 5) and apply them, as picks would.
   dgUp(a) { for (let i = 0; i < DGK.up.length; i++) DGK.up[i] = a[i] || 0; dgApplyUp(); },
   // GB3 (checks only): DG attacks champion i (as a click on it); every pooled ink quad shown or hidden (to read the buffer with and without the strokes).
-  attackBot(i) { ORD.attack = BOTLIST[i]; PATH.n = 0; },
+  attackBot(i) { ORD.attack = BOTLIST[i]; PATH.n = 0; }, stunBot(i, s) { BOTLIST[i].stunT = s; },
   // GB5: story lines on or off (checks), the line state (read), next and skip as the keys do, and a hall lock's cue for room id.
   setStory(on) { CONFIG.STORY.on = !!on; },
   // GB4 (read): the suits' attack effects: on, failed sheets, counters, the hit-stop left, live slots (kind, key, shown yet), instances per atlas.
