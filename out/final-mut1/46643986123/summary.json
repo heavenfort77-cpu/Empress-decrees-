@@ -1,0 +1,290 @@
+[
+ {
+  "i": 0,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1984",
+   "1987",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 350 of 357 pass"
+  ],
+  "s": 1075,
+  "name": "gb6-no-hit-tint",
+  "want": "1984",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 1,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1982",
+   "1987",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 350 of 357 pass"
+  ],
+  "s": 717,
+  "name": "gb6-no-strike-jump",
+  "want": "1982",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 2,
+  "fails": [
+   "42",
+   "1705",
+   "1728",
+   "1738",
+   "1739",
+   "1985",
+   "1987",
+   "1992",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 348 of 357 pass"
+  ],
+  "s": 1421,
+  "name": "gb6-no-reset",
+  "want": "1985",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 3,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1986",
+   "1987",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 350 of 357 pass"
+  ],
+  "s": 823,
+  "name": "gb6-giants-kind-ignores-pages",
+  "want": "1986",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 4,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1983",
+   "1987",
+   "1992",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 349 of 357 pass"
+  ],
+  "s": 1367,
+  "name": "gb6-asleep-only-after-fall",
+  "want": "1983",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 5,
+  "fails": [
+   "42",
+   "306",
+   "1705",
+   "1728",
+   "1738",
+   "1739",
+   "1981",
+   "1982",
+   "1985",
+   "1987",
+   "1992",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 345 of 357 pass"
+  ],
+  "s": 1431,
+  "name": "gb6-guard-crowd-also",
+  "want": "1981",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 6,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1987",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 351 of 357 pass"
+  ],
+  "s": 1266,
+  "name": "gb8-no-sun-layer",
+  "want": "1987",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 7,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1987",
+   "1992",
+   "1988",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 349 of 357 pass"
+  ],
+  "s": 1447,
+  "name": "gb8-on-without-page",
+  "want": "1988",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 8,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1987",
+   "1992",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 350 of 357 pass"
+  ],
+  "s": 1431,
+  "name": "gb8-no-bind",
+  "want": "1987",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 9,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1987",
+   "1989",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 350 of 357 pass"
+  ],
+  "s": 1073,
+  "name": "gb10-minions-off",
+  "want": "1989",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 10,
+  "fails": [
+   "42",
+   "1705",
+   "1728",
+   "1738",
+   "1739",
+   "1987",
+   "1990",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 349 of 357 pass"
+  ],
+  "s": 1069,
+  "name": "gb11-no-hit-cue",
+  "want": "1990",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 11,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1987",
+   "1991",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 350 of 357 pass"
+  ],
+  "s": 735,
+  "name": "gb12-no-fall",
+  "want": "1991",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 12,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1987",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 351 of 357 pass"
+  ],
+  "s": 697,
+  "name": "gb13-no-fire",
+  "want": "1987",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 13,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1987",
+   "1992",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 350 of 357 pass"
+  ],
+  "s": 1338,
+  "name": "gb8-late-page-not-applied",
+  "want": "1992",
+  "applied": true,
+  "caught_named": true
+ }
+]
