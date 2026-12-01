@@ -1,0 +1,105 @@
+PASS ru south
+NOTE ru south-east: too long to lie sideways in 64 px, lies along the camera line
+PASS ru south-east
+NOTE ru east: too long to lie sideways in 64 px, lies along the camera line
+PASS ru east
+PASS ru north-east
+PASS ru north
+PASS ru north-west
+NOTE ru west: too long to lie sideways in 64 px, lies along the camera line
+PASS ru west
+NOTE ru south-west: too long to lie sideways in 64 px, lies along the camera line
+PASS ru south-west
+PASS dao south
+NOTE dao south-east: too long to lie sideways in 64 px, lies along the camera line
+PASS dao south-east
+NOTE dao east: too long to lie sideways in 64 px, lies along the camera line
+PASS dao east
+PASS dao north-east
+PASS dao north
+PASS dao north-west
+NOTE dao west: too long to lie sideways in 64 px, lies along the camera line
+PASS dao west
+NOTE dao south-west: too long to lie sideways in 64 px, lies along the camera line
+PASS dao south-west
+PASS fa south
+PASS fa south-east
+PASS fa east
+PASS fa north-east
+PASS fa north
+PASS fa north-west
+PASS fa west
+PASS fa south-west
+PASS mo south
+PASS mo south-east
+PASS mo east
+PASS mo north-east
+PASS mo north
+PASS mo north-west
+PASS mo west
+PASS mo south-west
+PASS yy south
+PASS yy south-east
+PASS yy east
+PASS yy north-east
+PASS yy north
+PASS yy north-west
+PASS yy west
+PASS yy south-west
+PASS za south
+NOTE za south-east: too long to lie sideways in 64 px, lies along the camera line
+PASS za south-east
+NOTE za east: too long to lie sideways in 64 px, lies along the camera line
+PASS za east
+PASS za north-east
+PASS za north
+PASS za north-west
+NOTE za west: too long to lie sideways in 64 px, lies along the camera line
+PASS za west
+NOTE za south-west: too long to lie sideways in 64 px, lies along the camera line
+PASS za south-west
+PASS ming south
+NOTE ming south-east: too long to lie sideways in 64 px, lies along the camera line
+PASS ming south-east
+NOTE ming east: too long to lie sideways in 64 px, lies along the camera line
+PASS ming east
+PASS ming north-east
+PASS ming north
+PASS ming north-west
+NOTE ming west: too long to lie sideways in 64 px, lies along the camera line
+PASS ming west
+NOTE ming south-west: too long to lie sideways in 64 px, lies along the camera line
+PASS ming south-west
+PASS zh south
+NOTE zh south-east: too long to lie sideways in 64 px, lies along the camera line
+PASS zh south-east
+NOTE zh east: too long to lie sideways in 64 px, lies along the camera line
+PASS zh east
+PASS zh north-east
+PASS zh north
+PASS zh north-west
+NOTE zh west: too long to lie sideways in 64 px, lies along the camera line
+PASS zh west
+NOTE zh south-west: too long to lie sideways in 64 px, lies along the camera line
+PASS zh south-west
+PASS nong south
+PASS nong south-east
+PASS nong east
+PASS nong north-east
+PASS nong north
+PASS nong north-west
+PASS nong west
+PASS nong south-west
+PASS kaymuse south
+NOTE kaymuse south-east: too long to lie sideways in 64 px, lies along the camera line
+PASS kaymuse south-east
+NOTE kaymuse east: too long to lie sideways in 64 px, lies along the camera line
+PASS kaymuse east
+PASS kaymuse north-east
+PASS kaymuse north
+PASS kaymuse north-west
+NOTE kaymuse west: too long to lie sideways in 64 px, lies along the camera line
+PASS kaymuse west
+NOTE kaymuse south-west: too long to lie sideways in 64 px, lies along the camera line
+PASS kaymuse south-west
+CAST HURT CHECKS 80 of 80 (school x direction)

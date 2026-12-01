@@ -1,0 +1,41 @@
+{
+ "frame": [
+  64,
+  64
+ ],
+ "rows": [
+  "south",
+  "south-east",
+  "east",
+  "north-east",
+  "north",
+  "north-west",
+  "west",
+  "south-west"
+ ],
+ "cols": {
+  "hit": [
+   0,
+   2
+  ],
+  "death": [
+   3,
+   8
+  ]
+ },
+ "hit_ms": [
+  50,
+  50,
+  60
+ ],
+ "death_ms": [
+  80,
+  100,
+  120,
+  80,
+  150,
+  400
+ ],
+ "note": "hit ends on the still; death ends lying on the ground row (hold the last frame); timings are GUESSES (as PX54)",
+ "source": "out/px52/yy_8dir_idle4_run8_1x.png"
+}
