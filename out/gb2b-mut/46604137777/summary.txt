@@ -1,0 +1,4 @@
+jobs 3; caught by named check 3 of 3
+{"i": 0, "fails": ["42", "1705", "1738", "1739", "1909", "17"], "tot": ["RUNTIME 338 of 344 pass"], "s": 1035, "name": "attack-frames-off", "want": "1909", "applied": true, "caught_named": true}
+{"i": 1, "fails": ["42", "1705", "1738", "1739", "1909", "17"], "tot": ["RUNTIME 338 of 344 pass"], "s": 651, "name": "tint-off", "want": "1909", "applied": true, "caught_named": true}
+{"i": 2, "fails": ["42", "1705", "1738", "1739", "1910", "17"], "tot": ["RUNTIME 338 of 344 pass"], "s": 1156, "name": "km-rig", "want": "1910", "applied": true, "caught_named": true}
