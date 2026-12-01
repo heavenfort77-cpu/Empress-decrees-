@@ -1,0 +1,14 @@
+jobs 13; caught by named check 13 of 13
+{"i": 0, "fails": ["42", "1705", "1738", "1739", "1984", "1987", "17"], "tot": ["RUNTIME 349 of 356 pass"], "s": 1011, "name": "gb6-no-hit-tint", "want": "1984", "applied": true, "caught_named": true}
+{"i": 1, "fails": ["42", "1705", "1738", "1739", "1982", "1987", "17"], "tot": ["RUNTIME 349 of 356 pass"], "s": 1453, "name": "gb6-no-strike-jump", "want": "1982", "applied": true, "caught_named": true}
+{"i": 2, "fails": ["42", "1705", "1738", "1739", "1985", "1987", "17"], "tot": ["RUNTIME 349 of 356 pass"], "s": 1028, "name": "gb6-no-reset", "want": "1985", "applied": true, "caught_named": true}
+{"i": 3, "fails": ["42", "1705", "1738", "1739", "1986", "1987", "1991", "17"], "tot": ["RUNTIME 348 of 356 pass"], "s": 1307, "name": "gb6-giants-kind-ignores-pages", "want": "1986", "applied": true, "caught_named": true}
+{"i": 4, "fails": ["42", "1705", "1738", "1739", "1983", "1987", "17"], "tot": ["RUNTIME 349 of 356 pass"], "s": 1293, "name": "gb6-asleep-only-after-fall", "want": "1983", "applied": true, "caught_named": true}
+{"i": 5, "fails": ["42", "306", "1705", "1738", "1739", "1981", "1982", "1985", "1987", "17"], "tot": ["RUNTIME 346 of 356 pass"], "s": 1038, "name": "gb6-guard-crowd-also", "want": "1981", "applied": true, "caught_named": true}
+{"i": 6, "fails": ["42", "1705", "1738", "1739", "1987", "17"], "tot": ["RUNTIME 350 of 356 pass"], "s": 746, "name": "gb8-no-sun-layer", "want": "1987", "applied": true, "caught_named": true}
+{"i": 7, "fails": ["42", "1705", "1738", "1739", "1987", "1988", "1990", "17"], "tot": ["RUNTIME 348 of 356 pass"], "s": 1391, "name": "gb8-on-without-page", "want": "1988", "applied": true, "caught_named": true}
+{"i": 8, "fails": ["42", "1705", "1738", "1739", "1987", "17"], "tot": ["RUNTIME 350 of 356 pass"], "s": 1416, "name": "gb8-no-bind", "want": "1987", "applied": true, "caught_named": true}
+{"i": 9, "fails": ["42", "1705", "1738", "1739", "1987", "1989", "17"], "tot": ["RUNTIME 349 of 356 pass"], "s": 788, "name": "gb10-minions-off", "want": "1989", "applied": true, "caught_named": true}
+{"i": 10, "fails": ["42", "1705", "1738", "1739", "1987", "1990", "17"], "tot": ["RUNTIME 349 of 356 pass"], "s": 1399, "name": "gb11-no-hit-cue", "want": "1990", "applied": true, "caught_named": true}
+{"i": 11, "fails": ["42", "1705", "1738", "1739", "1987", "1991", "17"], "tot": ["RUNTIME 349 of 356 pass"], "s": 1303, "name": "gb12-no-fall", "want": "1991", "applied": true, "caught_named": true}
+{"i": 12, "fails": ["42", "1705", "1738", "1739", "1987", "17"], "tot": ["RUNTIME 350 of 356 pass"], "s": 749, "name": "gb13-no-fire", "want": "1987", "applied": true, "caught_named": true}
