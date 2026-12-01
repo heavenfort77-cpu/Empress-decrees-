@@ -1,13 +1,14 @@
 PASS GLSL: shader compiled and linked on ANGLE; uniforms not found in the program: none; 8 views x 15 steps drawn
-PASS map texture 640 x 320 px (max 1024)
+PASS map texture 768 x 384 px (max 1024)
 PASS shader output: 0 semi-transparent pixels
 PASS shader output colours: 4 used, 0 outside the four in CONFIG
 PASS no effect pixel on a cell edge in any view or step
 PASS the stroke is fullest inside the hit frame (0.29-0.56) in all 8 views: fullest at 0.50-0.50
 PASS nothing is drawn during the wind-up, and at most 0 pixels are left on the last step (max 6)
-PASS east at its fullest: 47 px long (min 30), 419 pixels (min 150)
+PASS east at its fullest: 58 px long (min 38), 238 pixels (min 150)
+PASS not a slab (east): thickness along the stroke 13.3 9.8 6.1 5.4 5.2 3.7 3.9 3.5 0.9 0.0 px; head 13.3 / waist 4.5 = 3.0 (min 2.0); end 0.4 thinner than the waist; length / mean thickness 11.2 (min 8.0)
 PASS starts at the dagger's tip: nearest stroke pixel 0.7 px from it at worst (max 5)
-PASS the drying ink shows on 3 steps and the bleed edge tone on 11 steps (min 3 each)
+PASS the drying ink shows on 3 steps and the bleed edge tone on 10 steps (min 3 each)
 PASS the steel glint shows on 2 step(s), all while the stroke is being written
 PASS gifs: every decoded frame equals the composite: True
-BRUSH FX CHECKS 12 of 12 PASS
+BRUSH FX CHECKS 13 of 13 PASS

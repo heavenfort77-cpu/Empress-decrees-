@@ -35,6 +35,13 @@ uniform float uThrTail;
 uniform float uFlyFrom;
 uniform float uDryGain;
 uniform float uEdge;
+// streak gaps inside the body: from this position on, a pixel whose hairs coverage is under uGap is left empty
+uniform float uGapFrom;
+uniform float uGap;
+// the tail hairs are kept only where the soft field is above this (so the split tail narrows with the body)
+uniform float uTailField;
+// from this much drying on, the edge pixels take the dry tone
+uniform float uDryTone;
 // ink bleed: the soft-field level the edge tone reaches when the ink is wettest, and the level it starts from
 uniform float uBleedTo;
 uniform float uBleedFrom;
@@ -63,17 +70,19 @@ void main() {
   if (m.a > 0.02 && m.b <= head && uP > uW0) {
     float lead = uP < uW1 ? 1.0 - clamp((head - m.b) / uLeadW, 0.0, 1.0) : 0.0;
     float fly = smoothstep(uFlyFrom, 1.0, m.b);
-    float ink = m.r * mix(1.0, m.g, max(fly, dry));
+    float tail = m.a > uTailField ? m.g : 0.0;
+    float ink = mix(m.r, tail, fly) * mix(1.0, m.g, dry);
+    if (m.b > uGapFrom && m.g < uGap) ink = 0.0;
     float thr = mix(uThrBody, uThrTail, fly) + dry * dry * uDryGain - lead * uLeadSwell;
     float d = ink - thr;
     if (d > 0.0) {
       on = 1.0;
-      col = d > uEdge ? uInk : (dry > 0.5 ? uDryCol : uMid);
+      col = d > uEdge ? uInk : (dry > uDryTone ? uDryCol : uMid);
       if (lead > 0.55 && m.r > 0.6 && uP < uGlintTo) col = uGlint;
     } else {
       float wet = smoothstep(uW1, uD0, uP);
       float lvl = mix(uBleedFrom, uBleedTo, wet) + dry * dry * (1.0 - uBleedTo);
-      if (wet > 0.0 && m.a * (0.55 + 0.45 * m.g) > lvl) { on = 1.0; col = uMid; }
+      if (wet > 0.0 && ink > 0.0 && m.a * (0.55 + 0.45 * m.g) > lvl) { on = 1.0; col = uMid; }
     }
   }
   float tau = (uP - uW1) / uFleckLife;

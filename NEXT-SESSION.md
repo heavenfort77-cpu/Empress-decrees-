@@ -7,7 +7,8 @@ RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chai
 ## PX45 (1 Dec 08:20 onward; read this block first)
 - OWNER 1 Dec 08:20: "ok for sword" = 法甲's basic attack (PX43) APPROVED (do not replace without telling him). "brushstroke need more flair use shader to assist".
 - PX45 DONE, NOT approved, shown to him: tools/dg_brush_fx.py + shaders/ink_stroke.frag/.vert + tools/ink_shader_render.js; out/px45; BRUSH FX CHECKS 12 of 12 (real GLSL on headless WebGL, software). STUDY.md "PX45". Needs: klad binary, a folder with npm packages gl and pngjs, xvfb-run.
-- WAITING: his look at the shader brushstroke. NEXT after it (his 01:30 order, 法甲 now approved): the other eight champions by tools/champ_attack.py, glyph flash, pixelfx effects, DG's 2-skill rule; the ink shader into the game as its own batch.
+- OWNER 08:27: round 2 "look like a slab and not brush stroke". Round 3 DONE, shown, NOT approved: pressed head, thin waist, pointed hooked flick, streak gaps; new "not a slab" check; BRUSH FX CHECKS 13 of 13 (STUDY.md "PX45 round 3").
+- WAITING: his look at round 3. NEXT after it (his 01:30 order, 法甲 now approved): the other eight champions by tools/champ_attack.py, glyph flash, pixelfx effects, DG's 2-skill rule; the ink shader into the game as its own batch.
 
 ## PX44 (1 Dec 07:58 onward)
 - OWNER 1 Dec 07:58: use klad (/klad-headless-cli); DG's attack uses brushstrokes, calligraphy style.

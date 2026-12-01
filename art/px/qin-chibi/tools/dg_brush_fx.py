@@ -22,17 +22,20 @@ CONFIG = {
     # klad binary (built from github.com/klad-app/klad, klad-cli)
     'KLAD': '/home/claude/kladsrc/target/linux/release/klad',
     # effect cell, sprite pixels (the 64 px sprite cell sits in its middle), the paint canvas scale, atlas columns
-    'CELL': 160, 'SCALE': 4, 'ATLAS_COLS': 4,
+    'CELL': 192, 'SCALE': 4, 'ATLAS_COLS': 4,
     # stroke length on screen, sprite pixels: side view, diagonal views, front view
-    'LEN': {'side': 36, 'diag': 31, 'front': 24},
+    'LEN': {'side': 46, 'diag': 40, 'front': 30},
     # the stroke starts this far behind the dagger's tip; bows this far at its middle; the flick hooks this far over its last HOOK_FROM share
-    'BACK': 3, 'BOW': 6, 'HOOK': 6, 'HOOK_FROM': 0.78,
+    'BACK': 3, 'BOW': 9, 'HOOK': 8, 'HOOK_FROM': 0.72,
     # brush sizes on the paint canvas: the ink pen and the bristle hairs
-    'SIZE_INK': 48, 'SIZE_HAIR': 54,
+    'SIZE_INK': 46, 'SIZE_HAIR': 34,
+    # the hairs are painted from this share of the stroke to its end
+    'HAIR_FROM': 0.2,
     # blur of the body for the bleed field, sprite pixels (sigma)
     'BLEED_SIGMA': 1.6,
-    # pen pressure along the stroke (position 0-1, pressure): thin entry, press, ease, swell, flick
-    'PRESS': [(0.0, 0.3), (0.1, 1.0), (0.3, 0.72), (0.55, 0.92), (0.85, 0.7), (1.0, 0.4)],
+    # pen pressure along the stroke (position 0-1, pressure): sharp entry, pressed head, quick lift to a thin waist, a thinning flick
+    # that ends in a point (owner 1 Dec 08:27: round 2 read as a slab: it was 9-12 px thick for most of its length)
+    'PRESS': [(0.0, 0.12), (0.07, 1.0), (0.2, 0.6), (0.5, 0.48), (0.78, 0.36), (1.0, 0.04)],
     # preview: number of progress steps over one attack
     'STEPS': 15,
     # shader uniforms (progress = share of the attack interval; DG's frames: wind-up to 0.18, strike to 0.29, hit to 0.56, recover to 0.78)
@@ -40,15 +43,21 @@ CONFIG = {
         # write-on starts with the strike frame and ends just after it
         'uW0': 0.17, 'uW1': 0.31,
         # the ink starts drying in the hit frame and is gone at the end of the attack
-        'uD0': 0.48,
+        'uD0': 0.52,
         # the steel glint on the writing end lasts until here
         'uGlintTo': 0.34,
         # wet leading end: length along the stroke (share) and how much it lowers the ink threshold
         'uLeadW': 0.28, 'uLeadSwell': 0.3,
         # ink threshold in the body and at the tail; where the tail's flying white starts; what drying adds; the edge tone's band
-        'uThrBody': 0.5, 'uThrTail': 0.56, 'uFlyFrom': 0.45, 'uDryGain': 0.56, 'uEdge': 0.25,
+        'uThrBody': 0.5, 'uThrTail': 0.5, 'uFlyFrom': 0.5,
+        # streak gaps inside the body: start position, and the hairs coverage under which a pixel is left empty
+        'uGapFrom': 0.24, 'uGap': 0.12,
+        # the tail hairs are kept only where the soft field is above this
+        'uTailField': 0.06,
+        # from this much drying on, the edge pixels take the dry tone
+        'uDryTone': 0.2, 'uDryGain': 0.52, 'uEdge': 0.25,
         # ink bleed: soft-field level the edge tone starts from and reaches when the ink is wettest (lower = wider)
-        'uBleedFrom': 0.5, 'uBleedTo': 0.22,
+        'uBleedFrom': 0.5, 'uBleedTo': 0.36,
         # flecks: life (progress), reach (pixels), fall (pixels), spread (radians)
         'uFleckLife': 0.5, 'uFleckSpeed': 20.0, 'uFleckGrav': 4.0, 'uFleckSpread': 1.3,
         # backsplash from the pressed head: reach (pixels)
@@ -58,7 +67,10 @@ CONFIG = {
     'COLOURS': {'uInk': (0, 1, 5), 'uMid': (47, 30, 45), 'uDryCol': (94, 64, 56), 'uGlint': (230, 233, 230)},
     # checks: the stroke at its fullest must be at least this long (side view), start within this many pixels of the dagger's tip,
     # and cover at least this many pixels (PX44's full stroke was about 110 in the side view)
-    'MIN_LEN': 30, 'TIP_NEAR': 5, 'MIN_PIXELS': 150, 'DRY_MIN_STEPS': 3,
+    'MIN_LEN': 38, 'TIP_NEAR': 5, 'MIN_PIXELS': 150, 'DRY_MIN_STEPS': 3,
+    # not a slab (side view, at its fullest): the pressed head must be at least this many times as thick as the waist (40-60 % along);
+    # the last fifth must be thinner than the waist; length over mean thickness at least this
+    'HEAD_OVER_WAIST': 2.0, 'SLENDER_MIN': 8.0,
 }
 
 def klad(*a):
@@ -102,7 +114,8 @@ def main(rot, atk, outdir, node_modules, kbin=None):
         tip0 = np.array(A.CONFIG['HAND'][view], float) + off + u * A.CONFIG['BLADE'][kind]
         ts, pts = path(tip0, u, L)
         body = paint(os.path.join(src, f'{view}_ink.klad'), ts, pts, 'ink', CONFIG['SIZE_INK'])
-        hair = paint(os.path.join(src, f'{view}_hair.klad'), ts, pts, 'flat-bristle', CONFIG['SIZE_HAIR'])
+        hk = ts >= CONFIG['HAIR_FROM']
+        hair = paint(os.path.join(src, f'{view}_hair.klad'), ts[hk], pts[hk], 'flat-bristle', CONFIG['SIZE_HAIR'])
         ys, xs = np.mgrid[0:C, 0:C]; P = np.stack([xs + 0.5, ys + 0.5], -1).reshape(-1, 2)
         near = np.argmin(((P[:, None, :] - pts[None, ::4, :]) ** 2).sum(-1), 1); along = ts[::4][near].reshape(C, C)
         cell = np.zeros((C, C, 4), np.uint8)
@@ -145,6 +158,12 @@ def main(rot, atk, outdir, node_modules, kbin=None):
     e = D.ORDER.index('east'); m = cellA(e, pk[e]); ys, xs = np.where(m); tip0, u = geo['east']
     ln = float(((np.stack([xs, ys], 1) + 0.5 - tip0) @ u).max() - ((np.stack([xs, ys], 1) + 0.5 - tip0) @ u).min())
     res.append((ln >= CONFIG['MIN_LEN'] and cnt[e].max() >= CONFIG['MIN_PIXELS'], f'east at its fullest: {ln:.0f} px long (min {CONFIG["MIN_LEN"]}), {int(cnt[e].max())} pixels (min {CONFIG["MIN_PIXELS"]})'))
+    # thickness along the stroke in the side view: effect pixels per position bin (from the map's B channel) over the bin's length
+    r_, c_ = divmod(e, cols); mapB = atlas[r_ * C:(r_ + 1) * C, c_ * C:(c_ + 1) * C, 2] / 255.0; Ls = CONFIG['LEN']['side']
+    th = [float((m & (mapB >= b0) & (mapB < b0 + 0.1)).sum() / (0.1 * Ls)) for b0 in np.arange(0, 1, 0.1)]
+    head_t, waist_t, end_t = max(th[0], th[1]), (th[4] + th[5]) / 2, (th[8] + th[9]) / 2; slender = ln / (sum(th) / len(th))
+    oks = head_t >= CONFIG['HEAD_OVER_WAIST'] * waist_t and end_t < waist_t and slender >= CONFIG['SLENDER_MIN']
+    res.append((oks, f"not a slab (east): thickness along the stroke {' '.join(f'{v:.1f}' for v in th)} px; head {head_t:.1f} / waist {waist_t:.1f} = {head_t / max(waist_t, 0.01):.1f} (min {CONFIG['HEAD_OVER_WAIST']}); end {end_t:.1f} thinner than the waist; length / mean thickness {slender:.1f} (min {CONFIG['SLENDER_MIN']})"))
     worst = 0.0
     for vi, view in enumerate(D.ORDER):
         ys, xs = np.where(cellA(vi, pk[vi])); worst = max(worst, float(np.hypot(xs + 0.5 - geo[view][0][0], ys + 0.5 - geo[view][0][1]).min()))
@@ -176,7 +195,7 @@ def main(rot, atk, outdir, node_modules, kbin=None):
         return gif(fr2, path_, ms2, scale)
     g1 = gif_runs([cc(e, k) for k in range(N)], os.path.join(out, 'dg_brush_fx-east-5x.gif'), 5)
     g0 = gif_runs([cc(0, k) for k in range(N)], os.path.join(out, 'dg_brush_fx-south-5x.gif'), 5)
-    crop = lambda im: im[24:C - 24, 8:C - 8]
+    crop = lambda im: im[40:C - 40, 8:C - 8]
     g2 = gif_runs([np.vstack([np.hstack([crop(cc(i, k)) for i in r]) for r in ((0, 1, 2, 3), (4, 5, 6, 7))]) for k in range(N)], os.path.join(out, 'dg_brush_fx-8dir-2x.gif'), 2)
     ok = bool(g0 and g1 and g2); res.append((ok, f'gifs: every decoded frame equals the composite: {ok}'))
     for ok_, l in res: print(('PASS ' if ok_ else 'FAIL ') + l)
