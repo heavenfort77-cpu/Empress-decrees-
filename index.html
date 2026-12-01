@@ -829,7 +829,11 @@ const CONFIG = {
       dir: 'assets/px/tex/',
       // Palace image name -> pixel texture: hall floor = 涂朱 red, hall and corridor walls = white-ground plaster, court and corridor floors = stone
       // paving, rammed earth (terraces, core walls) = earth. Pillars, doors, the lion stone and every other image keep the approved painted set.
-      map: { hall_floor: 'floor_red', hall_wall: 'wall_plaster', mural_wall: 'wall_plaster', stone_paving: 'floor_stone', floor_tiles: 'floor_stone', rammed_earth: 'earth', rammed_earth_core: 'earth' },
+      // GB7 (owner 30 Nov 10:27 hall round 2 approved, 1 Dec 18:04 "finish all conversion to pixel"): the *36 set is drawn at the characters' pixel
+      // size, 36 texels per metre across and 24 per metre in depth on floors (144 x 96 per 4 m) or 27.6 per metre in height on 4 m walls
+      // (144 x 110): one texel = one buffer pixel at the fight zoom (art/px/qin-chibi/tools/room_tex.py, out/px58). It replaces the approved PX3
+      // set at 24 texels per metre (floor_red, wall_plaster, floor_stone, earth; files kept). Lead's pick: exact at the fight zoom.
+      map: { hall_floor: 'floor_red36', hall_wall: 'wall_plaster36', mural_wall: 'wall_plaster36', stone_paving: 'floor_stone36', floor_tiles: 'floor_stone36', rammed_earth: 'earth36', rammed_earth_core: 'earth36' },
     },
   },
   // Pixel sprite layer (game batch GB1, docs/GAME-BATCH-PLAN.md; owner 30 Nov art reset: every character as pixel art; src/pxs.js): one draw
