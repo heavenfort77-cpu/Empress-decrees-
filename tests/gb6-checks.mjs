@@ -280,3 +280,33 @@ export async function gb10Checks(g, check) {
   check('1989 GB10 stalker and howler: drawn as sprites (rigs hidden), minions kind on, each alone one matches its page cell (>= 98 %)',
     a.kinds.minions && ['stalker', 'howler'].every((k) => a[k].length >= 1 && a[k].every((u) => !u.rig) && a[k].some((u) => u.alone && u.r >= 0.98 && u.op >= 300)), JSON.stringify(a));
 }
+
+// Check 1990 (DG's hit flinch and death in the game, out/px54; CONFIG.PXS.dg.hurt): in DG's own run (menu key 1, as 1905), a blow plays the
+// flinch on the hurt atlas with the white-then-gold tint, then he is back on idle; at 0 health the fall plays on the hurt atlas and holds its
+// last frame; the hurt atlas is drawn only then (no instance while standing); a new run starts him on idle.
+export async function gb11Checks(check, browser, URL0) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage(), perr = [];
+  pg.on('pageerror', (x) => perr.push(String(x).slice(0, 160)));
+  await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); });
+  await pg.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  const a = await pg.evaluate(() => {
+    const G = __game, C = G.config.PXS.dg.hurt, o = { hit: [], cols: C.cols };
+    G.setHp(1e6); G.step(2); G.pxRead(0, 0, 1, 1); const p0 = G.px().pxs; o.stand = { anim: p0.anim, n: p0.hurt.n, on: p0.hurt.on };
+    G.damage(5);
+    for (let i = 0; i < 14; i++) { G.pxRead(0, 0, 1, 1); const p = G.px().pxs; o.hit.push([p.anim, p.f, p.hurt.mode, p.hurt.n]); G.step(1); }
+    G.setHp(1); G.damage(50); G.step(1);
+    return o;
+  });
+  // The fall plays over drawn frames (the game's clock stops at his death): sampled each drawn frame until it holds its last frame (cap 600 frames).
+  a.death = await pg.evaluate(async () => { const G = __game, out = [];
+    for (let i = 0; i < 600; i++) { await new Promise((r) => requestAnimationFrame(r)); const p = G.px().pxs; out.push([p.anim, p.f]); if (p.f === 8 && out.filter((q) => q[1] === 8).length > 20) break; }
+    return out; });
+  a.after = await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.reset(); G.pxRead(0, 0, 1, 1); const p1 = G.px().pxs; return { anim: p1.anim, n: p1.hurt.n, dead0: p1.hurt.dead0 }; });
+  await ctx.close();
+  const hitF = a.hit.filter((r) => r[0] === 'hit').map((r) => r[1]), dF = a.death.filter((r) => r[0] === 'death').map((r) => r[1]);
+  check('1990 DG hurt: hit = flinch frames 0-2 on the hurt atlas with white then gold tint, then idle; death = fall frames 3-8 holding 8; none drawn standing; new run on idle',
+    a.stand.on && a.stand.n === 0 && a.stand.anim !== 'hit' && hitF.length >= 2 && hitF[0] === 0 && a.hit[0][2] === 1 && a.hit.some((r) => r[2] === 2)
+    && a.hit[a.hit.length - 1][0] !== 'hit' && a.hit[a.hit.length - 1][3] === 0 && dF.length >= 30 && dF[0] === 3 && dF[dF.length - 1] === 8 && dF.every((f, i) => i === 0 || f >= dF[i - 1])
+    && a.after.anim === 'idle' && a.after.n === 0 && a.after.dead0 === -1 && perr.length === 0, JSON.stringify({ hit: a.hit.slice(0, 8), death: a.death.filter((r, i) => i % 10 === 0), after: a.after, stand: a.stand, perr }));
+}

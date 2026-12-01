@@ -872,6 +872,11 @@ const CONFIG = {
       runM: 0.4,
       // Moved less than this in a drawn frame, m: he stands (idle).
       standM: 0.004,
+      // His hit flinch and death (art/px/qin-chibi/tools/dg_hurt8.py, out/px54, NOT approved; owner 1 Dec 18:04 "finish all conversion to pixel"):
+      // a second atlas, 9 columns (hit 0-2, death 3-8) x 8 rows (S..SW), 64 px cells, feet on the same rows as the idle; frame ms are the art's
+      // GUESSES. A hit plays the flinch with the white-then-gold tint (PXS.hit); a death plays the fall and holds the last frame. A sheet that fails
+      // leaves him on idle/run (no flinch, no fall frames).
+      hurt: { on: true, sheet: 'assets/px/dg_hurt.png', cols: 9, rows: 8, hit: [0, 3], death: [3, 6], hitMs: [50, 50, 60], deathMs: [80, 100, 120, 80, 150, 400] },
     },
     // The nine champions and Kaymuse (game batch GB2): one atlas per school (assets/px/cast/<school>.png + .json, packed by
     // art/px/qin-chibi/tools/pack_cast.py from out/px52 idle 4 + run 8 and the basic attack sheets out/px43, out/px48). A school whose atlas fails
@@ -8433,7 +8438,7 @@ function dgPlace(g, s, dt, vis) {
 // ===================== GB1: DG as a PXS sprite (CONFIG.PXS.dg, src/pxs.js) =====================
 // His 8-direction idle 4 + run 8 sheet in one atlas (one draw). Loaded with the characters, built and compiled under the card; a sheet that
 // still fails after the retries leaves PXD off and DG on his 2-frame sprite (dgBuild), so he is never invisible.
-const PXD = { drop: [0, 0, 0, 0, 0, 0, 0, 0], tex: null, A: null, on: false, failed: '', vis: false, shown: 0, t: 0, f: 0, anim: 'idle', dir: 0, cell: 0, runD: 0, lx: 0, lz: 0, yaw: 0, ax: 0, ay: 0, az: 0 };
+const PXD = { H: null, htex: null, hit0: -99, dead0: -1, mode: 0, hurt: '', drop: [0, 0, 0, 0, 0, 0, 0, 0], tex: null, A: null, on: false, failed: '', vis: false, shown: 0, t: 0, f: 0, anim: 'idle', dir: 0, cell: 0, runD: 0, lx: 0, lz: 0, yaw: 0, ax: 0, ay: 0, az: 0 };
 const pxsDirV = new THREE.Vector3();
 // A sheet as a nearest-filtered texture (no mipmaps), fetched with CONFIG.LOAD.retry retries; drops(img) reads the unflipped image once (the
 // per-row feet drop, PXS.rowDrops) before it is closed.
@@ -8448,7 +8453,8 @@ function pxsTex(url, drops) {
 }
 function pxsDgFetch() {
   const C = CONFIG.PXS.dg;
-  return pxsTex(C.sheet, (img) => { PXD.drop = PXS.rowDrops(img, C.cols, C.rows, C.cell, C.cell, C.pivot[1] * C.cell); }).then((t) => { PXD.tex = t; }, () => { PXD.failed = C.sheet; });
+  const hurt = C.hurt.on ? pxsTex(C.hurt.sheet).then((t) => { PXD.htex = t; }, () => { PXD.hurt = 'failed'; }) : null;
+  return Promise.all([hurt, pxsTex(C.sheet, (img) => { PXD.drop = PXS.rowDrops(img, C.cols, C.rows, C.cell, C.cell, C.pivot[1] * C.cell); }).then((t) => { PXD.tex = t; }, () => { PXD.failed = C.sheet; })]);
 }
 // Under the card: the atlas, its material compiled and its texture uploaded with one instance in view, then emptied.
 function pxsDgBuild() {
@@ -8463,15 +8469,22 @@ function pxsDgBuild() {
   PXS.begin(A); PXS.put(A, camera.position.x, 0, camera.position.z - 5, 0, 0, 0, 0); PXS.end(A);
   renderer.compile(scene, camera); renderer.render(scene, camera);
   PXS.begin(A); PXS.end(A);
+  // The hurt atlas (one more draw only while he flinches or lies dead), built and drawn once here like the main one.
+  if (PXD.htex) {
+    const H = C.hurt; PXD.H = PXS.makeAtlas(PXD.htex, { cols: H.cols, rows: H.rows, cellW: C.cell, cellH: C.cell, max: 1, pivot: C.pivot, bias: CONFIG.PXS.bias, name: 'dg_hurt', gold: CONFIG.PXS.hit.gold });
+    PXD.H.mesh.onAfterRender = rigTick; scene.add(PXD.H.mesh); renderer.initTexture(PXD.htex);
+    PXS.begin(PXD.H); PXS.put(PXD.H, camera.position.x, 0, camera.position.z - 5, 0, 0, 0, 0); PXS.end(PXD.H);
+    renderer.compile(scene, camera); renderer.render(scene, camera); PXS.begin(PXD.H); PXS.end(PXD.H);
+  }
   PXD.on = true;
 }
 // A new run: the sprite's animation starts afresh (idle, frame 0, no distance carried over).
-function pxsDgReset() { PXD.vis = false; PXD.t = 0; PXD.f = 0; PXD.anim = 'idle'; PXD.runD = 0; }
+function pxsDgReset() { PXD.vis = false; PXD.t = 0; PXD.f = 0; PXD.anim = 'idle'; PXD.runD = 0; PXD.hit0 = -99; PXD.dead0 = -1; PXD.mode = 0; }
 // PERFRAME-BEGIN
 // Start of chrFrame: the camera's yaw for the 8-way rows (0 = looking toward -z, the palace camera from the south), every atlas emptied.
-function pxsFrameBegin() { camera.getWorldDirection(pxsDirV); PXD.yaw = Math.atan2(-pxsDirV.x, -pxsDirV.z); if (PXD.A) PXS.begin(PXD.A); }
+function pxsFrameBegin() { camera.getWorldDirection(pxsDirV); PXD.yaw = Math.atan2(-pxsDirV.x, -pxsDirV.z); if (PXD.A) PXS.begin(PXD.A); if (PXD.H) PXS.begin(PXD.H); }
 // End of chrFrame: each atlas uploads its instances once.
-function pxsFrameEnd() { if (PXD.A) PXS.end(PXD.A); }
+function pxsFrameEnd() { if (PXD.A) PXS.end(PXD.A); if (PXD.H) PXS.end(PXD.H); }
 // Once per drawn frame for the player: row from his facing, run frame from the distance he moved, idle frame from drawn time.
 function pxsDgPlace(g, s, dt, vis) {
   const C = CONFIG.PXS.dg;
@@ -8480,6 +8493,26 @@ function pxsDgPlace(g, s, dt, vis) {
   if (!PXD.vis) { PXD.vis = true; PXD.shown++; PXD.lx = x; PXD.lz = z; }
   const mv = Math.hypot(x - PXD.lx, z - PXD.lz); PXD.lx = x; PXD.lz = z;
   PXD.dir = PXS.dir8(s.faceX, s.faceZ, PXD.yaw);
+  // Hit tint (white then gold, game time) and the hurt atlas: dead = the fall over drawn time (dead0 = ms since he fell), holding its last frame;
+  // within the flinch's time = the flinch.
+  const HT = CONFIG.PXS.hit, he = (G.time - PXD.hit0) * 1000, Hc = C.hurt;
+  PXD.mode = he < 0 ? 0 : he < HT.whiteMs ? 1 : he < HT.whiteMs + HT.goldMs ? 2 : 0;
+  if (PXD.H) {
+    let hf = -1;
+    if (s.dead) {
+      // drawn time (the game's own clock stops on the end screen, the fall still plays)
+      if (PXD.dead0 < 0) PXD.dead0 = 0; else PXD.dead0 += dt * 1000;
+      let t = PXD.dead0; hf = Hc.death[0] + Hc.death[1] - 1;
+      for (let i = 0; i < Hc.death[1]; i++) { if (t < Hc.deathMs[i]) { hf = Hc.death[0] + i; break; } t -= Hc.deathMs[i]; }
+    } else {
+      PXD.dead0 = -1; let t = he;
+      if (t >= 0) for (let i = 0; i < Hc.hit[1]; i++) { if (t < Hc.hitMs[i]) { hf = Hc.hit[0] + i; break; } t -= Hc.hitMs[i]; }
+    }
+    if (hf >= 0) {
+      PXD.anim = s.dead ? 'death' : 'hit'; PXD.f = hf; PXD.cell = PXD.dir * Hc.cols + hf; PXD.ax = x; PXD.ay = g.position.y; PXD.az = z;
+      PXS.put(PXD.H, x, g.position.y, z, PXD.cell, 0, PXD.mode, PXD.mode ? 1 : 0, PXD.drop[PXD.dir]); return;
+    }
+  }
   if (mv > C.standM && !s.dead) {
     if (PXD.anim !== 'run') { PXD.anim = 'run'; PXD.runD = 0; }
     PXD.runD += mv; PXD.f = Math.floor(PXD.runD / C.runM) % C.run[1]; PXD.cell = PXD.dir * C.cols + C.run[0] + PXD.f;
@@ -8489,7 +8522,7 @@ function pxsDgPlace(g, s, dt, vis) {
     PXD.cell = PXD.dir * C.cols + C.idle[0] + PXD.f;
   }
   PXD.ax = x; PXD.ay = g.position.y; PXD.az = z;
-  PXS.put(PXD.A, x, g.position.y, z, PXD.cell, 0, 0, 0, PXD.drop[PXD.dir]);
+  PXS.put(PXD.A, x, g.position.y, z, PXD.cell, 0, PXD.mode, PXD.mode ? 1 : 0, PXD.drop[PXD.dir]);
 }
 // PERFRAME-END
 // ===================== GB3: DG's ink strokes (CONFIG.DG_KIT.ink, src/inkfx.js, assets/fx/ink) =====================
@@ -9033,7 +9066,7 @@ function chrOlCount(r) { const n = { face: 0, faceOl: 0, ol: 0 }; r.root.travers
 function dg3d() { return G.dgOn && !!CHRS.dgRig; }
 // PX11: a new run starts with the suit rigs and DG's rig hidden (scene change); chrFrame shows the ones in sight, each picking its LOD afresh.
 function chrResetShown() { pxsDgReset(); pxcReset(); fxpReset(); pxuReset(); for (const k in CHRS.suit) if (CHRS.suit[k].on) CHRS.suit[k].hide(); if (CHRS.dgRig && CHRS.dgRig.on) CHRS.dgRig.hide(); }
-function chrSuitClip(s, name) { if (!CHRS.ready) return; if (s.pxq) pxcCue(s, name); const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
+function chrSuitClip(s, name) { if (!CHRS.ready) return; if (s.pxq) pxcCue(s, name); if (s === P && name === 'hit') PXD.hit0 = G.time; const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
 function chrUnitClip(u, k) { if (!CHRS.ready || !u.rig) return; const a = u.rig.actions; u.rig.play(a[k] ? k : a.attack ? 'attack' : a.pounce ? 'pounce' : 'move'); }
 // PERFRAME-BEGIN
 // Once per drawn frame (palace art on): the cut-away of CONFIG.PAL_OCCL. Numbers only; a wall batch or door is written when its state changes.
@@ -10104,7 +10137,8 @@ window.__game = {
     // pixels, cell laid from the pivot) in buffer pixels, bottom-left origin.
     const C9 = CONFIG.PXS.dg, A9 = PXD.A;
     o.pxs = { on: PXD.on, failed: PXD.failed, vis: PXD.vis, shown: PXD.shown, dir: PXD.dir, f: PXD.f, t: PXD.t, runD: PXD.runD, anim: PXD.anim, cell: PXD.cell, n: A9 ? A9.n : 0, ov: A9 ? A9.ov : 0,
-      drawn: !!A9 && A9.mesh.visible, inScene: !!A9 && A9.mesh.parent === scene, cellPx: C9.cell, cols: C9.cols, sheet: C9.sheet, buf: [PXS.BUF.value.x, PXS.BUF.value.y] };
+      drawn: !!A9 && A9.mesh.visible, inScene: !!A9 && A9.mesh.parent === scene, cellPx: C9.cell, cols: C9.cols, sheet: C9.sheet, buf: [PXS.BUF.value.x, PXS.BUF.value.y],
+      hurt: { on: !!PXD.H, failed: PXD.hurt, n: PXD.H ? PXD.H.n : 0, mode: PXD.mode, dead0: PXD.dead0 } };
     if (A9 && PXD.vis) {
       const v = new THREE.Vector3(PXD.ax, PXD.ay, PXD.az).project(camera), ax = Math.floor((v.x * 0.5 + 0.5) * PXV.w + 0.5), ay = Math.floor((v.y * 0.5 + 0.5) * PXV.h + 0.5);
       o.pxs.left = ax - C9.pivot[0] * C9.cell; o.pxs.bottom = ay - C9.pivot[1] * C9.cell - PXD.drop[PXD.dir]; o.pxs.drop = PXD.drop.slice();

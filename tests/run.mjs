@@ -30,7 +30,7 @@ import { load17Checks } from './load17-checks.mjs';
 import { px19Checks, px3Checks, px8Checks } from './px19-checks.mjs';
 import { px2Checks, px4Checks, px6Checks, px9Checks, px46Checks, px5StoryChecks, px4FxChecks } from './px2-checks.mjs';
 import { proto17cChecks } from './proto17c-checks.mjs';
-import { gb6Checks, gb8Checks, gb10Checks } from './gb6-checks.mjs';
+import { gb6Checks, gb8Checks, gb10Checks, gb11Checks } from './gb6-checks.mjs';
 const results = [], SIMS = [];
 function check(name, ok, detail) { results.push({ name, ok: !!ok, detail }); }
 
@@ -4094,6 +4094,8 @@ try {
   await gb8Checks(g, check, page, browser, URL0);
   // 1989 Game batch GB10: the hunt's stalker and howler as pixel sprites: tests/gb6-checks.mjs.
   await gb10Checks(g, check);
+  // 1990 DG's hit flinch and death in the game: tests/gb6-checks.mjs.
+  await gb11Checks(check, browser, URL0);
 
   // 16 OpenGame resolutions: canvas follows the window, no errors.
   const sizes = [[1920, 1080], [1366, 768], [2560, 1440], [3440, 1440], [1024, 640]], bad = [];
