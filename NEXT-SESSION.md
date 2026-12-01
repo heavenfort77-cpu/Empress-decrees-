@@ -4,6 +4,37 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
+## 1 Dec 17:10-19:xx: "allow repo" + 18:04 "finish all conversion to pixel" (+ 18:05 "use /klad-headless-cli if it is better") (read this block first)
+- OWNER 17:10 sent back the open list + "allow repo" = push allowed, do the list. 18:04 "finish all conversion to pixel" = goal: everything in the game drawn as pixel art.
+  18:15 asked "is this still 2.5d": answered yes (3D rooms/camera/shadows, pixel textures on surfaces, pixel sprites for everything standing).
+  His three calls (ult damage, axe shackle, PX52-PX56 look) still OPEN: ult damage stays a guess, shackle unchanged.
+- DONE, pushed px-19:
+  - GB6 07d8c57: guards (5), Tiger Demon, crab, deer, 12 gold men as PXS sprites. tools/pack_units.py (70 palette-indexed R8 pages, 67 MB,
+    74 of 74), src/pxs.js makePage/putPacked, CONFIG.PXS.units (loops/attacks ON = unapproved PX32-PX41 in play). Checks 1980-1986; 306 changed on
+    purpose. Suite 46623559306 347 of 351 (baseline 42, 1705, 1738, 1739). Mutations gb6-mut1 run 46627214293 (6 muts): READ RESULT.
+    Real GPU: perf-int run 46627832913 on 07d8c57: READ gates.txt, count FAIL lines.
+- DONE locally, commits not pushed yet (push after their suites):
+  - GB7 932aa1e: room surfaces at the characters' pixel size: tools/room_tex.py, out/px58 (floor 144x96 per 4 m = 36x24 texels/m; walls and earth
+    144x110 = 27.6/m in height), CONFIG.PIXEL.tex.map -> *36 set (replaces PX3 24 texels/m; told to owner). Checks 1960/1960b changed on purpose.
+    Lead's pick, stated to the owner: exact at the fight zoom (explore zoom shows them at about 75 %). Suite gb7-suite1 queued on /home/claude/gb7-tree.
+  - GB8 f1218f2: palace props as pixel sprites, round 1 NOT approved: tools/prop_render.mjs + prop_render.html (3D prop GLB -> toon bands of the
+    hall palette at 4x from the game camera), prop_px.py (4x4 block mode + ink outline; out/px59, 64 of 64), pack_props.py (assets/px/props).
+    src/palace_art.js PX: listed props' meshes on layer 1 = shadow casters only (sun shadow camera enables layer 1); cards (flames, glow, smoke)
+    stay 3D. Checks 1987-1988 (local 3 of 3). Suite gb8-suite1 + mutations gb8-mut1 queued on /home/claude/gb8-tree.
+- klad 1.0.2 built this session (kladsrc/target/linux/release/klad). Use it to store sheets (.klad) and `klad check` new art.
+- NOT DONE (next, in order):
+  1. Remaining painted textures -> pixel: pillar, door, timber (+ lacquer tint), roof_tile, tile_ends, river_stone, bronze_trim_brass, hollow_brick,
+     garden_ground, garden_plants, signal_flags, slips, black_lake, star_inlay, burnt variants, lion_stone. Measure metres per UV unit per material
+     from the GLBs first (texel density 36/m across), then draw in the hall palette (room_tex.py pattern). Pillars may be better as sprites
+     (the approved hall mock pillar).
+  2. Stalker, Howler, cubs: render their 3D rigs (8 directions, move/attack clips sampled) through the prop route (toon + 4x4) into PXS pages.
+  3. 鼎 and lamp fire as pixel tongues (hall_mock fire) instead of the 3D flame cards; standards with school banners (now one red ramp);
+     mercury channel; huabiao awake eyes; beast windup; clock water level (sprite static).
+  4. Hit/death: DG PX54 into the game (second atlas, white/gold tint), champions + Kaymuse by dg_hurt8.py route per school (one sample first).
+  5. GB-release: suite on final commit, mutations, exact-file probe, real GPU, HTML build, screenshots.
+- Sharding: ci/shard.mjs now makes one cut only (shard 0 runs ~19 min). Cause not named; ci/shard_times.json updated from run 46619427721 (no change).
+- CI queue pattern: waiters use pgrep -f '[c]i_git.sh <label>' (a plain pattern matches the waiter's own command line and never ends).
+
 ## 1 Dec 13:09-16:5x: "do it all" session (read this block first)
 - OWNER 13:09 "do it all" (= the open art list + the game batch), 13:10 "allow access" (push). Plan: docs/GAME-BATCH-PLAN.md (GB1-GB8, readiness 89, premortem).
 - GAME (branch px-19, bc68c4c): GB1 PXS sprite layer src/pxs.js + DG 8-dir sheet (DG_KIT.model 'sprite'); GB2 nine champions + Kaymuse as sprites
