@@ -203,3 +203,60 @@ export async function gb6Checks(g, check, page, browser, URL0) {
   check('1986 GB6 fallback: a gold man page blocked = giants keep their rigs (kind off), guards, tiger, neutrals stay sprites, no page error',
     !h.kinds.giants && h.kinds.guards && h.kinds.tiger && h.kinds.neutrals && h.failed.includes('gold_bell') && h.giants === 0 && h.rigs >= 1 && perr.length === 0, JSON.stringify({ h, perr }));
 }
+
+// Game batch GB8 checks (1987-1988): palace props as pixel sprites (CONFIG.PXS.props; art/px/qin-chibi/tools/prop_render.mjs, prop_px.py,
+// pack_props.py; src/palace_art.js PX). Called from tests/run.mjs after gb6Checks (its page helpers are set up there).
+export async function gb8Checks(g, check, page, browser, URL0) {
+  // 1987 In the palace, each hall visited in turn (the player teleported in): the props page is on; every listed prop's meshes are on layer 1
+  // (not drawn by the camera) with the shadow casters kept and the sun's shadow camera on layer 1; every prop in an attached room is drawn (one
+  // instance each, no overflow) on the cell of its state (鼎 lit or dry, vat intact or cracked); every prop drawn alone inside the buffer matches its
+  // page cell in the palette's colours (>= 98 %); the 鼎 drawn (its 3D flame and glow cards lie over it by design) and the vat and clock matched.
+  await g(() => { const G = __game; G.setSeed(12345); G.pickMode('palace'); G.pickSchool(0); });
+  await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  const b = await g(async () => {
+    const G = __game, m = await (await fetch('assets/px/props/props.json')).json(), o = { rooms: 0, bad: [], matched: {}, layer: [], kinds: {}, sunL1: false, on: false };
+    const pb = await (await fetch('assets/px/props/' + m.pages[0].file)).blob(), bm = await createImageBitmap(pb, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const cv = new OffscreenCanvas(bm.width, bm.height), cx = cv.getContext('2d'); cx.drawImage(bm, 0, 0); const d = cx.getImageData(0, 0, bm.width, bm.height).data;
+    const over = (p, q) => p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3];
+    for (const r of G.palace().rooms.filter((q) => q.type === 'hall' || q.type === 'core' || q.type === 'court')) {
+      G.teleport((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2); G.step(20); G.pxRead(0, 0, 1, 1);
+      const x = G.px(), P = x.props, gl = document.querySelector('canvas').getContext('webgl2'); o.rooms++; o.on = P.on; o.sunL1 = P.sunL1;
+      const shown = P.list.filter((q) => q.shown);
+      if (P.n !== shown.length || P.ov) o.bad.push({ room: r.id, n: P.n, shown: shown.length, ov: P.ov });
+      for (const q of P.list) if (q.l1[0] === 0) o.layer.push(q.kind);
+      for (const q of shown) {
+        o.kinds[q.kind] = (o.kinds[q.kind] || 0) + 1;
+        const want = q.kind === 'ding' ? m.units[q.lit ? 'ding_lit' : 'ding_dry'] : q.kind === 'vat' ? m.units[q.st === 1 ? 'vat_cracked' : 'vat'] : null;
+        if (want && P.ids[q.kind === 'ding' ? (q.lit ? 'ding_lit' : 'ding_dry') : (q.st === 1 ? 'vat_cracked' : 'vat')] !== q.cell) o.bad.push({ room: r.id, kind: q.kind, cell: q.cell, state: q.kind === 'ding' ? q.lit : q.st });
+        const at = q.at, inside = at[0] >= 0 && at[1] >= 0 && at[0] + at[2] <= x.bw && at[1] + at[3] <= x.bh;
+        const alone = inside && !shown.some((v) => v !== q && v.at && over(at, v.at)) && !x.units.some((v) => v.at && over(at, v.at)) && !(x.pxs.vis && over(at, [x.pxs.left, x.pxs.bottom, 64, 64]));
+        if (!alone) continue;
+        const [left, bottom, w, h, px, py] = at, buf = new Uint8Array(w * h * 4); gl.readPixels(left, bottom, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+        let op = 0, same = 0;
+        for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+          const idx = d[((py + y) * bm.width + px + xx) * 4]; if (!idx) continue; op++;
+          const hex = parseInt(m.palette[idx - 1].slice(1), 16), bi = ((h - 1 - y) * w + xx) * 4;
+          if (Math.abs(buf[bi] - (hex >> 16)) <= 2 && Math.abs(buf[bi + 1] - ((hex >> 8) & 255)) <= 2 && Math.abs(buf[bi + 2] - (hex & 255)) <= 2) same++;
+        }
+        const rr = same / Math.max(1, op); o.matched[q.kind] = Math.max(o.matched[q.kind] || 0, +rr.toFixed(3));
+        if (rr < 0.98) o.bad.push({ room: r.id, kind: q.kind, r: +rr.toFixed(3), op });
+      }
+    }
+    G.pickMode('rumble'); G.pickSchool(0); return o;
+  });
+  await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  check('1987 GB8 props: page on, props on layer 1 (shadow casters kept, sun shadow camera on layer 1), every prop in an attached room drawn on its state cell, alone ones match the page (>= 98 %); 鼎 drawn, vat and clock matched',
+    b.on && b.sunL1 && b.rooms >= 3 && b.bad.length === 0 && b.layer.length === 0 && b.kinds.ding >= 1 && ['vat', 'clock'].every((k) => b.matched[k] >= 0.98), JSON.stringify(b));
+
+  // 1988 Fallback: with the props page blocked (retried, then failed), the palace builds its 3D props as before (none moved to layer 1, none drawn
+  // as a sprite) and runs with no page error.
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage(), perr = [];
+  pg.on('pageerror', (x) => perr.push(String(x).slice(0, 160)));
+  await pg.route('**/assets/px/props/page_props_0.png', (r) => r.abort());
+  await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.pickMode('palace'); G.pickSchool(0); });
+  await pg.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  const c = await pg.evaluate(() => { const G = __game; const r = G.palace().rooms.find((q) => q.type === 'hall'); G.teleport((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2); G.step(20); G.pxRead(0, 0, 1, 1); const P = G.px().props; return { on: P.on, failed: P.failed, n: P.n, list: P.list.length, art: G.load().palace }; });
+  await ctx.close();
+  check('1988 GB8 props fallback: page blocked = 3D props as before (no sprite list, none drawn), palace ready, no page error', !c.on && c.failed !== '' && c.n === 0 && c.list === 0 && c.art === 'ready' && perr.length === 0, JSON.stringify({ c, perr }));
+}

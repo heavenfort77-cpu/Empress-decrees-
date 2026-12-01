@@ -3,7 +3,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
-import { gb6Checks } from './gb6-checks.mjs';
+import { gb6Checks, gb8Checks } from './gb6-checks.mjs';
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = await import('/opt/npm-tools/node_modules/playwright/index.mjs')); }
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -21,7 +21,9 @@ page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
 const g = async (fn, arg) => { await page.waitForFunction(() => !window.__game || !__game.loadBusy || !__game.loadBusy(), null, { timeout: 120000 }); return page.evaluate(fn, arg); };
 try {
   await page.goto(URL0, { timeout: 120000 }); await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
-  await gb6Checks(g, check, page, browser, URL0);
+  if (!process.argv.includes('gb8')) await gb6Checks(g, check, page, browser, URL0);
+  else await g(() => { window.__gb6 = window.__gb6 || {}; });
+  await gb8Checks(g, check, page, browser, URL0);
   check('page errors none', errors.length === 0, errors.slice(0, 3).join(' | '));
 } catch (e) { check('runner', false, String(e && e.stack || e)); } finally { await browser.close(); server.close(); }
 for (const r of results) console.log(r.ok ? 'PASS' : 'FAIL', r.name, r.ok ? '' : ':: ' + String(r.detail).slice(0, 1500));

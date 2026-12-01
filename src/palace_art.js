@@ -809,7 +809,20 @@ function propLOD(kit, kind, x, y, z, ry, opts) {
   if (kind === 'ding') setDing(h, true);
   if (kind === 'vat') setVat(h, 0);
   if (kind === 'clock') setClock(h, 1);
+  if (PX.on && isProp && PX.kinds.includes(kind)) pxHide(h);
   return h;
+}
+// ----- Props as pixel sprites (game batch GB8, owner 1 Dec 18:04 "finish all conversion to pixel"; index.html CONFIG.PXS.props) -----
+// With PX.on, a listed prop's meshes move to layer 1 when it is built: the camera (layer 0) no longer draws them, the sun's shadow camera (layers 0
+// and 1) still does, so the prop keeps its real shadow under its sprite. Cards (glow halos, flames, smoke: transparent, alpha-tested or basic
+// materials) and the vat's broken pieces (shards, puddle) stay drawn in 3D. The game draws the sprite at h.root's place (PX.list).
+export const PX = { on: false, kinds: [], list: [] };
+function pxHide(h) {
+  const keep = (m) => m.material.transparent || m.material.alphaTest > 0 || m.material.isMeshBasicMaterial;
+  const hide = (o) => o.traverse((m) => { if (m.isMesh && !keep(m)) m.layers.set(1); });
+  hide(h.lod);
+  for (const sn in h.states) if (sn !== 'vat_shards' && sn !== 'vat_puddle') hide(h.states[sn]);
+  PX.list.push(h);
 }
 // 鼎 one per school hall (replaces the healing altar's box): lit coals and halo, or the dry ash crust.
 export function ding(kit, x, z, school) { return prop(kit, 'ding', x, z, 0, { school }); }

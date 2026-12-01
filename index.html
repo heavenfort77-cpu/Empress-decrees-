@@ -927,6 +927,20 @@ const CONFIG = {
       // Gold men in page order of giant index 0-11 (bell bearer first, then the PX34 order).
       men: ['bell', 'drum', 'chime', 'axe', 'ding', 'lamp', 'sword', 'jie', 'mirror', 'ji', 'sheng', 'chain'],
     },
+    // Palace props as pixel sprites (game batch GB8; owner 1 Dec 18:04 "finish all conversion to pixel"; round 1 NOT approved, on so he can judge
+    // it in play): each approved 3D prop drawn from the game's camera in toon bands of the hall palette and turned into pixels
+    // (art/px/qin-chibi/tools/prop_render.mjs, prop_px.py, out/px59; packed by pack_props.py into assets/px/props). The 3D prop stays as the
+    // shadow caster only (src/palace_art.js PX); its glow, flame and smoke cards stay 3D. A page that fails leaves the 3D props.
+    props: {
+      // Switch.
+      on: true,
+      // Page files and table.
+      dir: 'assets/px/props/',
+      // Prop kinds drawn as sprites (sprite ids: the kind, or kind_s/_n/_e/_w by its yaw; the 鼎 ding_lit/ding_dry, the vat vat/vat_cracked).
+      kinds: ['beast', 'ding', 'vat', 'crane', 'censer', 'clock', 'huabiao', 'lamp', 'bells', 'tally', 'standard'],
+      // Sprites drawn at once (one page, one draw).
+      max: 96,
+    },
   },
   // Story lines in DG's run (game batch GB5, docs/STORY-LINES.md locked 1 Dec 12:51): on = the entry, hall and throne lines are shown (the game holds
   // while a line is up); the checks' page turns them off with ?nostory and the story checks turn them back on (hook setStory).
@@ -8823,6 +8837,67 @@ function pxuPlace(q, K, x, y, z, fx, fz, dt, asleep, atkName, tellT, wind, hp, r
   const P = K.at[cell]; if (P) PXS.putPacked(P, x, y, z, K.cells, cell, q.mode, q.mode ? 1 : 0);
 }
 // PERFRAME-END
+// ===================== GB8: palace props as PXS sprites (CONFIG.PXS.props, src/palace_art.js PX) =====================
+// One palette-indexed page (assets/px/props). Loaded with the characters; the palace art then builds the listed props as shadow casters only and
+// PA.PX.list holds them; pxrBind gives each its room and its sprite cells once (never per frame); pxrFrame draws those in attached rooms.
+const PXR = { meta: null, tex: null, A: null, cells: null, idx: {}, on: false, failed: '', n: 0 };
+function pxrFetch() {
+  const C = CONFIG.PXS.props;
+  return fetch(C.dir + 'props.json').then((r) => { if (!r.ok) throw new Error('props.json'); return r.json(); }).then((m) => {
+    PXR.meta = m; const p = m.pages[0];
+    const get = () => fetch(C.dir + p.file).then((r) => { if (!r.ok) throw new Error(p.file); return r.blob(); });
+    const tries = (n) => get().catch((e) => (n > 0 ? tries(n - 1) : Promise.reject(e)));
+    return tries(CONFIG.LOAD.retry).then((b) => createImageBitmap(b, { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' })).then((bm) => {
+      const t = new THREE.Texture(bm); t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.magFilter = THREE.NearestFilter;
+      t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; PXR.tex = t;
+    });
+  }).catch((e) => { PXR.failed = String(e && e.message || e); });
+}
+function pxrBuild() {
+  const m = PXR.meta; if (!m || !PXR.tex) return;
+  const p = m.pages[0], ids = Object.keys(m.units);
+  PXR.A = PXS.makePage(PXR.tex, PXS.makePalette(m.palette), { w: p.w, h: p.h, max: CONFIG.PXS.props.max, bias: CONFIG.PXS.bias, name: 'props' });
+  PXR.A.mesh.onAfterRender = rigTick; scene.add(PXR.A.mesh); renderer.initTexture(PXR.tex);
+  PXR.cells = new Float32Array(ids.length * 7);
+  for (let i = 0; i < ids.length; i++) { const c = m.units[ids[i]].cells[0]; for (let j = 0; j < 7; j++) PXR.cells[i * 7 + j] = c[j]; PXR.idx[ids[i]] = i; }
+  PXS.putPacked(PXR.A, camera.position.x, 0, camera.position.z - 5, PXR.cells, 0, 0, 0); PXS.endPacked(PXR.A);
+  renderer.compile(scene, camera); renderer.render(scene, camera); PXS.begin(PXR.A); PXS.endPacked(PXR.A);
+  PXR.on = true;
+  // The sun's shadow camera also renders layer 1, where the props' meshes go (src/palace_art.js PX).
+  sun.shadow.camera.layers.enable(1);
+}
+// The sprite for a prop's kind and yaw (kind_s/_n/_e/_w when drawn, else the kind); -1 = none.
+function pxrCellOf(kind, ry) {
+  const a = ((Math.round((ry || 0) / (Math.PI / 2)) % 4) + 4) % 4, d = ['s', 'e', 'n', 'w'][a], k = kind + '_' + d;
+  return k in PXR.idx ? PXR.idx[k] : kind in PXR.idx ? PXR.idx[kind] : -1;
+}
+// After each room's art: the new props get their room and cells (ding lit/dry, vat intact/cracked).
+function pxrBind(r) {
+  for (const h of PA.PX.list) {
+    if (h.px) continue;
+    const ry = h.root.rotation.y, a = h.kind === 'ding' ? PXR.idx.ding_lit : h.kind === 'vat' ? PXR.idx.vat : pxrCellOf(h.kind, ry);
+    const b = h.kind === 'ding' ? PXR.idx.ding_dry : h.kind === 'vat' ? PXR.idx.vat_cracked : a;
+    h.px = { room: r, a: a === undefined ? -1 : a, b: b === undefined ? -1 : b };
+  }
+}
+// PERFRAME-BEGIN
+// Once per drawn frame: every listed prop in an attached room (its group in the scene), the cell by its state: the 鼎 lit or dry, the vat
+// intact (st 0), cracked (1) or broken (2+: no sprite, its 3D pieces lie there).
+function pxrFrame() {
+  if (!PXR.on) return;
+  const A = PXR.A, L = PA.PX.list; PXS.begin(A); PXR.n = 0;
+  for (let i = 0; i < L.length; i++) {
+    const h = L[i], q = h.px; if (!q || !q.room.group.parent || !h.root.parent) continue;
+    let c = q.a;
+    if (h.kind === 'ding') c = h.lit ? q.a : q.b;
+    else if (h.kind === 'vat') c = h.st >= 2 ? -1 : h.st === 1 ? q.b : q.a;
+    if (c < 0) continue;
+    const p = h.root.position;
+    PXS.putPacked(A, p.x, p.y, p.z, PXR.cells, c, 0, 0); PXR.n++;
+  }
+  PXS.endPacked(A);
+}
+// PERFRAME-END
 function chrFetch() {
   const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), gl = {}, fail = CHRS.failed;
   // PX11: DG's model is optional (loaded only for model '3d'): a miss sets CHRS.dgFail and DG is drawn as his sprite; it never fails the characters.
@@ -8848,6 +8923,8 @@ function chrFetch() {
   if (CONFIG.PXS.on && CONFIG.PXS.fx.on) jobs.push(fxpFetch());
   // GB6: the enemies' and neutrals' pages (optional: a kind whose pages fail keeps its 3D rig or crowd model).
   if (CONFIG.PXS.on && CONFIG.PXS.units.on) jobs.push(pxuFetch());
+  // GB8: the props' page (optional: a miss leaves the 3D props).
+  if (CONFIG.PXS.on && CONFIG.PXS.props.on) jobs.push(pxrFetch());
   // GB3: DG's ink strokes (optional: a miss leaves the strokes undrawn, never the characters).
   if (CONFIG.DG_KIT.ink.on) jobs.push(inkFetch());
   return Promise.all(jobs).then(() => { CHRS.gl = gl; });
@@ -8903,6 +8980,7 @@ function chrSpawn() {
     for (const u of ENEMIES.concat(NEUTRALS)) pxuState(u);
     for (const g of P2_GIANT_T) pxuState(g);
   }
+  if (CONFIG.PXS.on && CONFIG.PXS.props.on) { try { pxrBuild(); } catch (e) { PXR.failed = 'build'; PXR.on = false; } }
 }
 // Warm-up under the card: every rig level and both material states drawn once, every crowd batch drawn, then all hidden again.
 function chrWarm() {
@@ -9044,7 +9122,7 @@ function chrFrame(dt) {
     r.place(g.x, 0, g.z, Math.sin(g.ry), Math.cos(g.ry));
     r.update(dt);
   }
-  pxsFrameEnd(); pxcFrameEnd(); pxuFrameEnd(); inkFrame();
+  pxsFrameEnd(); pxcFrameEnd(); pxuFrameEnd(); pxrFrame(); inkFrame();
 }
 // PERFRAME-END
 // Palace art: src/palace_art.js (docs/HOOKS-17de.md), built under card P on the plan in use and applied all at once; Royal Rumble takes it away
@@ -9052,6 +9130,8 @@ function chrFrame(dt) {
 // Racks, lamps, bell stands and standards would add collision (gameplay): CONFIG.PAL_ART.solidProps keeps them off.
 function artRoom(r) {
   const A = LD.art, K = A.kit, blocked = PAL.solids.filter((b) => b.s === r);
+  // GB8: the first room of a set decides whether its props are sprites (the page loaded) and starts a fresh list.
+  if (A.rooms.length === 0) { PA.PX.on = PXR.on; PA.PX.kinds = CONFIG.PXS.props.kinds; PA.PX.list.length = 0; }
   const art = PA.buildRoom(K, r, PAL.rooms, { pillars: r.spots ? r.spots.pillars : [], dais: r.spots ? r.spots.dais : null, blocks: r.spots ? r.spots.blocks : [], blocked });
   const si = r.school ? Math.max(0, CONFIG.SCHOOLS.indexOf(r.school)) : 0;
   if (PA.PAL_ART.props) {
@@ -9065,6 +9145,7 @@ function artRoom(r) {
     for (const v of P2_VATS) if (v.lay === PAL.layout && v.r0 === r) v.art = PA.addTo(art, PA.prop(K, 'vat', v.x, v.z, 0));
   }
   r.art = art; A.arts.push(art); A.rooms.push(r);
+  if (PA.PX.on) pxrBind(r);
 }
 function artDoors() { for (const d of PAL.doors) if (d.ra.art) { d.art = PA.door(LD.art.kit, d); d.cutOn = false; PA.addTo(d.ra.art, d.art); LD.art.doors.push(d); } }
 // All rooms at once (never half the art). Door panels keep their visible flag (it is the door state the checks read): an invisible material hides them.
@@ -9106,6 +9187,7 @@ function artRevert() {
   for (const k in A.gl) A.gl[k].scene.traverse((o) => { if (!o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { for (const q in m) if (m[q] && m[q].isTexture) ldFree(m[q]); m.dispose(); } if (o.geometry) o.geometry.dispose(); });
   for (const t of A.own) ldFree(t);
   for (const t of A.clones) t.dispose();
+  PA.PX.list.length = 0;
   LD.art = null; renderer.shadowMap.needsUpdate = true;
 }
 
@@ -10027,6 +10109,10 @@ window.__game = {
     const ukey = (u) => (u.giant ? PXU_MEN[u.i] : u.gtype ? u.gtype : u === DEMON ? 'tiger' : u.kind);
     o.units = GUARDS.concat(ENEMIES, NEUTRALS, P2_GIANT_T).filter((u) => u.pxu && u.pxu.vis).map((u) => { const q = u.pxu, k = ukey(u), K = PXU.keys[k]; return { key: k, cell: q.cell, mode: q.mode, anim: q.anim, f: q.f, atk: q.atk0 >= 0, at: K ? urect(q, K) : null, rigOn: !!(u.rig && u.rig.on) || (u.giant && !!(CHRS.giants[P2.giants.indexOf(u)] && CHRS.giants[P2.giants.indexOf(u)].on)) }; });
     o.pages = PXU.pages.map((A, i) => (A ? { file: PXU.meta.pages[i].file, n: A.n, ov: A.ov, inScene: A.mesh.parent === scene } : null));
+    // GB8: the props' page and the props drawn as sprites this frame, each with its kind, cell and room.
+    const pcell = (h) => (!h.px ? -1 : h.kind === 'ding' ? (h.lit ? h.px.a : h.px.b) : h.kind === 'vat' ? (h.st >= 2 ? -1 : h.st === 1 ? h.px.b : h.px.a) : h.px.a);
+    const prect = (h, c) => { if (c < 0) return null; const v = new THREE.Vector3().copy(h.root.position).project(camera), k = c * 7, C = PXR.cells; return [Math.floor((v.x * 0.5 + 0.5) * PXV.w + 0.5) + C[k + 5], Math.floor((v.y * 0.5 + 0.5) * PXV.h + 0.5) + C[k + 6], C[k + 3], C[k + 4], C[k + 1], C[k + 2], 0]; };
+    o.props = { on: PXR.on, failed: PXR.failed, n: PXR.A ? PXR.A.n : 0, ov: PXR.A ? PXR.A.ov : 0, sunL1: sun.shadow.camera.layers.isEnabled(1), ids: Object.assign({}, PXR.idx), list: PA.PX.list.map((h) => { const c = pcell(h); return { kind: h.kind, room: h.px ? h.px.room.id : '', cell: c, lit: h.lit, st: h.st, shown: !!(h.px && h.px.room.group.parent && h.root.parent) && c >= 0, at: prect(h, c), x: h.root.position.x, y: h.root.position.y, z: h.root.position.z, l1: (() => { let n = 0, v = 0, sh = 0; h.root.traverse((m) => { if (m.isMesh) { if (m.layers.mask === 2) { n++; if (m.castShadow) sh++; } else v++; } }); return [n, v, sh]; })() }; }) };
     o.unitKinds = Object.assign({}, PXU.kind); o.unitsFailed = PXU.failed.slice(); o.unitsMeta = PXU.meta ? { palette: PXU.meta.palette.length, pages: PXU.meta.pages.length } : null;
     o.dg.ownShadow = 'shadow' in DG; o.dg.blob = playerBlob.visible && blobIn; o.dg.blobR = playerBlob.scale.x * 0.6;
     const kit = LD.art && LD.art.kit, tm = (m) => (m && m.map ? { w: m.map.image.width, h: m.map.image.height, mag: m.map.magFilter === THREE.NearestFilter, compressed: !!m.map.isCompressedTexture } : null);
