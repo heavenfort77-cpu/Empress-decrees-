@@ -1,6 +1,6 @@
-# Story lines: tone brief and proposals (owner 1 Dec 12:31; PROPOSALS, nothing locked except where marked)
+# Story lines: tone brief and lines (owner 1 Dec 12:31; APPROVED 1 Dec 12:51 "all ok": every line below is LOCKED)
 
-Owner, 1 Dec 12:31: "DG is here to kill Kaymuse. Kaymuse is like the Qin emperor, brought progress but death came with it. The suits will ask him to stop according to the ideal they represent and DG will bring his own argument. Kaymuse to order." Read as: Kaymuse gives the orders (she sends each champion at him); if "to order" meant the order of the halls, say so.
+Owner, 1 Dec 12:31: "DG is here to kill Kaymuse. Kaymuse is like the Qin emperor, brought progress but death came with it. The suits will ask him to stop according to the ideal they represent and DG will bring his own argument. Kaymuse to order." Read as: Kaymuse gives the orders (she sends each champion at him); the owner did not correct this reading.
 
 ## Tone brief (this game only; no other game's voice)
 - **The question the game asks:** is the progress worth the dead? Nobody in the palace is a fool. Her roads, script, law and canals are real; so are the men buried under them. The player should leave unsure.
@@ -15,11 +15,11 @@ Owner, 1 Dec 12:31: "DG is here to kill Kaymuse. Kaymuse is like the Qin emperor
 - **Wrong for this game:** DG "Your philosophy is garbage and so are you." (mocks a school, slang) / Champion "Fool! The Empress will crush you!" (strawman, shouting villain).
 
 ## The run
-**DG enters (proposals)**
+**DG enters (locked 1 Dec 12:51)**
 - Kaymuse: "A map from Yan? Unroll it before Us." (true twice: the dagger is rolled in the map, 图穷匕见)
 - DG: "The river Yi was cold. I will not cross it twice."
 
-**The nine halls: her order / the plea / his answer (proposals)**
+**The nine halls: her order / the plea / his answer (locked 1 Dec 12:51)**
 | Hall | Kaymuse orders | The champion asks him to stop | DG answers |
 |---|---|---|---|
 | 儒 Junzi (benevolence, the rites) | "Junzi, teach Our guest the rites. Begin with kneeling." | "A subject who strikes his ruler tears the rites that hold every family together. Put it down." | "Your masters said a ruler without benevolence is just one man. I came for the man." |
@@ -34,7 +34,7 @@ Owner, 1 Dec 12:31: "DG is here to kill Kaymuse. Kaymuse is like the Qin emperor
 
 Points he does not fully answer (on purpose, per the brief): 农 (the granaries are real) and 杂 (his answer is a jab, not a reply).
 
-**The throne (proposals)**
+**The throne (locked 1 Dec 12:51)**
 - Kaymuse: "Thou hast come far, man of Yan. Unroll thy map."
 - DG: "One script. One axle. One measure. And one grave under every road."
 - Kaymuse: "Roads outlive the bones beneath them. So shall We." (true twice: the winner becomes her next statue)
@@ -43,6 +43,6 @@ Points he does not fully answer (on purpose, per the brief): 农 (the granaries 
 **LOCKED (owner 23 Nov):** her closing line "Heaven chose thee. We chose what thou wouldst become."
 
 ## Audit (lead)
-- Facts: 图穷匕见 and the river Yi belong to the Jing Ke story the kit already uses (no real ruler named). The 儒 answer paraphrases a Mencius idea (killing a ruler who has lost benevolence kills "one man"); unnamed, no quotation. 名's "white horse" is not used (it would mock the school). 纵横's line refers to the persuaders' role in unification as a charge against the person, not the doctrine: OPEN for the owner.
+- Facts: 图穷匕见 and the river Yi belong to the Jing Ke story the kit already uses (no real ruler named). The 儒 answer paraphrases a Mencius idea (killing a ruler who has lost benevolence kills "one man"); unnamed, no quotation. 名's "white horse" is not used (it would mock the school). 纵横's line refers to the persuaders' role in unification as a charge against the person, not the doctrine: kept by the owner's "all ok" (1 Dec 12:51).
 - Guardrails: no slang, no gore, no real ruler named; every school's plea is its own strongest case; her lines are all true in a second sense.
 - Line lengths (counted by script): her hall orders 6-10 words; pleas 12-18 words (纵横 18, 儒/阴阳/杂 17: two lines each); DG 10-16 words.

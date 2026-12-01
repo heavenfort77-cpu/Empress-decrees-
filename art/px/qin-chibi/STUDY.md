@@ -412,3 +412,7 @@ Owner 15:47 and 15:50: the 皇家 guard, the 十二金人, the crab and the Wand
 - Files: <attack>-hit-3x.gif, -hit-slow-x5-3x.gif, <attack>_hit_1x.png (game sheet: 8 direction rows for directional sparks), <attack>_hit.json; out/px51/hit-fx-all-impact-2x.png (each attack at the tint frame and 4 steps later). CREDITS.md line added.
 - NOT done: mutation test (refused earlier this session); klad sheets; in the game.
 - Weak spots: the sparks are small at 1x; several suits' tones were lifted toward white to clear the floor, so 儒, 名, 纵横 and 墨 sparks read pale rather than in their school colour; the shots' preview uses a 70 px distance and the kit speeds (16 m/s where none is set: a guess).
+
+## APPROVED 1 Dec 12:51 (owner "all ok")
+- Read as covering everything shown since PX48 round 2 and still waiting: the glyph flash at the impact (PX49 impact mode, out/px49), the hit effect sample (PX50, out/px50), the other ten hit effects (PX51, out/px51), and the story lines (docs/STORY-LINES.md). ASSUMED also covered (were on the same waiting list): the cast sprites (PX17-PX20 with 阴阳 two-tone, out/px17), DG's skill and ult (PX47 round 3), the champions' attacks (PX48 round 2). Never replace these without telling him; sources = the tools and grids in their out folders.
+- Still not done on them: the mutation test of the PX50/PX51 checks (refused by the permission check this session), klad sheets for px49-px51 (klad build refused).

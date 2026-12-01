@@ -4,7 +4,12 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
-## PX51 + story lines (1 Dec 12:31; read this block first)
+## APPROVED 1 Dec 12:51 + NEXT = the game batch (read this block first)
+- OWNER 12:51 "all ok". Read as approving: glyph flash at the impact (PX49), hit effects (PX50, PX51), story lines (docs/STORY-LINES.md, now LOCKED). Assumed also approved (same waiting list): cast sprites PX17-PX20 (阴阳 two-tone), DG skill/ult PX47 round 3, champion attacks PX48 round 2. Told to him in the reply.
+- NEXT (his order since 1 Dec 01:30, now unblocked): the game batch, in a FRESH session (this one is large). Scope: DG's kit (attack = three brush strokes, skill 勒 = Map Dagger restyled, ult 永 with the poem; docs/DG-KIT.md PX46) and the five upgrade cards (+12 %, 3 each) on a suit's defeat; the approved sheets in index.html (cast, attacks, projectiles, glyph flash at the impact, hit spark/white/gold tint, hit-stop by weight from out/px51/*_hit.json and out/px50/hit_fx_fa.json); the story lines (her order, plea, answer per hall; entry and throne) as config text keys; suite and mutations on CI; exact-file probe; real-GPU perf run; then the HTML build for his phone and Chrome.
+- Still open: mutation test of the PX50/PX51 checks (refused here), klad sheets px49-px51.
+
+## PX51 + story lines (1 Dec 12:31)
 - OWNER 12:31: "go out with rest /vfx" + the story (DG kills Kaymuse; she brought progress and death; each suit asks him to stop by its school's ideal, DG answers; Kaymuse gives the orders) + /game-tone-per-project.
 - PX51 DONE, NOT approved, shown: tools/hit_fx_all.py, out/px51 (ten attacks, pixelfx sparks baked flat), HIT FX ALL CHECKS 60 of 60; glyph side push 4 px (px49 78 of 78, px50 8 of 8 re-run). STUDY.md "PX51". CREDITS.md pixelfx line.
 - docs/STORY-LINES.md: tone brief + all lines as PROPOSALS (her nine orders, nine pleas, nine answers, entry and throne lines). Only her closing line is locked. WAITING: his picks and edits; open point: the 纵横 answer.
