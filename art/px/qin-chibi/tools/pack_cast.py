@@ -44,12 +44,16 @@ def main(out_root, repo):
             # 法甲's PX43 sheet keeps its JSON under the folder's name (fa_attack.json)
             if not os.path.exists(jf): jf = os.path.join(out_root, folder, folder.split('/')[-1] + '.json')
             sheets.append((stem, a, json.load(open(jf))))
-        F = 12 + 5 * len(sheets); n = 8 * F; rows = -(-n // C['ACOLS'])
+        # hit 3 + death 6 after the attacks (cast_hurt8.py, out/px62; owner 1 Dec 18:04 "finish all conversion to pixel"; NOT approved)
+        hurt = np.array(Image.open(os.path.join(out_root, 'px62', f'{art}_8dir_hit3_death6_1x.png')).convert('RGBA'))
+        hj = json.load(open(os.path.join(out_root, 'px62', f'{art}_8dir_hit3_death6.json')))
+        A0 = 12 + 5 * len(sheets); F = A0 + 9; n = 8 * F; rows = -(-n // C['ACOLS'])
         W, H = C['ACOLS'] * cell, rows * cell
         atlas = np.zeros((H, W, 4), np.uint8); src = []
         for d in range(8):
             for f in range(F):
                 if f < 12: s = mv[d * cell:(d + 1) * cell, f * cell:(f + 1) * cell]
+                elif f >= A0: s = hurt[d * cell:(d + 1) * cell, (f - A0) * cell:(f - A0 + 1) * cell]
                 else:
                     k, j = divmod(f - 12, 5); s = sheets[k][1][d * cell:(d + 1) * cell, j * cell:(j + 1) * cell]
                 i = d * F + f; r, c = divmod(i, C['ACOLS'])
@@ -61,6 +65,7 @@ def main(out_root, repo):
         meta = {'school': sid, 'art': art, 'cell': cell, 'cols': C['ACOLS'], 'rows': rows, 'perDir': F, 'idle': [0, 4], 'run': [4, 8], 'idleMs': mj['idle_ms'], 'runMs': mj['run_ms'],
                 'attacks': [{'name': stem, 'first': 12 + 5 * k, 'ms': j['ms'], 'strike': j['strike'], 'interval_s': j.get('interval_s'),
                              'release': [v.get('release') for v in j.get('views', [])] or None} for k, (stem, a, j) in enumerate(sheets)],
+                'hit': [A0, 3], 'death': [A0 + 3, 6], 'hitMs': hj['hit_ms'], 'deathMs': hj['death_ms'],
                 'note': 'cell index = direction * perDir + frame; directions S, SE, E, NE, N, NW, W, SW; packed by art/px/qin-chibi/tools/pack_cast.py from out/px52 and the attack sheets'}
         json.dump(meta, open(os.path.join(dst, sid + '.json'), 'w'), indent=1)
         ok = same and W <= C['MAX'] and H <= C['MAX'] and semi == 0

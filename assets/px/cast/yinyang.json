@@ -3,8 +3,8 @@
  "art": "yy",
  "cell": 64,
  "cols": 16,
- "rows": 11,
- "perDir": 22,
+ "rows": 16,
+ "perDir": 31,
  "idle": [
   0,
   4
@@ -110,6 +110,27 @@
     ]
    ]
   }
+ ],
+ "hit": [
+  22,
+  3
+ ],
+ "death": [
+  25,
+  6
+ ],
+ "hitMs": [
+  50,
+  50,
+  60
+ ],
+ "deathMs": [
+  80,
+  100,
+  120,
+  80,
+  150,
+  400
  ],
  "note": "cell index = direction * perDir + frame; directions S, SE, E, NE, N, NW, W, SW; packed by art/px/qin-chibi/tools/pack_cast.py from out/px52 and the attack sheets"
 }

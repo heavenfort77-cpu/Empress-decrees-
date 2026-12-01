@@ -303,7 +303,30 @@ export async function gb11Checks(check, browser, URL0) {
     for (let i = 0; i < 600; i++) { await new Promise((r) => requestAnimationFrame(r)); const p = G.px().pxs; out.push([p.anim, p.f]); if (p.f === 8 && out.filter((q) => q[1] === 8).length > 20) break; }
     return out; });
   a.after = await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.reset(); G.pxRead(0, 0, 1, 1); const p1 = G.px().pxs; return { anim: p1.anim, n: p1.hurt.n, dead0: p1.hurt.dead0 }; });
+  // 1991 A champion (the third) brought beside DG: a blow plays its flinch (the atlas's hit frames) then idle/run; broken, it plays its fall on
+  // drawn frames and holds the last frame (out/px62).
+  const b = await pg.evaluate(() => {
+    const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' }));
+    return true;
+  });
+  await pg.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  const c = await pg.evaluate(async () => {
+    const G = __game, d = G.dg(), s = G.state(), k = 2, sch = d.champions[k].school, o = { hit: [], death: [] }; G.setHp(1e9);
+    for (let i = 0; i < d.botN; i++) G.palSimSet(i, i === k ? d.room : 'hall_' + d.champions[i].school, 100, 0);
+    G.stunBot(k, 5); G.placeBot(k, s.x + 3, s.z); G.step(2); G.placeBot(k, s.x + 3, s.z); G.step(1);
+    const m = G.px().atlas[sch]; o.meta = m;
+    G.hitBy(-1, k, 1);
+    for (let i = 0; i < 16; i++) { G.pxRead(0, 0, 1, 1); const q = G.px().cast.find((v) => v.school === sch); o.hit.push(q.anim[0] + (q.cell % m.perDir)); G.stunBot(k, 5); G.step(1); }
+    // Breaking a champion opens DG's upgrade pick (the game holds): the first card is taken (key 1), then the fall plays.
+    G.hitBy(-1, k, 1e7); await new Promise((r) => requestAnimationFrame(r)); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' }));
+    for (let i = 0; i < 400; i++) { await new Promise((r) => requestAnimationFrame(r)); const q = G.px().cast.find((v) => v.school === sch); o.death.push(q.vis ? q.anim[0] + (q.cell % m.perDir) : '-'); if (o.death.filter((v) => v === o.death[o.death.length - 1]).length > 40 && q.vis) break; }
+    return o;
+  });
   await ctx.close();
+  const pd = c.meta.perDir, hitSeen = c.hit.filter((v) => v[0] === 'h').map((v) => +v.slice(1)), dSeen = c.death.filter((v) => v[0] === 'd').map((v) => +v.slice(1));
+  check('1991 champion hurt: a blow plays its hit frames then idle/run; broken = its fall frames in order, holding the last',
+    hitSeen.length >= 2 && hitSeen[0] === pd - 9 && /[ir]\d+$/.test(c.hit[c.hit.length - 1]) && dSeen.length >= 30 && dSeen[0] === pd - 6 && dSeen[dSeen.length - 1] === pd - 1
+    && dSeen.every((f, i) => i === 0 || f >= dSeen[i - 1]), JSON.stringify({ hit: c.hit, death: c.death.filter((v, i) => i % 8 === 0), pd }));
   const hitF = a.hit.filter((r) => r[0] === 'hit').map((r) => r[1]), dF = a.death.filter((r) => r[0] === 'death').map((r) => r[1]);
   check('1990 DG hurt: hit = flinch frames 0-2 on the hurt atlas with white then gold tint, then idle; death = fall frames 3-8 holding 8; none drawn standing; new run on idle',
     a.stand.on && a.stand.n === 0 && a.stand.anim !== 'hit' && hitF.length >= 2 && hitF[0] === 0 && a.hit[0][2] === 1 && a.hit.some((r) => r[2] === 2)

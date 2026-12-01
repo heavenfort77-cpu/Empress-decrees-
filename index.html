@@ -890,6 +890,9 @@ const CONFIG = {
       max: 2,
       // Moved less than this in a drawn frame, m: the champion stands (idle).
       standM: 0.004,
+      // A broken champion's fall (out/px62, NOT approved) is drawn where it last stood, then its last frame held, for this long in all, ms of drawn
+      // time (its body leaves the scene at once; the fall plays under the break burst). GUESS.
+      fallHoldMs: 2500,
     },
     // Hit feedback on a sprite (owner 1 Dec 11:16 "HLD flat", PX50 approved 12:51): the silhouette filled white for whiteMs, then filled with the gold
     // tint for goldMs, milliseconds of game time; gold = the tint (sRGB hex, out/px50/hit_fx_fa.json and out/px51 tint).
@@ -8645,11 +8648,11 @@ function pxcBuild() {
   PXC.on = Object.keys(PXC.at).length > 0;
 }
 // A champion's sprite state, made once per suit (never per frame).
-function pxcState(s) { if (!s.pxq) s.pxq = { ax: 0, ay: 0, az: 0, vis: false, anim: 'idle', f: 0, t: 0, runD: 0, lx: 0, lz: 0, dir: 0, cell: 0, atk0: -1, v: 0, hit0: -99, mode: 0 }; return s.pxq; }
+function pxcState(s) { if (!s.pxq) s.pxq = { ax: 0, ay: 0, az: 0, vis: false, anim: 'idle', f: 0, t: 0, runD: 0, lx: 0, lz: 0, dir: 0, cell: 0, atk0: -1, v: 0, hit0: -99, mode: 0, dead0: -1 }; return s.pxq; }
 // Clip cues from the game (chrSuitClip): an attack starts its frames, a hit starts the white-then-gold tint.
 function pxcCue(s, name) { const q = s.pxq; if (!q) return; if (name === 'attack') q.atk0 = G.time; else if (name === 'hit') q.hit0 = G.time; }
 // A new run: every champion's sprite starts afresh.
-function pxcReset() { for (const s of SUITS) if (s.pxq) { const q = s.pxq; q.vis = false; q.anim = 'idle'; q.f = 0; q.t = 0; q.runD = 0; q.atk0 = -1; q.hit0 = -99; q.mode = 0; } PXC.km.vis = false; }
+function pxcReset() { for (const s of SUITS) if (s.pxq) { const q = s.pxq; q.vis = false; q.anim = 'idle'; q.f = 0; q.t = 0; q.runD = 0; q.atk0 = -1; q.hit0 = -99; q.mode = 0; q.dead0 = -1; } PXC.km.vis = false; }
 // PERFRAME-BEGIN
 function pxcFrameBegin() { for (const k in PXC.at) PXS.begin(PXC.at[k]); fxpBegin(); }
 function pxcFrameEnd() { fxpFrame(); for (const k in PXC.at) PXS.end(PXC.at[k]); fxpEnd(); }
@@ -8660,13 +8663,18 @@ function pxcPlace(s, g, dt) {
   if (!q.vis) { q.vis = true; q.lx = x; q.lz = z; }
   const mv = Math.hypot(x - q.lx, z - q.lz); q.lx = x; q.lz = z;
   q.dir = PXS.dir8(s.faceX, s.faceZ, PXD.yaw);
-  let f = -1;
-  if (q.atk0 >= 0 && m.attacks.length) {
+  let f = -1, hk = '';
+  // Hit flinch (out/px62, NOT approved): a blow plays the flinch (game time); the fall is pxcFall.
+  if (m.hit) {
+    q.dead0 = -1; let t = (G.time - q.hit0) * 1000;
+    if (t >= 0) for (let i = 0; i < m.hit[1]; i++) { if (t < m.hitMs[i]) { f = m.hit[0] + i; hk = 'hit'; break; } t -= m.hitMs[i]; }
+  }
+  if (f < 0 && q.atk0 >= 0 && m.attacks.length) {
     const a = m.attacks[Math.min(q.v, m.attacks.length - 1)]; let e = (G.time - q.atk0) * 1000;
     for (let i = 0; i < a.ms.length; i++) { if (e < a.ms[i]) { f = a.first + i; break; } e -= a.ms[i]; }
     if (f < 0) q.atk0 = -1;
   }
-  if (f >= 0) q.anim = 'attack';
+  if (f >= 0) q.anim = hk || 'attack';
   else if (mv > CONFIG.PXS.cast.standM) {
     if (q.anim !== 'run') { q.anim = 'run'; q.runD = 0; }
     q.runD += mv; q.f = Math.floor(q.runD / ((s.spd || 6) * m.runMs / 1000)) % m.run[1]; f = m.run[0] + q.f;
@@ -8684,6 +8692,17 @@ function pxcPlace(s, g, dt) {
   // GB4: its orb (阴阳, 杂) or wheel (名) where the game's own flies; the game's sphere is not drawn.
   if (s.orbs && s.orbs[0].on) { const fk = fxpKey(s), J = fk && FXP.k[fk] && FXP.k[fk].proj; if (J && J.A) { const o = s.orbs[0]; if (o.mesh.visible) o.mesh.visible = false; PXS.put(J.A, o.x, o.y, o.z, PXS.dir8(o.dx, o.dz, PXD.yaw), 0, 0, 0, -CONFIG.PXS.fx.handUpPx); } }
   if (s.wheel && s.wheel.on && s.school === 'ming') { const J = FXP.k.ming && FXP.k.ming.proj; if (J && J.A) { const w = s.wheel; if (w.mesh.visible) w.mesh.visible = false; PXS.put(J.A, w.x, w.y, w.z, Math.floor(G.time * 1000 / 50) % 4, 0, 0, 0, -CONFIG.PXS.fx.handUpPx); } }
+}
+// A broken champion (its body leaves the scene at once, botOut): its fall is drawn where it last stood, over drawn time, then its last frame is
+// held until CONFIG.PXS.cast.fallHoldMs; then it is gone. Returns false when done.
+function pxcFall(s, dt) {
+  const k = s.school, A = PXC.at[k], m = PXC.meta[k], q = s.pxq;
+  if (q.dead0 < 0) q.dead0 = 0; else q.dead0 += dt * 1000;
+  if (q.dead0 >= CONFIG.PXS.cast.fallHoldMs) { q.vis = false; return false; }
+  let t = q.dead0, f = m.death[0] + m.death[1] - 1;
+  for (let i = 0; i < m.death[1]; i++) { if (t < m.deathMs[i]) { f = m.death[0] + i; break; } t -= m.deathMs[i]; }
+  q.anim = 'death'; q.atk0 = -1; q.mode = 0; q.cell = q.dir * m.perDir + f;
+  PXS.put(A, q.ax, q.ay, q.az, q.cell, 0, 0, 0, pxcDropFor(k, q.dir)); return true;
 }
 // Kaymuse on her seat: facing the camera (south), idle frames by drawn time.
 function pxcKaymuse(x, y, z, dt) {
@@ -9099,7 +9118,12 @@ function chrFrame(dt) {
     if (!r && !(s.pxq && PXC.at[s.school])) continue;
     const g = s === P ? playerGroup : s.group, vis = !!g.parent && g.visible !== false && (s === P || s.seen);
     // GB2: a champion with its school's atlas is its PXS sprite (its rig stays hidden); broken = not drawn (no death frames yet).
-    if (s !== P && s.pxq && PXC.at[s.school]) { if (r && r.on) r.hide(); if (!vis || s.dead) s.pxq.vis = false; else pxcPlace(s, g, dt); continue; }
+    if (s !== P && s.pxq && PXC.at[s.school]) {
+      if (r && r.on) r.hide();
+      if (s.dead && PXC.meta[s.school].death && s.pxq.vis) { pxcFall(s, dt); continue; }
+      if (!vis || s.dead) s.pxq.vis = false; else pxcPlace(s, g, dt);
+      continue;
+    }
     if (!vis) { if (r.on) r.hide(); continue; }
     if (!r.on) { r.show(scene); r.play(s.dead ? 'death' : 'idle'); }
     r.place(g.position.x, g.position.y, g.position.z, s.faceX, s.faceZ);

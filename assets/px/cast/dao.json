@@ -3,8 +3,8 @@
  "art": "dao",
  "cell": 64,
  "cols": 16,
- "rows": 9,
- "perDir": 17,
+ "rows": 13,
+ "perDir": 26,
  "idle": [
   0,
   4
@@ -63,6 +63,27 @@
     ]
    ]
   }
+ ],
+ "hit": [
+  17,
+  3
+ ],
+ "death": [
+  20,
+  6
+ ],
+ "hitMs": [
+  50,
+  50,
+  60
+ ],
+ "deathMs": [
+  80,
+  100,
+  120,
+  80,
+  150,
+  400
  ],
  "note": "cell index = direction * perDir + frame; directions S, SE, E, NE, N, NW, W, SW; packed by art/px/qin-chibi/tools/pack_cast.py from out/px52 and the attack sheets"
 }
