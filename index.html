@@ -917,8 +917,9 @@ const CONFIG = {
     units: {
       // Switch: on = the kinds below with true are drawn as sprites.
       on: true,
-      // Per kind: guards (crowd types zu, nu, dun, che, wz), tiger, neutrals (crab, wanderer), giants (the twelve gold men).
-      guards: true, tiger: true, neutrals: true, giants: true,
+      // Per kind: guards (crowd types zu, nu, dun, che, wz), tiger, neutrals (crab, wanderer), giants (the twelve gold men), minions (the hunt's
+      // stalker and howler and the royale cubs: GB10, rendered from their approved 3D rigs, art/px/qin-chibi/out/px61, NOT approved).
+      guards: true, tiger: true, neutrals: true, giants: true, minions: true,
       // The move loops (PX26 zu approved; PX32 nu, dun, che, wu, crab, deer and PX36 gold men NOT approved) and the attack sheets (PX37-PX41, NOT
       // approved): on so the owner can judge them in play (1 Dec 13:09 "do it all"); off = the still frame while moving / attacking.
       loops: true, attacks: true,
@@ -927,8 +928,9 @@ const CONFIG = {
       // Instances per page by page group (guards: the pools' 24 units; each gold man appears once; the twelve asleep men share their pages).
       max: { guards: 24, beasts: 4, gold_asleep: 12, gold: 2 },
       // Metres travelled per move frame = the unit's speed x the loop's preview ms (frames follow distance, PX32 rule): guards' speeds 3.0-5.0 m/s
-      // x 66 ms; tiger 4.6 m/s x 121 ms; crab 1.6 m/s (roam 2 m x 0.8 rad/s) x 60 ms; deer 1.5 m/s x 92 ms; gold men 3.2 m/s x 133 ms.
-      runM: { zu: 0.238, nu: 0.224, dun: 0.198, che: 0.33, wz: 0.224, tiger: 0.557, crab: 0.096, wanderer: 0.138, gold: 0.426 },
+      // x 66 ms; tiger 4.6 m/s x 121 ms; crab 1.6 m/s (roam 2 m x 0.8 rad/s) x 60 ms; deer 1.5 m/s x 92 ms; gold men 3.2 m/s x 133 ms;
+      // stalker and howler 6.6 m/s x 128 ms (their move clip, 1.02 s over 8 frames).
+      runM: { zu: 0.238, nu: 0.224, dun: 0.198, che: 0.33, wz: 0.224, tiger: 0.557, crab: 0.096, wanderer: 0.138, gold: 0.426, stalker: 0.845, howler: 0.845 },
       // Moved less than this in a drawn frame, m: the unit stands (still frame).
       standM: 0.004,
       // Gold men in page order of giant index 0-11 (bell bearer first, then the PX34 order).
@@ -8738,7 +8740,7 @@ function fxpFrame() {
 // state q (u.pxu, made once): animation, frame, distance, last place, attack start, its game windup, last health (a drop starts the hit tint).
 // A kind whose pages fail keeps its 3D rig or crowd model (PXU.kind[k] false).
 const PXU_MEN = CONFIG.PXS.units.men.map((n) => 'gold_' + n);
-const PXU = { meta: null, pal: null, pages: [], tex: [], keys: {}, kind: { guards: false, tiger: false, neutrals: false, giants: false }, failed: [], on: false };
+const PXU = { meta: null, pal: null, pages: [], tex: [], keys: {}, kind: { guards: false, tiger: false, neutrals: false, giants: false, minions: false }, failed: [], on: false };
 function pxuFetch() {
   const C = CONFIG.PXS.units;
   return fetch(C.dir + 'units.json').then((r) => { if (!r.ok) throw new Error('units.json'); return r.json(); }).then((m) => {
@@ -8779,7 +8781,8 @@ function pxuBuild() {
   PXU.kind.tiger = C.tiger && all(['tiger']);
   PXU.kind.neutrals = C.neutrals && all(['crab', 'wanderer']);
   PXU.kind.giants = C.giants && all(C.men.map((n) => 'gold_' + n));
-  PXU.on = PXU.kind.guards || PXU.kind.tiger || PXU.kind.neutrals || PXU.kind.giants;
+  PXU.kind.minions = C.minions && all(['stalker', 'howler']);
+  PXU.on = PXU.kind.guards || PXU.kind.tiger || PXU.kind.neutrals || PXU.kind.giants || PXU.kind.minions;
 }
 // Warm-up helper (under the card): a cell table holding the first cell placed on page i, so every page is drawn once.
 const pxuZero = new Float32Array(7);
@@ -8793,7 +8796,7 @@ function pxuState(u) { if (!u.pxu) u.pxu = { vis: false, lx: 0, lz: 0, anim: 0, 
 // A new run: every unit's sprite starts afresh.
 function pxuReset() {
   for (const u of GUARDS) if (u.pxu) pxuClear(u.pxu);
-  for (const u of ENEMIES.concat(NEUTRALS)) if (u.pxu) pxuClear(u.pxu);
+  for (const u of ENEMIES.concat(NEUTRALS, CUBS)) if (u.pxu) pxuClear(u.pxu);
   for (const g of P2_GIANT_T) if (g.pxu) pxuClear(g.pxu);
 }
 function pxuClear(q) { q.vis = false; q.anim = 0; q.f = 0; q.t = 0; q.runD = 0; q.atk0 = -1; q.atkA = null; q.wind = 0; q.hit0 = -99; q.st = -1; q.mode = 0; q.hp = 0; }
@@ -8984,7 +8987,7 @@ function chrSpawn() {
   if (CONFIG.PXS.on && CONFIG.PXS.units.on) {
     try { pxuBuild(); } catch (e) { PXU.failed.push('build'); PXU.on = false; }
     for (const t of GUARD_TYPES) for (const u of GPOOL[t]) pxuState(u);
-    for (const u of ENEMIES.concat(NEUTRALS)) pxuState(u);
+    for (const u of ENEMIES.concat(NEUTRALS, CUBS)) pxuState(u);
     for (const g of P2_GIANT_T) pxuState(g);
   }
   if (CONFIG.PXS.on && CONFIG.PXS.props.on) { try { pxrBuild(); } catch (e) { PXR.failed = 'build'; PXR.on = false; } }
@@ -9074,12 +9077,15 @@ function chrFrame(dt) {
     const u = CHRS.units[i], r = u.rig, vis = u.alive && !!u.group.parent;
     const st = u === DEMON && G.phase !== 'hunt' && G.phase !== 'wake' ? 0 : 1;
     // GB6: the Tiger Demon, the crab and the deer as their sprites (rig hidden); the stalker, howler and cubs keep their rigs.
-    const K = u === DEMON ? (PXU.kind.tiger ? PXU.keys.tiger : null) : u.neutral && PXU.kind.neutrals ? PXU.keys[u.kind] : null;
+    // GB10: the stalker, the howler and the cubs (kinds stalker, howler) as their sprites; every move of theirs plays the one attack sheet.
+    const mk = u !== DEMON && !u.neutral && PXU.kind.minions && (u.kind === 'stalker' || u.kind === 'howler');
+    const K = u === DEMON ? (PXU.kind.tiger ? PXU.keys.tiger : null) : u.neutral && PXU.kind.neutrals ? PXU.keys[u.kind] : mk ? PXU.keys[u.kind] : null;
     if (K && u.pxu) {
       if (r.on) r.hide();
       if (!vis) { u.pxu.vis = false; continue; }
       const w = u.st === 1 ? (u.cur === 'ult' ? CONFIG.DEMON_ULT.windup : MOVES[u.cur] ? MOVES[u.cur].windup : 0.5) : 0;
-      pxuPlace(u.pxu, K, u.group.position.x, u.y, u.group.position.z, u.fx, u.fz, dt, st === 0, u.st === 1 ? (u.cur === 'ult' ? 'roar' : u.cur) : '', u.tellT, w, u.hp, CONFIG.PXS.units.runM[u === DEMON ? 'tiger' : u.kind]);
+      const an = u.st !== 1 ? '' : mk ? 'attack' : u.cur === 'ult' ? 'roar' : u.cur;
+      pxuPlace(u.pxu, K, u.group.position.x, u.y, u.group.position.z, u.fx, u.fz, dt, st === 0, an, u.tellT, w, u.hp, CONFIG.PXS.units.runM[u === DEMON ? 'tiger' : u.kind]);
       continue;
     }
     if (!vis) { if (r.on) r.hide(); continue; }
@@ -10114,7 +10120,7 @@ window.__game = {
     // anchor snapped as in the shader); the pages (instances, overflow, in the scene); kinds on; files that failed.
     const urect = (q, K) => { const v = new THREE.Vector3(q.ax, q.ay, q.az).project(camera), k = q.cell * 7; return [Math.floor((v.x * 0.5 + 0.5) * PXV.w + 0.5) + K.cells[k + 5], Math.floor((v.y * 0.5 + 0.5) * PXV.h + 0.5) + K.cells[k + 6], K.cells[k + 3], K.cells[k + 4], K.cells[k + 1], K.cells[k + 2], K.cells[k]]; };
     const ukey = (u) => (u.giant ? PXU_MEN[u.i] : u.gtype ? u.gtype : u === DEMON ? 'tiger' : u.kind);
-    o.units = GUARDS.concat(ENEMIES, NEUTRALS, P2_GIANT_T).filter((u) => u.pxu && u.pxu.vis).map((u) => { const q = u.pxu, k = ukey(u), K = PXU.keys[k]; return { key: k, cell: q.cell, mode: q.mode, anim: q.anim, f: q.f, atk: q.atk0 >= 0, at: K ? urect(q, K) : null, rigOn: !!(u.rig && u.rig.on) || (u.giant && !!(CHRS.giants[P2.giants.indexOf(u)] && CHRS.giants[P2.giants.indexOf(u)].on)) }; });
+    o.units = GUARDS.concat(ENEMIES, NEUTRALS, CUBS, P2_GIANT_T).filter((u) => u.pxu && u.pxu.vis).map((u) => { const q = u.pxu, k = ukey(u), K = PXU.keys[k]; return { key: k, cell: q.cell, mode: q.mode, anim: q.anim, f: q.f, atk: q.atk0 >= 0, at: K ? urect(q, K) : null, rigOn: !!(u.rig && u.rig.on) || (u.giant && !!(CHRS.giants[P2.giants.indexOf(u)] && CHRS.giants[P2.giants.indexOf(u)].on)) }; });
     o.pages = PXU.pages.map((A, i) => (A ? { file: PXU.meta.pages[i].file, n: A.n, ov: A.ov, inScene: A.mesh.parent === scene } : null));
     // GB8: the props' page and the props drawn as sprites this frame, each with its kind, cell and room.
     const pcell = (h) => (!h.px ? -1 : h.kind === 'ding' ? (h.lit ? h.px.a : h.px.b) : h.kind === 'vat' ? (h.st >= 2 ? -1 : h.st === 1 ? h.px.b : h.px.a) : h.px.a);

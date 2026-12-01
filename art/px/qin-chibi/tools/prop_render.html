@@ -29,6 +29,10 @@ const CONFIG = {
     palWater: ['#1f3a4a', '#2a4a5e', '#3f6b80', '#5d93a6'], palSpray: ['#5d93a6', '#8cc3cf', '#c6e4ea', '#c6e4ea'],
     palMerc: ['#6d7178', '#9aa0a8', '#c8ccd2', '#eef0f2'], palMercRef: ['#6d7178', '#9aa0a8', '#c8ccd2', '#eef0f2'],
     palBanner: ['#7d2025', '#a8321e', '#c4492f', '#d8664a'], palSmoke: null,
+    // hunt machines (stalker, howler): bronze body, inlay, cracks, dark parts, the glowing organ, tread belts
+    apexBronze: ['#5e3d27', '#76512c', '#97723d', '#c39a52', '#e2c27a'], apexInlay: ['#97723d', '#c39a52', '#e2c27a', '#f6dca0'],
+    apexCrack: ['#1b0f20', '#2f1e2d', '#432a26', '#5e4038'], apexDark: ['#1b0f20', '#241626', '#2f1e2d', '#432a26'],
+    apexOrgan: ['#b8401e', '#e8742a', '#f6aa48', '#fde49a'], treadBelt: ['#1b0f20', '#241626', '#2f1e2d', '#432a26'],
     // glow halos and flame cards are additive cards in the game: the fire is drawn as pixels (the mock's tongues) instead
     palGlow: null, palFlame: null,
   },
@@ -94,6 +98,30 @@ window.__render = async (job) => {
   renderer.setSize(W, H, false); renderer.render(scene, cam);
   // the anchor (world origin = feet centre) in the render, px from the left and from the bottom
   return { url: renderer.domElement.toDataURL('image/png'), W, H, ax: Math.round(-l2 * CONFIG.PPM), ay: Math.round(-b3 * CONFIG.PPM), size: b2.getSize(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)) };
+};
+// Units (GB10): one GLB rig, every direction and clip frame in one fixed frame (feet centre at a fixed place), so the cells line up.
+// job: { file, clips: [[name, frames]], dirs: 8, half (m, frame half width), up (m, frame height above the feet) } -> [{ dir, clip, f, url }]
+window.__unit = async (job) => {
+  const g = await L.loadAsync('/assets/c/models/' + job.file + '.glb'), scene = new THREE.Scene(), root = new THREE.Group();
+  root.add(g.scene); scene.add(root);
+  g.scene.traverse((o) => { if (!o.isMesh) return; const m = toon(o.material.name); if (!m) { o.visible = false; return; } o.material = m; o.frustumCulled = false; });
+  const mixer = new THREE.AnimationMixer(g.scene), p = THREE.MathUtils.degToRad(CONFIG.PITCH), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+  cam.position.set(0, Math.sin(p) * 50, Math.cos(p) * 50); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true);
+  // frame: half width across, from half * sin(p) below the feet (the near ground) to up above them, whole 4-px blocks, feet on a block corner
+  const W = Math.ceil(job.half * 2 * CONFIG.PPM / 4) * 4, lo = Math.ceil(job.half * Math.sin(p) * CONFIG.PPM / 4) * 4, H = lo + Math.ceil(job.up * CONFIG.PPM / 4) * 4;
+  cam.left = -W / 2 / CONFIG.PPM; cam.right = W / 2 / CONFIG.PPM; cam.bottom = -lo / CONFIG.PPM; cam.top = (H - lo) / CONFIG.PPM; cam.updateProjectionMatrix();
+  renderer.setSize(W, H, false); const out = [];
+  for (let d = 0; d < (job.dirs || 8); d++) {
+    root.rotation.y = d * Math.PI / 4; root.updateMatrixWorld(true);
+    for (const [name, n] of job.clips) {
+      const clip = g.animations.find((a) => a.name === name); mixer.stopAllAction(); const act = mixer.clipAction(clip); act.reset().play();
+      for (let f = 0; f < n; f++) {
+        mixer.setTime(clip.duration * f / n); g.scene.updateMatrixWorld(true);
+        renderer.render(scene, cam); out.push({ dir: d, clip: name, f, url: renderer.domElement.toDataURL('image/png') });
+      }
+    }
+  }
+  return { W, H, ax: W / 2, ay: lo, frames: out };
 };
 window.__ready = true;
 </script>

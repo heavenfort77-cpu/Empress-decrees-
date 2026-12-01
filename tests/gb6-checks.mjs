@@ -260,3 +260,23 @@ export async function gb8Checks(g, check, page, browser, URL0) {
   await ctx.close();
   check('1988 GB8 props fallback: page blocked = 3D props as before (no sprite list, none drawn), palace ready, no page error', !c.on && c.failed !== '' && c.n === 0 && c.list === 0 && c.art === 'ready' && perr.length === 0, JSON.stringify({ c, perr }));
 }
+
+// Game batch GB10 check (1989): the hunt's stalker and howler as pixel sprites (CONFIG.PXS.units.minions; rendered from their 3D rigs,
+// art/px/qin-chibi/tools/unit_render.mjs + unit_sheets.py). Uses the GB6 page helpers (__gb6Shot).
+export async function gb10Checks(g, check) {
+  // 1989 In the hunt, the stalker and the howler each placed 5 m beside the player: drawn as their sprites (rigs hidden), on the minions' kind,
+  // the buffer under each (alone, inside the buffer) shows its page cell (>= 98 %; a hit-tinted one against its flat fill).
+  const a = await g(async () => {
+    const G = __game, o = {};
+    G.setSeed(12345); G.setBots(0); G.reset(); G.setHp(1e9); G.startHunt();
+    for (let i = 0; i < 60 * 20 && G.hunt().phase !== 'hunt'; i++) G.step(1);
+    const s0 = G.state();
+    for (const [i, k, dx] of [[1, 'stalker', 5], [2, 'howler', -5]]) {
+      G.placeUnit(0, s0.x, s0.z - 12); G.placeUnit(1, s0.x + 40, s0.z); G.placeUnit(2, s0.x + 40, s0.z + 4); G.placeUnit(i, s0.x + dx, s0.z); G.step(1);
+      const sh = await __gb6Shot((u) => u.key === k); o[k] = sh.units.map((u) => ({ r: +u.r.toFixed(3), alone: u.alone, rig: u.rigOn, op: u.op, cell: u.cell }));
+    }
+    o.kinds = G.px().unitKinds; G.reset(); return o;
+  });
+  check('1989 GB10 stalker and howler: drawn as sprites (rigs hidden), minions kind on, each alone one matches its page cell (>= 98 %)',
+    a.kinds.minions && ['stalker', 'howler'].every((k) => a[k].length >= 1 && a[k].every((u) => !u.rig) && a[k].some((u) => u.alone && u.r >= 0.98 && u.op >= 300)), JSON.stringify(a));
+}
