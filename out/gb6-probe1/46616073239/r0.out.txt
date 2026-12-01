@@ -1,0 +1,9 @@
+PASS 1980 GB6 pages: table and all pages built under the card (one draw each, in the scene), guards, tiger, neutrals and giants on, nothing failed 
+FAIL 1981 GB6 guards: zu, nu, dun, che, wz each drawn as its sprite (no crowd model), buffer shows the page cell in palette colours (>= 98 %) :: [{"t":"zu","n":1,"r":0,"op":1901,"anim":0,"crowd":0},{"t":"nu","n":1,"r":0,"op":1696,"anim":0,"crowd":0},{"t":"dun","n":1,"r":1,"op":1943,"anim":0,"crowd":0},{"t":"che","n":1,"r":1,"op":2443,"anim":0,"crowd":0},{"t":"wz","n":1,"r":1,"op":2098,"anim":0,"crowd":0}]
+FAIL 1982 GB6 attack frames: 卒 and gold man show only windup frames (rising) through the game windup, the strike frame or later once the move resolves :: {"zu":[[1,2],[1,2],[1,2],[1,2],[1,2],[0,3]],"zuN":31,"gold":[[1,2,"slam"],[1,2,"slam"],[1,2,"slam"],[1,2,"slam"],[1,2,"slam"],[0,2,-1]],"gN":60,"zs":3,"gs":3}
+FAIL 1983 GB6 gold men: in view = sprites (rigs hidden), asleep men on asleep cells and awake men not, best asleep and best awake match the page (>= 98 %) :: {"n":12,"rig":0,"asleep":[0,0,0,0,0,0,0,0],"awake":[0,0,0,0],"st":[0,0,2,2,2,2,0,0,0,0,0,0]}
+FAIL 1984 GB6 tiger, crab, deer: drawn as sprites (rig hidden), buffer shows the page cell (>= 98 %); a hit on the tiger tints white, then gold, then none :: {"tiger":[{"r":0,"op":2521}],"tint":[0,0,0,0,0,0],"step":0.016666666666666666,"crab":[{"r":0,"op":1859}],"wanderer":[{"r":1,"op":911}],"white":17,"gold":33}
+PASS 1985 GB6 new run: sprite states reset (units shown before, none carried into the new run) 
+PASS 1986 GB6 fallback: a gold man page blocked = giants keep their rigs (kind off), guards, tiger, neutrals stay sprites, no page error 
+PASS page errors none 
+GB6 4 of 8 pass
