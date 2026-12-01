@@ -1,0 +1,40 @@
+{
+  "format": "klad/9",
+  "canvas": {
+    "width": 640,
+    "height": 1024
+  },
+  "timeline": {
+    "fps": 12,
+    "frames": 1
+  },
+  "palette": [
+    {
+      "color": "#020207",
+      "name": "c0",
+      "id": "p3"
+    },
+    {
+      "color": "#33425d",
+      "name": "c1",
+      "id": "p4"
+    }
+  ],
+  "layers": [
+    {
+      "id": "l1",
+      "name": "pixel 1",
+      "kind": "paint",
+      "cels": [
+        {
+          "id": "c2",
+          "frame": 0
+        }
+      ],
+      "pixel": true,
+      "opacity": 1.0,
+      "blend": "normal",
+      "visible": true
+    }
+  ]
+}

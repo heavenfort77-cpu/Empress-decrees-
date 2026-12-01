@@ -4,9 +4,15 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
-## PX43 (1 Dec 07:18 onward; read this block first)
+## PX44 (1 Dec 07:58 onward; read this block first)
+- OWNER 1 Dec 07:58: use klad (/klad-headless-cli); DG's attack uses brushstrokes, calligraphy style.
+- PX44 DONE, NOT approved, shown to him: tools/dg_brush.py (klad 'ink' and 'flat-bristle' strokes baked to pixels; an effect sheet in 128 px cells over dg_attack's frames), out/px44, BRUSH CHECKS 8 of 8, klad 1 of 1. STUDY.md "PX44" has the route and weak spots. Run: python3 -I tools/dg_brush.py pixellab/characters/Idle/Idle/rotations out/dg-robe-options-4x.png out/px41/dg_attack out/px44
+- klad: built in the FOREGROUND this session (a run_in_background build was refused by the permission check; the foreground call moved itself to the background after 10 min and finished at about 11 min). PX43's klad sheet is made (1 of 1).
+- WAITING: his look at 法甲 (PX43) and at DG's brushstroke (PX44).
+
+## PX43 (1 Dec 07:18 onward)
 - OWNER 1 Dec 07:18: push allowed. Glyph flash: only the nine suits, and DG only when he uses a suit skill (do NOT ask again).
-- PX43 DONE, NOT approved, shown to him: 法甲's basic attack round 1 by the new route (tools/champ_attack.py: his painted blade cut out and turned about the guard, 3D-posed cut, arc smear). out/px43, ATTACK CHECKS 5 of 5 (out/px43/fa_attack/check.txt). klad sheet NOT made (klad build refused by the permission check this session; cargo is installed, source 240f627 cloned fine). STUDY.md "PX43" has the route and the weak spots.
+- PX43 DONE, NOT approved, shown to him: 法甲's basic attack round 1 by the new route (tools/champ_attack.py: his painted blade cut out and turned about the guard, 3D-posed cut, arc smear). out/px43, ATTACK CHECKS 5 of 5 (out/px43/fa_attack/check.txt). klad sheet made later in the session (klad-check.txt 1 of 1). STUDY.md "PX43" has the route and the weak spots.
 - WAITING: his look at 法甲. Then the other eight champions by the same tool (rows of CHAMPS; a champion with no painted weapon needs a drawn piece or projectile), then the glyph flash, pixelfx effects, DG's 2-skill rule (game batch).
 - Session setup this time: add_repo push was refused at start and worked after his "push"; clone took one call (1.9 GB .git with --no-single-branch).
 
