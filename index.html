@@ -833,7 +833,14 @@ const CONFIG = {
       // size, 36 texels per metre across and 24 per metre in depth on floors (144 x 96 per 4 m) or 27.6 per metre in height on 4 m walls
       // (144 x 110): one texel = one buffer pixel at the fight zoom (art/px/qin-chibi/tools/room_tex.py, out/px58). It replaces the approved PX3
       // set at 24 texels per metre (floor_red, wall_plaster, floor_stone, earth; files kept). Lead's pick: exact at the fight zoom.
-      map: { hall_floor: 'floor_red36', hall_wall: 'wall_plaster36', mural_wall: 'wall_plaster36', stone_paving: 'floor_stone36', floor_tiles: 'floor_stone36', rammed_earth: 'earth36', rammed_earth_core: 'earth36' },
+      map: { hall_floor: 'floor_red36', hall_wall: 'wall_plaster36', mural_wall: 'wall_plaster36', stone_paving: 'floor_stone36', floor_tiles: 'floor_stone36', rammed_earth: 'earth36', rammed_earth_core: 'earth36',
+        // The rest of the painted set at the same density (owner 1 Dec 18:04; art/px/qin-chibi/tools/tex_px.py, out/px60: each approved painted
+        // image averaged down to 144 texels per UV unit (every palace material maps a UV unit to about 4 m), median cut to 4-12 colours, single
+        // pixels merged, hard alpha; designs unchanged). NOT approved: on so the owner judges it in play.
+        pillar: 'pillar36', door: 'door36', timber: 'timber36', roof_tile: 'roof_tile36', tile_ends: 'tile_ends36', river_stone: 'river_stone36',
+        bronze_trim_brass: 'bronze_trim_brass36', hollow_brick: 'hollow_brick36', garden_ground: 'garden_ground36', garden_plants: 'garden_plants36',
+        signal_flags: 'signal_flags36', slips: 'slips36', black_lake: 'black_lake36', star_inlay: 'star_inlay36', wall_burnt: 'wall_burnt36',
+        timber_burnt: 'timber_burnt36', earth_burnt: 'earth_burnt36', slips_burnt: 'slips_burnt36', lion_stone: 'lion_stone36' },
     },
   },
   // Pixel sprite layer (game batch GB1, docs/GAME-BATCH-PLAN.md; owner 30 Nov art reset: every character as pixel art; src/pxs.js): one draw
