@@ -158,7 +158,8 @@ const SCENES = {
   // placed in the room, 8 rivals in the match, the player on the autopilot. Health topped up so the fight stays full. Smoke is not in this room
   // (only the two gardens have it): see palace_garden.
   // Batch PX2: the player's flow is DG's run (nine champions, DG's sprite and kit): setDg where the build has it (the PX1 base has not: its suit run).
-  palace_heavy: { q: 'lock&tier=medium&bots=8&mode=palace&perf=1', setup: () => {
+  // GB5: nostory keeps DG's story lines from holding the measured fight (the build under test has them; the base build ignores the flag).
+  palace_heavy: { q: 'lock&tier=medium&bots=8&mode=palace&perf=1&nostory', setup: () => {
     const G = __game, C = G.config;
     G.setSeed(12345); G.setLayout('full'); G.setMode('palace'); if (G.setDg) G.setDg(true); G.reset(); G.setHp(1e9);
     for (let k = 0; k < (window.__stepN || 760); k++) { G.setHp(1e9); G.step(6); }
