@@ -1,0 +1,6 @@
+jobs 5; caught by named check 4 of 5
+{"i": 0, "fails": ["42", "1705", "1738", "1739", "1906", "17"], "tot": ["RUNTIME 325 of 331 pass"], "s": 564, "name": "pivot-off", "want": "1906", "applied": true, "caught_named": true}
+{"i": 1, "fails": ["42", "1705", "1738", "1739", "1906", "17"], "tot": ["RUNTIME 325 of 331 pass"], "s": 624, "name": "facing-mirrored", "want": "1906", "applied": true, "caught_named": true}
+{"i": 2, "fails": ["42", "1705", "1738", "1739", "1906", "1907", "17"], "tot": ["RUNTIME 324 of 331 pass"], "s": 567, "name": "run-by-clock", "want": "1907", "applied": true, "caught_named": true}
+{"i": 3, "fails": ["42", "1705", "1738", "1739", "1906", "17"], "tot": ["RUNTIME 325 of 331 pass"], "s": 642, "name": "no-reset", "want": "1907", "applied": true, "caught_named": false}
+{"i": 4, "fails": ["42", "1705", "1729", "1738", "1739", "1901", "1902", "1903", "1904", "1905", "1906", "1907", "1960", "17"], "tot": ["RUNTIME 317 of 331 pass"], "s": 675, "name": "dg-3d-default", "want": "1905", "applied": true, "caught_named": true}
