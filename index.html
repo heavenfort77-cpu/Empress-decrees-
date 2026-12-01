@@ -8931,6 +8931,8 @@ function pxrBuild() {
   PXS.putPacked(PXR.A, camera.position.x, 0, camera.position.z - 5, PXR.cells, 0, 0, 0); PXS.endPacked(PXR.A);
   renderer.compile(scene, camera); renderer.render(scene, camera); PXS.begin(PXR.A); PXS.endPacked(PXR.A);
   PXR.on = true; PXR.fire = CONFIG.PXS.props.fire && 'fire_0' in PXR.idx ? PXR.idx.fire_0 : -1;
+  // A palace set built before this page was ready (its card ran first): its props become sprites now (meshes to layer 1, cells bound).
+  if (PA.PX.list.length) { PA.PX.on = true; PA.PX.fire = PXR.fire >= 0; PA.pxApply(); pxrBind(null); }
   // The sun's shadow camera also renders layer 1, where the props' meshes go (src/palace_art.js PX).
   sun.shadow.camera.layers.enable(1);
 }
@@ -8939,15 +8941,17 @@ function pxrCellOf(kind, ry) {
   const a = ((Math.round((ry || 0) / (Math.PI / 2)) % 4) + 4) % 4, d = ['s', 'e', 'n', 'w'][a], k = kind + '_' + d;
   return k in PXR.idx ? PXR.idx[k] : kind in PXR.idx ? PXR.idx[kind] : -1;
 }
-// After each room's art: the new props get their room and cells (ding lit/dry, vat intact/cracked).
+// After each room's art: the new props get their room (h.pxRoom) and, once the page is ready, their cells (ding lit/dry, vat intact/cracked).
 function pxrBind(r) {
   for (const h of PA.PX.list) {
-    if (h.px) continue;
+    if (r && !h.pxRoom) h.pxRoom = r;
+    if (h.px || !PXR.on || !h.pxRoom) continue;
+    const rm = h.pxRoom;
     // the standard carries its school's banner (art/px/qin-chibi/tools/banner_px.py: standard_<school index>)
     const sk = 'standard_' + h.school, std = h.kind === 'standard' && sk in PXR.idx ? PXR.idx[sk] : undefined;
     const ry = h.root.rotation.y, a = h.kind === 'ding' ? PXR.idx.ding_lit : h.kind === 'vat' ? PXR.idx.vat : std !== undefined ? std : pxrCellOf(h.kind, ry);
     const b = h.kind === 'ding' ? PXR.idx.ding_dry : h.kind === 'vat' ? PXR.idx.vat_cracked : a;
-    h.px = { room: r, a: a === undefined ? -1 : a, b: b === undefined ? -1 : b };
+    h.px = { room: rm, a: a === undefined ? -1 : a, b: b === undefined ? -1 : b };
   }
 }
 // PERFRAME-BEGIN
@@ -9211,7 +9215,7 @@ function chrFrame(dt) {
 function artRoom(r) {
   const A = LD.art, K = A.kit, blocked = PAL.solids.filter((b) => b.s === r);
   // GB8: the first room of a set decides whether its props are sprites (the page loaded) and starts a fresh list.
-  if (A.rooms.length === 0) { PA.PX.on = PXR.on; PA.PX.kinds = CONFIG.PXS.props.kinds; PA.PX.fire = PXR.fire >= 0; PA.PX.list.length = 0; }
+  if (A.rooms.length === 0) { PA.PX.on = PXR.on; PA.PX.kinds = CONFIG.PXS.on && CONFIG.PXS.props.on ? CONFIG.PXS.props.kinds : []; PA.PX.fire = PXR.fire >= 0; PA.PX.list.length = 0; }
   const art = PA.buildRoom(K, r, PAL.rooms, { pillars: r.spots ? r.spots.pillars : [], dais: r.spots ? r.spots.dais : null, blocks: r.spots ? r.spots.blocks : [], blocked });
   const si = r.school ? Math.max(0, CONFIG.SCHOOLS.indexOf(r.school)) : 0;
   if (PA.PAL_ART.props) {
@@ -9225,7 +9229,7 @@ function artRoom(r) {
     for (const v of P2_VATS) if (v.lay === PAL.layout && v.r0 === r) v.art = PA.addTo(art, PA.prop(K, 'vat', v.x, v.z, 0));
   }
   r.art = art; A.arts.push(art); A.rooms.push(r);
-  if (PA.PX.on) pxrBind(r);
+  pxrBind(r);
 }
 function artDoors() { for (const d of PAL.doors) if (d.ra.art) { d.art = PA.door(LD.art.kit, d); d.cutOn = false; PA.addTo(d.ra.art, d.art); LD.art.doors.push(d); } }
 // All rooms at once (never half the art). Door panels keep their visible flag (it is the door state the checks read): an invisible material hides them.
