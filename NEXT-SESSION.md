@@ -12,7 +12,11 @@ RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chai
   projectiles, 墨 flash / 道 wave, hit-stop cap 100 ms (assets/px/fx, tools/pack_fx.py); GB5 story lines (CONFIG.STORY; tests use ?nostory).
   Suite 46604054562 340 of 344 (42, 1705, 1738, 1739 = baseline). Mutations 46587372355 16/16, 46600399849 14/14, 46604137777 3/3.
   Duel 46587467213: DG 7 of 9 (loses ru, yinyang); the ult never charges in a 1v1, so its damage (10 x7 + 30) is a GUESS.
-  Single file: tools/build_single.mjs <commit> <out> /home/claude/buildtools (esbuild 0.24 there). Exact file and real-GPU runs: see HANDOFF top.
+  Single file: tools/build_single.mjs <commit> <out> /home/claude/buildtools (esbuild 0.24 there).
+- BUILD SENT: empress-decrees-01a085e.html (01a085e = bc68c4c + single-file path fixes). Suite 46609473033 340 of 344 (baseline 4 only);
+  exact file 46609430478 FAIL lines 0 (desktop, phone, offline; story tapped through, PXS DG, cast, effects, ink loaded); real GPU on bc68c4c
+  46608040097 GATES 30 of 30 (palace_heavy p95 15.2/18.4/17.2 ms, worst 88.7/65.2/58.7 ms, 78-86 calls, 45-55k tris; perf tool commit e2167aa
+  adds &nostory to palace_heavy).
 - NOT DONE (next, in order): GB6 enemies as sprites (guards, gold men, tiger, crab, deer; their loops/attacks PX32/PX35/PX36-41 unapproved),
   GB7 hall floor and wall at pixel size, champions' hit/death frames (only DG has PX54), DG's hit/death in game, DG writing pose for the ult.
 - ART made this session, NOT approved (STUDY.md PX52-PX57): PX52 cast idle+run (in the game now), PX53 machine hits, PX54 DG hit/death,
