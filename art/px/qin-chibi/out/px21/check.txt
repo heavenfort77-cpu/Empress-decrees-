@@ -1,0 +1,3 @@
+PASS tiger_awake: h 57-60 (mech 57-60) colours 23-27 (mech 57-64) single 24-33% (mech 30-44%)
+PASS tiger_asleep: h 57-60 (mech 57-60) colours 24-26 (mech 57-64) single 24-33% (mech 30-44%)
+PASS gold_statue: h 45-46 (mech 45-46) colours 20-23 (mech 41-50) single 22-37% (mech 29-46%)

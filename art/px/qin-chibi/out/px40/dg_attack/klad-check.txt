@@ -1,0 +1,3 @@
+PASS klad dg_attack: 320 x 512 px, 66 colours, export equals the grid: True, semi-transparent pixels 0
+KLAD CHECKS 1 of 1 PASS
+EXIT 0

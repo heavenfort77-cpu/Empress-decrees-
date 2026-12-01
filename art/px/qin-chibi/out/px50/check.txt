@@ -1,0 +1,9 @@
+PASS effects
+PASS timing
+PASS contact
+PASS spark
+PASS tint
+PASS glyph over flash
+PASS glyph
+PASS gif
+HIT FX CHECKS 8 of 8

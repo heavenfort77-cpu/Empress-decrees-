@@ -1,0 +1,3 @@
+PASS crab move frames: 64 of 64 pass the approved sheet's checks (8 frames x 8 directions)
+PASS crab gait: sideways walk toward its own left, two sets of three legs in turn, at least 3 of 6 points down in every frame; a planted point slides 2.00 px per frame = the body's advance (stride 16.0 px per cycle); pattern after the fiddler crab (Barnes 1975); cycle 0.48 s, duty 0.625 and stride are GUESSES; 60 ms per frame in the preview
+MOVE CHECKS 2 of 2 PASS

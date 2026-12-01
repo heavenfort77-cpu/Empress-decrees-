@@ -1,0 +1,36 @@
+{
+  "group_id": "7e672521-c07d-4d4f-985d-25f6f1c859f6",
+  "states": [
+    {
+      "character": {
+        "id": "9b69ad6a-09d7-4b27-9dbf-53a1cb566a2d",
+        "name": "Idle",
+        "prompt": "Bipedal battle mech with a rhino motif: heavy rhino head with a great forward horn, very broad shoulders, thick overlapping armour plates, a tower shield on one arm and a heavy ram cannon on the other. Upright, planted stance, two arms, two legs. Neutral grey armour, dark brown joints, amber eye lights. Chunky 1990s console RPG pixel art, crisp dark outline, original design.",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-10-19T06:07:56.882162+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-11-30T06:47:35.735073"
+}

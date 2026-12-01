@@ -1,0 +1,165 @@
+{
+  "format": "klad/9",
+  "canvas": {
+    "width": 512,
+    "height": 64
+  },
+  "timeline": {
+    "fps": 12,
+    "frames": 1
+  },
+  "palette": [
+    {
+      "color": "#000105",
+      "name": "c0",
+      "id": "p3"
+    },
+    {
+      "color": "#4b4561",
+      "name": "c4",
+      "id": "p13"
+    },
+    {
+      "color": "#705265",
+      "name": "c5",
+      "id": "p15"
+    },
+    {
+      "color": "#888d99",
+      "name": "c7",
+      "id": "p23"
+    },
+    {
+      "color": "#aeb2b7",
+      "name": "c8",
+      "id": "p24"
+    },
+    {
+      "color": "#dcd3bd",
+      "name": "c9",
+      "id": "p26"
+    },
+    {
+      "color": "#f2ecd9",
+      "name": "c10",
+      "id": "p25"
+    },
+    {
+      "color": "#3c364f",
+      "name": "c11",
+      "id": "p16"
+    },
+    {
+      "color": "#57546d",
+      "name": "c12",
+      "id": "p12"
+    },
+    {
+      "color": "#8c97a7",
+      "name": "c13",
+      "id": "p11"
+    },
+    {
+      "color": "#cbd2e4",
+      "name": "c14",
+      "id": "p10"
+    },
+    {
+      "color": "#eff3f4",
+      "name": "c15",
+      "id": "p9"
+    },
+    {
+      "color": "#5e3d27",
+      "name": "c16",
+      "id": "p6"
+    },
+    {
+      "color": "#76512c",
+      "name": "c17",
+      "id": "p5"
+    },
+    {
+      "color": "#97723d",
+      "name": "c18",
+      "id": "p8"
+    },
+    {
+      "color": "#c19348",
+      "name": "c19",
+      "id": "p4"
+    },
+    {
+      "color": "#f1c76c",
+      "name": "c20",
+      "id": "p7"
+    },
+    {
+      "color": "#924b36",
+      "name": "c21",
+      "id": "p19"
+    },
+    {
+      "color": "#d27763",
+      "name": "c22",
+      "id": "p22"
+    },
+    {
+      "color": "#e98f74",
+      "name": "c23",
+      "id": "p21"
+    },
+    {
+      "color": "#f0b58d",
+      "name": "c24",
+      "id": "p20"
+    },
+    {
+      "color": "#f9cda8",
+      "name": "c25",
+      "id": "p27"
+    },
+    {
+      "color": "#110d19",
+      "name": "c26",
+      "id": "p18"
+    },
+    {
+      "color": "#1b0f20",
+      "name": "c27",
+      "id": "p17"
+    },
+    {
+      "color": "#241626",
+      "name": "c28",
+      "id": "p29"
+    },
+    {
+      "color": "#2f1e2d",
+      "name": "c29",
+      "id": "p14"
+    },
+    {
+      "color": "#432a26",
+      "name": "c30",
+      "id": "p28"
+    }
+  ],
+  "layers": [
+    {
+      "id": "l1",
+      "name": "pixel 1",
+      "kind": "paint",
+      "cels": [
+        {
+          "id": "c2",
+          "frame": 0
+        }
+      ],
+      "pixel": true,
+      "opacity": 1.0,
+      "blend": "normal",
+      "visible": true
+    }
+  ]
+}

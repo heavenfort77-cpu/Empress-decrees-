@@ -1,0 +1,13 @@
+PASS klad gold_axe_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+PASS klad gold_chain_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+PASS klad gold_chime_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+PASS klad gold_ding_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+PASS klad gold_drum_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+PASS klad gold_ji_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+PASS klad gold_jie_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+PASS klad gold_lamp_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+PASS klad gold_mirror_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+PASS klad gold_sheng_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+PASS klad gold_sword_asleep: 1792 x 224 px, 19 colours, export equals the grid: True, semi-transparent pixels 0
+KLAD CHECKS 11 of 11 PASS
+EXIT 0

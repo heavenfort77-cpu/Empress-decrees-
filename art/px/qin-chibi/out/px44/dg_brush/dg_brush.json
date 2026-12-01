@@ -1,0 +1,35 @@
+{
+ "frame": 128,
+ "sprite_frame": 64,
+ "offset": 32,
+ "rows": [
+  "south",
+  "south-east",
+  "east",
+  "north-east",
+  "north",
+  "north-west",
+  "west",
+  "south-west"
+ ],
+ "ms": [
+  80,
+  50,
+  120,
+  100,
+  100
+ ],
+ "tags": [
+  "windup",
+  "strike",
+  "hit",
+  "recover",
+  "stand"
+ ],
+ "under": [
+  "north-east",
+  "north-west",
+  "north"
+ ],
+ "note": "effect sheet: rows = directions, columns = dg_attack frames; draw each 128 px cell centred on the 64 px sprite cell, under the sprite in the views listed in under"
+}

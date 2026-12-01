@@ -1,0 +1,26 @@
+{
+ "char": "\u8bae",
+ "cell": 32,
+ "frames": 5,
+ "tags": [
+  "pop",
+  "hold",
+  "rise",
+  "break",
+  "dust"
+ ],
+ "ms": [
+  60,
+  100,
+  100,
+  80,
+  60
+ ],
+ "place": "impact",
+ "impact_offset": [
+  -15,
+  -31
+ ],
+ "impact_side": 12,
+ "note": "spawn when the blow lands (melee: the strike frame; shots: when the projectile hits); cell top-left = hit point + impact_offset, then x + impact_side x sign(target x - attacker x)"
+}

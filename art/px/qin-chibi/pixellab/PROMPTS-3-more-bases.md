@@ -1,0 +1,14 @@
+# PixelLab prompts: three more base sprites (30 Nov 12:32, owner: "give me 2 prompt for 2 more suit and kaymuse, then you can reuse more pixel sprites")
+Settings as DG and 墨甲: 64 x 64, 8 directions, view "low top-down", template "mannequin".
+Why these two suits: 法甲 gives a slim armoured body with a real helmet and a visible face (base for 法, 名, 纵横, 杂); 道甲 gives a long-robed body with empty hands (base for 道, 阴阳). 墨甲 stays the base for the broad ones (墨, 农, 儒). Weapons are held away from the body so the body pixels stay clean for reuse.
+
+## 法甲 廷尉
+Stern armoured judge of the Legalist school, Qin dynasty lamellar armour: rows of small rectangular black lacquered plates laced with off-white cord, silver trim, small round shoulder caps, a split plated skirt with an off-white cloth apron panel at the front. Smooth round black lacquer helmet with a silver brow band, cheek guards and one tall bronze horn rising from the brow and hooking forward, face clearly visible. Bracers and shin guards. Straight bronze sword held out to the right side, point down, away from the body. Slim, upright, narrow shoulders, cold narrow eyes. Chibi proportions: big head about 40% of height. Clean anime RPG pixel art, crisp dark outline, light from the upper left, original design.
+
+## 道甲 真人
+Serene Daoist master, lightly armoured: two rows of small white lacquered plates on the chest laced with pale gold cord, silver trim, no shoulder armour. Long flowing golden-yellow robe down to the ankles with wide hanging sleeves, flaring at the hem, white inner collar. Bare head, black hair in a high topknot with a silver pin, no helmet. Empty hands, both arms relaxed at the sides, nothing held. Slim, light, relaxed upright stance, calm half-closed eyes. Chibi proportions: big head about 40% of height. Clean anime RPG pixel art, crisp dark outline, light from the upper left, original design.
+
+## Kaymuse (the Empress)
+Haughty young empress of an ancient Chinese Qin dynasty court, clearly a woman, graceful and slender. Floor-length black silk court robe with very wide hanging sleeves, thin vermilion red edging at the collar, cuffs and hem, a water-blue sash at the waist with a jade pendant. Black flat-topped imperial crown board with strings of jade beads hanging at the front and back, long black hair pinned up beneath it. Pale face, red lips, cold proud eyes, chin raised. Hands folded inside the sleeves in front of the waist, nothing held. Standing tall and still. Chibi proportions: big head about 40% of height. Clean anime RPG pixel art, crisp dark outline, light from the upper left, original design.
+
+Kaymuse's look was still open in the GDD. Assumed here from the owner's earlier words: female, feminine, a human empress in black court robes, water-blue for her court. She is prompted standing (the template stands); her seated throne pose is made from this sprite afterwards.

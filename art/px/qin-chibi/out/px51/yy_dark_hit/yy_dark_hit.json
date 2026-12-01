@@ -1,0 +1,29 @@
+{
+ "effect": "blunt-hit",
+ "source": "pixelfx impacts/blunt-hit (MIT)",
+ "cell": [
+  128,
+  88
+ ],
+ "centre": [
+  64,
+  50
+ ],
+ "rows": [
+  "any"
+ ],
+ "frame_ms": [
+  33,
+  33,
+  33
+ ],
+ "hitstop_ms": 33,
+ "white_ms": 17,
+ "tint_ms": 33,
+ "tint": "#f6cb6e",
+ "tones": [
+  "#1d1720",
+  "#f2ecd9"
+ ],
+ "note": "centre on the hit point; rows by the blow direction; glyph per <key>_glyph.json"
+}

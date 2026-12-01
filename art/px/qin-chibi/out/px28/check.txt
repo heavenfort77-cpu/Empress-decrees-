@@ -1,0 +1,9 @@
+PASS crab south: 72 x 39 px (DG 40 x 63), colours 46, single 28%, ink edge 100%
+PASS crab south-east: 77 x 49 px (DG 40 x 63), colours 41, single 27%, ink edge 100%
+PASS crab east: 63 x 50 px (DG 40 x 63), colours 39, single 22%, ink edge 100%
+PASS crab north-east: 77 x 50 px (DG 40 x 63), colours 37, single 25%, ink edge 100%
+PASS crab north: 72 x 43 px (DG 40 x 63), colours 37, single 24%, ink edge 100%
+PASS crab north-west: 77 x 50 px (DG 40 x 63), colours 37, single 26%, ink edge 100%
+PASS crab west: 63 x 50 px (DG 40 x 63), colours 39, single 20%, ink edge 100%
+PASS crab south-west: 77 x 49 px (DG 40 x 63), colours 43, single 25%, ink edge 100%
+CHECKS 8 of 8 PASS

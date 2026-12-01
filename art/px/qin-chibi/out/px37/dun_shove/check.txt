@@ -1,0 +1,6 @@
+PASS dun_shove frames: 48 of 48 pass the approved sheet's checks (6 frames x 8 directions)
+PASS dun_shove tell: the frames before the strike last 500 ms; the game's shove windup is 0.50 s (index.html); fairness floor 400 ms
+PASS dun_shove strike reads: 94 % of the side view changes from the tell's last frame to the strike (min 10 %)
+PASS dun_shove returns: the last frame equals the approved standing sheet in all 8 directions: True
+ATTACK CHECKS 4 of 4 PASS
+EXIT 0 in 39 s

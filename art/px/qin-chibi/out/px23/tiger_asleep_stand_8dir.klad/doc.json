@@ -1,0 +1,125 @@
+{
+  "format": "klad/9",
+  "canvas": {
+    "width": 1024,
+    "height": 128
+  },
+  "timeline": {
+    "fps": 12,
+    "frames": 1
+  },
+  "palette": [
+    {
+      "color": "#000105",
+      "name": "c0",
+      "id": "p3"
+    },
+    {
+      "color": "#1b1f2a",
+      "name": "c1",
+      "id": "p8"
+    },
+    {
+      "color": "#24303a",
+      "name": "c2",
+      "id": "p5"
+    },
+    {
+      "color": "#2f4f4a",
+      "name": "c3",
+      "id": "p7"
+    },
+    {
+      "color": "#3f6658",
+      "name": "c4",
+      "id": "p6"
+    },
+    {
+      "color": "#4f7a6c",
+      "name": "c5",
+      "id": "p4"
+    },
+    {
+      "color": "#6b9480",
+      "name": "c6",
+      "id": "p10"
+    },
+    {
+      "color": "#8fb09a",
+      "name": "c7",
+      "id": "p9"
+    },
+    {
+      "color": "#b5cdb4",
+      "name": "c8",
+      "id": "p11"
+    },
+    {
+      "color": "#d6e3cb",
+      "name": "c9",
+      "id": "p12"
+    },
+    {
+      "color": "#110d19",
+      "name": "c10",
+      "id": "p13"
+    },
+    {
+      "color": "#1b0f20",
+      "name": "c11",
+      "id": "p19"
+    },
+    {
+      "color": "#241626",
+      "name": "c12",
+      "id": "p17"
+    },
+    {
+      "color": "#2f1e2d",
+      "name": "c13",
+      "id": "p15"
+    },
+    {
+      "color": "#36232c",
+      "name": "c14",
+      "id": "p14"
+    },
+    {
+      "color": "#432a36",
+      "name": "c15",
+      "id": "p16"
+    },
+    {
+      "color": "#4b4561",
+      "name": "c16",
+      "id": "p18"
+    },
+    {
+      "color": "#705265",
+      "name": "c17",
+      "id": "p21"
+    },
+    {
+      "color": "#81809b",
+      "name": "c18",
+      "id": "p20"
+    }
+  ],
+  "layers": [
+    {
+      "id": "l1",
+      "name": "pixel 1",
+      "kind": "paint",
+      "cels": [
+        {
+          "id": "c2",
+          "frame": 0
+        }
+      ],
+      "pixel": true,
+      "opacity": 1.0,
+      "blend": "normal",
+      "visible": true
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+PASS awake south: 54 x 96 px, colours 40, single 24%, ink edge 100%
+PASS awake south-east: 86 x 90 px, colours 40, single 32%, ink edge 100%
+PASS awake east: 116 x 77 px, colours 40, single 27%, ink edge 100%
+PASS awake north-east: 86 x 86 px, colours 39, single 30%, ink edge 100%
+PASS awake north: 54 x 90 px, colours 37, single 27%, ink edge 100%
+PASS awake north-west: 86 x 88 px, colours 39, single 31%, ink edge 100%
+PASS awake west: 116 x 77 px, colours 40, single 27%, ink edge 100%
+PASS awake south-west: 86 x 92 px, colours 40, single 28%, ink edge 100%
+FAIL asleep south: 54 x 62 px, colours 19, single 28%, ink edge 100%  <- not larger than a 64 px character
+PASS asleep south-east: 83 x 63 px, colours 19, single 27%, ink edge 100%
+PASS asleep east: 108 x 56 px, colours 19, single 24%, ink edge 100%
+PASS asleep north-east: 94 x 65 px, colours 19, single 28%, ink edge 100%
+FAIL asleep north: 54 x 71 px, colours 19, single 27%, ink edge 100%  <- not larger than a 64 px character
+PASS asleep north-west: 83 x 69 px, colours 19, single 28%, ink edge 100%
+PASS asleep west: 108 x 56 px, colours 19, single 26%, ink edge 100%
+PASS asleep south-west: 94 x 63 px, colours 19, single 29%, ink edge 100%
+PASS asleep_stand south: 54 x 96 px, colours 19, single 25%, ink edge 100%
+PASS asleep_stand south-east: 86 x 90 px, colours 19, single 31%, ink edge 100%
+PASS asleep_stand east: 116 x 77 px, colours 19, single 26%, ink edge 100%
+PASS asleep_stand north-east: 86 x 86 px, colours 19, single 30%, ink edge 100%
+PASS asleep_stand north: 54 x 90 px, colours 19, single 26%, ink edge 100%
+PASS asleep_stand north-west: 86 x 88 px, colours 19, single 30%, ink edge 100%
+PASS asleep_stand west: 116 x 77 px, colours 19, single 26%, ink edge 100%
+PASS asleep_stand south-west: 86 x 92 px, colours 19, single 28%, ink edge 100%

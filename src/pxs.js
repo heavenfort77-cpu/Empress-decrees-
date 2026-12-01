@@ -106,6 +106,93 @@ export function dir8(fx, fz, yaw) {
 }
 // PERFRAME-END
 export function dispose(A) { A.mesh.geometry.dispose(); A.mesh.material.dispose(); A.tex.dispose(); }
+
+// ----- Packed pages (game batch GB6: enemies and neutrals; art/px/qin-chibi/tools/pack_units.py) -----
+// A page holds trimmed frames shelf-packed at any place and size, as colour indexes (8-bit grey PNG uploaded as R8: one byte per texel) into a
+// shared palette texture (index 0 = transparent). Per instance: the anchor (feet), the frame's rect in the page (x, y top-left, w, h, texels), the
+// rect's bottom-left offset from the anchor (px, y up), and the tint. One sheet pixel = one buffer pixel, anchor snapped to whole pixels, depth
+// bias as above.
+const VSP = `
+attribute vec3 iAnchor;
+attribute vec4 iRect;
+attribute vec2 iOff;
+attribute vec2 iTint;
+uniform vec2 uBuf;
+uniform vec2 uPage;
+uniform float uBias;
+varying vec2 vUv;
+varying vec2 vTint;
+void main() {
+  vec4 mv = viewMatrix * vec4(iAnchor, 1.0);
+  vec4 clip = projectionMatrix * mv;
+  vec2 px = floor((clip.xy / clip.w * 0.5 + 0.5) * uBuf + 0.5);
+  vec2 c = position.xy;
+  vec2 p = px + iOff + c * iRect.zw;
+  vec4 b = projectionMatrix * vec4(mv.xy, mv.z + uBias, 1.0);
+  gl_Position = vec4((p / uBuf * 2.0 - 1.0) * clip.w, b.z / b.w * clip.w, clip.w);
+  vUv = vec2((iRect.x + c.x * iRect.z) / uPage.x, 1.0 - (iRect.y + (1.0 - c.y) * iRect.w) / uPage.y);
+  vTint = iTint;
+}`;
+const FSP = `
+uniform sampler2D map;
+uniform sampler2D uPal;
+uniform float uPalN;
+uniform vec3 uGold;
+varying vec2 vUv;
+varying vec2 vTint;
+void main() {
+  float i = floor(texture2D(map, vUv).r * 255.0 + 0.5);
+  if (i < 0.5) discard;
+  vec3 c = texture2D(uPal, vec2((i + 0.5) / uPalN, 0.5)).rgb;
+  if (vTint.x > 0.5 && vTint.x < 1.5) c = mix(c, vec3(1.0), vTint.y);
+  else if (vTint.x > 1.5) c = mix(c, uGold, vTint.y);
+  gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>
+}`;
+// The palette as a 1-row texture (index 0 = transparent, never sampled), sRGB hex strings in the order of the packer.
+export function makePalette(hex) {
+  const n = hex.length + 1, d = new Uint8Array(n * 4);
+  for (let i = 0; i < hex.length; i++) { const v = parseInt(hex[i].slice(1), 16); d[(i + 1) * 4] = v >> 16; d[(i + 1) * 4 + 1] = (v >> 8) & 255; d[(i + 1) * 4 + 2] = v & 255; d[(i + 1) * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
+  return t;
+}
+// tex: the page (R8, nearest, flipY false: v = 1 at the top row); pal: makePalette; o: { w, h, max, bias, gold, name }.
+export function makePage(tex, pal, o) {
+  const max = o.max, g = QUAD.clone();
+  const aA = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const aR = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  const aO = new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(THREE.DynamicDrawUsage);
+  const aT = new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('iAnchor', aA); g.setAttribute('iRect', aR); g.setAttribute('iOff', aO); g.setAttribute('iTint', aT);
+  g.instanceCount = 0;
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1e4);
+  g.boundingBox = new THREE.Box3(new THREE.Vector3(-1e4, -1e4, -1e4), new THREE.Vector3(1e4, 1e4, 1e4));
+  const m = new THREE.ShaderMaterial({
+    vertexShader: VSP, fragmentShader: FSP, toneMapped: false,
+    uniforms: {
+      map: { value: tex }, uPal: { value: pal }, uPalN: { value: pal.image.width }, uBuf: BUF, uPage: { value: new THREE.Vector2(o.w, o.h) },
+      uBias: { value: o.bias || 0 }, uGold: { value: new THREE.Color(o.gold || '#f6cb6e') },
+    },
+  });
+  const mesh = new THREE.Mesh(g, m); mesh.matrixAutoUpdate = false; mesh.visible = false; mesh.name = 'pxp_' + (o.name || 'page');
+  return { mesh, tex, max, n: 0, aA, aR, aO, aT, ov: 0 };
+}
+// PERFRAME-BEGIN
+// C = a key's cell table (Float32Array, 7 per cell: page, x, y, w, h, ox, oy); i = cell; mode 0 none, 1 white, 2 gold; amt 0-1.
+export function putPacked(A, x, y, z, C, i, mode, amt) {
+  if (A.n >= A.max) { A.ov++; return -1; }
+  const n = A.n++, k = i * 7, r = A.aR.array, o = A.aO.array, a = A.aA.array, t = A.aT.array;
+  a[n * 3] = x; a[n * 3 + 1] = y; a[n * 3 + 2] = z;
+  r[n * 4] = C[k + 1]; r[n * 4 + 1] = C[k + 2]; r[n * 4 + 2] = C[k + 3]; r[n * 4 + 3] = C[k + 4];
+  o[n * 2] = C[k + 5]; o[n * 2 + 1] = C[k + 6]; t[n * 2] = mode; t[n * 2 + 1] = amt;
+  return n;
+}
+export function endPacked(A) {
+  const g = A.mesh.geometry; g.instanceCount = A.n; A.mesh.visible = A.n > 0;
+  if (A.n > 0) { A.aA.addUpdateRange(0, A.n * 3); A.aA.needsUpdate = true; A.aR.addUpdateRange(0, A.n * 4); A.aR.needsUpdate = true; A.aO.addUpdateRange(0, A.n * 2); A.aO.needsUpdate = true; A.aT.addUpdateRange(0, A.n * 2); A.aT.needsUpdate = true; }
+}
+// PERFRAME-END
 // Per-row drop from a sheet (under the card, never per frame): for each row the lowest opaque pixel over its cells, and how many whole pixels that
 // row must come down so its feet end where the pivot says (pivotY = pivot rows above the cell bottom). img = ImageBitmap or canvas source.
 export function rowDrops(img, cols, rows, cellW, cellH, pivotY) {

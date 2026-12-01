@@ -1,0 +1,18 @@
+{
+ "cell": 32,
+ "kind": "bolt",
+ "rows": [
+  "south",
+  "south-east",
+  "east",
+  "north-east",
+  "north",
+  "north-west",
+  "west",
+  "south-west"
+ ],
+ "spin_deg": null,
+ "speed_mps": null,
+ "range_m": 6.0,
+ "note": "rows = flight directions (dg_move8 order); wheel = 4 spin frames"
+}

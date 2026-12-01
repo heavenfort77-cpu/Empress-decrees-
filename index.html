@@ -900,6 +900,29 @@ const CONFIG = {
       // Hit-stop: longest hold, ms of real time (the per-attack value comes from the hit JSON's hitstop_ms; owner rule: tells and caps).
       stopMaxMs: 100,
     },
+    // Enemies and neutrals as pixel sprites (game batch GB6; owner 30 Nov art reset, 1 Dec 13:09 "do it all"): the five guard types, the Tiger Demon,
+    // the crab, the deer (Wanderer) and the twelve gold men, from palette-indexed pages (assets/px/units, art/px/qin-chibi/tools/pack_units.py:
+    // trimmed frames, one byte per texel). A kind whose pages fail keeps its 3D rig or crowd model. The stalker, howler and cubs stay 3D (no art yet).
+    units: {
+      // Switch: on = the kinds below with true are drawn as sprites.
+      on: true,
+      // Per kind: guards (crowd types zu, nu, dun, che, wz), tiger, neutrals (crab, wanderer), giants (the twelve gold men).
+      guards: true, tiger: true, neutrals: true, giants: true,
+      // The move loops (PX26 zu approved; PX32 nu, dun, che, wu, crab, deer and PX36 gold men NOT approved) and the attack sheets (PX37-PX41, NOT
+      // approved): on so the owner can judge them in play (1 Dec 13:09 "do it all"); off = the still frame while moving / attacking.
+      loops: true, attacks: true,
+      // Page files and table.
+      dir: 'assets/px/units/',
+      // Instances per page by page group (guards: the pools' 24 units; each gold man appears once; the twelve asleep men share their pages).
+      max: { guards: 24, beasts: 4, gold_asleep: 12, gold: 2 },
+      // Metres travelled per move frame = the unit's speed x the loop's preview ms (frames follow distance, PX32 rule): guards' speeds 3.0-5.0 m/s
+      // x 66 ms; tiger 4.6 m/s x 121 ms; crab 1.6 m/s (roam 2 m x 0.8 rad/s) x 60 ms; deer 1.5 m/s x 92 ms; gold men 3.2 m/s x 133 ms.
+      runM: { zu: 0.238, nu: 0.224, dun: 0.198, che: 0.33, wz: 0.224, tiger: 0.557, crab: 0.096, wanderer: 0.138, gold: 0.426 },
+      // Moved less than this in a drawn frame, m: the unit stands (still frame).
+      standM: 0.004,
+      // Gold men in page order of giant index 0-11 (bell bearer first, then the PX34 order).
+      men: ['bell', 'drum', 'chime', 'axe', 'ding', 'lamp', 'sword', 'jie', 'mirror', 'ji', 'sheng', 'chain'],
+    },
   },
   // Story lines in DG's run (game batch GB5, docs/STORY-LINES.md locked 1 Dec 12:51): on = the entry, hall and throne lines are shown (the game holds
   // while a line is up); the checks' page turns them off with ?nostory and the story checks turn them back on (hook setStory).
@@ -7531,8 +7554,15 @@ function drawGuards(alpha) {
   // Prototype: the guard and rebel models (chars.js crowd: one instanced draw per type, LOD and material); clips change on events only.
   if (CHRS.ready) {
     const C = CHRS.crowd; C.setTime(G.time); C.begin(camera);
+    // GB6: the five guard types as their sprites (CONFIG.PXS.units.guards); the rebel types keep the crowd models.
+    const SP = PXU.kind.guards; if (SP) pxuGuardsBegin();
     for (let i = 0; i < GUARDS.length; i++) {
-      const u = GUARDS[i]; if (!u.seen) continue;
+      const u = GUARDS[i]; if (!u.seen) { if (u.pxu) u.pxu.vis = false; continue; }
+      if (SP && u.pxu && PXU.keys[u.gtype]) {
+        const w = u.st === 1 && GMV[u.cur] ? GMV[u.cur].windup : 0;
+        pxuPlace(u.pxu, PXU.keys[u.gtype], u.px + (u.x - u.px) * alpha, u.y, u.pz + (u.z - u.pz) * alpha, u.fx, u.fz, 0, false, u.st === 1 ? u.cur : '', u.tellT, w, u.hp, CONFIG.PXS.units.runM[u.gtype]);
+        continue;
+      }
       const want = u.st === 1 ? 'attack' : u.x !== u.px || u.z !== u.pz ? 'move' : 'idle';
       if (want !== u.chrClip) { u.chrClip = want; C.setClip(u.cs, want, G.time); }
       C.addTread(u.cs, Math.hypot(u.x - u.px, u.z - u.pz));
@@ -8678,6 +8708,117 @@ function fxpFrame() {
   }
 }
 // PERFRAME-END
+// ===================== GB6: enemies and neutrals as PXS sprites (CONFIG.PXS.units) =====================
+// Palette-indexed pages (assets/px/units/units.json + page_*.png; art/px/qin-chibi/tools/pack_units.py): one draw per page in use. Per unit a sprite
+// state q (u.pxu, made once): animation, frame, distance, last place, attack start, its game windup, last health (a drop starts the hit tint).
+// A kind whose pages fail keeps its 3D rig or crowd model (PXU.kind[k] false).
+const PXU_MEN = CONFIG.PXS.units.men.map((n) => 'gold_' + n);
+const PXU = { meta: null, pal: null, pages: [], tex: [], keys: {}, kind: { guards: false, tiger: false, neutrals: false, giants: false }, failed: [], on: false };
+function pxuFetch() {
+  const C = CONFIG.PXS.units;
+  return fetch(C.dir + 'units.json').then((r) => { if (!r.ok) throw new Error('units.json'); return r.json(); }).then((m) => {
+    PXU.meta = m;
+    const one = (p, i) => {
+      const get = () => fetch(C.dir + p.file).then((r) => { if (!r.ok) throw new Error(p.file); return r.blob(); });
+      const tries = (n) => get().catch((e) => (n > 0 ? tries(n - 1) : Promise.reject(e)));
+      return tries(CONFIG.LOAD.retry).then((b) => createImageBitmap(b, { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' })).then((bm) => {
+        const t = new THREE.Texture(bm); t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.magFilter = THREE.NearestFilter;
+        t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; PXU.tex[i] = t;
+      }, () => { PXU.failed.push(p.group); });
+    };
+    return Promise.all(m.pages.map(one));
+  }).catch(() => { PXU.failed.push('units.json'); });
+}
+// Per key: its cell table (7 numbers per cell), animations, and the page atlas of every cell; built under the card.
+function pxuBuild() {
+  const C = CONFIG.PXS.units, m = PXU.meta; if (!m) return;
+  PXU.pal = PXS.makePalette(m.palette);
+  for (let i = 0; i < m.pages.length; i++) {
+    const p = m.pages[i], t = PXU.tex[i]; if (!t) { PXU.pages.push(null); continue; }
+    const g = p.group, max = C.max[g] || (g.startsWith('gold_') ? C.max.gold : 4);
+    const A = PXS.makePage(t, PXU.pal, { w: p.w, h: p.h, max, bias: CONFIG.PXS.bias, gold: CONFIG.PXS.hit.gold, name: p.file });
+    A.guards = g === 'guards'; A.mesh.onAfterRender = rigTick; scene.add(A.mesh); PXU.pages.push(A); renderer.initTexture(t);
+    PXS.putPacked(A, camera.position.x, 0, camera.position.z - 5, pxuFirstCellOf(i), 0, 0, 0); PXS.endPacked(A);
+  }
+  for (const k in m.units) {
+    const U = m.units[k], n = U.cells.length, cells = new Float32Array(n * 7), at = [];
+    let ok = true;
+    for (let i = 0; i < n; i++) { const c = U.cells[i]; for (let j = 0; j < 7; j++) cells[i * 7 + j] = c[j]; at.push(c[0] >= 0 ? PXU.pages[c[0]] : null); if (c[0] >= 0 && !PXU.pages[c[0]]) ok = false; }
+    const atk = {}; for (const a in U.anims) if (a.startsWith('atk_')) atk[a.slice(4)] = U.anims[a];
+    PXU.keys[k] = { cells, at, anims: U.anims, atk, ok };
+  }
+  renderer.compile(scene, camera); renderer.render(scene, camera);
+  for (const A of PXU.pages) if (A) { PXS.begin(A); PXS.endPacked(A); }
+  const all = (ks) => ks.every((k) => PXU.keys[k] && PXU.keys[k].ok);
+  PXU.kind.guards = C.guards && all(['zu', 'nu', 'dun', 'che', 'wz']);
+  PXU.kind.tiger = C.tiger && all(['tiger']);
+  PXU.kind.neutrals = C.neutrals && all(['crab', 'wanderer']);
+  PXU.kind.giants = C.giants && all(C.men.map((n) => 'gold_' + n));
+  PXU.on = PXU.kind.guards || PXU.kind.tiger || PXU.kind.neutrals || PXU.kind.giants;
+}
+// Warm-up helper (under the card): a cell table holding the first cell placed on page i, so every page is drawn once.
+const pxuZero = new Float32Array(7);
+function pxuFirstCellOf(i) {
+  const m = PXU.meta;
+  for (const k in m.units) { const cs = m.units[k].cells; for (let j = 0; j < cs.length; j++) if (cs[j][0] === i) return Float32Array.from([i, cs[j][1], cs[j][2], cs[j][3], cs[j][4], cs[j][5], cs[j][6]]); }
+  return pxuZero;
+}
+// A unit's sprite state, made once (never per frame).
+function pxuState(u) { if (!u.pxu) u.pxu = { vis: false, lx: 0, lz: 0, anim: 0, f: 0, t: 0, runD: 0, atk0: -1, atkA: null, wind: 0, hp: 0, hit0: -99, st: -1, cell: 0, mode: 0, ax: 0, ay: 0, az: 0 }; return u.pxu; }
+// A new run: every unit's sprite starts afresh.
+function pxuReset() {
+  for (const u of GUARDS) if (u.pxu) pxuClear(u.pxu);
+  for (const u of ENEMIES.concat(NEUTRALS)) if (u.pxu) pxuClear(u.pxu);
+  for (const g of P2_GIANT_T) if (g.pxu) pxuClear(g.pxu);
+}
+function pxuClear(q) { q.vis = false; q.anim = 0; q.f = 0; q.t = 0; q.runD = 0; q.atk0 = -1; q.atkA = null; q.wind = 0; q.hit0 = -99; q.st = -1; q.mode = 0; q.hp = 0; }
+// PERFRAME-BEGIN
+// The guards' pages are begun in drawGuards (it runs before chrFrame); every page is ended here.
+function pxuFrameBegin() { if (!PXU.on) return; for (let i = 0; i < PXU.pages.length; i++) { const A = PXU.pages[i]; if (A && !A.guards) PXS.begin(A); } }
+function pxuGuardsBegin() { for (let i = 0; i < PXU.pages.length; i++) { const A = PXU.pages[i]; if (A && A.guards) PXS.begin(A); } }
+function pxuFrameEnd() { if (!PXU.on) return; for (let i = 0; i < PXU.pages.length; i++) if (PXU.pages[i]) PXS.endPacked(PXU.pages[i]); }
+// One unit, once per drawn frame. K = PXU.keys entry; x, y, z = feet; fx, fz = facing; asleep = its statue frame; atkName = the move in its windup
+// (state 1) or '' ; tellT = seconds into that windup; wind = the game's windup s (the sheet's windup frames are stretched to it, so the strike frame
+// lands when the move resolves); hp = health now (a drop starts the white-then-gold tint); runM = metres per move frame.
+function pxuPlace(q, K, x, y, z, fx, fz, dt, asleep, atkName, tellT, wind, hp, runM) {
+  const C = CONFIG.PXS.units, dir = PXS.dir8(fx, fz, PXD.yaw), A = K.anims;
+  if (!q.vis) { q.vis = true; q.lx = x; q.lz = z; q.hp = hp; }
+  const mv = Math.hypot(x - q.lx, z - q.lz); q.lx = x; q.lz = z;
+  if (hp < q.hp) q.hit0 = G.time;
+  q.hp = hp;
+  let cell = -1;
+  if (asleep && A.asleep) { q.atk0 = -1; q.st = 0; cell = A.asleep.first + dir; }
+  else {
+    // A windup that starts this frame (rising edge) starts the attack frames, also over the tail of the last one.
+    if (atkName && q.st !== 1 && C.attacks && K.atk[atkName]) { q.atk0 = G.time - tellT; q.atkA = K.atk[atkName]; q.wind = wind; }
+    // The windup ended this frame (the move resolved): the strike frame shows now, whatever drawn time the windup frames had.
+    if (!atkName && q.st === 1 && q.atk0 >= 0 && G.time - q.atk0 < q.wind) q.atk0 = G.time - q.wind;
+    q.st = atkName ? 1 : 0;
+    if (q.atk0 >= 0) {
+      const a = q.atkA, e = G.time - q.atk0; let f = -1;
+      if (e < q.wind) {
+        let W = 0; for (let i = 0; i < a.strike; i++) W += a.ms[i];
+        let t = e / q.wind * W; for (let i = 0; i < a.strike; i++) { if (t < a.ms[i]) { f = i; break; } t -= a.ms[i]; }
+        if (f < 0) f = a.strike - 1;
+      } else {
+        let t = (e - q.wind) * 1000; for (let i = a.strike; i < a.n; i++) { if (t < a.ms[i]) { f = i; break; } t -= a.ms[i]; }
+        if (f < 0) q.atk0 = -1;
+      }
+      if (f >= 0) cell = a.first + dir * a.n + f;
+    }
+    if (cell < 0) {
+      if (mv > C.standM && C.loops) {
+        if (q.anim !== 1) { q.anim = 1; q.runD = 0; }
+        q.runD += mv; q.f = Math.floor(q.runD / runM) % A.move.n; cell = A.move.first + dir * A.move.n + q.f;
+      } else { q.anim = 0; cell = A.still.first + dir; }
+    }
+  }
+  const H = CONFIG.PXS.hit, h = (G.time - q.hit0) * 1000;
+  q.mode = h < 0 ? 0 : h < H.whiteMs ? 1 : h < H.whiteMs + H.goldMs ? 2 : 0;
+  q.cell = cell; q.ax = x; q.ay = y; q.az = z;
+  const P = K.at[cell]; if (P) PXS.putPacked(P, x, y, z, K.cells, cell, q.mode, q.mode ? 1 : 0);
+}
+// PERFRAME-END
 function chrFetch() {
   const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), gl = {}, fail = CHRS.failed;
   // PX11: DG's model is optional (loaded only for model '3d'): a miss sets CHRS.dgFail and DG is drawn as his sprite; it never fails the characters.
@@ -8701,6 +8842,8 @@ function chrFetch() {
   if (CONFIG.PXS.on && CONFIG.PXS.cast.on) jobs.push(pxcFetch());
   // GB4: the suits' attack effects (optional: a sheet that fails leaves that effect undrawn).
   if (CONFIG.PXS.on && CONFIG.PXS.fx.on) jobs.push(fxpFetch());
+  // GB6: the enemies' and neutrals' pages (optional: a kind whose pages fail keeps its 3D rig or crowd model).
+  if (CONFIG.PXS.on && CONFIG.PXS.units.on) jobs.push(pxuFetch());
   // GB3: DG's ink strokes (optional: a miss leaves the strokes undrawn, never the characters).
   if (CONFIG.DG_KIT.ink.on) jobs.push(inkFetch());
   return Promise.all(jobs).then(() => { CHRS.gl = gl; });
@@ -8750,6 +8893,12 @@ function chrSpawn() {
   if (CONFIG.DG_KIT.ink.on) { try { inkBuild(); } catch (e) { INK.on = false; INK.failed = 'build'; } }
   if (CONFIG.PXS.on && CONFIG.PXS.cast.on) { try { pxcBuild(); } catch (e) { PXC.failed.push('build'); } for (const s of SUITS) pxcState(s); }
   if (CONFIG.PXS.on && CONFIG.PXS.fx.on) { try { fxpBuild(); } catch (e) { FXP.failed.push('build'); FXP.on = false; } }
+  if (CONFIG.PXS.on && CONFIG.PXS.units.on) {
+    try { pxuBuild(); } catch (e) { PXU.failed.push('build'); PXU.on = false; }
+    for (const t of GUARD_TYPES) for (const u of GPOOL[t]) pxuState(u);
+    for (const u of ENEMIES.concat(NEUTRALS)) pxuState(u);
+    for (const g of P2_GIANT_T) pxuState(g);
+  }
 }
 // Warm-up under the card: every rig level and both material states drawn once, every crowd batch drawn, then all hidden again.
 function chrWarm() {
@@ -8791,7 +8940,7 @@ function chrOlCount(r) { const n = { face: 0, faceOl: 0, ol: 0 }; r.root.travers
 // PX9: in DG's run with his 3D model, the player's rig is CHRS.dgRig.
 function dg3d() { return G.dgOn && !!CHRS.dgRig; }
 // PX11: a new run starts with the suit rigs and DG's rig hidden (scene change); chrFrame shows the ones in sight, each picking its LOD afresh.
-function chrResetShown() { pxsDgReset(); pxcReset(); fxpReset(); for (const k in CHRS.suit) if (CHRS.suit[k].on) CHRS.suit[k].hide(); if (CHRS.dgRig && CHRS.dgRig.on) CHRS.dgRig.hide(); }
+function chrResetShown() { pxsDgReset(); pxcReset(); fxpReset(); pxuReset(); for (const k in CHRS.suit) if (CHRS.suit[k].on) CHRS.suit[k].hide(); if (CHRS.dgRig && CHRS.dgRig.on) CHRS.dgRig.hide(); }
 function chrSuitClip(s, name) { if (!CHRS.ready) return; if (s.pxq) pxcCue(s, name); const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
 function chrUnitClip(u, k) { if (!CHRS.ready || !u.rig) return; const a = u.rig.actions; u.rig.play(a[k] ? k : a.attack ? 'attack' : a.pounce ? 'pounce' : 'move'); }
 // PERFRAME-BEGIN
@@ -8816,7 +8965,7 @@ function palOcclude() {
 // Once per drawn frame after placeView: suits, hunt units and cubs, giants placed from the game's own positions; animation only on screen (chars.js).
 function chrFrame(dt) {
   if (!CHRS.ready) return;
-  CHR.beginFrame(camera); pxsFrameBegin(); pxcFrameBegin();
+  CHR.beginFrame(camera); pxsFrameBegin(); pxcFrameBegin(); pxuFrameBegin();
   for (let i = 0; i < SUITS.length; i++) {
     const s = SUITS[i], r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school];
     // DG (batch PX2: in his own run he has no school, so no rig; in a suit run his school's rig stays hidden under the sprite).
@@ -8834,9 +8983,18 @@ function chrFrame(dt) {
   }
   for (let i = 0; i < CHRS.units.length; i++) {
     const u = CHRS.units[i], r = u.rig, vis = u.alive && !!u.group.parent;
+    const st = u === DEMON && G.phase !== 'hunt' && G.phase !== 'wake' ? 0 : 1;
+    // GB6: the Tiger Demon, the crab and the deer as their sprites (rig hidden); the stalker, howler and cubs keep their rigs.
+    const K = u === DEMON ? (PXU.kind.tiger ? PXU.keys.tiger : null) : u.neutral && PXU.kind.neutrals ? PXU.keys[u.kind] : null;
+    if (K && u.pxu) {
+      if (r.on) r.hide();
+      if (!vis) { u.pxu.vis = false; continue; }
+      const w = u.st === 1 ? (u.cur === 'ult' ? CONFIG.DEMON_ULT.windup : MOVES[u.cur] ? MOVES[u.cur].windup : 0.5) : 0;
+      pxuPlace(u.pxu, K, u.group.position.x, u.y, u.group.position.z, u.fx, u.fz, dt, st === 0, u.st === 1 ? (u.cur === 'ult' ? 'roar' : u.cur) : '', u.tellT, w, u.hp, CONFIG.PXS.units.runM[u === DEMON ? 'tiger' : u.kind]);
+      continue;
+    }
     if (!vis) { if (r.on) r.hide(); continue; }
     if (!r.on) { r.show(scene); u.chrSt = -1; }
-    const st = u === DEMON && G.phase !== 'hunt' && G.phase !== 'wake' ? 0 : 1;
     if (st !== u.chrSt) { u.chrSt = st; r.setState(st); r.play(st === 0 && r.actions.dormant ? 'dormant' : r.actions.move ? 'move' : 'idle'); }
     r.place(u.group.position.x, u.y, u.group.position.z, u.fx, u.fz);
     if (r.tpl.tread) r.addTread(Math.hypot(u.x - u.px, u.z - u.pz));
@@ -8864,6 +9022,14 @@ function chrFrame(dt) {
   }
   for (let i = 0; i < P2.giants.length && i < CHRS.giants.length; i++) {
     const g = P2.giants[i], r = CHRS.giants[i];
+    // GB6: a gold man as his sprite (rig hidden): asleep (patina) while dormant and after his fall (no fall frames yet), else awake.
+    if (PXU.kind.giants && g.pxu && g.i < CONFIG.PXS.units.men.length) {
+      if (r.on) r.hide();
+      if (!g.vis || !PAL.on) { g.pxu.vis = false; continue; }
+      const K = PXU.keys[PXU_MEN[g.i]], G2c = CONFIG.PIECES2.giant;
+      pxuPlace(g.pxu, K, g.x, 0, g.z, Math.sin(g.ry), Math.cos(g.ry), dt, g.st === 0 || g.st >= 5, g.st === 3 ? g.cur : '', g.tellT, g.st === 3 && G2c[g.cur] ? G2c[g.cur].windup : 0, g.hp, CONFIG.PXS.units.runM.gold);
+      continue;
+    }
     if (!g.vis || !PAL.on) { if (r.on) r.hide(); continue; }
     if (!r.on) { r.show(scene); g.chrSt = -1; }
     if (g.st !== g.chrSt) {
@@ -8874,7 +9040,7 @@ function chrFrame(dt) {
     r.place(g.x, 0, g.z, Math.sin(g.ry), Math.cos(g.ry));
     r.update(dt);
   }
-  pxsFrameEnd(); pxcFrameEnd(); inkFrame();
+  pxsFrameEnd(); pxcFrameEnd(); pxuFrameEnd(); inkFrame();
 }
 // PERFRAME-END
 // Palace art: src/palace_art.js (docs/HOOKS-17de.md), built under card P on the plan in use and applied all at once; Royal Rumble takes it away
@@ -9133,7 +9299,7 @@ const LD_JOBS = {
       if (!LD.started) {
         LD.started = true; const g = LD.gen, gl = {}, tx = {}, own = [], clones = [], failed = [], ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
         Object.values(CONFIG.TEX.files).forEach((n, i) => { const f = LD.files && LD.files[i]; if (f && f.t) { const c = f.t.clone(); c.repeat.set(1, 1); c.offset.set(0, 0); c.needsUpdate = true; tx[n] = c; clones.push(c); } });
-        ldWait(Promise.all(PA.files('./').map((f) => ld.loadAsync(f.url).then((x) => { gl[f.key] = x; }, () => failed.push(f.key)))
+        ldWait(Promise.all(PA.files('').map((f) => ld.loadAsync(f.url).then((x) => { gl[f.key] = x; }, () => failed.push(f.key)))
           .concat(PA.textureNames().filter((n) => !tx[n]).map((n) => ldOne(n).then((f) => { if (f.t) { tx[n] = f.t; own.push(f.t); } else failed.push(n); }))))
           .then(() => { if (g === LD.gen) LD.art = { gl, tx, own, clones, failed, it: null, kit: null, ri: 0, arts: [], rooms: [], doors: [], on: false, warm: false }; else { for (const t of own) ldFree(t); for (const t of clones) t.dispose(); } }));
       }
@@ -9851,6 +10017,13 @@ window.__game = {
     o.km = { vis: PXC.km.vis, cell: PXC.km.cell, at: PXC.km.vis ? rect(PXC.km.ax, PXC.km.ay, PXC.km.az, pxcDropFor('kaymuse', 0)) : null, rigOn: !!(PCS.km && PCS.km.on), seat: EMPRESS_AT.slice() };
     o.atlas = {}; for (const k in PXC.at) o.atlas[k] = { n: PXC.at[k].n, ov: PXC.at[k].ov, inScene: PXC.at[k].mesh.parent === scene, perDir: PXC.meta[k].perDir, attacks: PXC.meta[k].attacks.map((a) => [a.first, a.ms.length]) };
     o.castFailed = PXC.failed.slice();
+    // GB6: enemies and neutrals as sprites: per drawn unit its key, cell, tint and where its trimmed rect is laid (bottom-left in buffer pixels,
+    // anchor snapped as in the shader); the pages (instances, overflow, in the scene); kinds on; files that failed.
+    const urect = (q, K) => { const v = new THREE.Vector3(q.ax, q.ay, q.az).project(camera), k = q.cell * 7; return [Math.floor((v.x * 0.5 + 0.5) * PXV.w + 0.5) + K.cells[k + 5], Math.floor((v.y * 0.5 + 0.5) * PXV.h + 0.5) + K.cells[k + 6], K.cells[k + 3], K.cells[k + 4], K.cells[k + 1], K.cells[k + 2], K.cells[k]]; };
+    const ukey = (u) => (u.giant ? PXU_MEN[u.i] : u.gtype ? u.gtype : u === DEMON ? 'tiger' : u.kind);
+    o.units = GUARDS.concat(ENEMIES, NEUTRALS, P2_GIANT_T).filter((u) => u.pxu && u.pxu.vis).map((u) => { const q = u.pxu, k = ukey(u), K = PXU.keys[k]; return { key: k, cell: q.cell, mode: q.mode, anim: q.anim, f: q.f, atk: q.atk0 >= 0, at: K ? urect(q, K) : null, rigOn: !!(u.rig && u.rig.on) || (u.giant && !!(CHRS.giants[P2.giants.indexOf(u)] && CHRS.giants[P2.giants.indexOf(u)].on)) }; });
+    o.pages = PXU.pages.map((A, i) => (A ? { file: PXU.meta.pages[i].file, n: A.n, ov: A.ov, inScene: A.mesh.parent === scene } : null));
+    o.unitKinds = Object.assign({}, PXU.kind); o.unitsFailed = PXU.failed.slice(); o.unitsMeta = PXU.meta ? { palette: PXU.meta.palette.length, pages: PXU.meta.pages.length } : null;
     o.dg.ownShadow = 'shadow' in DG; o.dg.blob = playerBlob.visible && blobIn; o.dg.blobR = playerBlob.scale.x * 0.6;
     const kit = LD.art && LD.art.kit, tm = (m) => (m && m.map ? { w: m.map.image.width, h: m.map.image.height, mag: m.map.magFilter === THREE.NearestFilter, compressed: !!m.map.isCompressedTexture } : null);
     o.tex = { palFloor: tm(M.palFloor), palWall: tm(M.palWall), palPillar: tm(M.palPillar), palDoor: tm(M.palDoor) };

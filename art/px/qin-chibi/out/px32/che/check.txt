@@ -1,0 +1,3 @@
+PASS che move frames: 48 of 48 pass the approved sheet's checks (6 frames x 8 directions)
+PASS che gait: links travel 1.88 px per frame, link spacing 5.64 px, 6 frames = 2 whole link periods (loops cleanly; step under half the spacing, so it reads forward); 66 ms per frame in the preview
+MOVE CHECKS 2 of 2 PASS

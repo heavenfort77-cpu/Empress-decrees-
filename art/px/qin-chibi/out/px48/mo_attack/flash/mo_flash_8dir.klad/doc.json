@@ -1,0 +1,50 @@
+{
+  "format": "klad/9",
+  "canvas": {
+    "width": 320,
+    "height": 512
+  },
+  "timeline": {
+    "fps": 12,
+    "frames": 1
+  },
+  "palette": [
+    {
+      "color": "#000105",
+      "name": "c0",
+      "id": "p3"
+    },
+    {
+      "color": "#daa953",
+      "name": "c1",
+      "id": "p4"
+    },
+    {
+      "color": "#f8df96",
+      "name": "c2",
+      "id": "p5"
+    },
+    {
+      "color": "#fce8aa",
+      "name": "c3",
+      "id": "p6"
+    }
+  ],
+  "layers": [
+    {
+      "id": "l1",
+      "name": "pixel 1",
+      "kind": "paint",
+      "cels": [
+        {
+          "id": "c2",
+          "frame": 0
+        }
+      ],
+      "pixel": true,
+      "opacity": 1.0,
+      "blend": "normal",
+      "visible": true
+    }
+  ]
+}

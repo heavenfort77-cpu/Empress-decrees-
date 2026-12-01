@@ -1,0 +1,5 @@
+PASS gold_jie move frames: 96 of 96 pass the approved sheet's checks (12 frames x 8 directions)
+PASS gold_jie gait: stiff-legged stomp, each leg one block, at least 1 foot down in every frame; a planted foot slides 1.47 px per frame = the body's advance (stride 17.6 px per cycle); cycle 1.6 s scaled from a human walk by dynamic similarity (human figures not from a measured plate); the stride is a GUESS; 133 ms per frame in the preview
+PASS plant jie: foot on the floor in 9 of 9 planted frames, slides 1.75 units per frame with the ground (feet 1.75), lowest +0.00 against the floor, lifts 2.4 units in its swing; lowered 4.0 units onto the floor against the approved still
+MOVE CHECKS 3 of 3 PASS
+EXIT 0 in 531 s

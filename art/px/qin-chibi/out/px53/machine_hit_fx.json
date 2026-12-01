@@ -1,0 +1,80 @@
+{
+ "slam": {
+  "cell": [
+   294,
+   198
+  ],
+  "pivot": [
+   147,
+   99
+  ],
+  "frames": 4,
+  "ms": [
+   33,
+   33,
+   33,
+   33
+  ],
+  "hitstop_ms": 100,
+  "radius_m": 4.0,
+  "colour": "#e2d0cb",
+  "white_tint": true
+ },
+ "roar": {
+  "cell": [
+   438,
+   294
+  ],
+  "pivot": [
+   219,
+   147
+  ],
+  "frames": 5,
+  "ms": [
+   33,
+   33,
+   33,
+   33,
+   33
+  ],
+  "hitstop_ms": 0,
+  "radius_m": 6.0,
+  "colour": "#eccd85",
+  "white_tint": false
+ },
+ "volley": {
+  "bolt": "volley_bolt_1x.png",
+  "bolt_angle_deg": 30,
+  "fall_frames": 2,
+  "stagger_frames": 1,
+  "spark": "volley_spark_1x.png",
+  "spark_cell": 14,
+  "spark_pivot": [
+   6,
+   6
+  ],
+  "spark_ms": [
+   33,
+   33
+  ],
+  "hitstop_ms": 33,
+  "hitstop_on": "target only, from the first landing",
+  "land_share": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    -0.55,
+    0.35
+   ],
+   [
+    0.5,
+    -0.4
+   ]
+  ],
+  "radius_m": 1.6,
+  "colour": "#fdecae",
+  "white_tint": true
+ }
+}

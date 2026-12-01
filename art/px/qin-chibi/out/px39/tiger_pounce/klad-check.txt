@@ -1,0 +1,3 @@
+PASS klad tiger_pounce: 768 x 1024 px, 40 colours, export equals the grid: True, semi-transparent pixels 0
+KLAD CHECKS 1 of 1 PASS
+EXIT 0
