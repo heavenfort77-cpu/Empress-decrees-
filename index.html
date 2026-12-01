@@ -8940,7 +8940,9 @@ function pxrCellOf(kind, ry) {
 function pxrBind(r) {
   for (const h of PA.PX.list) {
     if (h.px) continue;
-    const ry = h.root.rotation.y, a = h.kind === 'ding' ? PXR.idx.ding_lit : h.kind === 'vat' ? PXR.idx.vat : pxrCellOf(h.kind, ry);
+    // the standard carries its school's banner (art/px/qin-chibi/tools/banner_px.py: standard_<school index>)
+    const sk = 'standard_' + h.school, std = h.kind === 'standard' && sk in PXR.idx ? PXR.idx[sk] : undefined;
+    const ry = h.root.rotation.y, a = h.kind === 'ding' ? PXR.idx.ding_lit : h.kind === 'vat' ? PXR.idx.vat : std !== undefined ? std : pxrCellOf(h.kind, ry);
     const b = h.kind === 'ding' ? PXR.idx.ding_dry : h.kind === 'vat' ? PXR.idx.vat_cracked : a;
     h.px = { room: r, a: a === undefined ? -1 : a, b: b === undefined ? -1 : b };
   }
