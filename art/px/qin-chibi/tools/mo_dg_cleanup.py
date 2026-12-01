@@ -1,8 +1,7 @@
 # Qin Chibi Court: 墨甲 clean-up and DG's dagger tip (PX56, the open items in STUDY.md "Open"), round 1, ONE sample each.
 # 墨甲 (his PixelLab sprite, pixellab/characters/Idle_2; prompt: "bronze face mask with narrow dark eye slits", "dark brown lacquered
 # plates with a bronze rivet on each"): the generated face is skin with eyes, so the face becomes the bronze mask with a dark slit; the
-# colours are snapped to the Qin ramps (tiger_render RAMPS) and cut to about 28 for the whole sheet; lone pixels merged once; a bronze
-# rivet set on the plate rows. The silhouette is not touched. The source sprite is not replaced: this writes a sample sheet.
+# colours are cut to 28 for the whole sheet (k-means on his own colours; no new colours); a bronze rivet set on the plate rows. The silhouette is not touched. The source sprite is not replaced: this writes a sample sheet.
 # DG: his scroll shows "a short bronze dagger tip" in the prompt but not in the sprite: dg_attack.blade (approved route of PX40/PX41)
 # draws the first share of the blade out of the scroll end on the still. Scroll in the same hand in every view: NOT done (needs his arms
 # redrawn per view; owner's call).
@@ -31,7 +30,9 @@ CONFIG = {
     # eye whites inside the face: all channels at or above this
     'EYE_MIN': 200,
     # rivet grid on the plates: every RIV_DX columns, every RIV_DY rows (alternate rows offset by half), plate = the darkest PLATE_TONES bronze tones
-    'RIV_DX': 4, 'RIV_DY': 3, 'PLATE_TONES': 4, 'RIVET': '#d6aa55',
+    'RIV_DX': 4, 'RIV_DY': 3, 'PLATE_LUM': 70,
+    # k-means restarts (the lowest colour error is kept)
+    'KMEANS_SEEDS': 4,
     # DG's dagger tip: share of the attack blade shown out of the scroll end on the still
     'TIP_SHARE': 0.3,
 }
@@ -80,37 +81,48 @@ def main(outdir):
     mo = [np.array(Image.open(os.path.join(ROOT, CONFIG['MO'], v + '.png')).convert('RGBA')) for v in ORDER]
     for m in mo: m[m[..., 3] < 128] = 0; m[m[..., 3] > 0, 3] = 255
     before = [stats(m) for m in mo]
-    # 1) the face becomes the bronze mask with an eye slit
-    masked = []; skins = []; slits = []
-    for v, m in zip(ORDER, mo):
-        o, ns, nl, _ = mask_face(m, D.DIRS[v]['f']); masked.append(o); skins.append(ns); slits.append(nl)
-    # 2) colours snapped to the Qin ramps, then cut to N for the whole sheet (ink kept as the darkest lacquer)
-    cand = [hx(c) for r in CONFIG['RAMPS'] for c in T.RAMPS[r]] + [hx(c) for c in CONFIG['EXTRA']]; cand = np.array(sorted(set(cand)))
-    ink = hx(T.RAMPS['lacquer'][0]); CL = lab(cand)
-    def snap(px, pal, PL):
-        return pal[np.argmin(((lab(px)[:, None, :] - PL[None]) ** 2).sum(-1), 1)]
-    allpx = np.concatenate([m[m[..., 3] > 0][:, :3] for m in masked]); isink = (allpx <= CONFIG['INK_MAX']).all(1)
-    sn = snap(allpx[~isink], cand, CL); u, cnt = np.unique(sn, axis=0, return_counts=True)
-    keep = u[np.argsort(-cnt)][:CONFIG['N_COLOURS'] - 1]; KL = lab(keep)
+    # 1) colours cut to N for the whole sheet by k-means in OKLab on his OWN colours, each centre snapped to the nearest colour he already
+    #    uses (no new colours; outline ink kept). Round 1 snapped to the Qin ramps and merged lone pixels: it turned the lamellar grid and
+    #    the face to mush (lead's look), so the ramps are only the mask's source now.
+    from scipy.cluster.vq import kmeans2
+    allpx = np.concatenate([m[m[..., 3] > 0][:, :3] for m in mo]); isink = (allpx <= CONFIG['INK_MAX']).all(1)
+    u, cnt = np.unique(allpx[~isink], axis=0, return_counts=True); UL = lab(u); best = None
+    for seed in range(CONFIG['KMEANS_SEEDS']):
+        cen, _ = kmeans2(np.repeat(UL, np.minimum(cnt, 50), axis=0), CONFIG['N_COLOURS'] - 1, seed=seed, minit='++', iter=30)
+        pal = u[np.unique(np.argmin(((UL[:, None] - cen[None]) ** 2).sum(-1), 0))]
+        e = (((UL[:, None] - lab(pal)[None]) ** 2).sum(-1).min(1) * cnt).sum()
+        if best is None or e < best[0]: best = (e, pal)
+    keep = best[1]; KL = lab(keep)
+    # one outline colour: his most used near-black
+    iu, ic = np.unique(allpx[isink], axis=0, return_counts=True); ink_c = tuple(int(v) for v in iu[ic.argmax()])
     clean = []
-    for m in masked:
+    for m in mo:
         o = m.copy(); a = o[..., 3] > 0; px = o[a][:, :3]; ik = (px <= CONFIG['INK_MAX']).all(1)
-        newc = np.where(ik[:, None], np.array(ink), snap(px, keep, KL)); o[a, :3] = newc; clean.append(o)
-    # 3) lone pixels merged once (a non-ink pixel with no same-colour 4-neighbour takes the most common non-ink colour of its 8 neighbours, if 2+)
-    for o in clean:
-        src = o.copy(); a = src[..., 3] > 0
-        for y, x in zip(*np.where(a)):
-            c = tuple(src[y, x, :3])
-            if c == ink: continue
-            n4 = [tuple(src[y + dy, x + dx, :3]) for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)) if 0 <= y + dy < 64 and 0 <= x + dx < 64 and a[y + dy, x + dx]]
-            if c in n4: continue
-            n8 = [tuple(src[y + dy, x + dx, :3]) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (dy or dx) and 0 <= y + dy < 64 and 0 <= x + dx < 64 and a[y + dy, x + dx]]
-            n8 = [q for q in n8 if q != ink]
-            if n8:
-                best = max(set(n8), key=n8.count)
-                if n8.count(best) >= 2: o[y, x, :3] = best
-    # 4) a bronze rivet on the plate rows
-    plate = {hx(c) for c in T.RAMPS['bronze'][:CONFIG['PLATE_TONES']]}; riv = hx(CONFIG['RIVET']); rivets = []
+        o[a, :3] = np.where(ik[:, None], np.array(ink_c), keep[np.argmin(((lab(px)[:, None] - KL[None]) ** 2).sum(-1), 1)]); clean.append(o)
+    # 2) the face becomes the bronze mask with an eye slit: skin pixels take the palette's bronze tone nearest their lightness (bronze =
+    #    palette colours with green far over blue), the eye row becomes the darkest palette colour across the face
+    bronze_p = [tuple(int(v) for v in c) for c in keep if int(c[1]) - int(c[2]) > CONFIG['SKIN']['gb_max'] and c[0] > c[1]]
+    dark = tuple(int(v) for v in keep[np.argmin([lum(c) for c in keep])])
+    skins = []; slits = []
+    for v, o in zip(ORDER, clean):
+        f = D.DIRS[v]['f']; a = o[..., 3] > 0; rows = np.where(a.any(1))[0]; hb = int(rows.min() + CONFIG['HEAD_SHARE'] * (rows.max() - rows.min()))
+        face = np.zeros(a.shape, bool)
+        for y in range(rows.min(), hb + 1):
+            for x in np.where(a[y])[0]:
+                if is_skin(*(int(t) for t in o[y, x, :3])): face[y, x] = True
+        if f[1] < -0.3 or face.sum() < 4: skins.append(0); slits.append(0); continue
+        ys, xs = np.where(face); y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+        box = o[y0:y1 + 1, x0:x1 + 1]; eyes = (((box[..., :3] >= CONFIG['EYE_MIN']).all(-1)) | ((box[..., :3] <= 70).all(-1))) & (box[..., 3] > 0)
+        ey = y0 + int(eyes.sum(1).argmax())
+        for y, x in zip(ys, xs):
+            L = lum(o[y, x, :3]); o[y, x, :3] = min(bronze_p, key=lambda c: abs(lum(c) - L))
+        n = 0
+        for x in range(x0, x1 + 1):
+            if a[ey, x] and (face[ey, x] or eyes[ey - y0, x - x0]): o[ey, x, :3] = dark; n += 1
+        skins.append(int(face.sum())); slits.append(n)
+    # 3) a bronze rivet on the plate rows: a light palette bronze set on a staggered grid where a pixel and its left and right neighbours are dark plate
+    plate = {tuple(int(v) for v in c) for c in keep if lum(c) < CONFIG['PLATE_LUM'] and int(c[0]) >= int(c[2])}
+    riv = max(bronze_p, key=lum); rivets = []
     for o in clean:
         a = o[..., 3] > 0; rows = np.where(a.any(1))[0]; body0 = int(rows.min() + CONFIG['HEAD_SHARE'] * (rows.max() - rows.min())); n = 0
         for y in range(body0, rows.max() - 2):
@@ -118,7 +130,7 @@ def main(outdir):
             off = (CONFIG['RIV_DX'] // 2) * ((y // CONFIG['RIV_DY']) % 2)
             for x in range(1, 63):
                 if (x + off) % CONFIG['RIV_DX']: continue
-                if all(a[y + dy, x + dx] and tuple(o[y + dy, x + dx, :3]) in plate for dy, dx in ((0, 0), (0, 1), (1, 0), (0, -1), (-1, 0))): o[y, x, :3] = riv; n += 1
+                if all(a[y, x + dx] and tuple(int(t) for t in o[y, x + dx, :3]) in plate for dx in (-1, 0, 1)): o[y, x, :3] = riv; n += 1
         rivets.append(n)
     after = [stats(o) for o in clean]
     sheet_cols = len({tuple(p) for o in clean for p in o[o[..., 3] > 0][:, :3]})
@@ -126,7 +138,8 @@ def main(outdir):
     chk('mo colours', sheet_cols <= CONFIG['N_COLOURS'] + 1, f'{sheet_cols} colours for the whole 8-view sheet (was {len({tuple(p) for m in mo for p in m[m[..., 3] > 0][:, :3]})}); per view ' + ', '.join(f'{b[0]}->{a_[0]}' for b, a_ in zip(before, after)))
     chk('mo lone pixels', all(a_[1] < b[1] for b, a_ in zip(before, after)), 'single-pixel share per view ' + ', '.join(f'{b[1]:.0f}->{a_[1]:.0f}%' for b, a_ in zip(before, after)))
     front = [i for i, v in enumerate(ORDER) if D.DIRS[v]['f'][1] > -0.3]
-    left = [sum(1 for y, x in zip(*np.where(c[..., 3] > 0)) if is_skin(*(int(v) for v in c[y, x, :3])) and y < 30) for c in clean]
+    def head_rows(c): r = np.where(c[..., 3].any(1))[0]; return int(r.min() + CONFIG['HEAD_SHARE'] * (r.max() - r.min()))
+    left = [sum(1 for y, x in zip(*np.where(c[..., 3] > 0)) if is_skin(*(int(v) for v in c[y, x, :3])) and y <= head_rows(c)) for c in clean]
     chk('mo mask', all(skins[i] > 0 and slits[i] >= 3 and left[i] == 0 for i in front if skins[i] > 0) and sum(skins[i] > 0 for i in front) >= 3,
         'face px turned to bronze / slit px per view: ' + ', '.join(f'{ORDER[i]} {skins[i]}/{slits[i]}' for i in front) + '; skin px left in the head ' + str([left[i] for i in front]))
     chk('mo rivets', all(rivets[i] >= 6 for i in range(8)), 'rivets per view ' + str(rivets))

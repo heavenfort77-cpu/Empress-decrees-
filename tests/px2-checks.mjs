@@ -30,19 +30,21 @@ export async function px2Checks(g, check, page) {
     st.on && st.kit === 'dg' && st.school === '' && !st.selecting && st.selShown !== 'block' && !st.mode && st.phase === 'palace' && st.layout === 'full'
     && st.room === st.want && st.start === st.want && st.type !== 'hall' && st.type !== 'core' && !st.rs && st.depth - 1 >= 5 && st.inStart === 0, JSON.stringify(st));
 
-  // 1952 Q, W and R start empty: the buttons name the empty slot (greyed), casting and aiming do nothing (no cooldown); the dash is DG's own
-  // (shown, moves him, then waits for its cooldown).
+  // 1952 Game changed on purpose (GB3, owner 1 Dec 08:58 / 09:02, docs/DG-KIT.md PX46): DG has no Q and no W (their buttons hidden, a cast does
+  // nothing, no cooldown); R is his ult 不复还 (named from TEXT), not cast while the meter is not full; the dash is his own (shown, moves him, then
+  // waits for its cooldown).
   const em = await g(() => {
-    const G = __game, d0 = G.dg(), x = G.state().x, z = G.state().z;
+    const G = __game, d0 = G.dg(), x = G.state().x, z = G.state().z; G.setCharge(-1, 0);
     const casts = [0, 1, 2].map((i) => G.cast(i, x + 3, z));
     dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyQ' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyQ' }));
     const d1 = G.dg(), ds = G.dgDash(), mid = G.dg(), again = G.dgDash();
     G.step(20); const x1 = G.state().x, z1 = G.state().z;
-    return { slots: d0.slots, bar: d0.bar, emptyCls: d0.empty, casts, cd: d1.cd, pending: G.pending(), dashBtn: d0.dashBtn, ds, dashLeft: mid.dashLeft, again, dashT: mid.dashT,
-      moved: Math.hypot(x1 - x, z1 - z), want: G.text.dg_slot_empty };
+    return { slots: d0.slots, bar: d0.bar, btn: d0.btn, casts, cd: d1.cd, pending: G.pending(), dashBtn: d0.dashBtn, ds, dashLeft: mid.dashLeft, again, dashT: mid.dashT,
+      moved: Math.hypot(x1 - x, z1 - z), want: G.text.dg_ult, ultN: d1.ult.n };
   });
-  check('1952 Q/W/R empty at start (empty-slot names, greyed, no cast, no cooldown); DG\'s dash shown, moves him, then on cooldown',
-    em.slots.every((s) => s === '') && em.bar.every((b) => b === em.want) && em.emptyCls.every(Boolean) && em.casts.every((c) => c === false) && em.cd.every((c) => c === 0)
+  check('1952 DG: Q and W hidden, cast nothing; R = his ult (name from TEXT), not cast with the meter empty, no cooldown; his dash shown, moves him, then on cooldown',
+    em.slots[0] === '' && em.slots[1] === '' && em.slots[2] === 'dg_ult' && em.btn[0] === 'none' && em.btn[1] === 'none' && em.btn[2] !== 'none' && em.bar[2] === em.want
+    && em.casts.every((c) => c === false) && em.cd.every((c) => c === 0) && em.ultN === 0
     && !em.pending && em.dashBtn === 'flex' && em.ds === true && em.dashLeft > 0 && em.again === false && em.dashT > 0 && em.moved > 1, JSON.stringify(em));
 
   // 1953 Nine champions, one per school (all nine schools, each on its own kit), each out of sight in its own school's hall.
@@ -56,50 +58,55 @@ export async function px2Checks(g, check, page) {
     ch.n === 9 && ch.all && new Set(ch.schools).size === 9 && ch.kits.every((k, i) => k === ch.schools[i]) && ch.halls && ch.standing === 9, JSON.stringify(ch));
 
   // 1954 A champion broken by DG (credit) opens the pick: the game pauses (60 steps and 10 drawn frames leave game time and positions unchanged;
-  // N and Escape do nothing), the cards show its Q, W and R (name, slot, one line, no "replaces" while DG's slots are empty), 44 px or more.
+  // N and Escape do nothing). Game changed on purpose (GB3, DG-KIT.md PX46): the cards are upgrades: 长锋, 重墨 and, on the first pick, 疾书 (the
+  // third card turns through 疾书, 飞白, 余墨), each with its name, takes 0/3 and one line from TEXT, 44 px or more.
   const op = await g(() => {
     const G = __game, d = G.dg(); G.setHp(1e9);
     // The other champions stay in their halls (no room moves, so no off-screen fights change the counts below).
     for (let k = 1; k < d.botN; k++) G.palSimSet(k, 'hall_' + d.champions[k].school, 100, 0);
     G.palSimSet(0, d.room, 100, 0); G.hitBy(-1, 0, 1e4);
     let n = 0; while (!G.dg().open && n < 30) { G.step(1); n++; }
-    const a = G.dg(); return { n, open: a.open, shown: a.shown, cur: a.cur, t: a.t, x: G.state().x, title: a.title, cards: a.cards, opens: a.opens };
+    const a = G.dg(); return { n, open: a.open, shown: a.shown, cur: a.cur, t: a.t, x: G.state().x, title: a.title, cards: a.cards, opens: a.opens, offer: a.offer };
   });
   await frames(10);
+  const card = (T, n, id, k) => T.dgp_card.replace('{n}', n).replace('{name}', T['dgu_' + id]).replace('{k}', k).replace('{max}', 3);
   const op2 = await g(() => {
     const G = __game; G.step(60);
     dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN' })); dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
-    const T = G.text, K = G.config.KITS.ru.skills, d = G.dg();
-    return { t: d.t, x: G.state().x, open: d.open, opt: G.av().opt, phase: d.phase,
-      want: K.map((sk, i) => (i + 1) + '. ' + T['dgp_slot_' + i] + ' · ' + T[sk.nameKey]), lines: K.map((sk) => T['skd_' + sk.nameKey.slice(3)]), title: T.dgp_title.replace('{who}', T.school_ru) };
+    const T = G.text, d = G.dg();
+    return { t: d.t, x: G.state().x, open: d.open, opt: G.av().opt, phase: d.phase, T, title: T.dgp_title.replace('{who}', T.school_ru) };
   });
-  check('1954 champion broken by DG opens the pick; time paused while open (steps and frames), N and Esc ignored; cards = its Q/W/R (name, slot, line), >= 44 px',
+  const want4 = ['long', 'heavy', 'swift'].map((id, i) => card(op2.T, i + 1, id, 0)), lines4 = ['long', 'heavy', 'swift'].map((id) => op2.T['dgu_' + id + '_line']);
+  check('1954 champion broken by DG opens the pick; time paused while open (steps and frames), N and Esc ignored; cards = 长锋, 重墨, 疾书 (name, 0/3, line), >= 44 px',
     op.open && op.shown === 'block' && op.cur === 'ru' && op.opens === 1 && op2.open && op2.t === op.t && op2.x === op.x && op2.opt !== true && op2.phase === 'palace'
-    && op.title === op2.title && op.cards.length === 3 && op.cards.every((c, i) => c.head === op2.want[i] && c.line === op2.lines[i] && c.rep === '' && c.w >= 44 && c.h >= 44),
-    JSON.stringify({ op, op2 }));
+    && op.title === op2.title && op.offer.join() === 'long,heavy,swift' && op.cards.length === 3
+    && op.cards.every((c, i) => c.head === want4[i] && c.line === lines4[i] && c.rep === '' && c.w >= 44 && c.h >= 44), JSON.stringify({ op, want4 }));
 
-  // 1955 Key 1 takes the Q card: Q holds 儒甲's Q, play resumes, and it casts (cooldown starts). The next pick (法甲 broken by DG) shows
-  // "replaces <name>" on the Q card; a click on the W card puts 法甲's W into W and leaves Q as it was.
+  // 1955 Game changed on purpose (GB3): key 1 takes 长锋: his attack range, the Map Dagger's range and stab radius are the base x 1.12 (damage and
+  // interval unchanged), play resumes. The next pick (法甲 broken by DG) shows 长锋 at 1/3 and 飞白 as the third card; a click on card 2 takes 重墨:
+  // attack and Map Dagger damage x 1.12, 长锋 kept.
   const pk = await g(() => {
-    const G = __game, o = {};
+    const G = __game, o = {}, C = G.config.DG_KIT;
     dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' }));
-    let d = G.dg(); o.a = { open: d.open, slots: d.slots, bar: d.bar, picks: d.picks };
+    let d = G.dg(); o.a = { open: d.open, up: d.up, atk: d.atk, strk: d.strk, picks: d.picks };
     const t0 = d.t; G.step(3); o.resumed = G.dg().t > t0;
-    const s = G.state(); o.cast = G.cast(0, s.x + 4, s.z); o.cd = G.dg().cd[0];
     G.step(30);
     G.palSimSet(2, G.dg().room, 100, 0); G.hitBy(-1, 2, 1e4);
     let n = 0; while (!G.dg().open && n < 30) { G.step(1); n++; }
-    d = G.dg(); o.b = { open: d.open, cur: d.cur, rep: d.cards.map((c) => c.rep) };
+    d = G.dg(); o.b = { open: d.open, cur: d.cur, offer: d.offer, heads: d.cards.map((c) => c.head) };
     document.querySelectorAll('#dgPick .dgp__card')[1].click();
-    d = G.dg(); o.c = { open: d.open, slots: d.slots, bar: d.bar, empty: d.empty, picks: d.picks };
-    const T = G.text; o.wantRep = T.dgp_replaces.replace('{name}', T.sk_ru_q); o.wantBar = [T.sk_ru_q, T.sk_fa_w, T.dg_slot_empty];
+    d = G.dg(); o.c = { open: d.open, up: d.up, atk: d.atk, strk: d.strk, picks: d.picks };
+    o.base = { a: C.attack, s: C.strike }; o.T = G.text;
     return o;
   });
-  check('1955 key 1 puts the Q card in Q (resumes, casts); next pick shows "replaces <name>" on Q; a click on W fills W only',
-    !pk.a.open && pk.a.slots[0] === 'sk_ru_q' && pk.a.slots[1] === '' && pk.a.slots[2] === '' && pk.a.picks === 1 && pk.resumed && pk.cast === true && pk.cd > 0
-    && pk.b.open && pk.b.cur === 'fa' && pk.b.rep[0] === pk.wantRep && pk.b.rep[1] === '' && pk.b.rep[2] === ''
-    && !pk.c.open && pk.c.slots[0] === 'sk_ru_q' && pk.c.slots[1] === 'sk_fa_w' && pk.c.slots[2] === '' && pk.c.picks === 2 && pk.c.bar.join('|') === pk.wantBar.join('|')
-    && pk.c.empty[0] === false && pk.c.empty[1] === false && pk.c.empty[2] === true, JSON.stringify(pk));
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  const wantHead = card(pk.T, 1, 'long', 1);
+  check('1955 key 1 takes 长锋 (range and stab radius x 1.12, damage and speed kept, resumes); next pick shows 长锋 1/3 and 飞白 third; a click on card 2 takes 重墨 (damage x 1.12)',
+    !pk.a.open && pk.a.up.join() === '1,0,0,0,0' && pk.a.picks === 1 && pk.resumed && near(pk.a.atk.range, pk.base.a.range * 1.12) && near(pk.a.atk.dmg, pk.base.a.dmg) && near(pk.a.atk.interval, pk.base.a.interval)
+    && near(pk.a.strk.range, pk.base.s.range * 1.12) && near(pk.a.strk.radius, pk.base.s.radius * 1.12) && near(pk.a.strk.dmg, pk.base.s.dmg)
+    && pk.b.open && pk.b.cur === 'fa' && pk.b.offer.join() === 'long,heavy,fly' && pk.b.heads[0] === wantHead
+    && !pk.c.open && pk.c.up.join() === '1,1,0,0,0' && pk.c.picks === 2 && near(pk.c.atk.dmg, pk.base.a.dmg * 1.12) && near(pk.c.strk.dmg, pk.base.s.dmg * 1.12) && near(pk.c.atk.range, pk.base.a.range * 1.12),
+    JSON.stringify(Object.assign({}, pk, { T: undefined })));
 
   // 1956 No credit, no pick: a champion broken by something else with no DG damage, or with DG's last damage older than creditS, gives no pick;
   // one broken by something else within creditS of DG's damage does (rule 5: the window runs from DG's last hit).
@@ -113,13 +120,14 @@ export async function px2Checks(g, check, page) {
     G.palSimSet(5, room(), 100, 0); G.hitBy(-1, 5, 5);
     G.step(Math.floor((C.DG_KIT.creditS - 2) / STEP)); o.alive5 = !G.palSim().recs[5].dead;
     G.hitBot(5, 1e4); settle(); const d = G.dg(); o.within = { open: d.open, cur: d.cur, opens: d.opens - op0 };
-    if (d.open) G.dgChoose(2);
-    o.after = G.dg().slots;
+    o.offer = d.offer.slice(); if (d.open) G.dgChoose(2);
+    o.after = G.dg().up;
     return o;
   });
-  check('1956 no DG credit (or credit older than creditS) gives no pick; a break within creditS of DG\'s hit does (R card goes to R)',
+  // Game changed on purpose (GB3): the third pick's third card is 余墨 (the turn 疾书, 飞白, 余墨); taking it counts one 余墨 take.
+  check('1956 no DG credit (or credit older than creditS) gives no pick; a break within creditS of DG\'s hit does (third card 余墨, taken)',
     !nc.none.open && nc.none.noCredit === 1 && nc.credit4 > 0 && nc.alive4 && !nc.old.open && nc.old.noCredit === 2 && nc.alive5
-    && nc.within.open && nc.within.cur === 'za' && nc.within.opens === 1 && nc.after[2] === 'sk_za_r', JSON.stringify(nc));
+    && nc.within.open && nc.within.cur === 'za' && nc.within.opens === 1 && nc.offer.join() === 'long,heavy,ink' && nc.after.join() === '1,1,0,0,1', JSON.stringify(nc));
 
   // 1957 The core opens when all nine champions are down: with one standing its doors stay sealed; with none they open.
   const co = await g(() => {
@@ -134,27 +142,29 @@ export async function px2Checks(g, check, page) {
   check('1957 core sealed while a champion stands; opens when all nine are down',
     co.start && co.one.sealed && !co.one.open && co.one.standing === 1 && !co.none.sealed && co.none.open && co.none.standing === 0, JSON.stringify(co));
 
-  // 1958 HUD: "DG" in place of the school line (no "Your school"); a new run (N) starts DG again at once with every slot empty and the line kept.
+  // 1958 HUD: "DG" in place of the school line (no "Your school"); a new run (N) starts DG again at once with no card taken, Q and W hidden, R his
+  // ult, and the line kept (game changed on purpose, GB3: no empty slots to fill any more).
   const hd = await g(() => {
     const G = __game, o = {}, T = G.text;
     o.hud = G.dg().hud; o.want = T.hud_dg;
     dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN' }));
-    const d = G.dg(); o.re = { on: d.on, slots: d.slots, bar: d.bar, hud: d.hud, room: d.room, selecting: G.schools().selecting, open: d.open, empty: T.dg_slot_empty };
+    const d = G.dg(); o.re = { on: d.on, up: d.up, slots: d.slots, btn: d.btn, bar: d.bar, hud: d.hud, room: d.room, selecting: G.schools().selecting, open: d.open, ult: T.dg_ult, atk: d.atk, base: G.config.DG_KIT.attack };
     return o;
   });
-  check('1958 HUD shows DG (not the school line); a new run is DG again with empty slots, no select',
-    hd.hud === hd.want && hd.hud.indexOf('school') < 0 && hd.re.on && hd.re.hud === hd.want && hd.re.slots.every((s) => s === '') && hd.re.bar.every((b) => b === hd.re.empty)
+  check('1958 HUD shows DG (not the school line); a new run is DG again with no card taken (base attack), Q/W hidden, R = ult, no select',
+    hd.hud === hd.want && hd.hud.indexOf('school') < 0 && hd.re.on && hd.re.hud === hd.want && hd.re.up.every((v) => v === 0) && hd.re.slots.join() === ',,dg_ult'
+    && hd.re.btn[0] === 'none' && hd.re.btn[1] === 'none' && hd.re.bar[2] === hd.re.ult && hd.re.atk.range === hd.re.base.range && hd.re.atk.dmg === hd.re.base.dmg
     && !hd.re.selecting && !hd.re.open, JSON.stringify(hd));
 
-  // 1959 Every string of the pick from TEXT: a line (skd_) for each of the 27 champion skills, the slot letters and the pick's own keys.
+  // 1959 Every string of the pick and DG's kit from TEXT (game changed on purpose, GB3): each card's name and line, the pick's own keys, the ult,
+  // the Map Dagger, the dash and the HUD line.
   const tx = await g(() => {
     const G = __game, T = G.text, miss = [];
-    for (const k in G.config.KITS) for (const sk of G.config.KITS[k].skills || []) if (sk.nameKey && T['skd_' + sk.nameKey.slice(3)] === undefined) miss.push('skd_' + sk.nameKey.slice(3));
-    for (const k of ['dgp_title', 'dgp_rule', 'dgp_head', 'dgp_replaces', 'dgp_slot_0', 'dgp_slot_1', 'dgp_slot_2', 'hud_dg', 'dg_slot_empty', 'dg_dash', 'dg_dash_key', 'mode_rule_one']) if (T[k] === undefined) miss.push(k);
-    let n = 0; for (const k in G.config.KITS) n += (G.config.KITS[k].skills || []).filter((sk) => sk.nameKey).length;
-    return { miss, n };
+    for (const id of G.config.DG_KIT.cards.ids) for (const k of ['dgu_' + id, 'dgu_' + id + '_line']) if (T[k] === undefined) miss.push(k);
+    for (const k of ['dgp_title', 'dgp_rule', 'dgp_card', 'dg_ult', 'dg_strike', 'dg_strike_key', 'hud_dg', 'dg_dash', 'dg_dash_key', 'mode_rule_one']) if (T[k] === undefined) miss.push(k);
+    return { miss, n: G.config.DG_KIT.cards.ids.length };
   });
-  check('1959 pick strings from TEXT: a line for all 27 champion skills plus the pick, slot, HUD and dash keys', tx.miss.length === 0 && tx.n === 27, JSON.stringify(tx));
+  check('1959 pick and kit strings from TEXT: name and line for all 5 cards, pick, ult, Map Dagger, dash and HUD keys', tx.miss.length === 0 && tx.n === 5, JSON.stringify(tx));
 
   // Back to the state the later checks expect (a suit run on the six-room box, no bots, select off).
   await g(() => { const G = __game; G.setDg(false); G.setSelectOn(false); G.setBots(0); G.setLayout('proto'); G.setMode('palace'); G.reset(); });
@@ -264,4 +274,100 @@ export async function px9Checks(g, check, page, browser, URL0) {
     a.model === '3d' && a.run && !!a.rig && a.rig.on && Math.hypot(a.rig.x - a.px, a.rig.z - a.pz) < 0.05 && !a.sprite && a.body === false
     && a.rig.ol && a.rig.ol.face >= 1 && a.rig.ol.faceOl === 0 && a.rig.ol.ol >= 2
     && b && b.clip === 'run' && c && c.clip === 'hit' && e.length === 0, JSON.stringify({ a, b, c, e }));
+}
+
+// Game batch GB3 checks (1967-1970): DG's calligraphy kit (docs/DG-KIT.md PX46; owner 1 Dec 08:58, 09:02 "yes to all", 09:14 the 永 in front of him):
+// the ult 不复还, the five cards, the ink strokes drawn by the art's own shader. In the main page, DG's run started the player's way.
+export async function px46Checks(g, check, page) {
+  const start = () => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); };
+  await g(start); await idle(page);
+  // The champions stay in their halls except the ones a check brings in; DG cannot die.
+  const hold = () => { const G = __game, d = G.dg(); G.setHp(1e9); for (let k = 0; k < d.botN; k++) G.palSimSet(k, 'hall_' + d.champions[k].school, 100, 0); };
+
+  // 1967 The ult: with the meter full, R writes 永 in eight strokes over writeS seconds of game time (about half written at half time, all eight by
+  // writeS + 0.1 s), the meter empties at the cast; a champion held on the third stroke's line (努, x 0.18 m, 1.07-3.28 m south of his feet) takes
+  // DG's damage, one held 10 m east does not; the CONFIG strokes are the art's (assets/fx/ink/dg_ult_yong.json) to the centimetre and second.
+  const art = await g(async () => (await (await fetch('assets/fx/ink/dg_ult_yong.json')).json()).strokes);
+  await g(hold);
+  const u = await g(() => {
+    const G = __game, d = G.dg(), C = G.config.DG_KIT.ult, STEP = G.config.STEP, s = G.state();
+    G.palSimSet(0, d.room, 100, 0); G.palSimSet(1, d.room, 100, 0);
+    const put = () => { G.placeBot(0, s.x + 0.18, s.z + 2.2); G.placeBot(1, s.x + 10, s.z); };
+    put(); G.step(1); put(); G.setCharge(-1, G.config.ULT.full);
+    const c0 = G.dg().credit.slice(), cast = G.cast(2, s.x, s.z + 2), ch = G.dg().ch, o = { cast, ch, c0 };
+    const half = Math.round(C.writeS * 0.5 / STEP); for (let i = 0; i < half; i++) { put(); G.step(1); }
+    o.kHalf = G.dg().ult.k;
+    for (let i = 0; i < Math.round((C.writeS * 0.5 + 0.1) / STEP); i++) { put(); G.step(1); }
+    const e = G.dg(); o.k = e.ult.k; o.on = e.ult.on; o.hits = e.ult.hits; o.n = e.ult.n; o.c1 = e.credit.slice(); o.inkUlt = e.ink.n.ult;
+    o.cfg = C.strokes;
+    return o;
+  });
+  const same = art.length === u.cfg.length && art.every((a, i) => [a.from_m[0], a.from_m[1], a.to_m[0], a.to_m[1], a.done_s].every((v, j) => Math.abs(v - u.cfg[i][j]) < 1e-9));
+  check('1967 DG ult: full meter casts, meter emptied; eight strokes written over writeS of game time (half by half time); a champion on 努\'s line hit, one 10 m away not; strokes = the art\'s',
+    u.cast === true && u.ch === 0 && u.kHalf >= 3 && u.kHalf <= 5 && u.k === 8 && !u.on && u.hits >= 1 && u.n === 1 && u.inkUlt >= 1
+    && u.c1[0] > u.c0[0] && u.c1[1] === u.c0[1] && same, JSON.stringify({ u, same }));
+
+  // 1968 飞白 Flying White: with one take, a stab on a champion also cuts the next champion behind it (1.4 m further on the same line: DG's damage
+  // credited to it, flyN counts it); with none, the one behind takes nothing.
+  const fly = async (take) => {
+    await g(start); await idle(page); await g(hold);
+    return g((take) => {
+      const G = __game, d = G.dg(), s = G.state(); G.dgUp([0, 0, 0, take, 0]);
+      G.palSimSet(0, d.room, 100, 0); G.palSimSet(1, d.room, 100, 0);
+      const put = () => { G.placeBot(0, s.x + 1.4, s.z); G.placeBot(1, s.x + 2.8, s.z); G.teleport(s.x, s.z); };
+      put(); G.step(1); const c0 = G.dg().credit.slice(); G.attackBot(0);
+      let n = 0; while (G.dg().atkN < 3 && n < 240) { put(); G.step(1); n++; }
+      const e = G.dg(); return { atkN: e.atkN, flyN: e.flyN, c0, c1: e.credit.slice() };
+    }, take);
+  };
+  const f0 = await fly(0), f1 = await fly(1);
+  check('1968 飞白: one take = each stab also cuts the champion 1.4 m behind the first (credited, flyN); no take = it takes nothing',
+    f1.atkN >= 3 && f1.flyN >= 1 && f1.c1[1] > f1.c0[1] && f1.c1[0] > f1.c0[0] && f0.atkN >= 3 && f0.flyN === 0 && f0.c1[1] === f0.c0[1], JSON.stringify({ f0, f1 }));
+
+  // 1969 The ink strokes are drawn by the art's own shader (assets/fx/ink/ink_stroke.frag equals art/px/qin-chibi/shaders/ink_stroke.frag): a stab,
+  // the Map Dagger and the ult each start their stroke (a pooled quad in the scene); read from the drawing buffer around him, the pixels the strokes
+  // change (strokes shown against hidden, same frame) number at least 20 and are all ink colours (the art JSON's uInk, uMid, uDryCol, uGlint); when
+  // their lives end every quad has left the scene graph.
+  const src = await g(async () => [await (await fetch('assets/fx/ink/ink_stroke.frag')).text(), await (await fetch('art/px/qin-chibi/shaders/ink_stroke.frag')).text()]);
+  await g(start); await idle(page); await g(hold);
+  const cols = await g(async () => { const j = await (await fetch('assets/fx/ink/dg_brush_fx.json')).json(); return Object.values(j.colours).map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]); });
+  const diff = async (kind) => g(async ({ kind, cols }) => {
+    const G = __game, d = G.dg(), s = G.state();
+    if (kind === 'atk') { G.palSimSet(0, d.room, 100, 0); G.placeBot(0, s.x + 1.2, s.z); G.attackBot(0); let n = 0; while (G.dg().atkN < 1 && n < 120) { G.placeBot(0, s.x + 1.2, s.z); G.step(1); n++; } G.step(6); }
+    if (kind === 'skill') { G.dgStrike(s.x + 3, s.z); G.step(20); }
+    if (kind === 'ult') { G.setCharge(-1, G.config.ULT.full); G.cast(2, s.x, s.z + 2); G.step(70); }
+    const p = G.pxProject(G.state().x, G.state().y, G.state().z), x0 = Math.max(0, Math.round(p.x) - 150), y0 = Math.max(0, Math.round(p.y) - 150), w = 300, h = 300;
+    // One draw first so DG's sprite frame is settled (a draw after a move changes his frame); then the same frame with and without the strokes.
+    G.pxRead(0, 0, 1, 1); G.inkVis(true); const a = G.pxRead(x0, y0, w, h); G.inkVis(false); const b = G.pxRead(x0, y0, w, h); G.inkVis(true);
+    let ch = 0, bad = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      if (a[i] === b[i] && a[i + 1] === b[i + 1] && a[i + 2] === b[i + 2]) continue; ch++;
+      if (!cols.some((c) => Math.abs(c[0] - a[i]) <= 2 && Math.abs(c[1] - a[i + 1]) <= 2 && Math.abs(c[2] - a[i + 2]) <= 2)) bad++;
+    }
+    const e = G.dg(); return { kind, ch, bad, kinds: e.ink.kinds, inScene: e.ink.inScene, live: e.ink.live, on: e.ink.on, failed: e.ink.failed };
+  }, { kind, cols });
+  const ka = await diff('atk'), kb = await diff('skill'), kc = await diff('ult');
+  const end = await g(() => { const G = __game; G.stop(); G.step(240); G.pxRead(0, 0, 1, 1); const e = G.dg(); return { live: e.ink.live, inScene: e.ink.inScene }; });
+  const okK = (k, want) => k.on && k.failed === '' && k.kinds.includes(want) && k.inScene && k.ch >= 20 && k.bad === 0;
+  check('1969 ink strokes: the art\'s shader file; stab, Map Dagger and ult each draw their stroke (>= 20 changed buffer pixels, all ink colours); all quads out of the scene when done',
+    src[0] === src[1] && src[0].length > 1000 && okK(ka, 'atk') && okK(kb, 'skill') && okK(kc, 'ult') && end.live === 0 && end.inScene, JSON.stringify({ ka, kb, kc, end, srcEq: src[0] === src[1] }));
+
+  // 1970 疾书 and 余墨 and a full card: two 疾书 takes = attack interval / 1.24; one 余墨 take = DG's ult charge from the same blow x 1.15; with 长锋 taken three times the next pick never offers it (three different cards, none full).
+  await g(start); await idle(page); await g(hold);
+  const cc = await g(() => {
+    const G = __game, d = G.dg(), C = G.config; G.dgUp([0, 0, 2, 0, 1]);
+    const o = { iv: G.dg().atk.interval, want: C.DG_KIT.attack.interval / 1.24 };
+    // The same blow on the same champion without and with the 余墨 take (the charge per hp dealt is the game's own rule; only the ratio is checked).
+    G.palSimSet(0, d.room, 100, 0); G.dgUp([0, 0, 2, 0, 0]); G.setCharge(-1, 0); G.hitBy(-1, 0, 20); const ch0 = G.dg().ch;
+    G.dgUp([0, 0, 2, 0, 1]); G.setCharge(-1, 0); G.hitBy(-1, 0, 20); o.ch = G.dg().ch; o.wantCh = ch0 * 1.15; o.ch0 = ch0;
+    G.dgUp([3, 0, 0, 0, 0]); G.palSimSet(1, d.room, 100, 0); G.hitBy(-1, 1, 1e4);
+    let n = 0; while (!G.dg().open && n < 30) { G.step(1); n++; }
+    const e = G.dg(); o.open = e.open; o.offer = e.offer; if (e.open) G.dgChoose(0); o.up = G.dg().up;
+    return o;
+  });
+  check('1970 疾书 x2 = interval / 1.24; 余墨 = ult charge x 1.15; 长锋 full (3/3) is never offered (three different cards)',
+    Math.abs(cc.iv - cc.want) < 1e-9 && cc.ch0 > 0 && Math.abs(cc.ch - cc.wantCh) < 1e-6 && cc.open && cc.offer.indexOf('long') < 0 && new Set(cc.offer).size === 3 && cc.offer.every((x) => x !== '') && cc.up[0] === 3,
+    JSON.stringify(cc));
+  await g(() => { const G = __game; G.setDg(false); G.setSelectOn(false); G.setBots(0); G.setLayout('proto'); G.setMode('palace'); G.reset(); });
+  await idle(page);
 }

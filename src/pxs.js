@@ -2,7 +2,8 @@
 // One InstancedMesh of quads per atlas = one draw call per atlas, whatever the number of units. Per instance: the world anchor (the feet), the
 // cell in the atlas, a mirror flag and a tint (mode, amount). The vertex shader projects the anchor, snaps it to whole buffer pixels and lays the
 // cell at its own size in buffer pixels (one sheet pixel = one buffer pixel at every camera distance), with the depth pulled toward the camera by
-// bias metres so a wall right behind the unit does not cut it. alphaTest 0.5, no blending, nearest filtering.
+// bias metres so a wall right behind the unit does not cut it. A per-instance drop (whole pixels) lowers a cell whose feet end higher in the sheet
+// (a back view's feet one or two rows up), so every direction stands on the ground point. alphaTest 0.5, no blending, nearest filtering.
 import * as THREE from 'three';
 
 // Buffer size shared by every atlas (set from the pixel view on fit and resize).
@@ -11,7 +12,7 @@ export const BUF = { value: new THREE.Vector2(1, 1) };
 const VS = `
 attribute vec3 iAnchor;
 attribute float iCell;
-attribute vec3 iFx;
+attribute vec4 iFx;
 uniform vec2 uBuf;
 uniform vec2 uCell;
 uniform vec2 uGrid;
@@ -24,7 +25,7 @@ void main() {
   vec4 clip = projectionMatrix * mv;
   vec2 px = floor((clip.xy / clip.w * 0.5 + 0.5) * uBuf + 0.5);
   vec2 c = position.xy;
-  vec2 p = px + (c - uPivot) * uCell;
+  vec2 p = px + (c - uPivot) * uCell - vec2(0.0, iFx.w);
   vec4 b = projectionMatrix * vec4(mv.xy, mv.z + uBias, 1.0);
   gl_Position = vec4((p / uBuf * 2.0 - 1.0) * clip.w, b.z / b.w * clip.w, clip.w);
   float col = mod(iCell, uGrid.x);
@@ -61,7 +62,7 @@ export function makeAtlas(tex, o) {
   const max = o.max, g = QUAD.clone();
   const aA = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(THREE.DynamicDrawUsage);
   const aC = new THREE.InstancedBufferAttribute(new Float32Array(max), 1).setUsage(THREE.DynamicDrawUsage);
-  const aF = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const aF = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(THREE.DynamicDrawUsage);
   g.setAttribute('iAnchor', aA); g.setAttribute('iCell', aC); g.setAttribute('iFx', aF);
   g.instanceCount = 0;
   // Never culled by the frustum test on its own shape (the quads are laid in the shader): the sphere covers the whole play space instead.
@@ -83,16 +84,16 @@ export function makeAtlas(tex, o) {
 // PERFRAME-BEGIN
 // Per drawn frame: begin, put each shown unit, end (uploads the three small arrays once).
 export function begin(A) { A.n = 0; }
-// x, y, z = feet in world metres; cell = index in the atlas (row-major); flip 1 = mirrored; mode 0 none, 1 white, 2 gold; amt 0-1.
-export function put(A, x, y, z, cell, flip, mode, amt) {
+// x, y, z = feet in world metres; cell = index in the atlas (row-major); flip 1 = mirrored; mode 0 none, 1 white, 2 gold; amt 0-1; drop = px down.
+export function put(A, x, y, z, cell, flip, mode, amt, drop) {
   if (A.n >= A.max) { A.ov++; return -1; }
   const i = A.n++, a = A.aA.array, f = A.aF.array;
-  a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; A.aC.array[i] = cell; f[i * 3] = flip; f[i * 3 + 1] = mode; f[i * 3 + 2] = amt;
+  a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; A.aC.array[i] = cell; f[i * 4] = flip; f[i * 4 + 1] = mode; f[i * 4 + 2] = amt; f[i * 4 + 3] = drop || 0;
   return i;
 }
 export function end(A) {
   const g = A.mesh.geometry; g.instanceCount = A.n; A.mesh.visible = A.n > 0;
-  if (A.n > 0) { A.aA.addUpdateRange(0, A.n * 3); A.aA.needsUpdate = true; A.aC.addUpdateRange(0, A.n); A.aC.needsUpdate = true; A.aF.addUpdateRange(0, A.n * 3); A.aF.needsUpdate = true; }
+  if (A.n > 0) { A.aA.addUpdateRange(0, A.n * 3); A.aA.needsUpdate = true; A.aC.addUpdateRange(0, A.n); A.aC.needsUpdate = true; A.aF.addUpdateRange(0, A.n * 4); A.aF.needsUpdate = true; }
 }
 // 8-way row from a facing (fx, fz) and the camera's yaw (rows S, SE, E, NE, N, NW, W, SW; S = toward the camera, +z when the yaw is 0).
 export function dir8(fx, fz, yaw) {
@@ -101,3 +102,15 @@ export function dir8(fx, fz, yaw) {
 }
 // PERFRAME-END
 export function dispose(A) { A.mesh.geometry.dispose(); A.mesh.material.dispose(); A.tex.dispose(); }
+// Per-row drop from a sheet (under the card, never per frame): for each row the lowest opaque pixel over its cells, and how many whole pixels that
+// row must come down so its feet end where the pivot says (pivotY = pivot rows above the cell bottom). img = ImageBitmap or canvas source.
+export function rowDrops(img, cols, rows, cellW, cellH, pivotY) {
+  const c = new OffscreenCanvas(img.width, img.height), x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, img.width, img.height).data, out = [];
+  for (let r = 0; r < rows; r++) {
+    let foot = -1;
+    for (let y = cellH - 1; y >= 0 && foot < 0; y--) for (let px = 0; px < cols * cellW; px++) if (d[((r * cellH + y) * img.width + px) * 4 + 3] >= 128) { foot = y; break; }
+    out.push(foot < 0 ? 0 : Math.max(0, Math.round(cellH - 1 - foot - pivotY)));
+  }
+  return out;
+}

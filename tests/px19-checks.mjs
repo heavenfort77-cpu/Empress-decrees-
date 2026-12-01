@@ -116,10 +116,11 @@ async function pxsDgChecks(check, browser, URL0) {
     const whole = Number.isInteger(p.left) && Number.isInteger(p.bottom), row = Math.floor(p.cell / p.cols);
     rows.push(row);
     // Feet on the ground point: the pivot puts the anchor on the bottom edge of the cell's lowest opaque row (measured from the sheet).
-    const feet = Math.abs(C.pivot[1] * p.cellPx - (p.cellPx - 1 - foot)) < 1e-6;
+    // A row whose feet end higher in the sheet (back views) is dropped by whole pixels (PXS.rowDrops) so it stands on the same point.
+    const feet = Math.abs(C.pivot[1] * p.cellPx + p.drop[row] - (p.cellPx - 1 - foot)) < 1e-6;
     if (p.dir !== want || row !== want || !whole || !feet || op < 200 || same / op < 0.98) bad6.push({ i, want, dir: p.dir, row, left: p.left, bottom: p.bottom, op, foot, match: +(same / Math.max(1, op)).toFixed(3) });
   }
-  check('1906 DG PXS: 8 moves, the row is his facing (S..SW), his cell drawn at whole buffer pixels shows the sheet cell exactly (>= 98 % of opaque pixels), feet on the anchor',
+  check('1906 DG PXS: 8 moves, the row is his facing (S..SW), his cell drawn at whole buffer pixels shows the sheet cell exactly (>= 98 % of opaque pixels), feet on the anchor in every row',
     bad6.length === 0 && new Set(rows).size === 8, JSON.stringify({ bad6: bad6.slice(0, 3), rows }));
 
   // 1907 The run follows distance, the idle follows drawn time, a new run starts afresh: moving 16 drawn frames gives run frames that advance one
@@ -134,11 +135,17 @@ async function pxsDgChecks(check, browser, URL0) {
   await pframes(); await pframes();
   const f0 = (await gp(() => __game.px().pxs)).f;
   const idleMoved = await pg.waitForFunction((f0) => { const p = __game.px().pxs; return p.anim === 'idle' && p.f !== f0; }, f0, { timeout: Math.max(10000, C.idleMs * 30) }).then(() => true, () => false);
-  await gp(start); await idle(pg); await gp(() => __game.pxRead(0, 0, 1, 1));
-  const c = await gp(() => __game.px().pxs);
+  // The new run in the same evaluate as a run state left on purpose (no drawn frame between): the reset itself puts the sprite back to idle frame 0.
+  const c = await gp((runM) => {
+    const G = __game, s0 = G.state(); for (let k = 0; k < 7; k++) { G.teleport(s0.x + (k + 1) * runM * 0.5, s0.z); G.pxRead(0, 0, 1, 1); }
+    const was = G.px().pxs; const G2 = G; G2.setSeed(12345); G2.setBots(8); G2.setLayout('full'); G2.setSelectOn(true); G2.setMode('rumble'); G2.reset(); G2.openMode();
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' }));
+    const p = G.px().pxs; return { was: { anim: was.anim, f: was.f, runD: was.runD }, anim: p.anim, f: p.f, t: p.t, runD: p.runD };
+  }, C.runM);
+  await idle(pg);
   await ctx.close();
   check('1907 DG PXS: run frames follow distance (16 half-runM moves = 8 frame changes, all run), idle advances on drawn time, a new run starts on idle frame 0',
-    b.okRun && b.adv >= 7 && b.adv <= 9 && idleMoved && c.anim === 'idle' && c.f === 0 && c.vis && perr.length === 0, JSON.stringify({ b, f0, idleMoved, c, perr }));
+    b.okRun && b.adv >= 7 && b.adv <= 9 && idleMoved && c.was.anim === 'run' && c.was.f > 0 && c.anim === 'idle' && c.f === 0 && c.t === 0 && c.runD === 0 && perr.length === 0, JSON.stringify({ b, f0, idleMoved, c, perr }));
 }
 
 // Batch PX3 check (1960): the Qin Court Pixel room textures (owner 29 Nov 14:57: style approved) and one ground shadow under DG.
