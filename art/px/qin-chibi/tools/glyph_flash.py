@@ -29,11 +29,18 @@ CONFIG = {
     'CELL': 32,
     # frames: tags, ms each (total 400 ms, under the fastest kit interval 0.6 s), rise in pixels per frame
     'TAGS': ['pop', 'hold', 'rise', 'break', 'dust'], 'MS': [60, 100, 100, 80, 60], 'RISE': [0, 1, 2, 2, 3],
-    # ramp tones (0 dark .. 6 light): fill, top-edge highlight, pop outline; dust tone
-    'FILL': 5, 'HI': 6, 'POP_EDGE': 3, 'DUST': 4,
+    # ramp tones (0 dark .. 6 light): fill, top-edge highlight, dust tone. The pop frame is offwhite with an INK outline (impact mode,
+    # PX50: a school-tone outline vanished over the target's white and gold hit flash; Otherworld's sound word is white with black)
+    'FILL': 5, 'HI': 6, 'DUST': 4,
     # 阴 (dark glyph): fill and highlight tones on its dark ramp, outline = the light offwhite tone (an inverted outline)
     'DARK_FILL': 1, 'DARK_HI': 2,
-    # pixels between the glyph's bottom and the top of the attacker's standing sprite
+    # where the glyph pops. OWNER 1 Dec 11:16 (after the Otherworld Legends measurements): 'impact' = at the hit point on the target
+    # ('head' = PX49 round 1, above the attacker's head, kept for history)
+    'PLACE': 'impact',
+    # impact mode: the glyph's bottom-centre sits this many pixels above the hit point (it pops up out of the hit), and is pushed
+    # sideways by half its width + IMPACT_SIDE px toward the target's side so it clears the attacker's blade and the spark (sample PX50)
+    'IMPACT_LIFT': 2, 'IMPACT_SIDE': 2,
+    # head mode: pixels between the glyph's bottom and the top of the attacker's standing sprite
     'GAP': 2,
     # the crack: pieces slide this many pixels apart on break and dust; spark length past the glyph box on pop
     'CRACK': (2, 3), 'SPARK': 3,
@@ -80,9 +87,9 @@ def dil8(m):
 
 def colours(key):
     if key == 'yy_dark':
-        r = K2.make_ramp(CONFIG['SCHOOL'][key], n=7, lo=0.38, hi=1.45); return dict(fill=r[CONFIG['DARK_FILL']], hi=r[CONFIG['DARK_HI']], edge=OFFWHITE[6], pop_edge=r[3], dust=r[3], ramp=r)
+        r = K2.make_ramp(CONFIG['SCHOOL'][key], n=7, lo=0.38, hi=1.45); return dict(fill=r[CONFIG['DARK_FILL']], hi=r[CONFIG['DARK_HI']], edge=OFFWHITE[6], pop_edge=INK, dust=r[3], ramp=r)
     r = K2.make_ramp(CONFIG['SCHOOL'][key], n=7)
-    return dict(fill=r[CONFIG['FILL']], hi=r[CONFIG['HI']], edge=INK, pop_edge=r[CONFIG['POP_EDGE']], dust=r[CONFIG['DUST']], ramp=r)
+    return dict(fill=r[CONFIG['FILL']], hi=r[CONFIG['HI']], edge=INK, pop_edge=INK, dust=r[CONFIG['DUST']], ramp=r)
 
 def paint(cell, m, oy, ox, fill, hi, edge):
     # glyph mask m at (oy, ox): fill, highlight where the pixel above is empty, 8-neighbour outline
@@ -179,7 +186,13 @@ def render(px43, px48, hall_png, outdir):
         chk(f'{tag} timing', sum(CONFIG['MS']) <= interval, f'flash {sum(CONFIG["MS"])} ms within the attack interval {interval} ms; spawns on frame {strike} ({meta["tags"][strike]})')
         npop = int((cells[0][..., 3] > 0).sum()); nhold = int((hold[..., 3] > 0).sum()); nb = pieces(cells[3][..., 3] > 0); nd = int((cells[4][..., 3] > 0).sum())
         chk(f'{tag} motion', npop > int(m.sum()) and nb >= 2 and nd < nhold // 2, f'pop {npop} px with sparks; break in {nb} pieces; dust {nd} px against hold {nhold}')
-        chk(f'{tag} placement', overlap == 0, f'8 of 8 views above the head, pixels over the attacker from the strike on: {overlap}')
+        if CONFIG['PLACE'] == 'head':
+            chk(f'{tag} placement', overlap == 0, f'8 of 8 views above the head, pixels over the attacker from the strike on: {overlap}')
+        else:
+            # cell offset from the hit point; proof: the hold frame's glyph bottom-centre lands IMPACT_LIFT px above the hit point
+            imp = [-(ox + W // 2), -(oy0 + H) - CONFIG['IMPACT_LIFT'] + 1]
+            ys_, xs_ = np.where(hold[..., 3] > 0); gx = imp[0] + (xs_.min() + xs_.max()) / 2; gy = imp[1] + ys_.max() + 1
+            chk(f'{tag} placement', abs(gx) <= 1 and abs(gy + CONFIG['IMPACT_LIFT'] - 1) <= 2, f'impact mode: glyph bottom-centre at ({gx:+.1f}, {gy:+d}) px from the hit point (target 0, -{CONFIG["IMPACT_LIFT"]} +-1, outline included)')
         out = os.path.join(outdir, f'{key}_glyph'); os.makedirs(out, exist_ok=True)
         Image.fromarray(sheet).save(os.path.join(out, f'{key}_glyph_1x.png'))
         pal = sorted({tuple(int(v) for v in p[:3]) for p in sheet[al > 0]}, key=lambda c: (c != INK, c)); idx = {c: i for i, c in enumerate(pal)}
@@ -187,8 +200,11 @@ def render(px43, px48, hall_png, outdir):
         for y, x in zip(*np.where(al > 0)): grid[y, x] = idx[tuple(int(v) for v in sheet[y, x, :3])]
         np.save(os.path.join(out, f'{key}_glyph_grid.npy'), grid)
         open(os.path.join(out, 'palette.txt'), 'w').write('\n'.join('#%02x%02x%02x' % c for c in pal) + '\n')
-        json.dump(dict(char=ch, cell=C, frames=NF, tags=CONFIG['TAGS'], ms=CONFIG['MS'], spawn_frame=strike, rows=D.ORDER, anchor=anchors,
-                       note='one row, direction-independent; anchor = cell top-left relative to the 64 px attack cell, per row of the attack sheet'),
+        meta_out = dict(char=ch, cell=C, frames=NF, tags=CONFIG['TAGS'], ms=CONFIG['MS'], place=CONFIG['PLACE'])
+        if CONFIG['PLACE'] == 'head': meta_out.update(spawn_frame=strike, rows=D.ORDER, anchor=anchors, note='anchor = cell top-left relative to the 64 px attack cell, per row of the attack sheet')
+        else: meta_out.update(impact_offset=imp, impact_side=W // 2 + CONFIG['IMPACT_SIDE'],
+                              note='spawn when the blow lands (melee: the strike frame; shots: when the projectile hits); cell top-left = hit point + impact_offset, then x + impact_side x sign(target x - attacker x)')
+        json.dump(meta_out,
                   open(os.path.join(out, f'{key}_glyph.json'), 'w'), indent=1)
         gif_ok = C2.gif_runs(cells, os.path.join(out, f'{key}_glyph-6x.gif'), CONFIG['MS'], 6)
         chk(f'{tag} gif', gif_ok, f'decoded GIF equals the sheet: {gif_ok}')
@@ -196,7 +212,8 @@ def render(px43, px48, hall_png, outdir):
     distinct = len({M[a[3]].tobytes() + bytes(M[a[3]].shape) for a in CONFIG['ATTACKS']}) == len(CONFIG['ATTACKS'])
     suits = {a[2].split('_')[0] for a in CONFIG['ATTACKS']}
     chk('set', distinct and len(suits) == 9, f'{len(CONFIG["ATTACKS"])} attacks, {len(suits)} suits, all glyphs distinct: {distinct}')
-    ok_prev = preview(items, hall_png, outdir); chk('preview', ok_prev, 'in-hall GIFs, every decoded frame equals its source')
+    if CONFIG['PLACE'] == 'head': ok_prev = preview(items, hall_png, outdir); chk('preview', ok_prev, 'in-hall GIFs, every decoded frame equals its source')
+    else: print('SKIP preview: impact mode has no target in the lineup; the in-hall sample with a target is tools/hit_fx_sample.py (not counted as a pass)')
     sheet_all = np.vstack([np.hstack(it['cells']) for it in items]); Image.fromarray(sheet_all).resize((sheet_all.shape[1] * 4, sheet_all.shape[0] * 4), Image.NEAREST).save(os.path.join(outdir, 'glyph-flash-all-frames-4x.png'))
     n_ok = sum(1 for _, ok in results if ok)
     open(os.path.join(outdir, 'check.txt'), 'w').write('\n'.join(('PASS ' if ok else 'FAIL ') + n for n, ok in results) + f'\nGLYPH CHECKS {n_ok} of {len(results)}\n')

@@ -76,5 +76,4 @@ PASS dao 水 motion
 PASS dao 水 placement
 PASS dao 水 gif
 PASS set
-PASS preview
-GLYPH CHECKS 79 of 79
+GLYPH CHECKS 78 of 78

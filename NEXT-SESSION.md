@@ -4,7 +4,12 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
-## PX49 (1 Dec 10:17; read this block first)
+## PX50 (1 Dec 11:16; read this block first)
+- OWNER 11:16: four screen recordings (Otherworld Legends, Hyper Light Drifter); chose "HLD flat" hit style and the glyph "move to impact". Measured in art/px/qin-chibi/FX-REFERENCE-STUDY.md.
+- PX50 DONE, NOT approved, shown: tools/hit_fx_sample.py, out/px50 (法甲's cut on a guard: white 17 ms, gold tint 33 ms, flat spark 66 ms, hit-stop 67 ms, glyph at the impact), HIT FX CHECKS 8 of 8; glyph_flash.py in impact mode, GLYPH CHECKS 78 of 78. STUDY.md "PX50".
+- NOT done: mutation test of the new checks (refused by the permission check), klad sheets. WAITING: his look, and his word on 法甲's slash size (0.52x his height against HLD's 1.8x; approved art). Then the other ten attacks' hit effects, then the game batch.
+
+## PX49 (1 Dec 10:17)
 - OWNER 10:17 "continue" = glyph flash next. PX49 DONE, NOT approved, shown: tools/glyph_flash.py, out/px49 (11 basic attacks, one glyph each, LXGW WenKai Bold 18 px baked to fonts/suit_glyphs_kai_18px.png), GLYPH CHECKS 79 of 79. STUDY.md "PX49". Scope assumed: basic attacks only, glyph above the attacker's head on the strike frame.
 - NOT done: klad sheets for the glyphs (klad build refused twice by the permission check this session; grids saved). NEXT in his order: pixelfx hit effects, then the game batch.
 - OWNER 10:29 "/cocolito /pixel-vfx look for similar game for effect": research done, art/px/qin-chibi/FX-REFERENCE-STUDY.md (shortlist, guide numbers, 4-step plan). WAITING: his go and screenshots or recordings of the chosen games for measurement. Nothing drawn.

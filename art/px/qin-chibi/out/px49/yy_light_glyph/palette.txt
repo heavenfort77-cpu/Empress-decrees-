@@ -1,5 +1,4 @@
 #000105
-#aea597
 #d2c9b9
 #f2ecd9
 #f6eedc

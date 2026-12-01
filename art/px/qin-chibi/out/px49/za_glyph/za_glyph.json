@@ -16,50 +16,11 @@
   80,
   60
  ],
- "spawn_frame": 1,
- "rows": [
-  "south",
-  "south-east",
-  "east",
-  "north-east",
-  "north",
-  "north-west",
-  "west",
-  "south-west"
+ "place": "impact",
+ "impact_offset": [
+  -15,
+  -31
  ],
- "anchor": [
-  [
-   11,
-   -31
-  ],
-  [
-   15,
-   -32
-  ],
-  [
-   14,
-   -32
-  ],
-  [
-   12,
-   -32
-  ],
-  [
-   15,
-   -32
-  ],
-  [
-   16,
-   -32
-  ],
-  [
-   14,
-   -32
-  ],
-  [
-   12,
-   -32
-  ]
- ],
- "note": "one row, direction-independent; anchor = cell top-left relative to the 64 px attack cell, per row of the attack sheet"
+ "impact_side": 10,
+ "note": "spawn when the blow lands (melee: the strike frame; shots: when the projectile hits); cell top-left = hit point + impact_offset, then x + impact_side x sign(target x - attacker x)"
 }
