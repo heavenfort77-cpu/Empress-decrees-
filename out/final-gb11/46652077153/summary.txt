@@ -1,0 +1,2 @@
+jobs 1; caught by named check 0 of 0
+{"i": 0, "fails": [], "tot": [], "s": 66, "tail": "PASS 1991 champion hurt: a blow plays its hit frames then idle/run; broken = its fall frames in order, holding the last \nPASS 1990 DG hurt: hit = flinch frames 0-2 on the hurt atlas with white then gold tint, then idle; death = fall frames 3-8 holding 8; none drawn standing; new run on idle \nPASS page errors none \nGB6 3 of 3 pass\n"}
