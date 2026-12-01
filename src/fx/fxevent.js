@@ -54,7 +54,7 @@ export async function loadFx() {
   if (FX_CONFIG.cards) {
     const low = F.tier === 'low', pool = {};
     for (const k in FX_CONFIG.pool) pool[k] = low ? Math.max(8, FX_CONFIG.pool[k] >> 1) : FX_CONFIG.pool[k];
-    F.C = makeCards(F.THREE, L.meta, L.tex, L.ramp, { pool, sphereR: FX_CONFIG.sphereR });
+    F.C = makeCards(F.THREE, L.meta, L.tex, L.ramp, { pool, sphereR: FX_CONFIG.sphereR, pixel: FX_CONFIG.pixel || 0 });
     for (const m of F.C.meshes) F.scene.add(m);
     F.C.uTime.value = F.t;
   }

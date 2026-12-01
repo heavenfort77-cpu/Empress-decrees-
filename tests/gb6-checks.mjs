@@ -203,3 +203,135 @@ export async function gb6Checks(g, check, page, browser, URL0) {
   check('1986 GB6 fallback: a gold man page blocked = giants keep their rigs (kind off), guards, tiger, neutrals stay sprites, no page error',
     !h.kinds.giants && h.kinds.guards && h.kinds.tiger && h.kinds.neutrals && h.failed.includes('gold_bell') && h.giants === 0 && h.rigs >= 1 && perr.length === 0, JSON.stringify({ h, perr }));
 }
+
+// Game batch GB8 checks (1987-1988): palace props as pixel sprites (CONFIG.PXS.props; art/px/qin-chibi/tools/prop_render.mjs, prop_px.py,
+// pack_props.py; src/palace_art.js PX). Called from tests/run.mjs after gb6Checks (its page helpers are set up there).
+export async function gb8Checks(g, check, page, browser, URL0) {
+  // 1987 In the palace, each hall visited in turn (the player teleported in): the props page is on; every listed prop's meshes are on layer 1
+  // (not drawn by the camera) with the shadow casters kept and the sun's shadow camera on layer 1; every prop in an attached room is drawn (one
+  // instance each, no overflow) on the cell of its state (鼎 lit or dry, vat intact or cracked); every prop drawn alone inside the buffer matches its
+  // page cell in the palette's colours (>= 98 %); the 鼎 drawn (its 3D flame and glow cards lie over it by design) and the vat and clock matched.
+  await g(() => { const G = __game; G.setSeed(12345); G.pickMode('palace'); G.pickSchool(0); });
+  await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  const b = await g(async () => {
+    const G = __game, m = await (await fetch('assets/px/props/props.json')).json(), o = { rooms: 0, bad: [], matched: {}, layer: [], kinds: {}, sunL1: false, on: false };
+    const pb = await (await fetch('assets/px/props/' + m.pages[0].file)).blob(), bm = await createImageBitmap(pb, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const cv = new OffscreenCanvas(bm.width, bm.height), cx = cv.getContext('2d'); cx.drawImage(bm, 0, 0); const d = cx.getImageData(0, 0, bm.width, bm.height).data;
+    const over = (p, q) => p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3];
+    for (const r of G.palace().rooms.filter((q) => q.type === 'hall' || q.type === 'core' || q.type === 'court')) {
+      G.teleport((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2); G.step(20); G.pxRead(0, 0, 1, 1);
+      const x = G.px(), P = x.props, gl = document.querySelector('canvas').getContext('webgl2'); o.rooms++; o.on = P.on; o.sunL1 = P.sunL1;
+      const shown = P.list.filter((q) => q.shown);
+      // one instance per prop shown, plus the pixel fire over each lit 鼎 (CONFIG.PXS.props.fire)
+      const fires = G.config.PXS.props.fire ? shown.filter((q) => q.kind === 'ding' && q.lit).length : 0;
+      if (P.n !== shown.length + fires || P.ov) o.bad.push({ room: r.id, n: P.n, shown: shown.length, fires, ov: P.ov });
+      for (const q of P.list) if (q.l1[0] === 0) o.layer.push(q.kind);
+      for (const q of shown) {
+        o.kinds[q.kind] = (o.kinds[q.kind] || 0) + 1;
+        const want = q.kind === 'ding' ? m.units[q.lit ? 'ding_lit' : 'ding_dry'] : q.kind === 'vat' ? m.units[q.st === 1 ? 'vat_cracked' : 'vat'] : null;
+        if (want && P.ids[q.kind === 'ding' ? (q.lit ? 'ding_lit' : 'ding_dry') : (q.st === 1 ? 'vat_cracked' : 'vat')] !== q.cell) o.bad.push({ room: r.id, kind: q.kind, cell: q.cell, state: q.kind === 'ding' ? q.lit : q.st });
+        const at = q.at, inside = at[0] >= 0 && at[1] >= 0 && at[0] + at[2] <= x.bw && at[1] + at[3] <= x.bh;
+        const alone = inside && !shown.some((v) => v !== q && v.at && over(at, v.at)) && !x.units.some((v) => v.at && over(at, v.at)) && !(x.pxs.vis && over(at, [x.pxs.left, x.pxs.bottom, 64, 64]));
+        if (!alone) continue;
+        const [left, bottom, w, h, px, py] = at, buf = new Uint8Array(w * h * 4); gl.readPixels(left, bottom, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+        let op = 0, same = 0;
+        for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+          const idx = d[((py + y) * bm.width + px + xx) * 4]; if (!idx) continue; op++;
+          const hex = parseInt(m.palette[idx - 1].slice(1), 16), bi = ((h - 1 - y) * w + xx) * 4;
+          if (Math.abs(buf[bi] - (hex >> 16)) <= 2 && Math.abs(buf[bi + 1] - ((hex >> 8) & 255)) <= 2 && Math.abs(buf[bi + 2] - (hex & 255)) <= 2) same++;
+        }
+        const rr = same / Math.max(1, op); o.matched[q.kind] = Math.max(o.matched[q.kind] || 0, +rr.toFixed(3));
+        if (rr < 0.98) o.bad.push({ room: r.id, kind: q.kind, r: +rr.toFixed(3), op });
+      }
+    }
+    G.pickMode('rumble'); G.pickSchool(0); return o;
+  });
+  await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  check('1987 GB8 props: page on, props on layer 1 (shadow casters kept, sun shadow camera on layer 1), every prop in an attached room drawn on its state cell, alone ones match the page (>= 98 %); 鼎 drawn, vat and clock matched',
+    b.on && b.sunL1 && b.rooms >= 3 && b.bad.length === 0 && b.layer.length === 0 && b.kinds.ding >= 1 && ['vat', 'clock'].every((k) => b.matched[k] >= 0.98), JSON.stringify(b));
+
+  // 1988 Fallback: with the props page blocked (retried, then failed), the palace builds its 3D props as before (none moved to layer 1, none drawn
+  // as a sprite) and runs with no page error.
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage(), perr = [];
+  pg.on('pageerror', (x) => perr.push(String(x).slice(0, 160)));
+  await pg.route('**/assets/px/props/page_props_0.png', (r) => r.abort());
+  await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.pickMode('palace'); G.pickSchool(0); });
+  await pg.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  const c = await pg.evaluate(() => { const G = __game; const r = G.palace().rooms.find((q) => q.type === 'hall'); G.teleport((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2); G.step(20); G.pxRead(0, 0, 1, 1); const P = G.px().props; return { on: P.on, failed: P.failed, n: P.n, list: P.list.length, art: G.load().palace }; });
+  await ctx.close();
+  check('1988 GB8 props fallback: page blocked = 3D props as before (no sprite list, none drawn), palace ready, no page error', !c.on && c.failed !== '' && c.n === 0 && c.list === 0 && c.art === 'ready' && perr.length === 0, JSON.stringify({ c, perr }));
+}
+
+// Game batch GB10 check (1989): the hunt's stalker and howler as pixel sprites (CONFIG.PXS.units.minions; rendered from their 3D rigs,
+// art/px/qin-chibi/tools/unit_render.mjs + unit_sheets.py). Uses the GB6 page helpers (__gb6Shot).
+export async function gb10Checks(g, check) {
+  // 1989 In the hunt, the stalker and the howler each placed 5 m beside the player: drawn as their sprites (rigs hidden), on the minions' kind,
+  // the buffer under each (alone, inside the buffer) shows its page cell (>= 98 %; a hit-tinted one against its flat fill).
+  const a = await g(async () => {
+    const G = __game, o = {};
+    G.setSeed(12345); G.setBots(0); G.reset(); G.setHp(1e9); G.startHunt();
+    for (let i = 0; i < 60 * 20 && G.hunt().phase !== 'hunt'; i++) G.step(1);
+    const s0 = G.state();
+    for (const [i, k, dx] of [[1, 'stalker', 5], [2, 'howler', -5]]) {
+      G.placeUnit(0, s0.x, s0.z - 12); G.placeUnit(1, s0.x + 40, s0.z); G.placeUnit(2, s0.x + 40, s0.z + 4); G.placeUnit(i, s0.x + dx, s0.z); G.step(1);
+      const sh = await __gb6Shot((u) => u.key === k); o[k] = sh.units.map((u) => ({ r: +u.r.toFixed(3), alone: u.alone, rig: u.rigOn, op: u.op, cell: u.cell }));
+    }
+    o.kinds = G.px().unitKinds; G.reset(); return o;
+  });
+  check('1989 GB10 stalker and howler: drawn as sprites (rigs hidden), minions kind on, each alone one matches its page cell (>= 98 %)',
+    a.kinds.minions && ['stalker', 'howler'].every((k) => a[k].length >= 1 && a[k].every((u) => !u.rig) && a[k].some((u) => u.alone && u.r >= 0.98 && u.op >= 300)), JSON.stringify(a));
+}
+
+// Check 1990 (DG's hit flinch and death in the game, out/px54; CONFIG.PXS.dg.hurt): in DG's own run (menu key 1, as 1905), a blow plays the
+// flinch on the hurt atlas with the white-then-gold tint, then he is back on idle; at 0 health the fall plays on the hurt atlas and holds its
+// last frame; the hurt atlas is drawn only then (no instance while standing); a new run starts him on idle.
+export async function gb11Checks(check, browser, URL0) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage(), perr = [];
+  pg.on('pageerror', (x) => perr.push(String(x).slice(0, 160)));
+  await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); });
+  await pg.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  const a = await pg.evaluate(() => {
+    const G = __game, C = G.config.PXS.dg.hurt, o = { hit: [], cols: C.cols };
+    G.setHp(1e6); G.step(2); G.pxRead(0, 0, 1, 1); const p0 = G.px().pxs; o.stand = { anim: p0.anim, n: p0.hurt.n, on: p0.hurt.on };
+    G.damage(5);
+    for (let i = 0; i < 14; i++) { G.pxRead(0, 0, 1, 1); const p = G.px().pxs; o.hit.push([p.anim, p.f, p.hurt.mode, p.hurt.n]); G.step(1); }
+    G.setHp(1); G.damage(50); G.step(1);
+    return o;
+  });
+  // The fall plays over drawn frames (the game's clock stops at his death): sampled each drawn frame until it holds its last frame (cap 600 frames).
+  a.death = await pg.evaluate(async () => { const G = __game, out = [];
+    for (let i = 0; i < 600; i++) { await new Promise((r) => requestAnimationFrame(r)); const p = G.px().pxs; out.push([p.anim, p.f]); if (p.f === 8 && out.filter((q) => q[1] === 8).length > 20) break; }
+    return out; });
+  a.after = await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.reset(); G.pxRead(0, 0, 1, 1); const p1 = G.px().pxs; return { anim: p1.anim, n: p1.hurt.n, dead0: p1.hurt.dead0 }; });
+  // 1991 A champion (the third) brought beside DG: a blow plays its flinch (the atlas's hit frames) then idle/run; broken, it plays its fall on
+  // drawn frames and holds the last frame (out/px62).
+  const b = await pg.evaluate(() => {
+    const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' }));
+    return true;
+  });
+  await pg.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+  const c = await pg.evaluate(async () => {
+    const G = __game, d = G.dg(), s = G.state(), k = 2, sch = d.champions[k].school, o = { hit: [], death: [] }; G.setHp(1e9);
+    for (let i = 0; i < d.botN; i++) G.palSimSet(i, i === k ? d.room : 'hall_' + d.champions[i].school, 100, 0);
+    G.stunBot(k, 5); G.placeBot(k, s.x + 3, s.z); G.step(2); G.placeBot(k, s.x + 3, s.z); G.step(1);
+    const m = G.px().atlas[sch]; o.meta = m;
+    G.hitBy(-1, k, 1);
+    for (let i = 0; i < 16; i++) { G.pxRead(0, 0, 1, 1); const q = G.px().cast.find((v) => v.school === sch); o.hit.push(q.anim[0] + (q.cell % m.perDir)); G.stunBot(k, 5); G.step(1); }
+    // Breaking a champion opens DG's upgrade pick (the game holds): the first card is taken (key 1), then the fall plays.
+    G.hitBy(-1, k, 1e7); await new Promise((r) => requestAnimationFrame(r)); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' }));
+    for (let i = 0; i < 400; i++) { await new Promise((r) => requestAnimationFrame(r)); const q = G.px().cast.find((v) => v.school === sch); o.death.push(q.vis ? q.anim[0] + (q.cell % m.perDir) : '-'); if (o.death.filter((v) => v === o.death[o.death.length - 1]).length > 40 && q.vis) break; }
+    return o;
+  });
+  await ctx.close();
+  const pd = c.meta.perDir, hitSeen = c.hit.filter((v) => v[0] === 'h').map((v) => +v.slice(1)), dSeen = c.death.filter((v) => v[0] === 'd').map((v) => +v.slice(1));
+  check('1991 champion hurt: a blow plays its hit frames then idle/run; broken = its fall frames in order, holding the last',
+    hitSeen.length >= 2 && hitSeen[0] === pd - 9 && /[ir]\d+$/.test(c.hit[c.hit.length - 1]) && dSeen.length >= 30 && dSeen[0] === pd - 6 && dSeen[dSeen.length - 1] === pd - 1
+    && dSeen.every((f, i) => i === 0 || f >= dSeen[i - 1]), JSON.stringify({ hit: c.hit, death: c.death.filter((v, i) => i % 8 === 0), pd }));
+  const hitF = a.hit.filter((r) => r[0] === 'hit').map((r) => r[1]), dF = a.death.filter((r) => r[0] === 'death').map((r) => r[1]);
+  check('1990 DG hurt: hit = flinch frames 0-2 on the hurt atlas with white then gold tint, then idle; death = fall frames 3-8 holding 8; none drawn standing; new run on idle',
+    a.stand.on && a.stand.n === 0 && a.stand.anim !== 'hit' && hitF.length >= 2 && hitF[0] === 0 && a.hit[0][2] === 1 && a.hit.some((r) => r[2] === 2)
+    && a.hit[a.hit.length - 1][0] !== 'hit' && a.hit[a.hit.length - 1][3] === 0 && dF.length >= 30 && dF[0] === 3 && dF[dF.length - 1] === 8 && dF.every((f, i) => i === 0 || f >= dF[i - 1])
+    && a.after.anim === 'idle' && a.after.n === 0 && a.after.dead0 === -1 && perr.length === 0, JSON.stringify({ hit: a.hit.slice(0, 8), death: a.death.filter((r, i) => i % 10 === 0), after: a.after, stand: a.stand, perr }));
+}

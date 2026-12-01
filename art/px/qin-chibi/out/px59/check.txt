@@ -1,0 +1,65 @@
+PASS beast_n: 12 colours, all in the hall ramps
+PASS beast_n: 0 semi-alpha
+PASS beast_n: height 113 px within the model's projection 73-133 px
+PASS beast_n: single pixels 1 % (< 30 %)
+PASS beast_s: 16 colours, all in the hall ramps
+PASS beast_s: 0 semi-alpha
+PASS beast_s: height 108 px within the model's projection 73-133 px
+PASS beast_s: single pixels 3 % (< 30 %)
+PASS bells: 13 colours, all in the hall ramps
+PASS bells: 0 semi-alpha
+PASS bells: height 92 px within the model's projection 71-104 px
+PASS bells: single pixels 1 % (< 30 %)
+PASS bells_e: 12 colours, all in the hall ramps
+PASS bells_e: 0 semi-alpha
+PASS bells_e: height 172 px within the model's projection 71-181 px
+PASS bells_e: single pixels 2 % (< 30 %)
+PASS bells_w: 12 colours, all in the hall ramps
+PASS bells_w: 0 semi-alpha
+PASS bells_w: height 172 px within the model's projection 71-181 px
+PASS bells_w: single pixels 2 % (< 30 %)
+PASS censer: 11 colours, all in the hall ramps
+PASS censer: 0 semi-alpha
+PASS censer: height 69 px within the model's projection 44-77 px
+PASS censer: single pixels 4 % (< 30 %)
+PASS clock: 15 colours, all in the hall ramps
+PASS clock: 0 semi-alpha
+PASS clock: height 103 px within the model's projection 74-115 px
+PASS clock: single pixels 2 % (< 30 %)
+PASS crane: 9 colours, all in the hall ramps
+PASS crane: 0 semi-alpha
+PASS crane: height 96 px within the model's projection 72-108 px
+PASS crane: single pixels 4 % (< 30 %)
+PASS ding_dry: 12 colours, all in the hall ramps
+PASS ding_dry: 0 semi-alpha
+PASS ding_dry: height 69 px within the model's projection 41-85 px
+PASS ding_dry: single pixels 2 % (< 30 %)
+PASS ding_lit: 16 colours, all in the hall ramps
+PASS ding_lit: 0 semi-alpha
+PASS ding_lit: height 69 px within the model's projection 41-85 px
+PASS ding_lit: single pixels 4 % (< 30 %)
+PASS huabiao: 19 colours, all in the hall ramps
+PASS huabiao: 0 semi-alpha
+PASS huabiao: height 186 px within the model's projection 154-205 px
+PASS huabiao: single pixels 2 % (< 30 %)
+PASS lamp: 10 colours, all in the hall ramps
+PASS lamp: 0 semi-alpha
+PASS lamp: height 77 px within the model's projection 57-84 px
+PASS lamp: single pixels 7 % (< 30 %)
+PASS standard: 11 colours, all in the hall ramps
+PASS standard: 0 semi-alpha
+PASS standard: height 112 px within the model's projection 95-119 px
+PASS standard: single pixels 1 % (< 30 %)
+PASS tally: 11 colours, all in the hall ramps
+PASS tally: 0 semi-alpha
+PASS tally: height 58 px within the model's projection 37-67 px
+PASS tally: single pixels 1 % (< 30 %)
+PASS vat: 6 colours, all in the hall ramps
+PASS vat: 0 semi-alpha
+PASS vat: height 61 px within the model's projection 27-69 px
+PASS vat: single pixels 1 % (< 30 %)
+PASS vat_cracked: 13 colours, all in the hall ramps
+PASS vat_cracked: 0 semi-alpha
+PASS vat_cracked: height 61 px within the model's projection 28-76 px
+PASS vat_cracked: single pixels 3 % (< 30 %)
+PROP PX CHECKS 64 of 64

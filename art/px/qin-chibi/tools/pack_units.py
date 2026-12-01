@@ -38,9 +38,12 @@ CONFIG = {
                   'attacks': [('claw', 'px39/tiger_claw/tiger_claw'), ('pounce', 'px39/tiger_pounce/tiger_pounce'), ('roar', 'px39/tiger_roar/tiger_roar')]},
         'crab': {'cell': 96, 'still': 'px28/crab_8dir_1x.png', 'move': 'px32/crab/crab_move_8dir_1x.png', 'moveMs': 60, 'attacks': []},
         'wanderer': {'cell': 96, 'still': 'px30/wanderer_8dir_1x.png', 'move': 'px32/deer/deer_move_8dir_1x.png', 'moveMs': 92, 'attacks': []},
+        # GB10: the hunt machines rendered from their approved 3D rigs (tools/unit_render.mjs + unit_sheets.py, out/px61; NOT approved); the cubs use them
+        'stalker': {'cell': 116, 'still': 'px61/stalker/stalker_still_8dir_1x.png', 'move': 'px61/stalker/stalker_move_8dir_1x.png', 'moveMs': 128, 'attacks': [('attack', 'px61/stalker/stalker_attack')]},
+        'howler': {'cell': 118, 'still': 'px61/howler/howler_still_8dir_1x.png', 'move': 'px61/howler/howler_move_8dir_1x.png', 'moveMs': 128, 'attacks': [('attack', 'px61/howler/howler_attack')]},
     }, **{'gold_' + n: gold(n) for n in MEN}),
     # page groups: keys drawn together share pages (one draw per page); the twelve men's asleep cells share their own pages (twelve statues, few draws)
-    'GROUPS': [('guards', ['zu', 'nu', 'dun', 'che', 'wz']), ('beasts', ['tiger', 'crab', 'wanderer'])] + [('gold_' + n, ['gold_' + n]) for n in MEN],
+    'GROUPS': [('guards', ['zu', 'nu', 'dun', 'che', 'wz']), ('beasts', ['tiger', 'crab', 'wanderer']), ('minions', ['stalker', 'howler'])] + [('gold_' + n, ['gold_' + n]) for n in MEN],
     # largest page side, px (owner rule 37)
     'MAX': 1024,
     # gap between packed rects, px (nearest filtering: 1 keeps neighbours from bleeding)

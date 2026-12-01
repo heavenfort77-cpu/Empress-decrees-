@@ -747,7 +747,10 @@ const CONFIG = {
   // stateS s longest a skill state card follows its suit when the skill gives no duration; healGapS s without healing that ends a 鼎/altar heal card;
   // burnGapS s between the smoke puffs at each door of a warned wing.
   FX: { on: true, base: './assets/vfx/', pool: { soft_a: 64, soft_b: 48, ground: 48 }, dtMax: 0.05, cardFwd: 0.6, pitchSin: 0.643, sphereR: 40,
-    hitS: 0.6, boltS: 0.2, stateS: 8, healGapS: 0.1, burnGapS: 0.6 },
+    hitS: 0.6, boltS: 0.2, stateS: 8, healGapS: 0.1, burnGapS: 0.6,
+    // Pixel look for every painted card (owner 1 Dec 18:04 "finish all conversion to pixel"; src/fx/cards.js): the value in this many flat steps of
+    // its ramp, the edge cut hard at half alpha, opaque (no soft blending); 0 = the painted soft look. NOT approved: on so he judges it in play.
+    pixel: 4 },
   // Music intensity levels and ambience (docs/HOOKS-17c.md section 5; a proposal from docs/AUDIO.md made concrete, not tuned): levels 0-1,
   // fightS s a fight lasts after the last blow, lowHp share, lastSuits = peak at or under this many suits, holdS s before a level falls.
   INTENSITY: { explore: 0.1, near: 0.3, fight: 0.5, danger: 0.7, peak: 1.0, fightS: 4, lowHp: 0.5, lastSuits: 2, holdS: 3 },
@@ -829,7 +832,18 @@ const CONFIG = {
       dir: 'assets/px/tex/',
       // Palace image name -> pixel texture: hall floor = 涂朱 red, hall and corridor walls = white-ground plaster, court and corridor floors = stone
       // paving, rammed earth (terraces, core walls) = earth. Pillars, doors, the lion stone and every other image keep the approved painted set.
-      map: { hall_floor: 'floor_red', hall_wall: 'wall_plaster', mural_wall: 'wall_plaster', stone_paving: 'floor_stone', floor_tiles: 'floor_stone', rammed_earth: 'earth', rammed_earth_core: 'earth' },
+      // GB7 (owner 30 Nov 10:27 hall round 2 approved, 1 Dec 18:04 "finish all conversion to pixel"): the *36 set is drawn at the characters' pixel
+      // size, 36 texels per metre across and 24 per metre in depth on floors (144 x 96 per 4 m) or 27.6 per metre in height on 4 m walls
+      // (144 x 110): one texel = one buffer pixel at the fight zoom (art/px/qin-chibi/tools/room_tex.py, out/px58). It replaces the approved PX3
+      // set at 24 texels per metre (floor_red, wall_plaster, floor_stone, earth; files kept). Lead's pick: exact at the fight zoom.
+      map: { hall_floor: 'floor_red36', hall_wall: 'wall_plaster36', mural_wall: 'wall_plaster36', stone_paving: 'floor_stone36', floor_tiles: 'floor_stone36', rammed_earth: 'earth36', rammed_earth_core: 'earth36',
+        // The rest of the painted set at the same density (owner 1 Dec 18:04; art/px/qin-chibi/tools/tex_px.py, out/px60: each approved painted
+        // image averaged down to 144 texels per UV unit (every palace material maps a UV unit to about 4 m), median cut to 4-12 colours, single
+        // pixels merged, hard alpha; designs unchanged). NOT approved: on so the owner judges it in play.
+        pillar: 'pillar36', door: 'door36', timber: 'timber36', roof_tile: 'roof_tile36', tile_ends: 'tile_ends36', river_stone: 'river_stone36',
+        bronze_trim_brass: 'bronze_trim_brass36', hollow_brick: 'hollow_brick36', garden_ground: 'garden_ground36', garden_plants: 'garden_plants36',
+        signal_flags: 'signal_flags36', slips: 'slips36', black_lake: 'black_lake36', star_inlay: 'star_inlay36', wall_burnt: 'wall_burnt36',
+        timber_burnt: 'timber_burnt36', earth_burnt: 'earth_burnt36', slips_burnt: 'slips_burnt36', lion_stone: 'lion_stone36' },
     },
   },
   // Pixel sprite layer (game batch GB1, docs/GAME-BATCH-PLAN.md; owner 30 Nov art reset: every character as pixel art; src/pxs.js): one draw
@@ -861,6 +875,11 @@ const CONFIG = {
       runM: 0.4,
       // Moved less than this in a drawn frame, m: he stands (idle).
       standM: 0.004,
+      // His hit flinch and death (art/px/qin-chibi/tools/dg_hurt8.py, out/px54, NOT approved; owner 1 Dec 18:04 "finish all conversion to pixel"):
+      // a second atlas, 9 columns (hit 0-2, death 3-8) x 8 rows (S..SW), 64 px cells, feet on the same rows as the idle; frame ms are the art's
+      // GUESSES. A hit plays the flinch with the white-then-gold tint (PXS.hit); a death plays the fall and holds the last frame. A sheet that fails
+      // leaves him on idle/run (no flinch, no fall frames).
+      hurt: { on: true, sheet: 'assets/px/dg_hurt.png', cols: 9, rows: 8, hit: [0, 3], death: [3, 6], hitMs: [50, 50, 60], deathMs: [80, 100, 120, 80, 150, 400] },
     },
     // The nine champions and Kaymuse (game batch GB2): one atlas per school (assets/px/cast/<school>.png + .json, packed by
     // art/px/qin-chibi/tools/pack_cast.py from out/px52 idle 4 + run 8 and the basic attack sheets out/px43, out/px48). A school whose atlas fails
@@ -874,6 +893,9 @@ const CONFIG = {
       max: 2,
       // Moved less than this in a drawn frame, m: the champion stands (idle).
       standM: 0.004,
+      // A broken champion's fall (out/px62, NOT approved) is drawn where it last stood, then its last frame held, for this long in all, ms of drawn
+      // time (its body leaves the scene at once; the fall plays under the break burst). GUESS.
+      fallHoldMs: 2500,
     },
     // Hit feedback on a sprite (owner 1 Dec 11:16 "HLD flat", PX50 approved 12:51): the silhouette filled white for whiteMs, then filled with the gold
     // tint for goldMs, milliseconds of game time; gold = the tint (sRGB hex, out/px50/hit_fx_fa.json and out/px51 tint).
@@ -906,8 +928,9 @@ const CONFIG = {
     units: {
       // Switch: on = the kinds below with true are drawn as sprites.
       on: true,
-      // Per kind: guards (crowd types zu, nu, dun, che, wz), tiger, neutrals (crab, wanderer), giants (the twelve gold men).
-      guards: true, tiger: true, neutrals: true, giants: true,
+      // Per kind: guards (crowd types zu, nu, dun, che, wz), tiger, neutrals (crab, wanderer), giants (the twelve gold men), minions (the hunt's
+      // stalker and howler and the royale cubs: GB10, rendered from their approved 3D rigs, art/px/qin-chibi/out/px61, NOT approved).
+      guards: true, tiger: true, neutrals: true, giants: true, minions: true,
       // The move loops (PX26 zu approved; PX32 nu, dun, che, wu, crab, deer and PX36 gold men NOT approved) and the attack sheets (PX37-PX41, NOT
       // approved): on so the owner can judge them in play (1 Dec 13:09 "do it all"); off = the still frame while moving / attacking.
       loops: true, attacks: true,
@@ -916,12 +939,30 @@ const CONFIG = {
       // Instances per page by page group (guards: the pools' 24 units; each gold man appears once; the twelve asleep men share their pages).
       max: { guards: 24, beasts: 4, gold_asleep: 12, gold: 2 },
       // Metres travelled per move frame = the unit's speed x the loop's preview ms (frames follow distance, PX32 rule): guards' speeds 3.0-5.0 m/s
-      // x 66 ms; tiger 4.6 m/s x 121 ms; crab 1.6 m/s (roam 2 m x 0.8 rad/s) x 60 ms; deer 1.5 m/s x 92 ms; gold men 3.2 m/s x 133 ms.
-      runM: { zu: 0.238, nu: 0.224, dun: 0.198, che: 0.33, wz: 0.224, tiger: 0.557, crab: 0.096, wanderer: 0.138, gold: 0.426 },
+      // x 66 ms; tiger 4.6 m/s x 121 ms; crab 1.6 m/s (roam 2 m x 0.8 rad/s) x 60 ms; deer 1.5 m/s x 92 ms; gold men 3.2 m/s x 133 ms;
+      // stalker and howler 6.6 m/s x 128 ms (their move clip, 1.02 s over 8 frames).
+      runM: { zu: 0.238, nu: 0.224, dun: 0.198, che: 0.33, wz: 0.224, tiger: 0.557, crab: 0.096, wanderer: 0.138, gold: 0.426, stalker: 0.845, howler: 0.845 },
       // Moved less than this in a drawn frame, m: the unit stands (still frame).
       standM: 0.004,
       // Gold men in page order of giant index 0-11 (bell bearer first, then the PX34 order).
       men: ['bell', 'drum', 'chime', 'axe', 'ding', 'lamp', 'sword', 'jie', 'mirror', 'ji', 'sheng', 'chain'],
+    },
+    // Palace props as pixel sprites (game batch GB8; owner 1 Dec 18:04 "finish all conversion to pixel"; round 1 NOT approved, on so he can judge
+    // it in play): each approved 3D prop drawn from the game's camera in toon bands of the hall palette and turned into pixels
+    // (art/px/qin-chibi/tools/prop_render.mjs, prop_px.py, out/px59; packed by pack_props.py into assets/px/props). The 3D prop stays as the
+    // shadow caster only (src/palace_art.js PX); its glow, flame and smoke cards stay 3D. A page that fails leaves the 3D props.
+    props: {
+      // Switch.
+      on: true,
+      // Page files and table.
+      dir: 'assets/px/props/',
+      // Prop kinds drawn as sprites (sprite ids: the kind, or kind_s/_n/_e/_w by its yaw; the 鼎 ding_lit/ding_dry, the vat vat/vat_cracked).
+      kinds: ['beast', 'ding', 'vat', 'crane', 'censer', 'clock', 'huabiao', 'lamp', 'bells', 'tally', 'standard'],
+      // Sprites drawn at once (one page, one draw).
+      max: 96,
+      // The lit 鼎's fire as pixels (art/px/qin-chibi/tools/fire_px.py: the approved hall mock's tongues, 4 frames; its 3D flame and glow cards
+      // then hidden): on, ms per frame (GUESS).
+      fire: true, fireMs: 120,
     },
   },
   // Story lines in DG's run (game batch GB5, docs/STORY-LINES.md locked 1 Dec 12:51): on = the entry, hall and throne lines are shown (the game holds
@@ -1683,7 +1724,7 @@ const camera = new THREE.PerspectiveCamera(CONFIG.CAM_FOV, innerWidth / innerHei
 // atlases load once under the loading card (ldFx) and are kept for both modes; sounds render after the first gesture (sound.js unlock).
 Object.assign(INT_CONFIG, CONFIG.INTENSITY);
 if (CONFIG.SND.on) SND.init({ unlockEl: window, profile: CONFIG.SND.profile || (TOUCH ? 'phone' : 'desktop') });
-FX.initFx({ THREE, scene, snd: CONFIG.SND.on ? SND : null, tier, cfg: { cards: CONFIG.FX.on, base: CONFIG.FX.base, pool: CONFIG.FX.pool, dtMax: CONFIG.FX.dtMax,
+FX.initFx({ THREE, scene, snd: CONFIG.SND.on ? SND : null, tier, cfg: { cards: CONFIG.FX.on, base: CONFIG.FX.base, pool: CONFIG.FX.pool, dtMax: CONFIG.FX.dtMax, pixel: CONFIG.FX.pixel,
   cardFwd: CONFIG.FX.cardFwd, pitchSin: CONFIG.FX.pitchSin, sphereR: CONFIG.FX.sphereR } });
 // Event ids per phase ('' = none) for the kits, the hunt units and the guard moves; every phase '' until the table has loaded (fxIdsAll).
 const FX_NONE = Object.freeze({ tell: '', rel: '', hit: '', whiff: '', trail: '', state: '', end: '' });
@@ -8406,7 +8447,7 @@ function dgPlace(g, s, dt, vis) {
 // ===================== GB1: DG as a PXS sprite (CONFIG.PXS.dg, src/pxs.js) =====================
 // His 8-direction idle 4 + run 8 sheet in one atlas (one draw). Loaded with the characters, built and compiled under the card; a sheet that
 // still fails after the retries leaves PXD off and DG on his 2-frame sprite (dgBuild), so he is never invisible.
-const PXD = { drop: [0, 0, 0, 0, 0, 0, 0, 0], tex: null, A: null, on: false, failed: '', vis: false, shown: 0, t: 0, f: 0, anim: 'idle', dir: 0, cell: 0, runD: 0, lx: 0, lz: 0, yaw: 0, ax: 0, ay: 0, az: 0 };
+const PXD = { H: null, htex: null, hit0: -99, dead0: -1, mode: 0, hurt: '', drop: [0, 0, 0, 0, 0, 0, 0, 0], tex: null, A: null, on: false, failed: '', vis: false, shown: 0, t: 0, f: 0, anim: 'idle', dir: 0, cell: 0, runD: 0, lx: 0, lz: 0, yaw: 0, ax: 0, ay: 0, az: 0 };
 const pxsDirV = new THREE.Vector3();
 // A sheet as a nearest-filtered texture (no mipmaps), fetched with CONFIG.LOAD.retry retries; drops(img) reads the unflipped image once (the
 // per-row feet drop, PXS.rowDrops) before it is closed.
@@ -8421,7 +8462,8 @@ function pxsTex(url, drops) {
 }
 function pxsDgFetch() {
   const C = CONFIG.PXS.dg;
-  return pxsTex(C.sheet, (img) => { PXD.drop = PXS.rowDrops(img, C.cols, C.rows, C.cell, C.cell, C.pivot[1] * C.cell); }).then((t) => { PXD.tex = t; }, () => { PXD.failed = C.sheet; });
+  const hurt = C.hurt.on ? pxsTex(C.hurt.sheet).then((t) => { PXD.htex = t; }, () => { PXD.hurt = 'failed'; }) : null;
+  return Promise.all([hurt, pxsTex(C.sheet, (img) => { PXD.drop = PXS.rowDrops(img, C.cols, C.rows, C.cell, C.cell, C.pivot[1] * C.cell); }).then((t) => { PXD.tex = t; }, () => { PXD.failed = C.sheet; })]);
 }
 // Under the card: the atlas, its material compiled and its texture uploaded with one instance in view, then emptied.
 function pxsDgBuild() {
@@ -8436,15 +8478,22 @@ function pxsDgBuild() {
   PXS.begin(A); PXS.put(A, camera.position.x, 0, camera.position.z - 5, 0, 0, 0, 0); PXS.end(A);
   renderer.compile(scene, camera); renderer.render(scene, camera);
   PXS.begin(A); PXS.end(A);
+  // The hurt atlas (one more draw only while he flinches or lies dead), built and drawn once here like the main one.
+  if (PXD.htex) {
+    const H = C.hurt; PXD.H = PXS.makeAtlas(PXD.htex, { cols: H.cols, rows: H.rows, cellW: C.cell, cellH: C.cell, max: 1, pivot: C.pivot, bias: CONFIG.PXS.bias, name: 'dg_hurt', gold: CONFIG.PXS.hit.gold });
+    PXD.H.mesh.onAfterRender = rigTick; scene.add(PXD.H.mesh); renderer.initTexture(PXD.htex);
+    PXS.begin(PXD.H); PXS.put(PXD.H, camera.position.x, 0, camera.position.z - 5, 0, 0, 0, 0); PXS.end(PXD.H);
+    renderer.compile(scene, camera); renderer.render(scene, camera); PXS.begin(PXD.H); PXS.end(PXD.H);
+  }
   PXD.on = true;
 }
 // A new run: the sprite's animation starts afresh (idle, frame 0, no distance carried over).
-function pxsDgReset() { PXD.vis = false; PXD.t = 0; PXD.f = 0; PXD.anim = 'idle'; PXD.runD = 0; }
+function pxsDgReset() { PXD.vis = false; PXD.t = 0; PXD.f = 0; PXD.anim = 'idle'; PXD.runD = 0; PXD.hit0 = -99; PXD.dead0 = -1; PXD.mode = 0; }
 // PERFRAME-BEGIN
 // Start of chrFrame: the camera's yaw for the 8-way rows (0 = looking toward -z, the palace camera from the south), every atlas emptied.
-function pxsFrameBegin() { camera.getWorldDirection(pxsDirV); PXD.yaw = Math.atan2(-pxsDirV.x, -pxsDirV.z); if (PXD.A) PXS.begin(PXD.A); }
+function pxsFrameBegin() { camera.getWorldDirection(pxsDirV); PXD.yaw = Math.atan2(-pxsDirV.x, -pxsDirV.z); if (PXD.A) PXS.begin(PXD.A); if (PXD.H) PXS.begin(PXD.H); }
 // End of chrFrame: each atlas uploads its instances once.
-function pxsFrameEnd() { if (PXD.A) PXS.end(PXD.A); }
+function pxsFrameEnd() { if (PXD.A) PXS.end(PXD.A); if (PXD.H) PXS.end(PXD.H); }
 // Once per drawn frame for the player: row from his facing, run frame from the distance he moved, idle frame from drawn time.
 function pxsDgPlace(g, s, dt, vis) {
   const C = CONFIG.PXS.dg;
@@ -8453,6 +8502,26 @@ function pxsDgPlace(g, s, dt, vis) {
   if (!PXD.vis) { PXD.vis = true; PXD.shown++; PXD.lx = x; PXD.lz = z; }
   const mv = Math.hypot(x - PXD.lx, z - PXD.lz); PXD.lx = x; PXD.lz = z;
   PXD.dir = PXS.dir8(s.faceX, s.faceZ, PXD.yaw);
+  // Hit tint (white then gold, game time) and the hurt atlas: dead = the fall over drawn time (dead0 = ms since he fell), holding its last frame;
+  // within the flinch's time = the flinch.
+  const HT = CONFIG.PXS.hit, he = (G.time - PXD.hit0) * 1000, Hc = C.hurt;
+  PXD.mode = he < 0 ? 0 : he < HT.whiteMs ? 1 : he < HT.whiteMs + HT.goldMs ? 2 : 0;
+  if (PXD.H) {
+    let hf = -1;
+    if (s.dead) {
+      // drawn time (the game's own clock stops on the end screen, the fall still plays)
+      if (PXD.dead0 < 0) PXD.dead0 = 0; else PXD.dead0 += dt * 1000;
+      let t = PXD.dead0; hf = Hc.death[0] + Hc.death[1] - 1;
+      for (let i = 0; i < Hc.death[1]; i++) { if (t < Hc.deathMs[i]) { hf = Hc.death[0] + i; break; } t -= Hc.deathMs[i]; }
+    } else {
+      PXD.dead0 = -1; let t = he;
+      if (t >= 0) for (let i = 0; i < Hc.hit[1]; i++) { if (t < Hc.hitMs[i]) { hf = Hc.hit[0] + i; break; } t -= Hc.hitMs[i]; }
+    }
+    if (hf >= 0) {
+      PXD.anim = s.dead ? 'death' : 'hit'; PXD.f = hf; PXD.cell = PXD.dir * Hc.cols + hf; PXD.ax = x; PXD.ay = g.position.y; PXD.az = z;
+      PXS.put(PXD.H, x, g.position.y, z, PXD.cell, 0, PXD.mode, PXD.mode ? 1 : 0, PXD.drop[PXD.dir]); return;
+    }
+  }
   if (mv > C.standM && !s.dead) {
     if (PXD.anim !== 'run') { PXD.anim = 'run'; PXD.runD = 0; }
     PXD.runD += mv; PXD.f = Math.floor(PXD.runD / C.runM) % C.run[1]; PXD.cell = PXD.dir * C.cols + C.run[0] + PXD.f;
@@ -8462,7 +8531,7 @@ function pxsDgPlace(g, s, dt, vis) {
     PXD.cell = PXD.dir * C.cols + C.idle[0] + PXD.f;
   }
   PXD.ax = x; PXD.ay = g.position.y; PXD.az = z;
-  PXS.put(PXD.A, x, g.position.y, z, PXD.cell, 0, 0, 0, PXD.drop[PXD.dir]);
+  PXS.put(PXD.A, x, g.position.y, z, PXD.cell, 0, PXD.mode, PXD.mode ? 1 : 0, PXD.drop[PXD.dir]);
 }
 // PERFRAME-END
 // ===================== GB3: DG's ink strokes (CONFIG.DG_KIT.ink, src/inkfx.js, assets/fx/ink) =====================
@@ -8585,11 +8654,11 @@ function pxcBuild() {
   PXC.on = Object.keys(PXC.at).length > 0;
 }
 // A champion's sprite state, made once per suit (never per frame).
-function pxcState(s) { if (!s.pxq) s.pxq = { ax: 0, ay: 0, az: 0, vis: false, anim: 'idle', f: 0, t: 0, runD: 0, lx: 0, lz: 0, dir: 0, cell: 0, atk0: -1, v: 0, hit0: -99, mode: 0 }; return s.pxq; }
+function pxcState(s) { if (!s.pxq) s.pxq = { ax: 0, ay: 0, az: 0, vis: false, anim: 'idle', f: 0, t: 0, runD: 0, lx: 0, lz: 0, dir: 0, cell: 0, atk0: -1, v: 0, hit0: -99, mode: 0, dead0: -1 }; return s.pxq; }
 // Clip cues from the game (chrSuitClip): an attack starts its frames, a hit starts the white-then-gold tint.
 function pxcCue(s, name) { const q = s.pxq; if (!q) return; if (name === 'attack') q.atk0 = G.time; else if (name === 'hit') q.hit0 = G.time; }
 // A new run: every champion's sprite starts afresh.
-function pxcReset() { for (const s of SUITS) if (s.pxq) { const q = s.pxq; q.vis = false; q.anim = 'idle'; q.f = 0; q.t = 0; q.runD = 0; q.atk0 = -1; q.hit0 = -99; q.mode = 0; } PXC.km.vis = false; }
+function pxcReset() { for (const s of SUITS) if (s.pxq) { const q = s.pxq; q.vis = false; q.anim = 'idle'; q.f = 0; q.t = 0; q.runD = 0; q.atk0 = -1; q.hit0 = -99; q.mode = 0; q.dead0 = -1; } PXC.km.vis = false; }
 // PERFRAME-BEGIN
 function pxcFrameBegin() { for (const k in PXC.at) PXS.begin(PXC.at[k]); fxpBegin(); }
 function pxcFrameEnd() { fxpFrame(); for (const k in PXC.at) PXS.end(PXC.at[k]); fxpEnd(); }
@@ -8600,13 +8669,18 @@ function pxcPlace(s, g, dt) {
   if (!q.vis) { q.vis = true; q.lx = x; q.lz = z; }
   const mv = Math.hypot(x - q.lx, z - q.lz); q.lx = x; q.lz = z;
   q.dir = PXS.dir8(s.faceX, s.faceZ, PXD.yaw);
-  let f = -1;
-  if (q.atk0 >= 0 && m.attacks.length) {
+  let f = -1, hk = '';
+  // Hit flinch (out/px62, NOT approved): a blow plays the flinch (game time); the fall is pxcFall.
+  if (m.hit) {
+    q.dead0 = -1; let t = (G.time - q.hit0) * 1000;
+    if (t >= 0) for (let i = 0; i < m.hit[1]; i++) { if (t < m.hitMs[i]) { f = m.hit[0] + i; hk = 'hit'; break; } t -= m.hitMs[i]; }
+  }
+  if (f < 0 && q.atk0 >= 0 && m.attacks.length) {
     const a = m.attacks[Math.min(q.v, m.attacks.length - 1)]; let e = (G.time - q.atk0) * 1000;
     for (let i = 0; i < a.ms.length; i++) { if (e < a.ms[i]) { f = a.first + i; break; } e -= a.ms[i]; }
     if (f < 0) q.atk0 = -1;
   }
-  if (f >= 0) q.anim = 'attack';
+  if (f >= 0) q.anim = hk || 'attack';
   else if (mv > CONFIG.PXS.cast.standM) {
     if (q.anim !== 'run') { q.anim = 'run'; q.runD = 0; }
     q.runD += mv; q.f = Math.floor(q.runD / ((s.spd || 6) * m.runMs / 1000)) % m.run[1]; f = m.run[0] + q.f;
@@ -8624,6 +8698,17 @@ function pxcPlace(s, g, dt) {
   // GB4: its orb (阴阳, 杂) or wheel (名) where the game's own flies; the game's sphere is not drawn.
   if (s.orbs && s.orbs[0].on) { const fk = fxpKey(s), J = fk && FXP.k[fk] && FXP.k[fk].proj; if (J && J.A) { const o = s.orbs[0]; if (o.mesh.visible) o.mesh.visible = false; PXS.put(J.A, o.x, o.y, o.z, PXS.dir8(o.dx, o.dz, PXD.yaw), 0, 0, 0, -CONFIG.PXS.fx.handUpPx); } }
   if (s.wheel && s.wheel.on && s.school === 'ming') { const J = FXP.k.ming && FXP.k.ming.proj; if (J && J.A) { const w = s.wheel; if (w.mesh.visible) w.mesh.visible = false; PXS.put(J.A, w.x, w.y, w.z, Math.floor(G.time * 1000 / 50) % 4, 0, 0, 0, -CONFIG.PXS.fx.handUpPx); } }
+}
+// A broken champion (its body leaves the scene at once, botOut): its fall is drawn where it last stood, over drawn time, then its last frame is
+// held until CONFIG.PXS.cast.fallHoldMs; then it is gone. Returns false when done.
+function pxcFall(s, dt) {
+  const k = s.school, A = PXC.at[k], m = PXC.meta[k], q = s.pxq;
+  if (q.dead0 < 0) q.dead0 = 0; else q.dead0 += dt * 1000;
+  if (q.dead0 >= CONFIG.PXS.cast.fallHoldMs) { q.vis = false; return false; }
+  let t = q.dead0, f = m.death[0] + m.death[1] - 1;
+  for (let i = 0; i < m.death[1]; i++) { if (t < m.deathMs[i]) { f = m.death[0] + i; break; } t -= m.deathMs[i]; }
+  q.anim = 'death'; q.atk0 = -1; q.mode = 0; q.cell = q.dir * m.perDir + f;
+  PXS.put(A, q.ax, q.ay, q.az, q.cell, 0, 0, 0, pxcDropFor(k, q.dir)); return true;
 }
 // Kaymuse on her seat: facing the camera (south), idle frames by drawn time.
 function pxcKaymuse(x, y, z, dt) {
@@ -8713,7 +8798,7 @@ function fxpFrame() {
 // state q (u.pxu, made once): animation, frame, distance, last place, attack start, its game windup, last health (a drop starts the hit tint).
 // A kind whose pages fail keeps its 3D rig or crowd model (PXU.kind[k] false).
 const PXU_MEN = CONFIG.PXS.units.men.map((n) => 'gold_' + n);
-const PXU = { meta: null, pal: null, pages: [], tex: [], keys: {}, kind: { guards: false, tiger: false, neutrals: false, giants: false }, failed: [], on: false };
+const PXU = { meta: null, pal: null, pages: [], tex: [], keys: {}, kind: { guards: false, tiger: false, neutrals: false, giants: false, minions: false }, failed: [], on: false };
 function pxuFetch() {
   const C = CONFIG.PXS.units;
   return fetch(C.dir + 'units.json').then((r) => { if (!r.ok) throw new Error('units.json'); return r.json(); }).then((m) => {
@@ -8754,7 +8839,8 @@ function pxuBuild() {
   PXU.kind.tiger = C.tiger && all(['tiger']);
   PXU.kind.neutrals = C.neutrals && all(['crab', 'wanderer']);
   PXU.kind.giants = C.giants && all(C.men.map((n) => 'gold_' + n));
-  PXU.on = PXU.kind.guards || PXU.kind.tiger || PXU.kind.neutrals || PXU.kind.giants;
+  PXU.kind.minions = C.minions && all(['stalker', 'howler']);
+  PXU.on = PXU.kind.guards || PXU.kind.tiger || PXU.kind.neutrals || PXU.kind.giants || PXU.kind.minions;
 }
 // Warm-up helper (under the card): a cell table holding the first cell placed on page i, so every page is drawn once.
 const pxuZero = new Float32Array(7);
@@ -8768,7 +8854,7 @@ function pxuState(u) { if (!u.pxu) u.pxu = { vis: false, lx: 0, lz: 0, anim: 0, 
 // A new run: every unit's sprite starts afresh.
 function pxuReset() {
   for (const u of GUARDS) if (u.pxu) pxuClear(u.pxu);
-  for (const u of ENEMIES.concat(NEUTRALS)) if (u.pxu) pxuClear(u.pxu);
+  for (const u of ENEMIES.concat(NEUTRALS, CUBS)) if (u.pxu) pxuClear(u.pxu);
   for (const g of P2_GIANT_T) if (g.pxu) pxuClear(g.pxu);
 }
 function pxuClear(q) { q.vis = false; q.anim = 0; q.f = 0; q.t = 0; q.runD = 0; q.atk0 = -1; q.atkA = null; q.wind = 0; q.hit0 = -99; q.st = -1; q.mode = 0; q.hp = 0; }
@@ -8819,6 +8905,71 @@ function pxuPlace(q, K, x, y, z, fx, fz, dt, asleep, atkName, tellT, wind, hp, r
   const P = K.at[cell]; if (P) PXS.putPacked(P, x, y, z, K.cells, cell, q.mode, q.mode ? 1 : 0);
 }
 // PERFRAME-END
+// ===================== GB8: palace props as PXS sprites (CONFIG.PXS.props, src/palace_art.js PX) =====================
+// One palette-indexed page (assets/px/props). Loaded with the characters; the palace art then builds the listed props as shadow casters only and
+// PA.PX.list holds them; pxrBind gives each its room and its sprite cells once (never per frame); pxrFrame draws those in attached rooms.
+const PXR = { meta: null, tex: null, A: null, cells: null, idx: {}, on: false, failed: '', n: 0, t: 0, fire: -1 };
+function pxrFetch() {
+  const C = CONFIG.PXS.props;
+  return fetch(C.dir + 'props.json').then((r) => { if (!r.ok) throw new Error('props.json'); return r.json(); }).then((m) => {
+    PXR.meta = m; const p = m.pages[0];
+    const get = () => fetch(C.dir + p.file).then((r) => { if (!r.ok) throw new Error(p.file); return r.blob(); });
+    const tries = (n) => get().catch((e) => (n > 0 ? tries(n - 1) : Promise.reject(e)));
+    return tries(CONFIG.LOAD.retry).then((b) => createImageBitmap(b, { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' })).then((bm) => {
+      const t = new THREE.Texture(bm); t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.magFilter = THREE.NearestFilter;
+      t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; PXR.tex = t;
+    });
+  }).catch((e) => { PXR.failed = String(e && e.message || e); });
+}
+function pxrBuild() {
+  const m = PXR.meta; if (!m || !PXR.tex) return;
+  const p = m.pages[0], ids = Object.keys(m.units);
+  PXR.A = PXS.makePage(PXR.tex, PXS.makePalette(m.palette), { w: p.w, h: p.h, max: CONFIG.PXS.props.max, bias: CONFIG.PXS.bias, name: 'props' });
+  PXR.A.mesh.onAfterRender = rigTick; scene.add(PXR.A.mesh); renderer.initTexture(PXR.tex);
+  PXR.cells = new Float32Array(ids.length * 7);
+  for (let i = 0; i < ids.length; i++) { const c = m.units[ids[i]].cells[0]; for (let j = 0; j < 7; j++) PXR.cells[i * 7 + j] = c[j]; PXR.idx[ids[i]] = i; }
+  PXS.putPacked(PXR.A, camera.position.x, 0, camera.position.z - 5, PXR.cells, 0, 0, 0); PXS.endPacked(PXR.A);
+  renderer.compile(scene, camera); renderer.render(scene, camera); PXS.begin(PXR.A); PXS.endPacked(PXR.A);
+  PXR.on = true; PXR.fire = CONFIG.PXS.props.fire && 'fire_0' in PXR.idx ? PXR.idx.fire_0 : -1;
+  // The sun's shadow camera also renders layer 1, where the props' meshes go (src/palace_art.js PX).
+  sun.shadow.camera.layers.enable(1);
+}
+// The sprite for a prop's kind and yaw (kind_s/_n/_e/_w when drawn, else the kind); -1 = none.
+function pxrCellOf(kind, ry) {
+  const a = ((Math.round((ry || 0) / (Math.PI / 2)) % 4) + 4) % 4, d = ['s', 'e', 'n', 'w'][a], k = kind + '_' + d;
+  return k in PXR.idx ? PXR.idx[k] : kind in PXR.idx ? PXR.idx[kind] : -1;
+}
+// After each room's art: the new props get their room and cells (ding lit/dry, vat intact/cracked).
+function pxrBind(r) {
+  for (const h of PA.PX.list) {
+    if (h.px) continue;
+    // the standard carries its school's banner (art/px/qin-chibi/tools/banner_px.py: standard_<school index>)
+    const sk = 'standard_' + h.school, std = h.kind === 'standard' && sk in PXR.idx ? PXR.idx[sk] : undefined;
+    const ry = h.root.rotation.y, a = h.kind === 'ding' ? PXR.idx.ding_lit : h.kind === 'vat' ? PXR.idx.vat : std !== undefined ? std : pxrCellOf(h.kind, ry);
+    const b = h.kind === 'ding' ? PXR.idx.ding_dry : h.kind === 'vat' ? PXR.idx.vat_cracked : a;
+    h.px = { room: r, a: a === undefined ? -1 : a, b: b === undefined ? -1 : b };
+  }
+}
+// PERFRAME-BEGIN
+// Once per drawn frame: every listed prop in an attached room (its group in the scene), the cell by its state: the 鼎 lit or dry, the vat
+// intact (st 0), cracked (1) or broken (2+: no sprite, its 3D pieces lie there).
+function pxrFrame(dt) {
+  if (!PXR.on) return;
+  const A = PXR.A, L = PA.PX.list; PXS.begin(A); PXR.n = 0; PXR.t += dt * 1000;
+  const fc = PXR.fire >= 0 ? PXR.fire + Math.floor(PXR.t / CONFIG.PXS.props.fireMs) % 4 : -1;
+  for (let i = 0; i < L.length; i++) {
+    const h = L[i], q = h.px; if (!q || !q.room.group.parent || !h.root.parent) continue;
+    let c = q.a;
+    if (h.kind === 'ding') c = h.lit ? q.a : q.b;
+    else if (h.kind === 'vat') c = h.st >= 2 ? -1 : h.st === 1 ? q.b : q.a;
+    if (c < 0) continue;
+    const p = h.root.position;
+    PXS.putPacked(A, p.x, p.y, p.z, PXR.cells, c, 0, 0); PXR.n++;
+    if (h.kind === 'ding' && h.lit && fc >= 0) PXS.putPacked(A, p.x, p.y, p.z, PXR.cells, fc, 0, 0);
+  }
+  PXS.endPacked(A);
+}
+// PERFRAME-END
 function chrFetch() {
   const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), gl = {}, fail = CHRS.failed;
   // PX11: DG's model is optional (loaded only for model '3d'): a miss sets CHRS.dgFail and DG is drawn as his sprite; it never fails the characters.
@@ -8844,6 +8995,8 @@ function chrFetch() {
   if (CONFIG.PXS.on && CONFIG.PXS.fx.on) jobs.push(fxpFetch());
   // GB6: the enemies' and neutrals' pages (optional: a kind whose pages fail keeps its 3D rig or crowd model).
   if (CONFIG.PXS.on && CONFIG.PXS.units.on) jobs.push(pxuFetch());
+  // GB8: the props' page (optional: a miss leaves the 3D props).
+  if (CONFIG.PXS.on && CONFIG.PXS.props.on) jobs.push(pxrFetch());
   // GB3: DG's ink strokes (optional: a miss leaves the strokes undrawn, never the characters).
   if (CONFIG.DG_KIT.ink.on) jobs.push(inkFetch());
   return Promise.all(jobs).then(() => { CHRS.gl = gl; });
@@ -8896,9 +9049,10 @@ function chrSpawn() {
   if (CONFIG.PXS.on && CONFIG.PXS.units.on) {
     try { pxuBuild(); } catch (e) { PXU.failed.push('build'); PXU.on = false; }
     for (const t of GUARD_TYPES) for (const u of GPOOL[t]) pxuState(u);
-    for (const u of ENEMIES.concat(NEUTRALS)) pxuState(u);
+    for (const u of ENEMIES.concat(NEUTRALS, CUBS)) pxuState(u);
     for (const g of P2_GIANT_T) pxuState(g);
   }
+  if (CONFIG.PXS.on && CONFIG.PXS.props.on) { try { pxrBuild(); } catch (e) { PXR.failed = 'build'; PXR.on = false; } }
 }
 // Warm-up under the card: every rig level and both material states drawn once, every crowd batch drawn, then all hidden again.
 function chrWarm() {
@@ -8941,7 +9095,7 @@ function chrOlCount(r) { const n = { face: 0, faceOl: 0, ol: 0 }; r.root.travers
 function dg3d() { return G.dgOn && !!CHRS.dgRig; }
 // PX11: a new run starts with the suit rigs and DG's rig hidden (scene change); chrFrame shows the ones in sight, each picking its LOD afresh.
 function chrResetShown() { pxsDgReset(); pxcReset(); fxpReset(); pxuReset(); for (const k in CHRS.suit) if (CHRS.suit[k].on) CHRS.suit[k].hide(); if (CHRS.dgRig && CHRS.dgRig.on) CHRS.dgRig.hide(); }
-function chrSuitClip(s, name) { if (!CHRS.ready) return; if (s.pxq) pxcCue(s, name); const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
+function chrSuitClip(s, name) { if (!CHRS.ready) return; if (s.pxq) pxcCue(s, name); if (s === P && name === 'hit') PXD.hit0 = G.time; const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
 function chrUnitClip(u, k) { if (!CHRS.ready || !u.rig) return; const a = u.rig.actions; u.rig.play(a[k] ? k : a.attack ? 'attack' : a.pounce ? 'pounce' : 'move'); }
 // PERFRAME-BEGIN
 // Once per drawn frame (palace art on): the cut-away of CONFIG.PAL_OCCL. Numbers only; a wall batch or door is written when its state changes.
@@ -8974,7 +9128,12 @@ function chrFrame(dt) {
     if (!r && !(s.pxq && PXC.at[s.school])) continue;
     const g = s === P ? playerGroup : s.group, vis = !!g.parent && g.visible !== false && (s === P || s.seen);
     // GB2: a champion with its school's atlas is its PXS sprite (its rig stays hidden); broken = not drawn (no death frames yet).
-    if (s !== P && s.pxq && PXC.at[s.school]) { if (r && r.on) r.hide(); if (!vis || s.dead) s.pxq.vis = false; else pxcPlace(s, g, dt); continue; }
+    if (s !== P && s.pxq && PXC.at[s.school]) {
+      if (r && r.on) r.hide();
+      if (s.dead && PXC.meta[s.school].death && s.pxq.vis) { pxcFall(s, dt); continue; }
+      if (!vis || s.dead) s.pxq.vis = false; else pxcPlace(s, g, dt);
+      continue;
+    }
     if (!vis) { if (r.on) r.hide(); continue; }
     if (!r.on) { r.show(scene); r.play(s.dead ? 'death' : 'idle'); }
     r.place(g.position.x, g.position.y, g.position.z, s.faceX, s.faceZ);
@@ -8985,12 +9144,15 @@ function chrFrame(dt) {
     const u = CHRS.units[i], r = u.rig, vis = u.alive && !!u.group.parent;
     const st = u === DEMON && G.phase !== 'hunt' && G.phase !== 'wake' ? 0 : 1;
     // GB6: the Tiger Demon, the crab and the deer as their sprites (rig hidden); the stalker, howler and cubs keep their rigs.
-    const K = u === DEMON ? (PXU.kind.tiger ? PXU.keys.tiger : null) : u.neutral && PXU.kind.neutrals ? PXU.keys[u.kind] : null;
+    // GB10: the stalker, the howler and the cubs (kinds stalker, howler) as their sprites; every move of theirs plays the one attack sheet.
+    const mk = u !== DEMON && !u.neutral && PXU.kind.minions && (u.kind === 'stalker' || u.kind === 'howler');
+    const K = u === DEMON ? (PXU.kind.tiger ? PXU.keys.tiger : null) : u.neutral && PXU.kind.neutrals ? PXU.keys[u.kind] : mk ? PXU.keys[u.kind] : null;
     if (K && u.pxu) {
       if (r.on) r.hide();
       if (!vis) { u.pxu.vis = false; continue; }
       const w = u.st === 1 ? (u.cur === 'ult' ? CONFIG.DEMON_ULT.windup : MOVES[u.cur] ? MOVES[u.cur].windup : 0.5) : 0;
-      pxuPlace(u.pxu, K, u.group.position.x, u.y, u.group.position.z, u.fx, u.fz, dt, st === 0, u.st === 1 ? (u.cur === 'ult' ? 'roar' : u.cur) : '', u.tellT, w, u.hp, CONFIG.PXS.units.runM[u === DEMON ? 'tiger' : u.kind]);
+      const an = u.st !== 1 ? '' : mk ? 'attack' : u.cur === 'ult' ? 'roar' : u.cur;
+      pxuPlace(u.pxu, K, u.group.position.x, u.y, u.group.position.z, u.fx, u.fz, dt, st === 0, an, u.tellT, w, u.hp, CONFIG.PXS.units.runM[u === DEMON ? 'tiger' : u.kind]);
       continue;
     }
     if (!vis) { if (r.on) r.hide(); continue; }
@@ -9040,7 +9202,7 @@ function chrFrame(dt) {
     r.place(g.x, 0, g.z, Math.sin(g.ry), Math.cos(g.ry));
     r.update(dt);
   }
-  pxsFrameEnd(); pxcFrameEnd(); pxuFrameEnd(); inkFrame();
+  pxsFrameEnd(); pxcFrameEnd(); pxuFrameEnd(); pxrFrame(dt); inkFrame();
 }
 // PERFRAME-END
 // Palace art: src/palace_art.js (docs/HOOKS-17de.md), built under card P on the plan in use and applied all at once; Royal Rumble takes it away
@@ -9048,6 +9210,8 @@ function chrFrame(dt) {
 // Racks, lamps, bell stands and standards would add collision (gameplay): CONFIG.PAL_ART.solidProps keeps them off.
 function artRoom(r) {
   const A = LD.art, K = A.kit, blocked = PAL.solids.filter((b) => b.s === r);
+  // GB8: the first room of a set decides whether its props are sprites (the page loaded) and starts a fresh list.
+  if (A.rooms.length === 0) { PA.PX.on = PXR.on; PA.PX.kinds = CONFIG.PXS.props.kinds; PA.PX.fire = PXR.fire >= 0; PA.PX.list.length = 0; }
   const art = PA.buildRoom(K, r, PAL.rooms, { pillars: r.spots ? r.spots.pillars : [], dais: r.spots ? r.spots.dais : null, blocks: r.spots ? r.spots.blocks : [], blocked });
   const si = r.school ? Math.max(0, CONFIG.SCHOOLS.indexOf(r.school)) : 0;
   if (PA.PAL_ART.props) {
@@ -9061,6 +9225,7 @@ function artRoom(r) {
     for (const v of P2_VATS) if (v.lay === PAL.layout && v.r0 === r) v.art = PA.addTo(art, PA.prop(K, 'vat', v.x, v.z, 0));
   }
   r.art = art; A.arts.push(art); A.rooms.push(r);
+  if (PA.PX.on) pxrBind(r);
 }
 function artDoors() { for (const d of PAL.doors) if (d.ra.art) { d.art = PA.door(LD.art.kit, d); d.cutOn = false; PA.addTo(d.ra.art, d.art); LD.art.doors.push(d); } }
 // All rooms at once (never half the art). Door panels keep their visible flag (it is the door state the checks read): an invisible material hides them.
@@ -9102,6 +9267,7 @@ function artRevert() {
   for (const k in A.gl) A.gl[k].scene.traverse((o) => { if (!o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { for (const q in m) if (m[q] && m[q].isTexture) ldFree(m[q]); m.dispose(); } if (o.geometry) o.geometry.dispose(); });
   for (const t of A.own) ldFree(t);
   for (const t of A.clones) t.dispose();
+  PA.PX.list.length = 0;
   LD.art = null; renderer.shadowMap.needsUpdate = true;
 }
 
@@ -10005,7 +10171,8 @@ window.__game = {
     // pixels, cell laid from the pivot) in buffer pixels, bottom-left origin.
     const C9 = CONFIG.PXS.dg, A9 = PXD.A;
     o.pxs = { on: PXD.on, failed: PXD.failed, vis: PXD.vis, shown: PXD.shown, dir: PXD.dir, f: PXD.f, t: PXD.t, runD: PXD.runD, anim: PXD.anim, cell: PXD.cell, n: A9 ? A9.n : 0, ov: A9 ? A9.ov : 0,
-      drawn: !!A9 && A9.mesh.visible, inScene: !!A9 && A9.mesh.parent === scene, cellPx: C9.cell, cols: C9.cols, sheet: C9.sheet, buf: [PXS.BUF.value.x, PXS.BUF.value.y] };
+      drawn: !!A9 && A9.mesh.visible, inScene: !!A9 && A9.mesh.parent === scene, cellPx: C9.cell, cols: C9.cols, sheet: C9.sheet, buf: [PXS.BUF.value.x, PXS.BUF.value.y],
+      hurt: { on: !!PXD.H, failed: PXD.hurt, n: PXD.H ? PXD.H.n : 0, mode: PXD.mode, dead0: PXD.dead0 } };
     if (A9 && PXD.vis) {
       const v = new THREE.Vector3(PXD.ax, PXD.ay, PXD.az).project(camera), ax = Math.floor((v.x * 0.5 + 0.5) * PXV.w + 0.5), ay = Math.floor((v.y * 0.5 + 0.5) * PXV.h + 0.5);
       o.pxs.left = ax - C9.pivot[0] * C9.cell; o.pxs.bottom = ay - C9.pivot[1] * C9.cell - PXD.drop[PXD.dir]; o.pxs.drop = PXD.drop.slice();
@@ -10021,8 +10188,12 @@ window.__game = {
     // anchor snapped as in the shader); the pages (instances, overflow, in the scene); kinds on; files that failed.
     const urect = (q, K) => { const v = new THREE.Vector3(q.ax, q.ay, q.az).project(camera), k = q.cell * 7; return [Math.floor((v.x * 0.5 + 0.5) * PXV.w + 0.5) + K.cells[k + 5], Math.floor((v.y * 0.5 + 0.5) * PXV.h + 0.5) + K.cells[k + 6], K.cells[k + 3], K.cells[k + 4], K.cells[k + 1], K.cells[k + 2], K.cells[k]]; };
     const ukey = (u) => (u.giant ? PXU_MEN[u.i] : u.gtype ? u.gtype : u === DEMON ? 'tiger' : u.kind);
-    o.units = GUARDS.concat(ENEMIES, NEUTRALS, P2_GIANT_T).filter((u) => u.pxu && u.pxu.vis).map((u) => { const q = u.pxu, k = ukey(u), K = PXU.keys[k]; return { key: k, cell: q.cell, mode: q.mode, anim: q.anim, f: q.f, atk: q.atk0 >= 0, at: K ? urect(q, K) : null, rigOn: !!(u.rig && u.rig.on) || (u.giant && !!(CHRS.giants[P2.giants.indexOf(u)] && CHRS.giants[P2.giants.indexOf(u)].on)) }; });
+    o.units = GUARDS.concat(ENEMIES, NEUTRALS, CUBS, P2_GIANT_T).filter((u) => u.pxu && u.pxu.vis).map((u) => { const q = u.pxu, k = ukey(u), K = PXU.keys[k]; return { key: k, cell: q.cell, mode: q.mode, anim: q.anim, f: q.f, atk: q.atk0 >= 0, at: K ? urect(q, K) : null, rigOn: !!(u.rig && u.rig.on) || (u.giant && !!(CHRS.giants[P2.giants.indexOf(u)] && CHRS.giants[P2.giants.indexOf(u)].on)) }; });
     o.pages = PXU.pages.map((A, i) => (A ? { file: PXU.meta.pages[i].file, n: A.n, ov: A.ov, inScene: A.mesh.parent === scene } : null));
+    // GB8: the props' page and the props drawn as sprites this frame, each with its kind, cell and room.
+    const pcell = (h) => (!h.px ? -1 : h.kind === 'ding' ? (h.lit ? h.px.a : h.px.b) : h.kind === 'vat' ? (h.st >= 2 ? -1 : h.st === 1 ? h.px.b : h.px.a) : h.px.a);
+    const prect = (h, c) => { if (c < 0) return null; const v = new THREE.Vector3().copy(h.root.position).project(camera), k = c * 7, C = PXR.cells; return [Math.floor((v.x * 0.5 + 0.5) * PXV.w + 0.5) + C[k + 5], Math.floor((v.y * 0.5 + 0.5) * PXV.h + 0.5) + C[k + 6], C[k + 3], C[k + 4], C[k + 1], C[k + 2], 0]; };
+    o.props = { on: PXR.on, failed: PXR.failed, n: PXR.A ? PXR.A.n : 0, ov: PXR.A ? PXR.A.ov : 0, sunL1: sun.shadow.camera.layers.isEnabled(1), ids: Object.assign({}, PXR.idx), list: PA.PX.list.map((h) => { const c = pcell(h); return { kind: h.kind, room: h.px ? h.px.room.id : '', cell: c, lit: h.lit, st: h.st, shown: !!(h.px && h.px.room.group.parent && h.root.parent) && c >= 0, at: prect(h, c), x: h.root.position.x, y: h.root.position.y, z: h.root.position.z, l1: (() => { let n = 0, v = 0, sh = 0; h.root.traverse((m) => { if (m.isMesh) { if (m.layers.mask === 2) { n++; if (m.castShadow) sh++; } else v++; } }); return [n, v, sh]; })() }; }) };
     o.unitKinds = Object.assign({}, PXU.kind); o.unitsFailed = PXU.failed.slice(); o.unitsMeta = PXU.meta ? { palette: PXU.meta.palette.length, pages: PXU.meta.pages.length } : null;
     o.dg.ownShadow = 'shadow' in DG; o.dg.blob = playerBlob.visible && blobIn; o.dg.blobR = playerBlob.scale.x * 0.6;
     const kit = LD.art && LD.art.kit, tm = (m) => (m && m.map ? { w: m.map.image.width, h: m.map.image.height, mag: m.map.magFilter === THREE.NearestFilter, compressed: !!m.map.isCompressedTexture } : null);
