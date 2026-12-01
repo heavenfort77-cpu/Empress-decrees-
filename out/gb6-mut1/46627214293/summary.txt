@@ -1,0 +1,2 @@
+FAIL no job results (0 measured)
+jobs 0; caught by named check 0 of 0
