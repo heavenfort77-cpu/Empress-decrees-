@@ -816,12 +816,14 @@ function propLOD(kit, kind, x, y, z, ry, opts) {
 // With PX.on, a listed prop's meshes move to layer 1 when it is built: the camera (layer 0) no longer draws them, the sun's shadow camera (layers 0
 // and 1) still does, so the prop keeps its real shadow under its sprite. Cards (glow halos, flames, smoke: transparent, alpha-tested or basic
 // materials) and the vat's broken pieces (shards, puddle) stay drawn in 3D. The game draws the sprite at h.root's place (PX.list).
-export const PX = { on: false, kinds: [], list: [] };
+export const PX = { on: false, kinds: [], list: [], fire: false };
 function pxHide(h) {
   const keep = (m) => m.material.transparent || m.material.alphaTest > 0 || m.material.isMeshBasicMaterial;
   const hide = (o) => o.traverse((m) => { if (m.isMesh && !keep(m)) m.layers.set(1); });
   hide(h.lod);
   for (const sn in h.states) if (sn !== 'vat_shards' && sn !== 'vat_puddle') hide(h.states[sn]);
+  // The lit 鼎's flame and glow cards too: the game draws its fire as pixels (PX.fire).
+  if (PX.fire && h.states.ding_lit) h.states.ding_lit.traverse((m) => { if (m.isMesh) m.layers.set(1); });
   PX.list.push(h);
 }
 // 鼎 one per school hall (replaces the healing altar's box): lit coals and halo, or the dry ash crust.

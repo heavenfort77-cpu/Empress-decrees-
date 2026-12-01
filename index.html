@@ -957,6 +957,9 @@ const CONFIG = {
       kinds: ['beast', 'ding', 'vat', 'crane', 'censer', 'clock', 'huabiao', 'lamp', 'bells', 'tally', 'standard'],
       // Sprites drawn at once (one page, one draw).
       max: 96,
+      // The lit 鼎's fire as pixels (art/px/qin-chibi/tools/fire_px.py: the approved hall mock's tongues, 4 frames; its 3D flame and glow cards
+      // then hidden): on, ms per frame (GUESS).
+      fire: true, fireMs: 120,
     },
   },
   // Story lines in DG's run (game batch GB5, docs/STORY-LINES.md locked 1 Dec 12:51): on = the entry, hall and throne lines are shown (the game holds
@@ -8902,7 +8905,7 @@ function pxuPlace(q, K, x, y, z, fx, fz, dt, asleep, atkName, tellT, wind, hp, r
 // ===================== GB8: palace props as PXS sprites (CONFIG.PXS.props, src/palace_art.js PX) =====================
 // One palette-indexed page (assets/px/props). Loaded with the characters; the palace art then builds the listed props as shadow casters only and
 // PA.PX.list holds them; pxrBind gives each its room and its sprite cells once (never per frame); pxrFrame draws those in attached rooms.
-const PXR = { meta: null, tex: null, A: null, cells: null, idx: {}, on: false, failed: '', n: 0 };
+const PXR = { meta: null, tex: null, A: null, cells: null, idx: {}, on: false, failed: '', n: 0, t: 0, fire: -1 };
 function pxrFetch() {
   const C = CONFIG.PXS.props;
   return fetch(C.dir + 'props.json').then((r) => { if (!r.ok) throw new Error('props.json'); return r.json(); }).then((m) => {
@@ -8924,7 +8927,7 @@ function pxrBuild() {
   for (let i = 0; i < ids.length; i++) { const c = m.units[ids[i]].cells[0]; for (let j = 0; j < 7; j++) PXR.cells[i * 7 + j] = c[j]; PXR.idx[ids[i]] = i; }
   PXS.putPacked(PXR.A, camera.position.x, 0, camera.position.z - 5, PXR.cells, 0, 0, 0); PXS.endPacked(PXR.A);
   renderer.compile(scene, camera); renderer.render(scene, camera); PXS.begin(PXR.A); PXS.endPacked(PXR.A);
-  PXR.on = true;
+  PXR.on = true; PXR.fire = CONFIG.PXS.props.fire && 'fire_0' in PXR.idx ? PXR.idx.fire_0 : -1;
   // The sun's shadow camera also renders layer 1, where the props' meshes go (src/palace_art.js PX).
   sun.shadow.camera.layers.enable(1);
 }
@@ -8945,9 +8948,10 @@ function pxrBind(r) {
 // PERFRAME-BEGIN
 // Once per drawn frame: every listed prop in an attached room (its group in the scene), the cell by its state: the 鼎 lit or dry, the vat
 // intact (st 0), cracked (1) or broken (2+: no sprite, its 3D pieces lie there).
-function pxrFrame() {
+function pxrFrame(dt) {
   if (!PXR.on) return;
-  const A = PXR.A, L = PA.PX.list; PXS.begin(A); PXR.n = 0;
+  const A = PXR.A, L = PA.PX.list; PXS.begin(A); PXR.n = 0; PXR.t += dt * 1000;
+  const fc = PXR.fire >= 0 ? PXR.fire + Math.floor(PXR.t / CONFIG.PXS.props.fireMs) % 4 : -1;
   for (let i = 0; i < L.length; i++) {
     const h = L[i], q = h.px; if (!q || !q.room.group.parent || !h.root.parent) continue;
     let c = q.a;
@@ -8956,6 +8960,7 @@ function pxrFrame() {
     if (c < 0) continue;
     const p = h.root.position;
     PXS.putPacked(A, p.x, p.y, p.z, PXR.cells, c, 0, 0); PXR.n++;
+    if (h.kind === 'ding' && h.lit && fc >= 0) PXS.putPacked(A, p.x, p.y, p.z, PXR.cells, fc, 0, 0);
   }
   PXS.endPacked(A);
 }
@@ -9192,7 +9197,7 @@ function chrFrame(dt) {
     r.place(g.x, 0, g.z, Math.sin(g.ry), Math.cos(g.ry));
     r.update(dt);
   }
-  pxsFrameEnd(); pxcFrameEnd(); pxuFrameEnd(); pxrFrame(); inkFrame();
+  pxsFrameEnd(); pxcFrameEnd(); pxuFrameEnd(); pxrFrame(dt); inkFrame();
 }
 // PERFRAME-END
 // Palace art: src/palace_art.js (docs/HOOKS-17de.md), built under card P on the plan in use and applied all at once; Royal Rumble takes it away
@@ -9201,7 +9206,7 @@ function chrFrame(dt) {
 function artRoom(r) {
   const A = LD.art, K = A.kit, blocked = PAL.solids.filter((b) => b.s === r);
   // GB8: the first room of a set decides whether its props are sprites (the page loaded) and starts a fresh list.
-  if (A.rooms.length === 0) { PA.PX.on = PXR.on; PA.PX.kinds = CONFIG.PXS.props.kinds; PA.PX.list.length = 0; }
+  if (A.rooms.length === 0) { PA.PX.on = PXR.on; PA.PX.kinds = CONFIG.PXS.props.kinds; PA.PX.fire = PXR.fire >= 0; PA.PX.list.length = 0; }
   const art = PA.buildRoom(K, r, PAL.rooms, { pillars: r.spots ? r.spots.pillars : [], dais: r.spots ? r.spots.dais : null, blocks: r.spots ? r.spots.blocks : [], blocked });
   const si = r.school ? Math.max(0, CONFIG.SCHOOLS.indexOf(r.school)) : 0;
   if (PA.PAL_ART.props) {

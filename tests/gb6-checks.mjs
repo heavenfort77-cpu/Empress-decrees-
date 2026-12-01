@@ -222,7 +222,9 @@ export async function gb8Checks(g, check, page, browser, URL0) {
       G.teleport((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2); G.step(20); G.pxRead(0, 0, 1, 1);
       const x = G.px(), P = x.props, gl = document.querySelector('canvas').getContext('webgl2'); o.rooms++; o.on = P.on; o.sunL1 = P.sunL1;
       const shown = P.list.filter((q) => q.shown);
-      if (P.n !== shown.length || P.ov) o.bad.push({ room: r.id, n: P.n, shown: shown.length, ov: P.ov });
+      // one instance per prop shown, plus the pixel fire over each lit 鼎 (CONFIG.PXS.props.fire)
+      const fires = G.config.PXS.props.fire ? shown.filter((q) => q.kind === 'ding' && q.lit).length : 0;
+      if (P.n !== shown.length + fires || P.ov) o.bad.push({ room: r.id, n: P.n, shown: shown.length, fires, ov: P.ov });
       for (const q of P.list) if (q.l1[0] === 0) o.layer.push(q.kind);
       for (const q of shown) {
         o.kinds[q.kind] = (o.kinds[q.kind] || 0) + 1;
