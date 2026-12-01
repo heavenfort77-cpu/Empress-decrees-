@@ -258,9 +258,21 @@ export async function gb8Checks(g, check, page, browser, URL0) {
   await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
   await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.pickMode('palace'); G.pickSchool(0); });
   await pg.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
-  const c = await pg.evaluate(() => { const G = __game; const r = G.palace().rooms.find((q) => q.type === 'hall'); G.teleport((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2); G.step(20); G.pxRead(0, 0, 1, 1); const P = G.px().props; return { on: P.on, failed: P.failed, n: P.n, list: P.list.length, art: G.load().palace }; });
+  const c = await pg.evaluate(() => { const G = __game; const r = G.palace().rooms.find((q) => q.type === 'hall'); G.teleport((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2); G.step(20); G.pxRead(0, 0, 1, 1); const P = G.px().props; return { on: P.on, failed: P.failed, n: P.n, list: P.list.length, hidden: P.list.filter((q) => q.l1[0] > 0).length, art: G.load().palace }; });
   await ctx.close();
-  check('1988 GB8 props fallback: page blocked = 3D props as before (no sprite list, none drawn), palace ready, no page error', !c.on && c.failed !== '' && c.n === 0 && c.list === 0 && c.art === 'ready' && perr.length === 0, JSON.stringify({ c, perr }));
+  // 1992 Load order: with the props page held back (its response delayed 15 s), the palace set builds its props first as 3D; once the page arrives
+  // they become sprites (meshes to layer 1, each prop in the attached room drawn), with no page error.
+  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 720 } }), pg2 = await ctx2.newPage(), perr2 = [];
+  pg2.on('pageerror', (x) => perr2.push(String(x).slice(0, 160)));
+  await pg2.route('**/assets/px/props/page_props_0.png', async (r) => { await new Promise((ok) => setTimeout(ok, 15000)); await r.continue(); });
+  await pg2.goto(URL0, { timeout: 120000 }); await pg2.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  await pg2.evaluate(() => { const G = __game; G.setSeed(12345); G.pickMode('palace'); G.pickSchool(0); });
+  await pg2.waitForFunction(() => !__game.loadBusy() && __game.px().props.on, null, { timeout: 240000 }).catch(() => {});
+  const e = await pg2.evaluate(() => { const G = __game; const r = G.palace().rooms.find((q) => q.type === 'hall'); G.teleport((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2); G.step(20); G.pxRead(0, 0, 1, 1); const P = G.px().props; return { on: P.on, n: P.n, list: P.list.length, hidden: P.list.filter((q) => q.l1[0] > 0).length, shown: P.list.filter((q) => q.shown).length, art: G.load().palace }; });
+  await ctx2.close();
+  check('1992 GB8 props page late: the palace built first keeps working, its props become sprites when the page arrives (all hidden from the camera, shown ones drawn)',
+    e.on && e.list > 0 && e.hidden === e.list && e.shown >= 1 && e.n >= e.shown && e.art === 'ready' && perr2.length === 0, JSON.stringify({ e, perr2 }));
+  check('1988 GB8 props fallback: page blocked = 3D props as before (none moved to layer 1, none drawn), palace ready, no page error', !c.on && c.failed !== '' && c.n === 0 && c.hidden === 0 && c.art === 'ready' && perr.length === 0, JSON.stringify({ c, perr }));
 }
 
 // Game batch GB10 check (1989): the hunt's stalker and howler as pixel sprites (CONFIG.PXS.units.minions; rendered from their 3D rigs,
