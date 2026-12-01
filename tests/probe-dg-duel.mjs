@@ -16,7 +16,7 @@ const SEEDS = +(process.argv[2] || 3), CAP = +(process.argv[3] || 45);
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
-await page.goto(`http://127.0.0.1:${server.address().port}/?lock&tier=low`, { timeout: 120000 });
+await page.goto(`http://127.0.0.1:${server.address().port}/?lock&tier=low&nostory`, { timeout: 120000 });
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
 const idle = () => page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
 const out = {};

@@ -99,10 +99,12 @@ export async function proto17cChecks(g, check, page, browser, URL0) {
   // Game changed on purpose: 34 rigs since Kaymuse, the crab and the wanderer came in (5018a70, cc4ce71); the player is DG's sprite in the pixel
   // look (batch PX1, owner 29 Nov 11:25), the suit model without it.
   // Game changed on purpose (PX11, owner 29 Nov 21:04): DG's 3D model is one more rig (35), spawned under the card with the others.
+  // Game changed on purpose (GB1, owner 30 Nov art reset + 1 Dec 13:09 "do it all"): DG is his PXS sprite (DG_KIT.model 'sprite'), so his 3D
+  // model is not loaded: 34 rigs again, no dgRig; the player is shown as his PXS sprite (checks 1905-1907) or, in a suit run, the same sprite.
   const a9 = await g(() => { const G = __game; G.chrFrame(1 / 60); G.chrFrame(1 / 60); return Object.assign(G.chars(), { px: G.px() }); });
-  const pl9 = a9.px.on && a9.px.dg.on ? a9.px.dg.vis && !a9.px.dg.rigOn : a9.on >= 1 && a9.stats.mixers + a9.stats.offscreen >= 1;
-  check('1729 characters: loaded with no failed file, 35 rigs (DG\'s 3D model included), boxes hidden, the player shown (DG sprite in the pixel look, else the animated model)',
-    a9.ready === true && a9.failed.length === 0 && a9.rigs === 35 && !!a9.dgRig && a9.bodies === false && pl9, JSON.stringify(a9));
+  const pl9 = a9.px.on && a9.px.pxs && a9.px.pxs.on ? a9.px.pxs.vis && !a9.px.dg.rigOn : a9.px.on && a9.px.dg.on ? a9.px.dg.vis && !a9.px.dg.rigOn : a9.on >= 1 && a9.stats.mixers + a9.stats.offscreen >= 1;
+  check('1729 characters: loaded with no failed file, 34 rigs (DG is his PXS sprite, no 3D model), boxes hidden, the player shown (DG PXS sprite in the pixel look, else the animated model)',
+    a9.ready === true && a9.failed.length === 0 && a9.rigs === 34 && !a9.dgRig && a9.bodies === false && pl9, JSON.stringify(a9));
 
   // 1730 Palace art on the plan in use: no file failed, every room built, doors dressed; the heaviest view in the palace start hall with guards,
   // the player and the art stays under budget (< 500 calls, < 0.5M triangles) and builds no program in play.

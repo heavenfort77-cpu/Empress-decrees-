@@ -1,0 +1,35 @@
+{
+ "effect": "hit-spark",
+ "source": "pixelfx impacts/hit-spark (MIT)",
+ "cell": [
+  136,
+  80
+ ],
+ "centre": [
+  44,
+  44
+ ],
+ "rows": [
+  "south",
+  "south-east",
+  "east",
+  "north-east",
+  "north",
+  "north-west",
+  "west",
+  "south-west"
+ ],
+ "frame_ms": [
+  33,
+  33,
+  33
+ ],
+ "hitstop_ms": 33,
+ "white_ms": 17,
+ "tint_ms": 33,
+ "tint": "#f6cb6e",
+ "tones": [
+  "#bcdcc5"
+ ],
+ "note": "centre on the hit point; rows by the blow direction; glyph per <key>_glyph.json"
+}

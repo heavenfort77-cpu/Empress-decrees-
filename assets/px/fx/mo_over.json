@@ -1,0 +1,28 @@
+{
+ "frame": 64,
+ "rows": [
+  "south",
+  "south-east",
+  "east",
+  "north-east",
+  "north",
+  "north-west",
+  "west",
+  "south-west"
+ ],
+ "tags": [
+  "windup",
+  "strike",
+  "hit",
+  "recover",
+  "stand"
+ ],
+ "ms": [
+  180,
+  50,
+  150,
+  130,
+  90
+ ],
+ "note": "effect over the attack cell (under it in the views facing away)"
+}
