@@ -1,0 +1,313 @@
+[
+ {
+  "i": 0,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1906",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 510,
+  "name": "pivot-off",
+  "want": "1906",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 1,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1906",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 412,
+  "name": "facing-mirrored",
+  "want": "1906",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 2,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1906",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 635,
+  "name": "no-row-drop",
+  "want": "1906",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 3,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1907",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 508,
+  "name": "run-by-clock",
+  "want": "1907",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 4,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1907",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 671,
+  "name": "no-reset",
+  "want": "1907",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 5,
+  "fails": [
+   "42",
+   "1705",
+   "1728",
+   "1729",
+   "1738",
+   "1739",
+   "1901",
+   "1902",
+   "1903",
+   "1904",
+   "1905",
+   "runner"
+  ],
+  "tot": [
+   "RUNTIME 298 of 310 pass"
+  ],
+  "s": 499,
+  "name": "dg-3d-default",
+  "want": "1905",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 6,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1952",
+   "1958",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 328 of 335 pass"
+  ],
+  "s": 350,
+  "name": "qw-shown",
+  "want": "1952",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 7,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1955",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 403,
+  "name": "long-not-range",
+  "want": "1955",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 8,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1967",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 658,
+  "name": "ult-no-hit",
+  "want": "1967",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 9,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1967",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 354,
+  "name": "ult-all-at-once",
+  "want": "1967",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 10,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1968",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 370,
+  "name": "fly-off",
+  "want": "1968",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 11,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1969",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 659,
+  "name": "ink-not-drawn",
+  "want": "1969",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 12,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1969",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 588,
+  "name": "ink-never-out",
+  "want": "1969",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 13,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1970",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 657,
+  "name": "swift-off",
+  "want": "1970",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 14,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1970",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 508,
+  "name": "inkcard-off",
+  "want": "1970",
+  "applied": true,
+  "caught_named": true
+ },
+ {
+  "i": 15,
+  "fails": [
+   "42",
+   "1705",
+   "1738",
+   "1739",
+   "1970",
+   "17"
+  ],
+  "tot": [
+   "RUNTIME 329 of 335 pass"
+  ],
+  "s": 513,
+  "name": "full-card-offered",
+  "want": "1970",
+  "applied": true,
+  "caught_named": true
+ }
+]
