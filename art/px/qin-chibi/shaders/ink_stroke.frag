@@ -57,6 +57,10 @@ uniform float uFleckGrav;
 uniform float uFleckSpread;
 // backsplash from the pressed head: reach (texels)
 uniform float uSplashSpeed;
+// fleck size: smallest radius and the extra a fresh fleck can have (texels); seed = a number the game changes on every stab
+uniform float uFleckR0;
+uniform float uFleckR1;
+uniform float uSeed;
 
 float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 
@@ -88,22 +92,24 @@ void main() {
   float tau = (uP - uW1) / uFleckLife;
   if (tau > 0.0 && tau < 1.0) {
     for (int i = 0; i < 8; i++) {
-      float s = float(i) + 1.0;
+      float s = float(i) + 1.0 + uSeed;
       float a = (hash(s * 3.1) - 0.5) * uFleckSpread;
       vec2 dir = vec2(uDir.x * cos(a) - uDir.y * sin(a), uDir.x * sin(a) + uDir.y * cos(a));
       vec2 pos = uTip + dir * uFleckSpeed * (0.45 + 0.55 * hash(s * 7.7)) * tau + vec2(0.0, uFleckGrav * tau * tau);
-      float r = 0.75 + 0.75 * hash(s * 1.3) * (1.0 - tau);
-      if (distance(px, floor(pos) + 0.5) < r && tau < 0.5 + 0.5 * hash(s * 5.1)) { on = 1.0; col = uInk; }
+      float r = uFleckR0 + uFleckR1 * hash(s * 1.3) * (1.0 - tau);
+      vec2 c0 = floor(pos) + 0.5;
+      vec2 c1 = floor(pos - dir * r * 1.2) + 0.5;
+      if ((distance(px, c0) < r || distance(px, c1) < r * 0.7) && tau < 0.55 + 0.45 * hash(s * 5.1)) { on = 1.0; col = uInk; }
     }
   }
   float tb = (uP - uW0) / uFleckLife;
   if (tb > 0.0 && tb < 1.0) {
     for (int i = 0; i < 5; i++) {
-      float s = float(i) + 11.0;
+      float s = float(i) + 11.0 + uSeed;
       float a = (hash(s * 3.1) - 0.5) * 2.6;
       vec2 dir = -vec2(uDir.x * cos(a) - uDir.y * sin(a), uDir.x * sin(a) + uDir.y * cos(a));
       vec2 pos = uStart + dir * uSplashSpeed * (0.4 + 0.6 * hash(s * 7.7)) * tb + vec2(0.0, uFleckGrav * tb * tb);
-      if (distance(px, floor(pos) + 0.5) < 0.9 && tb < 0.4 + 0.6 * hash(s * 5.1)) { on = 1.0; col = uInk; }
+      if (distance(px, floor(pos) + 0.5) < uFleckR0 * (0.7 + 0.6 * hash(s * 1.3)) && tb < 0.4 + 0.6 * hash(s * 5.1)) { on = 1.0; col = uInk; }
     }
   }
   if (on < 0.5) discard;
