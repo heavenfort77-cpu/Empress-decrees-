@@ -1,6 +1,7 @@
 # Handoff (2026-11-24 21:05: owner answered the three look questions (round 2 textures approved; lions become segmented bronze guardian beasts; 0.75x close zoom OK); next session: (g), then KTX2/per-level load/dispose/LOD). GDD: docs/GDD.md (also Project "empress decrees", claude/GDD.md)
 
 ## Fresh-session brief (read first)
+- 1 DEC 08:58 OWNER: DG's attack, skill and ult become calligraphy and poetry (brushstrokes); a fallen suit gives an upgrade pick (range, power or other), not a skill. Replaces the suit skill pick and the 2-skill rule. Design note docs/DG-KIT.md "PX46", nothing built, waiting for his answers A, B, C.
 - 1 DEC 08:20 OWNER: 法甲's sword attack (PX43) APPROVED; DG's brushstroke needs more flair with a shader. PX45 = klad stroke maps + art/px/qin-chibi/shaders/ink_stroke.frag (write-on, glint, flying white, bleed, flecks, drying), out/px45, BRUSH FX CHECKS 12 of 12 on headless WebGL, NOT approved, not in the game.
 - 1 DEC 07:58 OWNER: use klad; DG's attack as calligraphy brushstrokes. PX44 = art/px/qin-chibi/tools/dg_brush.py, out/px44 (effect sheet over dg_attack's frames, BRUSH CHECKS 8 of 8, klad 1 of 1), NOT approved. PX43's klad sheet made (1 of 1).
 - 1 DEC 07:18 OWNER: push allowed; glyph flash only on the nine suits, DG only when he uses a suit skill. PX43 = 法甲's basic attack round 1 (art/px/qin-chibi/tools/champ_attack.py, out/px43, ATTACK CHECKS 5 of 5, klad sheet not made), NOT approved. Next: his look, then the other eight champions, glyph flash, pixelfx effects, DG's 2-skill rule.

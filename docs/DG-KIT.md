@@ -1,4 +1,42 @@
-# DG's kit and the champion skill pick (batch PX2; design note)
+# PX46 design note (1 Dec 2026 08:58): DG writes; suits give upgrades, not skills. PROPOSAL, nothing built
+Owner 1 Dec 08:58: "change again let DG attack, skill ult to be calligraphy and poetry inspired. brush stroke for it. defeat suit only allow him to choose increase range and power or other".
+What this REPLACES (owner's own earlier decisions, changed by him): 29 Nov 13:1x "every champion he beats gives him one of its skills" (rules 3 and 5 below: the empty Q, W, R slots and the skill pick), and 1 Dec 01:30 "keep 2 taken skills" with the glyph on a taken skill. DG never uses a suit's skill now, so DG never flashes a glyph; the glyph flash stays for the nine suits' own attacks.
+What stays: DG is not a suit; nine champions as opponents; the 8 s credit window (rule 5's condition) and rule 6; the pick menu pauses the game (dt 0); the dash on Space.
+
+## The frame (lead's proposal, owner to confirm)
+- Calligraphy: the Eight Principles of 永 (永字八法), the eight basic strokes: 侧 dot, 勒 horizontal, 努 vertical, 趯 hook, 策 rising, 掠 long left-falling, 啄 short left-falling, 磔 right-falling.
+- Poetry: 荆轲's 易水歌 (Warring States, recorded in the 史记): 风萧萧兮易水寒，壮士一去兮不复还. Its second line has eight characters, one per stroke of 永.
+- DG's weapon stays the dagger from the map scroll (图穷匕见); the dagger is his brush.
+
+## Kit (values are the current CONFIG.DG_KIT numbers unless marked NEW)
+1. Attack (unchanged numbers: range 1.8 m, 0.45 s, 7 damage): each stab writes one stroke, three in turn: 掠, 啄, 磔 (the PX45 shader strokes rise, fall, dash, renamed; art exists as a sample, not approved).
+2. Skill, key E = today's Map Dagger (lunge up to 4 m, stab radius 1.2 m, 35 damage, 8 s cooldown, ignores armour), written as 勒: one long horizontal stroke laid along the lunge, with the pressed end where he lands. Same numbers, new look. Name from the poem: 一去 ("once gone").
+3. Ult, key R, NEW: 不复还 ("no return"). He writes 永 in eight strokes around himself, about 1.6 s; each stroke hits foes in its path; the eighth (磔) is the heavy one. The eight characters 壮士一去兮不复还 are written one per stroke. Charged by landing hits, like the suits' charge ults. Numbers to be set by the duel probe (tests/probe-dg-duel.mjs) so that DG with 0 upgrades wins about half of the nine duels; NOT guessed here.
+4. Dash on Space: unchanged (movement only). ASSUMED kept; the owner named attack, skill and ult.
+
+## Upgrades: the pick after a suit falls (replaces the skill pick)
+- Same trigger and menu as rule 5 (DG's damage within 8 s, game paused, 3 cards, click or keys 1/2/3, 44 px targets). Nine suits = at most nine picks.
+- Cards 1 and 2 are always offered; card 3 is one of the "other" three in turn:
+  - 长锋 Long Tip (a long-tipped brush): +12 % range on attack, skill and ult.
+  - 重墨 Heavy Ink: +12 % damage on attack, skill and ult.
+  - 疾书 Swift Hand: attack 12 % faster.
+  - 飞白 Flying White: the stroke's dry tail carries on: a stab also hits the next foe behind the first, at half damage.
+  - 余墨 Ink Remains: the ult charges 15 % faster.
+- Each card can be taken 3 times (the menu shows 1/3, 2/3, 3/3; a full card is replaced by another). Three picks of one card = x1.36, under the 1.4x cap in the standards.
+- Fairness: no upgrade changes a champion's tells; champions do not scale with DG's picks (to be checked by the bot sweep at several skill levels once built).
+
+## Art and tech consequences
+- Skill and ult strokes: klad maps + shaders/ink_stroke.frag (the PX45 route). One sample each (勒, then 永) before the rest.
+- Range upgrades lengthen the strokes: 3 variants x 4 lengths as maps, or one map stretched along the stroke by the shader. Not decided; measure both when the art is approved.
+- Characters for the ult: Cubic 11 (OFL-1.1, checked in PX42) baked as pixel bitmaps, or written as real strokes with klad (heavier, closer to the idea). Owner's call after a sample.
+- Game batch (after the design is confirmed): remove the Q, W, R slots from DG's HUD, the skill-pick cards and their TEXT keys; add the upgrade state, cards and TEXT keys; R ult; checks that change on purpose are listed in that batch, with mutation tests.
+
+## Open, owner's call
+- A. The ult idea (永 in eight strokes with the poem's eight characters), or another.
+- B. The five cards and "+12 %, 3 times each", or other cards.
+- C. Skill = the existing Map Dagger restyled (cheapest), or a new skill.
+
+# (older, partly superseded by PX46 above) DG's kit and the champion skill pick (batch PX2; design note)
 
 Owner decisions (29 Nov 2026, do not reopen):
 - 13:01: the selection shows only the Burning Palace (Royal Rumble leaves the menu); DG is not one of the nine suits (no school pick, no "Your school: ... suit").
