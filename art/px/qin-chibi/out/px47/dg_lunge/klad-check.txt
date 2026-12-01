@@ -1,2 +1,0 @@
-PASS klad dg_lunge: 512 x 64 px, 66 colours, export equals the grid: True, semi-transparent pixels 0
-KLAD CHECKS 1 of 1 PASS

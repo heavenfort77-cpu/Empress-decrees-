@@ -1,3 +1,0 @@
-PASS dg_lunge frames: 8 of 8 pass dg_move8's checks (ground row, never above the source, off the frame sides, no semi-alpha, only his own colours, one attached piece)
-PASS dg_lunge differs from the stab's strike frame in 55 % of the side view (min 8 %)
-LUNGE CHECKS 2 of 2 PASS

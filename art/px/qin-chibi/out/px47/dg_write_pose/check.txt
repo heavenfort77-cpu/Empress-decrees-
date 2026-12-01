@@ -1,0 +1,5 @@
+PASS dg_lunge frames: 24 of 24 pass dg_move8's checks (ground row, never above the source, off the frame sides, no semi-alpha, only his own colours, one attached piece)
+PASS dg_lunge: every frame differs from his stab's strike frame by 29-64 % (min 8 %)
+PASS dg_write_pose frames: 24 of 24 pass dg_move8's checks (ground row, never above the source, off the frame sides, no semi-alpha, only his own colours, one attached piece)
+PASS dg_write_pose: every frame differs from his stab's strike frame by 45-66 % (min 8 %)
+POSE CHECKS 4 of 4 PASS

@@ -1,6 +1,6 @@
 {
  "frame": 64,
- "columns": [
+ "rows": [
   "south",
   "south-east",
   "east",
@@ -10,5 +10,10 @@
   "west",
   "south-west"
  ],
- "note": "one row: columns = directions; shown while the lunge moves him, then dg_attack hit frame on landing"
+ "tags": [
+  "launch",
+  "fly",
+  "reach"
+ ],
+ "note": "rows = directions, columns = frames"
 }

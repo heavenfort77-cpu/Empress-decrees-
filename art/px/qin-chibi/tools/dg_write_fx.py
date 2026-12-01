@@ -2,13 +2,13 @@
 # Skill 一去 (the Map Dagger lunge, key E): one long 勒 (horizontal stroke) laid on the floor along the lunge: pressed head where he
 #   starts, thin level body with a streak gap, pressed stop where he lands. ONE map (painted level with klad); the shader reads it turned
 #   and stretched along the lunge (uM0, uMx, uMy), so it serves any aim angle and the 长锋 range upgrade.
-# Ult 不复还 (key R): he writes 永 on the floor around himself in eight strokes (永字八法: 侧 勒 努 趯 策 掠 啄 磔); the eight characters
-#   壮士一去兮不复还 appear one per stroke above him (Cubic 11 pixel font, OFL-1.1). ONE map painted in place; B = (stroke + position) / 8.
+# Ult 不复还 (key R): he writes 永 on the floor in front of him (owner 1 Dec 09:14) in eight strokes (永字八法: 侧 勒 努 趯 策 掠 啄 磔); the eight characters
+#   壮士一去兮不复还 are written one per stroke in two columns beside him (brush-written bitmaps from the LXGW WenKai kai font, OFL-1.1). ONE map painted in place; B = (stroke + position) / 8.
 # Both use shaders/ink_stroke.frag (write-on, wet lead with a steel glint, bleed, flecks, drying) run on headless WebGL for the previews.
 # Run: python3 -I dg_write_fx.py ROTATIONS_DIR DG_ATTACK_DIR OUTDIR NODE_MODULES_DIR [skill|ult|all]
 import sys, os, json, subprocess, shutil, math
 import numpy as np
-from PIL import Image, ImageFont, ImageDraw
+from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dg_move8 as D
 import dg_brush_fx as B
@@ -22,18 +22,19 @@ CONFIG = {
     # floor scale: screen pixels per metre along x and along depth (STUDY.md: 1 m = 36 x 24)
     'PX_M': (36.0, 24.0),
     # the pixel font for the poem's characters and its size
-    'FONT': os.path.join(HERE, '..', 'fonts', 'Cubic_11.ttf'), 'FONT_PX': 12,
+    # the poem's characters, brush-written: bitmaps baked by tools/bake_poem.py from the LXGW WenKai kai font (OFL-1.1), one cell per character
+    'POEM_PNG': os.path.join(HERE, '..', 'fonts', 'poem_kai_24px.png'), 'POEM_CELL': 26,
     # colours as in dg_brush_fx.py
     'COLOURS': B.CONFIG['COLOURS'],
     'SKILL': {
         # map size in sprite pixels (the map file is 2x this), margin before and after the stroke, paint scale
         'MAP': (256, 48), 'MARGIN': 16, 'SCALE': 4,
         # pen and hair sizes on the paint canvas, eraser size for the streak gap
-        'SIZE_INK': 60, 'SIZE_HAIR': 52, 'SIZE_GAP': 8,
+        'SIZE_INK': 60, 'SIZE_HAIR': 52, 'SIZE_GAP': 12,
         # the pressed ends are round: the stroke's line stops this far inside the lunge's ends so the ink ends where the lunge does
         'END_INSET': 5,
         # pen pressure along the 勒: pressed head, lift, thin level body, pressed stop with a small return
-        'PRESS': [(0.0, 0.6), (0.02, 1.0), (0.07, 1.0), (0.13, 0.63), (0.5, 0.6), (0.87, 0.63), (0.93, 1.0), (0.98, 1.0), (1.0, 0.6)],
+        'PRESS': [(0.0, 0.6), (0.02, 1.0), (0.07, 1.0), (0.13, 0.7), (0.5, 0.68), (0.87, 0.7), (0.93, 1.0), (0.98, 1.0), (1.0, 0.6)],
         # (measured 1 Dec: klad's ink pen draws size x 0.245 x pressure^1.5 sprite pixels wide at paint scale 4)
         # the stroke runs this far past where he lands, metres (owner 09:14: aimed down the screen it was hidden behind him; the stab
         # hits around his landing spot, radius 1.2 m, so the pressed stop marks the stab ahead of his feet)
@@ -55,6 +56,8 @@ CONFIG = {
         # the body must be at least this many ink rows thick at the waist (owner 09:14: 3 px read as a thin line); aimed at the camera at
         # least this share of the ink must show beside his body
         'WAIST_MIN': 4.0, 'SOUTH_VISIBLE_MIN': 0.35,
+        # the streak gap must stay at least this wide (pixels) in the diagonal aims too (owner 09:24: it vanished there at 2 px)
+        'GAP_MIN': 2.0,
     },
     'ULT': {
         # effect cell (sprite pixels), paint scale, where his feet stand in the cell, the 永's box on the floor (width, depth in pixels),
@@ -79,13 +82,13 @@ CONFIG = {
         # the poem line, one character per stroke. Owner 09:14: 12 px characters were small: each is enlarged to 24 px with the Scale2x
         # pixel-art rule (single-size pixels, smoothed diagonals) and the line is written the traditional way, top to bottom in two
         # columns of four, right column first: left x of the right column, top y, column pitch and row pitch in pixels
-        'POEM': '壮士一去兮不复还', 'COLS': (178, 4, 26, 25),
+        'POEM': '壮士一去兮不复还', 'COLS': (180, 4, 28, 27),
         # writing takes WRITE_S seconds, the ink is gone at LIFE_S; preview steps
         'WRITE_S': 1.6, 'LIFE_S': 2.4, 'STEPS': 30,
         # shader uniforms that differ from the attack's
         'UNIFORMS': {'uW0': 0.001, 'uLeadW': 0.05, 'uFleckSpeed': 26.0, 'uFleckLife': 0.3, 'uSeed': 5.0, 'uEase': 0.0},
-        # his writing pose (owner 09:14: he stood still): per stroke he plays his stab toward the floor (dg_attack strike, hit, recover
-        # frames at these shares of the stroke's time), facing south-west, south or south-east by where the stroke lies (pixels from him)
+        # his writing pose (owner 09:24: his own frames, not the attack's): per stroke he plays dg_write_pose press, drag, lift at these
+        # shares of the stroke's time, facing south-west, south or south-east by where the stroke lies (pixels from him)
         'POSE_SPLIT': (0.3, 0.8), 'POSE_SIDE': 18,
     },
 }
@@ -164,14 +167,6 @@ def largest(m):
         best = max(best, (n, k))
     return lab == best[1]
 
-def scale2x(g):
-    # Scale2x (EPX) on a two-level bitmap: twice the size, diagonals smoothed, every pixel still one pixel
-    h, w = g.shape; p = np.pad(g, 1); out = np.zeros((h * 2, w * 2), bool)
-    P = p[1:-1, 1:-1]; A_ = p[:-2, 1:-1]; B_ = p[1:-1, 2:]; C_ = p[1:-1, :-2]; D_ = p[2:, 1:-1]
-    out[0::2, 0::2] = np.where((C_ == A_) & (C_ != D_) & (A_ != B_), A_, P); out[0::2, 1::2] = np.where((A_ == B_) & (A_ != C_) & (B_ != D_), B_, P)
-    out[1::2, 0::2] = np.where((D_ == C_) & (D_ != B_) & (C_ != A_), C_, P); out[1::2, 1::2] = np.where((B_ == D_) & (B_ != A_) & (D_ != C_), D_, P)
-    return out
-
 def over(lo, hi):
     c = lo.copy(); m = hi[..., 3] > 0; c[m] = hi[m]; return c
 
@@ -215,6 +210,22 @@ def skill(rot, atk, out, node_modules):
     waist = (th[4] + th[5]) / 2; okk = th[0] >= K['END_OVER_WAIST'] * waist and th[9] >= K['END_OVER_WAIST'] * waist
     okk = okk and waist >= K['WAIST_MIN']
     res.append((okk, f"skill 勒 shape (east): ink rows per tenth {' '.join(f'{v:.1f}' for v in th)}; waist {waist:.1f} (min {K['WAIST_MIN']}); head {th[0] / waist:.1f} x and stop {th[9] / waist:.1f} x the waist (min {K['END_OVER_WAIST']})"))
+    gapw = []
+    for vi, (name, deg, rf, A, Bp, sd, Land) in enumerate(geo):
+        if name not in ('north-east', 'aim-20', 'east'): continue
+        m = largest(cellA(vi, pk[vi])); nrm = np.array([-sd[1], sd[0]]); best = 0.0
+        for t in np.arange(0.25, 0.7, 0.02):
+            p0 = A + (Bp - A) * t; on = []
+            for q in np.arange(-6, 6, 0.25):
+                x, y = int(p0[0] + nrm[0] * q), int(p0[1] + nrm[1] * q); on.append(0 <= x < C and 0 <= y < C and bool(m[y, x]))
+            on = np.array(on); idx = np.where(on)[0]
+            if len(idx) < 2: continue
+            seg = on[idx[0]:idx[-1] + 1]; cur = run = 0
+            for v in seg:
+                cur = 0 if v else cur + 1; run = max(run, cur)
+            best = max(best, run * 0.25)
+        gapw.append((name, best))
+    res.append((min(w for _, w in gapw) >= K['GAP_MIN'], 'skill streak gap, widest across the waist: ' + ', '.join(f'{n} {w:.1f} px' for n, w in gapw) + f" (min {K['GAP_MIN']})"))
     fullw = [steps[k] for k in pk]; res.append((all(w1 <= s <= K['UNIFORMS']['uD0'] + 0.08 for s in fullw), f'skill is fullest after the lunge and before the drying: {min(fullw):.2f}-{max(fullw):.2f} (lunge ends {w1:.2f})'))
     # previews: DG lunges along the stroke (his strike frame while moving, hit frame on landing, then standing); the ink is under him
     meta = json.load(open(os.path.join(atk, 'dg_attack.json'))); sheet64 = np.array(Image.open(os.path.join(atk, 'dg_attack_8dir_1x.png')).convert('RGBA'))
@@ -223,9 +234,9 @@ def skill(rot, atk, out, node_modules):
         name, deg, rf, A, Bp, sd, Land = geo[vi]; p = steps[k]; vrow = int(round((deg % 360) / 45)) % 8
         # dg_move8 order starts at south and turns toward east: south, south-east, east, north-east, north, north-west, west, south-west
         row = {0: 2, 1: 1, 2: 0, 3: 7, 4: 6, 5: 5, 6: 4, 7: 3}[vrow]
-        fi = 2 if p < w1 + 0.2 else 4; pos = A + (Land - A) * min(p / w1, 1.0)
+        fi = 2 if p < w1 + 0.2 else 4; pos = A + (Land - A) * min(p / w1, 1.0); li = min(int(p / w1 * 3), 2)
         base = np.array(Image.open(os.path.join(rot, D.ORDER[row] + '.png')).convert('RGBA')); gy = int(np.where(base[..., 3].any(1))[0].max())
-        spr = np.zeros((C, C, 4), np.uint8); x0 = int(round(pos[0])) - 32; y0 = int(round(pos[1])) - gy; cell = lunge[:, row * 64:(row + 1) * 64] if p < w1 else sheet64[row * 64:(row + 1) * 64, fi * 64:(fi + 1) * 64]
+        spr = np.zeros((C, C, 4), np.uint8); x0 = int(round(pos[0])) - 32; y0 = int(round(pos[1])) - gy; cell = lunge[row * 64:(row + 1) * 64, li * 64:(li + 1) * 64] if p < w1 else sheet64[row * 64:(row + 1) * 64, fi * 64:(fi + 1) * 64]
         xa, ya = max(x0, 0), max(y0, 0); xb, yb = min(x0 + 64, C), min(y0 + 64, C); spr[ya:yb, xa:xb] = cell[ya - y0:yb - y0, xa - x0:xb - x0]
         return spr
     comp = lambda vi, k: over(F[vi * C:(vi + 1) * C, k * C:(k + 1) * C], sprite(vi, k))
@@ -257,12 +268,14 @@ def ult(rot, atk, out, node_modules):
     hair = export(hair_doc, C, C, S)
     mp = np.zeros((C, C, 4), np.uint8); mp[..., 0] = np.round(body * 255); mp[..., 1] = np.round(hair * 255); mp[..., 2] = np.round(pos * 255); mp[..., 3] = np.round(np.clip(blur(body, 1.6), 0, K['FIELD_MAX']) * 255)
     # the poem: one character per stroke, written at the start of its stroke (B = the stroke's first value); solid, no bleed field beyond itself
-    ft = ImageFont.truetype(CONFIG['FONT'], CONFIG['FONT_PX']); cx0, cy0, cpx, cpy = K['COLS']; chars = []
+    pm = np.array(Image.open(CONFIG['POEM_PNG']).convert('L')) > 127; pc = CONFIG['POEM_CELL']; cx0, cy0, cpx, cpy = K['COLS']; chars = []
     for i, ch in enumerate(K['POEM']):
-        im = Image.new('L', (16, 16), 0); dr = ImageDraw.Draw(im); dr.fontmode = '1'; dr.text((0, 0), ch, font=ft, fill=255); g = scale2x(np.array(im) > 0)
+        g = pm[:, i * pc:(i + 1) * pc]
         ys, xs = np.where(g); x0 = cx0 - (i // 4) * cpx; ry = cy0 + (i % 4) * cpy
         for y, x in zip(ys, xs):
-            mp[ry + y, x0 + x] = (255, 150, int(round((i + 0.02) / NS * 255)), int(round(K['FIELD_MAX'] * 255)))
+            # written on with its stroke: top to bottom, left to right within the character (B runs through stroke i's share)
+            q = (0.8 * (y - ys.min()) / max(1, ys.max() - ys.min()) + 0.2 * (x - xs.min()) / max(1, xs.max() - xs.min()))
+            mp[ry + y, x0 + x] = (255, 150, int(round((i + 0.02 + 0.96 * q) / NS * 255)), int(round(K['FIELD_MAX'] * 255)))
         chars.append((ch, [(ry + y, x0 + x) for y, x in zip(ys, xs)]))
     mp[mp[..., 3] < 4] = 0
     map_png = os.path.join(out, 'dg_ult_yong_map.png'); Image.fromarray(mp).save(map_png)
@@ -283,24 +296,28 @@ def ult(rot, atk, out, node_modules):
     gaps_ = [first[i + 1] - first[i] for i in range(NS - 1)] if all(f is not None for f in first) else [0]
     oko = all(f is not None for f in first) and all(first[i] < first[i + 1] for i in range(NS - 1)) and max(gaps_) - min(gaps_) <= 2
     res.append((oko, 'ult strokes appear in writing order, each at least half written by step: ' + ' '.join(f"{K['STROKES'][i][0]} {first[i]}" for i in range(NS)) + f' (of {N}; must rise, and the steps between strokes may differ by at most 2: even pace)'))
+    sfull = [next((k for k in range(N) if (cellA(k) & band(i)).sum() >= 0.9 * band(i).sum()), None) for i in range(NS)]
     cfirst = [next((k for k in range(N) if sum(cellA(k)[y, x] for y, x in px) >= 0.9 * len(px)), None) for ch, px in chars]
-    okc = all(c is not None for c in cfirst) and all(cfirst[i] <= first[i] for i in range(NS)) and all(cfirst[i] < cfirst[i + 1] for i in range(NS - 1))
-    res.append((okc, 'ult characters appear one per stroke, each no later than its stroke: ' + ' '.join(f'{chars[i][0]} {cfirst[i]}' for i in range(NS))))
+    okc = all(c is not None for c in cfirst + sfull) and all(cfirst[i] <= sfull[i] + 1 for i in range(NS)) and all(cfirst[i] < cfirst[i + 1] for i in range(NS - 1))
+    res.append((okc, 'ult characters are written one per stroke, each done no later than one step after its stroke: ' + ' '.join(f'{chars[i][0]} {cfirst[i]}/{sfull[i]}' for i in range(NS))))
     pkk = int(cnt.argmax()); allc = all(sum(cellA(pkk)[y, x] for y, x in px) >= 0.9 * len(px) for ch, px in chars)
     res.append((allc and w1 - 0.05 <= steps[pkk] <= w1 + 0.15, f'ult is fullest at {steps[pkk]:.2f} (writing ends {w1:.2f}) with all 8 characters and {int(cnt[pkk])} pixels'))
     # his writing pose: per stroke his stab frames toward the floor, turned to the side the stroke lies on; the ink is all under him
     meta = json.load(open(os.path.join(atk, 'dg_attack.json'))); sheet64 = np.array(Image.open(os.path.join(atk, 'dg_attack_8dir_1x.png')).convert('RGBA')); tg = meta['tags']
+    wp = np.array(Image.open(os.path.join(os.path.dirname(out), 'dg_write_pose', 'dg_write_pose_8dir_1x.png')).convert('RGBA'))
     face = []
     for sg in segs:
         mx = (sg['a'][0] + sg['b'][0]) / 2 - fx; face.append('south-west' if mx < -K['POSE_SIDE'] else 'south-east' if mx > K['POSE_SIDE'] else 'south')
     stroke_s = K['WRITE_S'] / 1.05 / NS
     def comp(k):
-        t = steps[k] * K['LIFE_S']; i = int(t / stroke_s); row = D.ORDER.index(face[min(i, NS - 1)]); fi = tg.index('stand')
+        t = steps[k] * K['LIFE_S']; i = int(t / stroke_s); row = D.ORDER.index(face[min(i, NS - 1)])
+        cell = sheet64[row * 64:(row + 1) * 64, tg.index('stand') * 64:(tg.index('stand') + 1) * 64]
         if i < NS:
-            ph = (t - i * stroke_s) / stroke_s; fi = tg.index('strike') if ph < K['POSE_SPLIT'][0] else tg.index('hit') if ph < K['POSE_SPLIT'][1] else tg.index('recover')
-        else: row = D.ORDER.index('south')
+            ph = (t - i * stroke_s) / stroke_s; wi = 0 if ph < K['POSE_SPLIT'][0] else 1 if ph < K['POSE_SPLIT'][1] else 2
+            cell = wp[row * 64:(row + 1) * 64, wi * 64:(wi + 1) * 64]
+        else: row = D.ORDER.index('south'); cell = sheet64[row * 64:(row + 1) * 64, tg.index('stand') * 64:(tg.index('stand') + 1) * 64]
         base = np.array(Image.open(os.path.join(rot, D.ORDER[row] + '.png')).convert('RGBA')); gy = int(np.where(base[..., 3].any(1))[0].max())
-        spr = np.zeros((C, C, 4), np.uint8); spr[fy - gy:fy - gy + 64, fx - 32:fx + 32] = sheet64[row * 64:(row + 1) * 64, fi * 64:(fi + 1) * 64]
+        spr = np.zeros((C, C, 4), np.uint8); spr[fy - gy:fy - gy + 64, fx - 32:fx + 32] = cell
         return over(F[:C, k * C:(k + 1) * C], spr)
     poses = len({(int(steps[k] * K['LIFE_S'] / stroke_s), comp(k)[fy - 64:fy + 2, fx - 32:fx + 32].tobytes()) for k in range(N)})
     res.append((len(set(face)) == 3, f"ult writing pose: he faces {', '.join(sorted(set(face)))} by stroke ({' '.join(face[i][6:] or 's' for i in range(NS))})"))

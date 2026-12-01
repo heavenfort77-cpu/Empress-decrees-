@@ -304,7 +304,9 @@ def make_body(P, base_key, spec):
         else: a[chin - 3:, c:63] = a[chin - 3:, c + 1:64].copy(); a[chin - 3:, 63] = 0
     return a
 
-def build(bases, name, k):
+def build(bases, name, k, xform=None):
+    # xform (PX48 attacks): called with the weapon layers (front, back) and the pose numbers before they are stamped; returns new
+    # (front, back). None = the standing sprite, unchanged.
     S = dict(CHARS[name]); yaw = math.radians(45 * k); fx, fy = math.sin(yaw), math.cos(yaw); S['_fy'] = fy; S['_fx'] = fx
     rx, ry = -fy, fx                                              # the character's right on screen, and how near the viewer it is
     B = bases[S['body']].parts(k); hb = S.get('head') or S['body']; H = bases[hb].parts(k)
@@ -387,6 +389,7 @@ def build(bases, name, k):
         for side, rampn in (('R', 'lac_black'), ('L', 'offwhite')):
             hxp, hyp, dep = hands[side]; out_ = rx if side == 'R' else -rx
             p = layer(); disc(p, hxp + out_ * 2 + fx * 3, hyp - 8, 3, RAMPS[rampn]); stamp(tgt(dep), inked(p))
+    if xform: front, back = xform(front, back, dict(hands=hands, rx=rx, ry=ry, fx=fx, fy=fy, ground=ground, cx=cx, chin=B['chin'], hy=hy))
     out = layer(); stamp(out, back)
     if fy < -0.3 and c in ('plume',): pass
     stamp(out, body)
