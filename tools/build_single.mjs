@@ -1,6 +1,6 @@
 // Single-file HTML build (owner 25 Nov 11:22 "i want it as a html"; recipe HANDOFF.md "Single-file HTML build"): esbuild bundles the module script
 // of index.html with lib/three.module.min.js (alias three) and every src/ and lib/jsm import into one inline module; the importmap goes; every
-// runtime asset path ('assets/...', './assets/...', the basis transcoder folder) points at raw.githubusercontent.com at the given commit (CORS *);
+// runtime asset path ('assets/...', './assets/...', 'art/suits/...', the basis transcoder folder) points at raw.githubusercontent.com at the given commit (CORS *);
 // CONFIG.LOAD.fmt is 'png' (the recipe's route). The commit must be pushed before the file is opened.
 // Usage: node tools/build_single.mjs <commit> <out.html> [esbuild module dir]
 import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
@@ -22,11 +22,11 @@ try {
   code = r.outputFiles[0].text;
 } finally { unlinkSync(entry); }
 const before = code.length;
-code = code.replace(/(['"`])\.\/assets\//g, `$1${BASE}assets/`).replace(/(['"`])assets\//g, `$1${BASE}assets/`).replace(/(['"`])lib\/jsm\/libs\/basis\//g, `$1${BASE}lib/jsm/libs/basis/`);
+code = code.replace(/(['"`])\.\/assets\//g, `$1${BASE}assets/`).replace(/(['"`])assets\//g, `$1${BASE}assets/`).replace(/(['"`])lib\/jsm\/libs\/basis\//g, `$1${BASE}lib/jsm/libs/basis/`).replace(/(['"`])art\/suits\//g, `$1${BASE}art/suits/`);
 const fmt = code.replace(/fmt: "ktx2"|fmt: 'ktx2'/, "fmt: 'png'");
 if (fmt === code) { console.log("FAIL CONFIG.LOAD.fmt 'ktx2' not found in the bundle"); process.exit(1); }
 code = fmt;
-const left = (code.match(/(['"`])(\.\/)?assets\//g) || []).length;
+const left = (code.match(/(['"`])(\.\/)?(assets|art\/suits)\//g) || []).length;
 let page = html.replace(/<script type="importmap">[\s\S]*?<\/script>\s*/, '').replace(m[0], () => '<script type="module">\n' + code.replace(/<\/script/g, '<\\/script') + '\n</script>');
 writeFileSync(out, page);
 const n = (code.match(new RegExp(BASE.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'), 'g')) || []).length;

@@ -9133,7 +9133,7 @@ const LD_JOBS = {
       if (!LD.started) {
         LD.started = true; const g = LD.gen, gl = {}, tx = {}, own = [], clones = [], failed = [], ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
         Object.values(CONFIG.TEX.files).forEach((n, i) => { const f = LD.files && LD.files[i]; if (f && f.t) { const c = f.t.clone(); c.repeat.set(1, 1); c.offset.set(0, 0); c.needsUpdate = true; tx[n] = c; clones.push(c); } });
-        ldWait(Promise.all(PA.files('./').map((f) => ld.loadAsync(f.url).then((x) => { gl[f.key] = x; }, () => failed.push(f.key)))
+        ldWait(Promise.all(PA.files('').map((f) => ld.loadAsync(f.url).then((x) => { gl[f.key] = x; }, () => failed.push(f.key)))
           .concat(PA.textureNames().filter((n) => !tx[n]).map((n) => ldOne(n).then((f) => { if (f.t) { tx[n] = f.t; own.push(f.t); } else failed.push(n); }))))
           .then(() => { if (g === LD.gen) LD.art = { gl, tx, own, clones, failed, it: null, kit: null, ri: 0, arts: [], rooms: [], doors: [], on: false, warm: false }; else { for (const t of own) ldFree(t); for (const t of clones) t.dispose(); } }));
       }

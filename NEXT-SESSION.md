@@ -4,6 +4,22 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
+## 1 Dec 13:09-16:5x: "do it all" session (read this block first)
+- OWNER 13:09 "do it all" (= the open art list + the game batch), 13:10 "allow access" (push). Plan: docs/GAME-BATCH-PLAN.md (GB1-GB8, readiness 89, premortem).
+- GAME (branch px-19, bc68c4c): GB1 PXS sprite layer src/pxs.js + DG 8-dir sheet (DG_KIT.model 'sprite'); GB2 nine champions + Kaymuse as sprites
+  (assets/px/cast, tools/pack_cast.py), hit tint, FIX: champions' groups now follow them in the palace phase (placeView); GB3 DG kit PX46
+  (ink strokes via src/inkfx.js + assets/fx/ink, 一去/勒, ult 不复还, five cards, Q/W hidden); GB4 glyph + hit effect at the impact,
+  projectiles, 墨 flash / 道 wave, hit-stop cap 100 ms (assets/px/fx, tools/pack_fx.py); GB5 story lines (CONFIG.STORY; tests use ?nostory).
+  Suite 46604054562 340 of 344 (42, 1705, 1738, 1739 = baseline). Mutations 46587372355 16/16, 46600399849 14/14, 46604137777 3/3.
+  Duel 46587467213: DG 7 of 9 (loses ru, yinyang); the ult never charges in a 1v1, so its damage (10 x7 + 30) is a GUESS.
+  Single file: tools/build_single.mjs <commit> <out> /home/claude/buildtools (esbuild 0.24 there). Exact file and real-GPU runs: see HANDOFF top.
+- NOT DONE (next, in order): GB6 enemies as sprites (guards, gold men, tiger, crab, deer; their loops/attacks PX32/PX35/PX36-41 unapproved),
+  GB7 hall floor and wall at pixel size, champions' hit/death frames (only DG has PX54), DG's hit/death in game, DG writing pose for the ult.
+- ART made this session, NOT approved (STUDY.md PX52-PX57): PX52 cast idle+run (in the game now), PX53 machine hits, PX54 DG hit/death,
+  PX55 Stalker cub, PX56 mo cleanup + DG tip (5 of 6: rivets), PX57 石狮 (lead look FAIL, not shown). Axe shackle fix waits for his yes/no.
+- Blocked here: klad build, pixelfx npm install (PX51 mutations, klad sheets px49-px51).
+- Rule learned: a local test runner must use the suite's URL (with &nostory), or DG's run holds at the first step.
+
 ## APPROVED 1 Dec 12:51 + NEXT = the game batch (read this block first)
 - OWNER 12:51 "all ok". Read as approving: glyph flash at the impact (PX49), hit effects (PX50, PX51), story lines (docs/STORY-LINES.md, now LOCKED). Assumed also approved (same waiting list): cast sprites PX17-PX20 (阴阳 two-tone), DG skill/ult PX47 round 3, champion attacks PX48 round 2. Told to him in the reply.
 - NEXT (his order since 1 Dec 01:30, now unblocked): the game batch, in a FRESH session (this one is large). Scope: DG's kit (attack = three brush strokes, skill 勒 = Map Dagger restyled, ult 永 with the poem; docs/DG-KIT.md PX46) and the five upgrade cards (+12 %, 3 each) on a suit's defeat; the approved sheets in index.html (cast, attacks, projectiles, glyph flash at the impact, hit spark/white/gold tint, hit-stop by weight from out/px51/*_hit.json and out/px50/hit_fx_fa.json); the story lines (her order, plea, answer per hall; entry and throne) as config text keys; suite and mutations on CI; exact-file probe; real-GPU perf run; then the HTML build for his phone and Chrome.
