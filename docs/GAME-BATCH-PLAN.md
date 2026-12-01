@@ -1,5 +1,7 @@
 # Game batch plan (1 Dec 2026 13:3x, owner 13:09 "do it all")
 
+STATUS 1 Dec 16:5x: GB1-GB5 DONE in bc68c4c (suite 46604054562 340/344, baseline fails only). GB6, GB7 NOT started. GB8 partial: exact-file and real-GPU runs on bc68c4c (HANDOFF top bullet).
+
 Goal: the approved pixel art plays in the game: DG's calligraphy kit and the five cards, the cast and enemies as pixel sprites, attacks, glyph flash, hit effects with hit-stop, the locked story lines, the approved hall floor and wall, the ink shader. Delivered as one HTML file for his phone and Chrome, with the suite and mutations on CI, the exact-file probe and a real-GPU run.
 Sources: audits of 1 Dec 13:2x (character touch points: src/chars.js, index.html chrSpawn 8157, chrFrame 8238, drawGuards 7350; DG kit, pick, HUD, TEXT: index.html 834-869, 2194-2307, 7635-7690, 1043-1168).
 
