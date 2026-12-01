@@ -9,6 +9,8 @@
 export function makeCards(THREE, meta, tex, ramp, opts) {
   const o = opts || {};
   const POOL = Object.assign({ soft_a: 64, soft_b: 48, ground: 48 }, o.pool || {});
+  // o.pixel = flat ramp steps (0 = the painted soft look): every card drawn as flat steps with a hard edge, opaque.
+  const PX = o.pixel | 0;
   const names = Object.keys(meta.effects), NFX = names.length, idx = {};
   names.forEach((n, i) => { idx[n] = i; });
   const rows = meta.ramps.rows, nRows = rows.length;
@@ -39,6 +41,8 @@ varying vec2 vUv; varying float vRow; varying float vAlpha; varying float vAsh;
 #include <fog_pars_fragment>
 void main() {
   vec2 va = texture2D(map, vUv).rg; float a = va.y * vAlpha;
+${PX ? `  // pixel look (owner 1 Dec 18:04 "finish all conversion to pixel"): the value in ${PX} flat steps of its ramp, the edge cut hard at half alpha
+  va.x = (floor(va.x * ${PX}.0) + 0.5) / ${PX}.0; if (a < 0.5) discard; a = 1.0;` : ''}
   float rx = va.x * (uRampW - 1.0) / uRampW + 0.5 / uRampW;
   vec3 col = mix(texture2D(ramp, vec2(rx, vRow)).rgb, texture2D(ramp, vec2(rx, uAshV)).rgb, vAsh);
 #ifdef USE_FOG
@@ -87,6 +91,7 @@ ${cut ? `#ifdef ALPHA_TO_COVERAGE
         uAshV: { value: (rows.indexOf('ash') + 0.5) / nRows }, uFxA: { value: U.A }, uFxB: { value: U.B }, uFxC: { value: U.C }, uFxD: { value: U.D } }]) });
     mat.uniforms.map.value = tex[an]; mat.uniforms.ramp.value = ramp; mat.uniforms.uTime = uTime;
     if (cut) { mat.alphaToCoverage = true; mat.transparent = false; mat.depthWrite = true; mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -2; }
+    else if (PX) { mat.transparent = false; mat.depthWrite = false; }
     else { mat.transparent = true; mat.depthWrite = false; mat.premultipliedAlpha = true; mat.blending = THREE.NormalBlending; }
     const mesh = new THREE.Mesh(g, mat);
     mesh.matrixAutoUpdate = false; mesh.renderOrder = cut ? 1 : 3; mesh.name = 'fxcards_' + an;

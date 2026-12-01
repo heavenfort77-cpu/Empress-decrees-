@@ -747,7 +747,10 @@ const CONFIG = {
   // stateS s longest a skill state card follows its suit when the skill gives no duration; healGapS s without healing that ends a 鼎/altar heal card;
   // burnGapS s between the smoke puffs at each door of a warned wing.
   FX: { on: true, base: './assets/vfx/', pool: { soft_a: 64, soft_b: 48, ground: 48 }, dtMax: 0.05, cardFwd: 0.6, pitchSin: 0.643, sphereR: 40,
-    hitS: 0.6, boltS: 0.2, stateS: 8, healGapS: 0.1, burnGapS: 0.6 },
+    hitS: 0.6, boltS: 0.2, stateS: 8, healGapS: 0.1, burnGapS: 0.6,
+    // Pixel look for every painted card (owner 1 Dec 18:04 "finish all conversion to pixel"; src/fx/cards.js): the value in this many flat steps of
+    // its ramp, the edge cut hard at half alpha, opaque (no soft blending); 0 = the painted soft look. NOT approved: on so he judges it in play.
+    pixel: 4 },
   // Music intensity levels and ambience (docs/HOOKS-17c.md section 5; a proposal from docs/AUDIO.md made concrete, not tuned): levels 0-1,
   // fightS s a fight lasts after the last blow, lowHp share, lastSuits = peak at or under this many suits, holdS s before a level falls.
   INTENSITY: { explore: 0.1, near: 0.3, fight: 0.5, danger: 0.7, peak: 1.0, fightS: 4, lowHp: 0.5, lastSuits: 2, holdS: 3 },
@@ -1721,7 +1724,7 @@ const camera = new THREE.PerspectiveCamera(CONFIG.CAM_FOV, innerWidth / innerHei
 // atlases load once under the loading card (ldFx) and are kept for both modes; sounds render after the first gesture (sound.js unlock).
 Object.assign(INT_CONFIG, CONFIG.INTENSITY);
 if (CONFIG.SND.on) SND.init({ unlockEl: window, profile: CONFIG.SND.profile || (TOUCH ? 'phone' : 'desktop') });
-FX.initFx({ THREE, scene, snd: CONFIG.SND.on ? SND : null, tier, cfg: { cards: CONFIG.FX.on, base: CONFIG.FX.base, pool: CONFIG.FX.pool, dtMax: CONFIG.FX.dtMax,
+FX.initFx({ THREE, scene, snd: CONFIG.SND.on ? SND : null, tier, cfg: { cards: CONFIG.FX.on, base: CONFIG.FX.base, pool: CONFIG.FX.pool, dtMax: CONFIG.FX.dtMax, pixel: CONFIG.FX.pixel,
   cardFwd: CONFIG.FX.cardFwd, pitchSin: CONFIG.FX.pitchSin, sphereR: CONFIG.FX.sphereR } });
 // Event ids per phase ('' = none) for the kits, the hunt units and the guard moves; every phase '' until the table has loaded (fxIdsAll).
 const FX_NONE = Object.freeze({ tell: '', rel: '', hit: '', whiff: '', trail: '', state: '', end: '' });
