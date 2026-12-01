@@ -30,7 +30,7 @@ def main(px43, px48, hall_png, outdir):
     for n, (key, src, proj) in enumerate(CONFIG['LINEUP']):
         d = os.path.join(px43 if src == 'px43' else px48, f'{key}_attack'); meta = json.load(open(os.path.join(d, f'{key}_attack.json' if src == 'px43' else f'{key}_attack_8dir.json')))
         sheet = np.array(Image.open(os.path.join(d, f'{key}_attack_8dir_1x.png')).convert('RGBA'))
-        wave = os.path.join(d, 'wave', f'{key}_wave_8dir_1x.png'); wave = np.array(Image.open(wave).convert('RGBA')) if os.path.exists(wave) else None
+        wave = [os.path.join(d, e_, f'{key}_{e_}_8dir_1x.png') for e_ in ('wave', 'flash')]; wave = [w_ for w_ in wave if os.path.exists(w_)]; wave = np.array(Image.open(wave[0]).convert('RGBA')) if wave else None
         ps = None; rel = None; speed = None
         if proj:
             pm = json.load(open(os.path.join(d, proj, f'{key}_{proj}.json'))); pimg = np.array(Image.open(os.path.join(d, proj, f'{key}_{proj}_1x.png')).convert('RGBA')); P = pm['cell']

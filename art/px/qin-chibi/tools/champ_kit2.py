@@ -296,7 +296,21 @@ def make_body(P, base_key, spec):
                 keep[max(l, lo - pad):min(r, hi + pad) + 1] = True
             a[y, ~keep] = 0
         k = dilate(erode(a[..., 3] > 0)) & (a[..., 3] > 0); a[~k] = 0
-    a = remap(a, a[..., 3] > 0, ROLES[base_key], spec.get('body_map', {}))
+    al_ = a[..., 3] > 0
+    if spec.get('split'):
+        # a robe of two halves split at the centre seam (owner 1 Dec 09:53, 阴阳: half black, half white; the dark orb in the right hand
+        # against the white half, the light orb in the left hand against the black half). The character's right half takes the
+        # 'right' map. Seen from the side only the near half shows; turned, the seam sits off centre toward the turn.
+        fx, fy = spec['_fx'], spec['_fy']; rx = -fy; xs_ = np.arange(64)[None, :].repeat(64, 0)
+        sh = np.where(al_[chin - 2:chin + 9].any(0))[0]; R = (sh.max() - sh.min()) / 2 + 1 if len(sh) else 12; cx0 = P['cx']
+        if abs(rx) < 0.3: right = np.full((64, 64), fx > 0)
+        else:
+            seam = cx0 + fx * R if fy >= 0 else cx0 - fx * R; right = (xs_ + 0.5 - seam) * np.sign(rx) > 0
+        rmask = al_ & right
+        a_r = remap(a, rmask, ROLES[base_key], dict(spec.get('body_map', {}), **spec['split']))
+        a = remap(a, al_ & ~right, ROLES[base_key], spec.get('body_map', {})); a[rmask] = a_r[rmask]
+    else:
+        a = remap(a, al_, ROLES[base_key], spec.get('body_map', {}))
     cx = int(round(P['cx']))
     for off in sorted(spec.get('slim', ()), key=lambda o: -abs(o)):
         c = cx + off
@@ -424,7 +438,7 @@ def finish(out, B, hd):
 CHARS = {
     'ru':   dict(title='儒甲 君子', body='fa', head='dao', cut_topknot=True, crest='board', head_dy=-2, face=('moustache_beard',),
                  body_map={'plate': 'lac_brown', 'metal': 'gold', 'cloth': 'ochre', 'gold': 'gold', 'belt': 'ochre'}, weapons=[('bow', 'L')]),
-    'yy':   dict(title='阴阳甲 太极', body='dao', head='fa', crest='disc', orbs=True,
+    'yy':   dict(title='阴阳甲 太极', body='dao', head='fa', crest='disc', orbs=True, split={'robe': 'offwhite', 'plate': 'silver'},
                  body_map={'robe': 'blacksilk', 'plate': 'lac_black'}, head_map={'plate': 'lac_black', 'metal': 'silver', 'gold': 'silver', 'cloth': 'silver'}),
     'za':   dict(title='杂甲 门客', body='fa', head='dao', cut_topknot=True, trim=True, head_dy=-1, crest='cap', face=('amber_eyes',), head_map={'hair': 'paleblue'},
                  body_map={'plate': 'lac_brown', 'metal': 'gold', 'cloth': 'paleblue', 'gold': 'gold', 'belt': 'paleblue'}, weapons=[('orb', 'R', 'paleblue')]),

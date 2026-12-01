@@ -80,6 +80,7 @@
 #ec9d56
 #eff3f4
 #f2bf9a
+#f2ecd9
 #f4ae7b
 #f4ebcc
 #f7c270

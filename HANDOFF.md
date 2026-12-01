@@ -1,6 +1,7 @@
 # Handoff (2026-11-24 21:05: owner answered the three look questions (round 2 textures approved; lions become segmented bronze guardian beasts; 0.75x close zoom OK); next session: (g), then KTX2/per-level load/dispose/LOD). GDD: docs/GDD.md (also Project "empress decrees", claude/GDD.md)
 
 ## Fresh-session brief (read first)
+- 1 DEC 09:53 OWNER: 阴阳 two-tone robe; PX48 weak spots fixed (reaching arms, bow held out, 墨 flash), 10 of 10, klad 19 of 19. Next: glyph flash, hit effects, game batch (fresh session).
 - 1 DEC 09:24 OWNER: DG round 3 (own lunge and writing frames, brush-written poem, wider gap) DONE; the other eight champions' attacks DONE as PX48 (art/px/qin-chibi/tools/champ_attack2.py, out/px48, 10 of 10, klad 18 of 18). Neither approved.
 - 1 DEC 09:02 OWNER: yes to PX46's ult, cards and skill. PX47 = art samples of the skill 勒 and the ult 永 (art/px/qin-chibi/tools/dg_write_fx.py, out/px47, WRITE FX CHECKS 18 of 18), NOT approved; open: the 永 is drawn in front of DG, not around him (his call). Game batch not started.
 - 1 DEC 08:58 OWNER: DG's attack, skill and ult become calligraphy and poetry (brushstrokes); a fallen suit gives an upgrade pick (range, power or other), not a skill. Replaces the suit skill pick and the 2-skill rule. Design note docs/DG-KIT.md "PX46", nothing built, waiting for his answers A, B, C.
