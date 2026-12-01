@@ -25,6 +25,9 @@ RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chai
 - All art from this session is round 1, NOT approved (PX58-PX62, fire, banners, card pixel look).
 - Left on the conversion list: lamp flames (3D cards remain), huabiao awake eyes, beast windup, clock water level (static sprite), mercury channel
   matcap, the ink strokes (shader, already brush art), HUD (DOM). Weak spots: banner emblems low contrast (averaging), south/north deaths read as a squash.
+- RELEASE DONE 1 Dec 20:5x: build empress-decrees-5fa2849.html sent. Final runs: suite final-suite2 46648479317 352/357 (baseline 42, 1705, 1738, 1739
+  + 1990 = test timing, fixed in the next commit and passed on CI run final-gb11), mutations final-mut1 46643986123 14 of 14 caught, real GPU
+  46641986675 GATES 30 of 30 (palace_heavy calls 56-63, worst 59-77 ms), exact file final-standalone-5fa2849 46644920271 FAIL lines 0.
 - Then release: push, single file (tools/build_single.mjs <commit> <out> /opt/npm-tools), exact-file probe (ci-run-standalone), screenshots, send.
 - klad 1.0.2 built (kladsrc/target/linux/release/klad). CI waiters: pgrep -f '[c]i_git.sh <label>' (plain pattern matches itself).
 
