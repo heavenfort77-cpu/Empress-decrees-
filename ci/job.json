@@ -1,1 +1,1 @@
-{"mode": "cmd", "cmd": "node tests/gb6-run.mjs", "label": "gb6-probe2"}
+{"mode": "shard", "shards": 6, "label": "gb6-suite1"}
