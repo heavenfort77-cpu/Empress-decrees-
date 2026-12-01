@@ -1,0 +1,17 @@
+PASS guardian idle south: 40 x 83 px, colours 40, single 28%, ink edge 100%
+PASS guardian idle south-east: 69 x 81 px, colours 40, single 28%, ink edge 100%
+PASS guardian idle east: 94 x 67 px, colours 40, single 26%, ink edge 100%
+PASS guardian idle north-east: 69 x 79 px, colours 39, single 28%, ink edge 100%
+PASS guardian idle north: 40 x 80 px, colours 36, single 25%, ink edge 100%
+PASS guardian idle north-west: 69 x 79 px, colours 38, single 29%, ink edge 100%
+PASS guardian idle west: 94 x 67 px, colours 40, single 25%, ink edge 100%
+PASS guardian idle south-west: 69 x 81 px, colours 39, single 29%, ink edge 100%
+PASS guardian tell south: 40 x 83 px, colours 40, single 26%, ink edge 100%
+PASS guardian tell south-east: 74 x 81 px, colours 40, single 28%, ink edge 100%
+PASS guardian tell east: 94 x 67 px, colours 40, single 24%, ink edge 100%
+PASS guardian tell north-east: 74 x 79 px, colours 39, single 27%, ink edge 100%
+PASS guardian tell north: 40 x 80 px, colours 36, single 25%, ink edge 100%
+PASS guardian tell north-west: 74 x 79 px, colours 39, single 28%, ink edge 100%
+PASS guardian tell west: 94 x 67 px, colours 40, single 23%, ink edge 100%
+PASS guardian tell south-west: 74 x 81 px, colours 40, single 27%, ink edge 100%
+GUARDIAN CHECKS 16 of 16; LEAD LOOK: FAIL (reads as the tiger machine on a plinth: the mane does not show, the tell pose barely lifts the paws). Not to be shown.

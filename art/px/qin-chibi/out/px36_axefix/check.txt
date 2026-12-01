@@ -1,0 +1,3 @@
+PASS plant haft: foot on the floor in 9 of 9 planted frames, slides 1.75 units per frame with the ground (feet 1.75), lowest +0.00 against the floor, lifts 2.4 units in its swing; lowered 2.8 units onto the floor against the approved still
+PASS swing shackle: centre swings 2.2 px side to side (min 2.0), 0.07 of a cycle behind the body's sway; hangs 0.42 m, own period 1.30 s against the 1.6 s stride, damping 0.1 (guess)
+AXE LOAD CHECKS 2 of 2 PASS (shackle stretch 2.0 units)

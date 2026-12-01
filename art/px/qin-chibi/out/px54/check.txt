@@ -1,0 +1,9 @@
+PASS south
+PASS south-east
+PASS east
+PASS north-east
+PASS north
+PASS north-west
+PASS west
+PASS south-west
+HURT CHECKS 8 of 8 directions (each: hit 3 + death 6 on the ground row, inside the cell, 0 semi-alpha, his own colours, no new loose pixels; hit ends on the still)

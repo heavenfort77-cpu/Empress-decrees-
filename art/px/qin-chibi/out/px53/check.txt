@@ -1,0 +1,9 @@
+PASS effects
+PASS contrast
+PASS slam ring
+PASS roar ring
+PASS timing
+PASS volley contact
+PASS target flash
+PASS gif
+MACHINE HIT FX CHECKS 8 of 8

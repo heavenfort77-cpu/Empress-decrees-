@@ -1,0 +1,44 @@
+{
+ "frame": [
+  64,
+  64
+ ],
+ "rows": [
+  "south",
+  "south-east",
+  "east",
+  "north-east",
+  "north",
+  "north-west",
+  "west",
+  "south-west"
+ ],
+ "cols": {
+  "idle": [
+   0,
+   3
+  ],
+  "run": [
+   4,
+   11
+  ]
+ },
+ "idle_ms": 250,
+ "run_ms": 69,
+ "cad": 3.6,
+ "lean": 0.06,
+ "bob": 0.025,
+ "lean_px": [
+  1,
+  0
+ ],
+ "dip": [
+  0,
+  1,
+  0,
+  0
+ ],
+ "source": "pixellab/export2/characters/Idle/Idle/rotations",
+ "timing_guess": false,
+ "notes": []
+}

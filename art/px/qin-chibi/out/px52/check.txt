@@ -1,0 +1,11 @@
+PASS ru: 8 directions x (idle 4 + run 8); idle frame 0 = the approved still; run 71 ms/frame (cad 3.5), idle 250 ms, lean (1, 0) px, dip [0, 1, 0, 0]
+PASS yy: 8 directions x (idle 4 + run 8); idle frame 0 = the approved still; run 71 ms/frame (cad 3.5), idle 250 ms, lean (1, 1) px, dip [0, 0, 0, 0]
+PASS za: 8 directions x (idle 4 + run 8); idle frame 0 = the approved still; run 69 ms/frame (cad 3.6), idle 250 ms, lean (2, 1) px, dip [0, 1, 0, 0]
+PASS ming: 8 directions x (idle 4 + run 8); idle frame 0 = the approved still; run 68 ms/frame (cad 3.7), idle 250 ms, lean (1, 0) px, dip [0, 1, 0, 0]
+PASS zh: 8 directions x (idle 4 + run 8); idle frame 0 = the approved still; run 74 ms/frame (cad 3.4), idle 250 ms, lean (1, 1) px, dip [0, 1, 0, 0]
+PASS nong: 8 directions x (idle 4 + run 8); idle frame 0 = the approved still; run 64 ms/frame (cad 3.9), idle 250 ms, lean (2, 1) px, dip [0, 1, 0, 0]
+PASS kaymuse: 8 directions x (idle 4 + run 8); idle frame 0 = the approved still; run 71 ms/frame (cad 3.5), idle 250 ms, lean (1, 1) px, dip [0, 0, 0, 0] (timing GUESS)
+PASS fa: 8 directions x (idle 4 + run 8); idle frame 0 = the approved still; run 69 ms/frame (cad 3.6), idle 250 ms, lean (1, 0) px, dip [0, 1, 0, 0]
+PASS dao: 8 directions x (idle 4 + run 8); idle frame 0 = the approved still; run 42 ms/frame (cad 6.0), idle 250 ms, lean (1, 1) px, dip [0, 0, 0, 0]
+PASS mo: 8 directions x (idle 4 + run 8); idle frame 0 = the approved still; run 62 ms/frame (cad 4.0), idle 250 ms, lean (3, 1) px, dip [0, 1, 0, 0]; south-east lean (2, 0) px (cell edge)
+CAST MOVE CHECKS 10 of 10
