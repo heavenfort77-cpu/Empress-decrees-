@@ -371,3 +371,103 @@ export async function px46Checks(g, check, page) {
   await g(() => { const G = __game; G.setDg(false); G.setSelectOn(false); G.setBots(0); G.setLayout('proto'); G.setMode('palace'); G.reset(); });
   await idle(page);
 }
+
+// Game batch GB5 checks (1971-1973): the story lines (docs/STORY-LINES.md, locked 1 Dec 12:51), turned on for these checks (the page has ?nostory).
+export async function px5StoryChecks(g, check, page) {
+  const start = () => { const G = __game; G.setStory(true); G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); };
+  const frames = (n) => page.evaluate((n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
+  const key = (code) => g((code) => dispatchEvent(new KeyboardEvent('keydown', { code })), code);
+  await g(start); await idle(page);
+  // 1971 The run's entry: at the first step of DG's run her line, then his, each with its speaker, from TEXT; the game holds while a line is up (60
+  // steps and 10 drawn frames leave game time unchanged); Space moves on; after the last line the game runs again; the Skip button is 44 px or more.
+  const e1 = await g(() => { const G = __game; G.step(1); const a = G.talk(), t0 = G.dg().t; G.step(60); return { a, t0, t1: G.dg().t, T: { k: G.text.st_who_k, dg: G.text.st_who_dg, l1: G.text.st_entry_k, l2: G.text.st_entry_dg } }; });
+  await frames(10);
+  const e2 = await g(() => __game.dg().t);
+  await key('Space'); const e3 = await g(() => __game.talk());
+  await key('Space'); const e4 = await g(() => { const G = __game, a = G.talk(), t0 = G.dg().t; G.step(30); return { a, moved: G.dg().t > t0 }; });
+  check('1971 entry lines: Kaymuse then DG (TEXT), game held while up (steps and frames), Space advances and closes, game runs after; Skip >= 44 px',
+    e1.a.on && e1.a.shown === 'block' && e1.a.who === e1.T.k && e1.a.line === e1.T.l1 && e1.t1 === e1.t0 && e2 === e1.t0 && e1.a.box[0] >= 44 && e1.a.box[1] >= 44
+    && e3.on && e3.who === e1.T.dg && e3.line === e1.T.l2 && !e4.a.on && e4.a.shown === 'none' && e4.moved, JSON.stringify({ e1: Object.assign({}, e1, { T: undefined }), e2, e3, e4 }));
+
+  // 1972 A school hall: DG enters 法甲's hall with the champion in it; when the room locks her order, the champion's plea and DG's answer follow in
+  // turn (speakers from TEXT); Escape skips the rest; the same hall never speaks twice in a run; every school has its three lines in TEXT.
+  const h = await g(() => {
+    const G = __game, d = G.dg(), pl = G.palPlan(), r = pl.rooms.find((q) => q.id === 'hall_fa'), k = d.champions.findIndex((c) => c.school === 'fa');
+    G.setHp(1e9); for (let i = 0; i < d.botN; i++) G.palSimSet(i, 'hall_' + d.champions[i].school, 100, 0);
+    const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2; G.teleport(cx, cz);
+    let n = 0; while (!G.talk().on && n < 240) { G.teleport(cx, cz); G.step(1); n++; }
+    const a = G.talk(), T = G.text, o = { n, a, want: [T.st_fa_order, T.st_who_k] };
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })); o.b = G.talk();
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); o.c = G.talk();
+    G.talkHallOf('hall_fa'); o.d = G.talk();
+    o.plea = [T.st_fa_plea, T.st_who_fa];
+    const miss = []; for (const sc of G.config.SCHOOLS) for (const x of ['order', 'plea', 'answer']) if (!T['st_' + sc + '_' + x]) miss.push(sc + '_' + x); for (const sc of G.config.SCHOOLS) if (!T['st_who_' + sc]) miss.push('who_' + sc);
+    o.miss = miss; return o;
+  });
+  check('1972 hall lines: entering 法甲\'s hall with it there gives her order, its plea, DG\'s answer (speakers from TEXT); Escape skips the rest; never twice; all nine schools\' lines in TEXT',
+    h.a.on && h.a.line === h.want[0] && h.a.who === h.want[1] && h.a.n === 3 && h.b.on && h.b.line === h.plea[0] && h.b.who === h.plea[1] && !h.c.on && h.c.skips >= 1 && !h.d.on
+    && h.d.told.includes('fa') && h.miss.length === 0, JSON.stringify(h));
+
+  // 1973 The throne: with all nine champions down DG reaches the core; her line, his, hers follow (speakers from TEXT) before the hunt plays on.
+  const th = await g(() => {
+    const G = __game, d = G.dg(), pl = G.palPlan(), core = pl.rooms.find((q) => q.type === 'core');
+    for (let i = 0; i < d.botN; i++) G.palSimSet(i, null); G.step(2);
+    const cx = (core.x0 + core.x1) / 2, cz = (core.z0 + core.z1) / 2; let n = 0;
+    while (!G.talk().throne && n < 240) { G.teleport(cx, cz); G.step(1); n++; }
+    const T = G.text, o = { n, a: G.talk(), want: [T.st_throne_k1, T.st_throne_dg, T.st_throne_k2], who: [T.st_who_k, T.st_who_dg, T.st_who_k] };
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })); o.b = G.talk(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })); o.c = G.talk();
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })); o.d = G.talk(); return o;
+  });
+  check('1973 throne lines: all nine down, DG in the core: Kaymuse, DG, Kaymuse (TEXT), then the game plays on',
+    th.a.on && th.a.line === th.want[0] && th.a.who === th.who[0] && th.b.line === th.want[1] && th.b.who === th.who[1] && th.c.line === th.want[2] && th.c.who === th.who[2] && !th.d.on, JSON.stringify(th));
+  await g(() => { const G = __game; G.setStory(false); G.setDg(false); G.setSelectOn(false); G.setBots(0); G.setLayout('proto'); G.setMode('palace'); G.reset(); });
+  await idle(page);
+}
+
+// Game batch GB4 checks (1974-1976): the suits' attack effects (CONFIG.PXS.fx; PX49-PX51 approved 1 Dec 12:51), in DG's run.
+export async function px4FxChecks(g, check, page) {
+  const start = () => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); };
+  await g(start); await idle(page);
+  // 1974 A melee champion (法甲) attacking DG: each blow that lands puts its hit effect and its glyph at the impact, shown from the strike frame (the
+  // attack's windup after the blow), each drawn as one instance in its own atlas; the pixels they draw (effects shown against hidden, same frame)
+  // number at least 10; no sheet failed; DG never shows a glyph of his own (no glyph after his stab).
+  const a = await g(() => {
+    const G = __game, d = G.dg(), s = G.state(), k = d.champions.findIndex((c) => c.school === 'fa'); G.setHp(1e9);
+    for (let i = 0; i < d.botN; i++) G.palSimSet(i, i === k ? d.room : 'hall_' + d.champions[i].school, 100, 0);
+    const f0 = G.fxp(); let n = 0, seen = null;
+    while (n < 240 && !seen) { G.placeBot(k, s.x + 1.3, s.z); G.teleport(s.x, s.z); G.step(1); G.pxRead(0, 0, 1, 1); const f = G.fxp(); if ((f.n.fa_hit || 0) > 0 && (f.n.fa_glyph || 0) > 0) seen = f; n++; }
+    const p = G.pxProject(s.x + 1.3, s.y, s.z), x0 = Math.max(0, Math.round(p.x) - 60), y0 = Math.max(0, Math.round(p.y) - 40);
+    G.fxpVis(true); const A = G.pxRead(x0, y0, 120, 120); G.fxpVis(false); const B = G.pxRead(x0, y0, 120, 120); G.fxpVis(true);
+    let ch = 0; for (let i = 0; i < A.length; i += 4) if (A[i] !== B[i] || A[i + 1] !== B[i + 1] || A[i + 2] !== B[i + 2]) ch++;
+    const g1 = G.fxp().glyphN; G.palSimSet(k, 'hall_fa', 100, 0); G.attackBot(k); G.step(60);
+    return { n, f0: { hitN: f0.hitN, glyphN: f0.glyphN }, seen, ch, dgGlyph: G.fxp().glyphN - g1, failed: G.fxp().failed };
+  });
+  check('1974 法甲 blow on DG: hit effect and glyph at the impact from the strike frame, one instance each, >= 10 pixels drawn; no sheet failed; DG shows no glyph',
+    !!a.seen && a.seen.hitN > a.f0.hitN && a.seen.glyphN > a.f0.glyphN && a.seen.n.fa_hit === 1 && a.seen.n.fa_glyph === 1 && a.ch >= 10 && a.failed.length === 0 && a.dgGlyph === 0,
+    JSON.stringify(a));
+
+  // 1975 Shots and orbs: 墨甲's bolt flies as a pixel projectile from it to DG (a flight slot, drawn, gone after FX.boltS), and lands its hit and glyph;
+  // 阴阳甲's orb is drawn as its pixel orb where the game's own flies (the game's sphere hidden).
+  const b = await g(() => {
+    const G = __game, d = G.dg(), s = G.state(), o = {}; G.setHp(1e9);
+    const run = (sc, dist) => { const k = d.champions.findIndex((c) => c.school === sc); for (let i = 0; i < d.botN; i++) G.palSimSet(i, i === k ? d.room : 'hall_' + d.champions[i].school, 100, 0);
+      let n = 0, fly = 0, orb = 0, hit = 0; const f0 = G.fxp();
+      while (n < 300) { G.placeBot(k, s.x + dist, s.z); G.teleport(s.x, s.z); G.step(1); G.pxRead(0, 0, 1, 1); const f = G.fxp(); if (f.live.some((q) => q.kind === 'fly')) fly++; if ((f.n.yy_dark_proj || 0) + (f.n.yy_light_proj || 0) > 0) orb++; n++; }
+      const f1 = G.fxp(); return { fly, orb, flyN: f1.flyN - f0.flyN, hitN: f1.hitN - f0.hitN }; };
+    o.mo = run('mo', 4); o.yy = run('yinyang', 4); return o;
+  });
+  check('1975 墨甲\'s bolt flies as its pixel projectile and lands its hit; 阴阳甲\'s orb drawn as its pixel orb',
+    b.mo.flyN >= 1 && b.mo.fly >= 1 && b.mo.hitN >= 1 && b.yy.orb >= 1, JSON.stringify(b));
+
+  // 1976 Hit-stop: a hit effect starting sets the hold to its sheet's hitstop_ms (never above the cap); while a hold is on, drawn frames run no logic
+  // step (game time unchanged over 5 frames), and once spent the game runs again.
+  const c = await g(async () => {
+    const G = __game, fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    const t0 = G.dg().t; G.setStop(1e6); await fr(5); const t1 = G.dg().t; G.setStop(0); await fr(10); const t2 = G.dg().t;
+    return { t0, t1, t2, cap: G.fxp().cap, stops: G.fxp().stops };
+  });
+  check('1976 hit-stop: holds every logic step while on (time unchanged over 5 drawn frames), the game runs again after; holds were set by hits (stops > 0), cap <= 100 ms',
+    c.t1 === c.t0 && c.t2 > c.t1 && c.stops > 0 && c.cap <= 100, JSON.stringify(c));
+  await g(() => { const G = __game; G.setStop(0); G.setDg(false); G.setSelectOn(false); G.setBots(0); G.setLayout('proto'); G.setMode('palace'); G.reset(); });
+  await idle(page);
+}

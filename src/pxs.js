@@ -13,6 +13,7 @@ const VS = `
 attribute vec3 iAnchor;
 attribute float iCell;
 attribute vec4 iFx;
+attribute float iOx;
 uniform vec2 uBuf;
 uniform vec2 uCell;
 uniform vec2 uGrid;
@@ -25,7 +26,7 @@ void main() {
   vec4 clip = projectionMatrix * mv;
   vec2 px = floor((clip.xy / clip.w * 0.5 + 0.5) * uBuf + 0.5);
   vec2 c = position.xy;
-  vec2 p = px + (c - uPivot) * uCell - vec2(0.0, iFx.w);
+  vec2 p = px + (c - uPivot) * uCell + vec2(iOx, -iFx.w);
   vec4 b = projectionMatrix * vec4(mv.xy, mv.z + uBias, 1.0);
   gl_Position = vec4((p / uBuf * 2.0 - 1.0) * clip.w, b.z / b.w * clip.w, clip.w);
   float col = mod(iCell, uGrid.x);
@@ -44,7 +45,7 @@ void main() {
   if (t.a < 0.5) discard;
   vec3 c = t.rgb;
   if (vTint.x > 0.5 && vTint.x < 1.5) c = mix(c, vec3(1.0), vTint.y);
-  else if (vTint.x > 1.5) c = mix(c, uGold * (0.35 + dot(c, vec3(0.299, 0.587, 0.114)) * 1.6), vTint.y);
+  else if (vTint.x > 1.5) c = mix(c, uGold, vTint.y);
   gl_FragColor = vec4(c, 1.0);
   #include <colorspace_fragment>
 }`;
@@ -63,37 +64,40 @@ export function makeAtlas(tex, o) {
   const aA = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(THREE.DynamicDrawUsage);
   const aC = new THREE.InstancedBufferAttribute(new Float32Array(max), 1).setUsage(THREE.DynamicDrawUsage);
   const aF = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(THREE.DynamicDrawUsage);
-  g.setAttribute('iAnchor', aA); g.setAttribute('iCell', aC); g.setAttribute('iFx', aF);
+  const aO = new THREE.InstancedBufferAttribute(new Float32Array(max), 1).setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('iAnchor', aA); g.setAttribute('iCell', aC); g.setAttribute('iFx', aF); g.setAttribute('iOx', aO);
   g.instanceCount = 0;
   // Never culled by the frustum test on its own shape (the quads are laid in the shader): the sphere covers the whole play space instead.
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1e4);
   g.boundingBox = new THREE.Box3(new THREE.Vector3(-1e4, -1e4, -1e4), new THREE.Vector3(1e4, 1e4, 1e4));
-  const gold = o.gold || [1.0, 0.78, 0.3];
+  // The tint is a flat fill of the silhouette (art/px/qin-chibi/tools/hit_fx_sample.py), given as an sRGB hex (stored linear, written back exact).
+  const gold = o.gold || '#f6cb6e';
   const m = new THREE.ShaderMaterial({
     vertexShader: VS, fragmentShader: FS, toneMapped: false,
     uniforms: {
       map: { value: tex }, uBuf: BUF, uCell: { value: new THREE.Vector2(o.cellW, o.cellH) }, uGrid: { value: new THREE.Vector2(o.cols, o.rows) },
       uPivot: { value: new THREE.Vector2(o.pivot ? o.pivot[0] : 0.5, o.pivot ? o.pivot[1] : 0) }, uBias: { value: o.bias || 0 },
-      uGold: { value: new THREE.Color(gold[0], gold[1], gold[2]) },
+      uGold: { value: new THREE.Color(gold) },
     },
   });
   const mesh = new THREE.Mesh(g, m); mesh.matrixAutoUpdate = false; mesh.visible = false; mesh.name = 'pxs_' + (o.name || 'atlas');
-  const A = { mesh, tex, max, n: 0, cols: o.cols, rows: o.rows, cellW: o.cellW, cellH: o.cellH, aA, aC, aF, ov: 0 };
+  const A = { mesh, tex, max, n: 0, cols: o.cols, rows: o.rows, cellW: o.cellW, cellH: o.cellH, aA, aC, aF, aO, ov: 0 };
   return A;
 }
 // PERFRAME-BEGIN
 // Per drawn frame: begin, put each shown unit, end (uploads the three small arrays once).
 export function begin(A) { A.n = 0; }
-// x, y, z = feet in world metres; cell = index in the atlas (row-major); flip 1 = mirrored; mode 0 none, 1 white, 2 gold; amt 0-1; drop = px down.
-export function put(A, x, y, z, cell, flip, mode, amt, drop) {
+// x, y, z = feet in world metres; cell = index in the atlas (row-major); flip 1 = mirrored; mode 0 none, 1 white, 2 gold; amt 0-1; drop = px down;
+// dx = px right.
+export function put(A, x, y, z, cell, flip, mode, amt, drop, dx) {
   if (A.n >= A.max) { A.ov++; return -1; }
   const i = A.n++, a = A.aA.array, f = A.aF.array;
-  a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; A.aC.array[i] = cell; f[i * 4] = flip; f[i * 4 + 1] = mode; f[i * 4 + 2] = amt; f[i * 4 + 3] = drop || 0;
+  a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; A.aC.array[i] = cell; f[i * 4] = flip; f[i * 4 + 1] = mode; f[i * 4 + 2] = amt; f[i * 4 + 3] = drop || 0; A.aO.array[i] = dx || 0;
   return i;
 }
 export function end(A) {
   const g = A.mesh.geometry; g.instanceCount = A.n; A.mesh.visible = A.n > 0;
-  if (A.n > 0) { A.aA.addUpdateRange(0, A.n * 3); A.aA.needsUpdate = true; A.aC.addUpdateRange(0, A.n); A.aC.needsUpdate = true; A.aF.addUpdateRange(0, A.n * 4); A.aF.needsUpdate = true; }
+  if (A.n > 0) { A.aA.addUpdateRange(0, A.n * 3); A.aA.needsUpdate = true; A.aC.addUpdateRange(0, A.n); A.aC.needsUpdate = true; A.aF.addUpdateRange(0, A.n * 4); A.aF.needsUpdate = true; A.aO.addUpdateRange(0, A.n); A.aO.needsUpdate = true; }
 }
 // 8-way row from a facing (fx, fz) and the camera's yaw (rows S, SE, E, NE, N, NW, W, SW; S = toward the camera, +z when the yaw is 0).
 export function dir8(fx, fz, yaw) {
@@ -110,6 +114,21 @@ export function rowDrops(img, cols, rows, cellW, cellH, pivotY) {
   for (let r = 0; r < rows; r++) {
     let foot = -1;
     for (let y = cellH - 1; y >= 0 && foot < 0; y--) for (let px = 0; px < cols * cellW; px++) if (d[((r * cellH + y) * img.width + px) * 4 + 3] >= 128) { foot = y; break; }
+    out.push(foot < 0 ? 0 : Math.max(0, Math.round(cellH - 1 - foot - pivotY)));
+  }
+  return out;
+}
+// Per-direction drop for an atlas packed by cell (direction d = cells d * perDir to d * perDir + n - 1): the lowest opaque pixel over those cells,
+// and how many whole pixels that direction must come down so its feet end where the pivot says (under the card, never per frame).
+export function dirDrops(img, cols, cellW, cellH, pivotY, perDir, n, dirs) {
+  const c = new OffscreenCanvas(img.width, img.height), x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, img.width, img.height).data, out = [];
+  for (let r = 0; r < dirs; r++) {
+    let foot = -1;
+    for (let k = 0; k < n; k++) {
+      const i = r * perDir + k, cx = (i % cols) * cellW, cy = Math.floor(i / cols) * cellH;
+      for (let y = cellH - 1; y > foot; y--) { let hit = false; for (let px = 0; px < cellW; px++) if (d[((cy + y) * img.width + cx + px) * 4 + 3] >= 128) { hit = true; break; } if (hit) { foot = y; break; } }
+    }
     out.push(foot < 0 ? 0 : Math.max(0, Math.round(cellH - 1 - foot - pivotY)));
   }
   return out;

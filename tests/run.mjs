@@ -21,13 +21,14 @@ const server = createServer(async (req, res) => {
 // Batch 16 ticket 03 (game changed on purpose): the default pick (儒甲) now has its own kit, so pkit=placeholder keeps the player on the placeholder kit
 // the map and match checks were written for; the 儒甲 checks switch it off with __game.setPkitP(false).
 // layout=proto: the palace checks of tickets 01-04/08 run on the six-room BP01 box; the full palace (BP05) is picked in checks 700-709 by setLayout.
-const URL0 = `http://127.0.0.1:${server.address().port}/?lock&tier=medium&bots=0&pkit=placeholder&layout=proto`;
+// GB5: nostory keeps DG's story lines off (they hold the game); the story checks (1971-1973) turn them on with __game.setStory(true).
+const URL0 = `http://127.0.0.1:${server.address().port}/?lock&tier=medium&bots=0&pkit=placeholder&layout=proto&nostory`;
 
 import { guardChecks } from './guard-checks.mjs';
 import { fanzeiChecks, fanzeiRemovedCheck } from './fanzei-checks.mjs';
 import { load17Checks } from './load17-checks.mjs';
 import { px19Checks, px3Checks, px8Checks } from './px19-checks.mjs';
-import { px2Checks, px4Checks, px6Checks, px9Checks, px46Checks } from './px2-checks.mjs';
+import { px2Checks, px4Checks, px6Checks, px9Checks, px46Checks, px5StoryChecks, px4FxChecks } from './px2-checks.mjs';
 import { proto17cChecks } from './proto17c-checks.mjs';
 const results = [], SIMS = [];
 function check(name, ok, detail) { results.push({ name, ok: !!ok, detail }); }
@@ -4084,6 +4085,8 @@ try {
   await px6Checks(g, check, page, browser, URL0);
   await px9Checks(g, check, page, browser, URL0);
   await px46Checks(g, check, page);
+  await px5StoryChecks(g, check, page);
+  await px4FxChecks(g, check, page);
 
   // 16 OpenGame resolutions: canvas follows the window, no errors.
   const sizes = [[1920, 1080], [1366, 768], [2560, 1440], [3440, 1440], [1024, 640]], bad = [];

@@ -75,7 +75,7 @@ export async function px19Checks(g, check, page, browser, URL0) {
   await pxsDgChecks(check, browser, URL0);
 }
 
-// Game batch GB1 checks (1905-1907): DG as a PXS sprite (CONFIG.PXS.dg, src/pxs.js; docs/GAME-BATCH-PLAN.md), in its own page.
+// Game batch GB1 checks (1905-1907) and GB2 checks (1908-1910): DG, the champions and Kaymuse as PXS sprites (CONFIG.PXS.dg, src/pxs.js; docs/GAME-BATCH-PLAN.md), in its own page.
 async function pxsDgChecks(check, browser, URL0) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage(), perr = [];
   pg.on('pageerror', (x) => perr.push(String(x).slice(0, 160)));
@@ -143,9 +143,70 @@ async function pxsDgChecks(check, browser, URL0) {
     const p = G.px().pxs; return { was: { anim: was.anim, f: was.f, runD: was.runD }, anim: p.anim, f: p.f, t: p.t, runD: p.runD };
   }, C.runM);
   await idle(pg);
-  await ctx.close();
   check('1907 DG PXS: run frames follow distance (16 half-runM moves = 8 frame changes, all run), idle advances on drawn time, a new run starts on idle frame 0',
     b.okRun && b.adv >= 7 && b.adv <= 9 && idleMoved && c.was.anim === 'run' && c.was.f > 0 && c.anim === 'idle' && c.f === 0 && c.t === 0 && c.runD === 0 && perr.length === 0, JSON.stringify({ b, f0, idleMoved, c, perr }));
+
+  // Game batch GB2 checks (1908-1910): the nine champions and Kaymuse as PXS sprites (CONFIG.PXS.cast; atlases packed by tools/pack_cast.py).
+  const cellOf = async (school) => gp(async (url) => { const b = await (await fetch(url)).blob(), bm = await createImageBitmap(b), c = new OffscreenCanvas(bm.width, bm.height), x = c.getContext('2d'); x.drawImage(bm, 0, 0); return { w: bm.width, d: Array.from(x.getImageData(0, 0, bm.width, bm.height).data) }; }, 'assets/px/cast/' + school + '.png');
+  // Match the buffer under a sprite's cell against the atlas cell (opaque pixels within 2 per channel) and find the cell's lowest opaque row.
+  const match = (img, cell, buf, rows) => { const cols = img.w / 64, cx = (cell % cols) * 64, cy = Math.floor(cell / cols) * 64; let op = 0, same = 0, foot = -1;
+    for (let y = 0; y < (rows || 64); y++) for (let x = 0; x < 64; x++) { const si = ((cy + y) * img.w + cx + x) * 4; if (img.d[si + 3] < 128) continue; op++; foot = Math.max(foot, y); const bi = ((63 - y) * 64 + x) * 4;
+      if (Math.abs(buf[bi] - img.d[si]) <= 2 && Math.abs(buf[bi + 1] - img.d[si + 1]) <= 2 && Math.abs(buf[bi + 2] - img.d[si + 2]) <= 2) same++; }
+    return { op, same, r: same / Math.max(1, op), foot }; };
+  await gp(start); await idle(pg);
+  // 1908 Each of the nine champions brought into DG's room 5 m east of him is drawn as its school's sprite (one logic step after it is put there,
+  // so its group stands where it is): one instance in its atlas, its rig hidden,
+  // the buffer under its cell shows the atlas cell (>= 98 % of opaque pixels; the row is its facing toward DG, west), feet on the anchor; nothing failed.
+  const bad8 = [];
+  for (let k = 0; k < 9; k++) {
+    const r = await gp((k) => {
+      const G = __game, d = G.dg(), s = G.state(); G.setHp(1e9);
+      for (let i = 0; i < d.botN; i++) G.palSimSet(i, i === k ? d.room : 'hall_' + d.champions[i].school, 100, 0);
+      G.placeBot(k, s.x + 5, s.z); G.step(2); G.placeBot(k, s.x + 5, s.z); G.step(1); G.pxRead(0, 0, 1, 1);
+      const x = G.px(), c = x.cast.find((q) => q.school === d.champions[k].school);
+      return { c, atlas: x.atlas[c.school], failed: x.castFailed, buf: c.at ? G.pxRead(c.at[0], c.at[1], 64, 64) : null };
+    }, k);
+    const img = await cellOf(r.c.school), m = r.buf ? match(img, r.c.cell, r.buf) : { r: 0 };
+    const feet = r.buf && Math.abs(64 * 1 / 64 + r.c.drop - (63 - m.foot)) < 1e-6;
+    if (!r.c.vis || r.c.rigOn || r.atlas.n !== 1 || !r.atlas.inScene || r.failed.length || m.r < 0.98 || !feet) bad8.push({ k, c: Object.assign({}, r.c), atlas: r.atlas, failed: r.failed, m: { r: m.r, op: m.op, foot: m.foot } });
+  }
+  check('1908 nine champions as PXS sprites: in sight = one instance in its school atlas, rig hidden, buffer shows the atlas cell (>= 98 %), feet on the anchor; no atlas failed', bad8.length === 0, JSON.stringify(bad8.slice(0, 3)));
+
+  // 1909 A champion's attack plays its sheet's attack frames and returns to idle or run; a hit tints it white (whiteMs), then gold (goldMs), then
+  // nothing, on game time (no tint while the game time does not move).
+  const a9 = await gp(() => {
+    const G = __game, d = G.dg(), s = G.state(), k = 2; G.setHp(1e9);
+    for (let i = 0; i < d.botN; i++) G.palSimSet(i, i === k ? d.room : 'hall_' + d.champions[i].school, 100, 0);
+    const sch = d.champions[k].school, cells = []; let at = null;
+    for (let n = 0; n < 240; n++) { G.placeBot(k, s.x + 1.3, s.z); G.teleport(s.x, s.z); G.step(1); G.pxRead(0, 0, 1, 1); const x = G.px(), c = x.cast.find((q) => q.school === sch); at = x.atlas[sch]; cells.push(c.anim === 'attack' ? 'A' + (c.cell % at.perDir) : c.anim[0]); }
+    // Then DG far away (out of its reach) for 90 steps: the attack ends and it goes back to idle or run.
+    const after = []; for (let n = 0; n < 90; n++) { G.placeBot(k, s.x + 12, s.z); G.teleport(s.x, s.z); G.step(1); G.pxRead(0, 0, 1, 1); after.push(G.px().cast.find((q) => q.school === sch).anim[0]); }
+    const H = G.config.PXS.hit, tint = [];
+    G.hitBy(-1, k, 1); G.pxRead(0, 0, 1, 1); tint.push(G.px().cast.find((q) => q.school === sch).mode);
+    G.pxRead(0, 0, 1, 1); tint.push(G.px().cast.find((q) => q.school === sch).mode);
+    G.step(Math.ceil((H.whiteMs + 1) / 1000 / G.config.STEP)); G.pxRead(0, 0, 1, 1); tint.push(G.px().cast.find((q) => q.school === sch).mode);
+    G.step(Math.ceil((H.goldMs + 1) / 1000 / G.config.STEP)); G.pxRead(0, 0, 1, 1); tint.push(G.px().cast.find((q) => q.school === sch).mode);
+    return { sch, cells, after: after.join(''), at, tint };
+  });
+  // An attack start = its first attack frame drawn after any other frame; its five frames all seen.
+  const first = a9.at.attacks[0][0], starts = a9.cells.filter((c, i) => c === 'A' + first && a9.cells[i - 1] !== 'A' + first).length;
+  const seen = new Set(a9.cells.filter((c) => c[0] === 'A').map((c) => +c.slice(1)));
+  check('1909 champion attack plays its five attack frames (>= 2 attacks started) and goes back to idle/run when out of reach; hit tint white, held while time stands, gold, then none',
+    starts >= 2 && [0, 1, 2, 3, 4].every((j) => seen.has(first + j)) && /[ir]$/.test(a9.after) && a9.tint.join() === '1,1,2,0', JSON.stringify({ sch: a9.sch, starts, seen: [...seen], after: a9.after.slice(-20), tint: a9.tint }));
+
+  // 1910 Kaymuse: on her rumble seat she is her PXS sprite (rig hidden), facing the camera, her whole cell inside the buffer (DG 8 m south of her
+  // seat, the camera settled), drawn as her atlas cell (>= 98 %).
+  await gp(() => { const G = __game; G.setDg(false); G.setSelectOn(false); G.setBots(0); G.setMode('rumble'); G.setSeed(12345); G.reset(); });
+  await idle(pg);
+  const km = await gp(() => {
+    const G = __game;
+    const seat = G.px().km.seat; G.teleport(seat[0], seat[1] + 8); G.step(30); G.pxRead(0, 0, 1, 1);
+    const x = G.px(); return { h: x.h, km: x.km, atlas: x.atlas.kaymuse, buf: x.km.at ? G.pxRead(x.km.at[0], x.km.at[1], 64, 64) : null };
+  });
+  const kmImg = await cellOf('kaymuse'), kmM = km.buf ? match(kmImg, km.km.cell, km.buf) : { r: 0 };
+  check('1910 Kaymuse on her seat as her PXS sprite: shown, rig hidden, one instance, south row, buffer shows her atlas cell (>= 98 %)',
+    km.km.vis && !km.km.rigOn && km.atlas.n === 1 && km.km.cell < 4 && km.km.at[1] >= 0 && km.km.at[1] + 64 <= km.h && kmM.r >= 0.98, JSON.stringify({ km: Object.assign({}, km.km), atlas: km.atlas, m: { r: kmM.r, op: kmM.op } }));
+  await ctx.close();
 }
 
 // Batch PX3 check (1960): the Qin Court Pixel room textures (owner 29 Nov 14:57: style approved) and one ground shadow under DG.

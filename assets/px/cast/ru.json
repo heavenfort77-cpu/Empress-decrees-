@@ -1,0 +1,91 @@
+{
+ "school": "ru",
+ "art": "ru",
+ "cell": 64,
+ "cols": 16,
+ "rows": 11,
+ "perDir": 22,
+ "idle": [
+  0,
+  4
+ ],
+ "run": [
+  4,
+  8
+ ],
+ "idleMs": 250,
+ "runMs": 71,
+ "attacks": [
+  {
+   "name": "ru_cut_attack_8dir",
+   "first": 12,
+   "ms": [
+    250,
+    60,
+    150,
+    200,
+    140
+   ],
+   "strike": 1,
+   "interval_s": 0.8,
+   "release": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "ru_shot_attack_8dir",
+   "first": 17,
+   "ms": [
+    280,
+    60,
+    180,
+    160,
+    120
+   ],
+   "strike": 1,
+   "interval_s": 0.8,
+   "release": [
+    [
+     56.81800143607012,
+     41.133635299468025
+    ],
+    [
+     52.66612382193263,
+     35.76659842735781
+    ],
+    [
+     40.73691368323392,
+     29.690554787139316
+    ],
+    [
+     28.307165715308823,
+     24.792163549436445
+    ],
+    [
+     7.09326737921415,
+     20.05412648576631
+    ],
+    [
+     9.21981251977235,
+     22.618960701550073
+    ],
+    [
+     16.250776333304145,
+     28.370848639733374
+    ],
+    [
+     28.52427454211402,
+     36.36451915731463
+    ]
+   ]
+  }
+ ],
+ "note": "cell index = direction * perDir + frame; directions S, SE, E, NE, N, NW, W, SW; packed by art/px/qin-chibi/tools/pack_cast.py from out/px52 and the attack sheets"
+}
