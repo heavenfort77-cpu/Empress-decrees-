@@ -4,6 +4,11 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
+## PX49 (1 Dec 10:17; read this block first)
+- OWNER 10:17 "continue" = glyph flash next. PX49 DONE, NOT approved, shown: tools/glyph_flash.py, out/px49 (11 basic attacks, one glyph each, LXGW WenKai Bold 18 px baked to fonts/suit_glyphs_kai_18px.png), GLYPH CHECKS 79 of 79. STUDY.md "PX49". Scope assumed: basic attacks only, glyph above the attacker's head on the strike frame.
+- NOT done: klad sheets for the glyphs (klad build refused twice by the permission check this session; grids saved). NEXT in his order: pixelfx hit effects, then the game batch.
+- Font route: npm pack lxgw-wenkai-webfont@1.7.0, fontTools + brotli to turn the bold woff2 subsets into ttf (script in the session only; the FOUND_TXT lists char and ttf path).
+
 ## PX48 round 2 (1 Dec 09:53; read this block first)
 - OWNER 09:53: 阴阳's robe half black half white (black orb against white, white orb against black) = DONE (champ_kit2 'split'; out/px17/yy_8dir_1x.png replaced). He sent back the PX48 weak spots: drawn reaching arms for casts, throws and the bow, 儒's bow held out, 墨's bigger kick + muzzle flash = DONE, CHAMPION ATTACKS 10 of 10, klad 19 of 19 (STUDY.md "PX48 round 2").
 - WAITING: his approval or notes on the cast sprites (out/px17) and on PX47 round 3 and PX48. NEXT in his order: glyph flash on the suits' attacks (fonts/Cubic_11.ttf, OFL), pixelfx hit effects, then the game batch (DG kit + upgrade cards + all these sheets in index.html, suite on CI). This session is large: start that round in a fresh session from this file.
