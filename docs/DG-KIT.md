@@ -31,7 +31,7 @@ What stays: DG is not a suit; nine champions as opponents; the 8 s credit window
 - Characters for the ult: Cubic 11 (OFL-1.1, checked in PX42) baked as pixel bitmaps, or written as real strokes with klad (heavier, closer to the idea). Owner's call after a sample.
 - Game batch (after the design is confirmed): remove the Q, W, R slots from DG's HUD, the skill-pick cards and their TEXT keys; add the upgrade state, cards and TEXT keys; R ult; checks that change on purpose are listed in that batch, with mutation tests.
 
-## Open, owner's call
+## Owner 1 Dec 09:02: "yes to all" (A, B, C below are DECIDED: the 永 ult with the poem, the five cards at +12 % x3, the skill = Map Dagger restyled)
 - A. The ult idea (永 in eight strokes with the poem's eight characters), or another.
 - B. The five cards and "+12 %, 3 times each", or other cards.
 - C. Skill = the existing Map Dagger restyled (cheapest), or a new skill.

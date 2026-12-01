@@ -14,6 +14,12 @@ uniform sampler2D uMap;
 uniform vec4 uRect;
 // cell size in texels
 uniform float uCell;
+// where a pixel of the effect cell reads the map cell (0..1 across it): uM0 + uMx * x + uMy * y.
+// Identity (uMx = 1/cell, 0; uMy = 0, 1/cell) for a stroke painted in place; a turned and stretched reading for a stroke laid along
+// a line on the floor (the skill), which also lengthens with the range upgrade.
+uniform vec2 uM0;
+uniform vec2 uMx;
+uniform vec2 uMy;
 // progress through the attack, 0..1
 uniform float uP;
 // tip of the stroke and its direction, texels (y down)
@@ -66,7 +72,9 @@ float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 
 void main() {
   vec2 px = floor(vUv * uCell) + 0.5;
-  vec4 m = texture2D(uMap, uRect.xy + px / uCell * uRect.zw);
+  vec2 q = uM0 + uMx * px.x + uMy * px.y;
+  vec4 m = vec4(0.0);
+  if (q.x >= 0.0 && q.x <= 1.0 && q.y >= 0.0 && q.y <= 1.0) m = texture2D(uMap, uRect.xy + q * uRect.zw);
   float head = smoothstep(uW0, uW1, uP) * 1.05;
   float dry = smoothstep(uD0, 1.0, uP);
   vec3 col = uInk;

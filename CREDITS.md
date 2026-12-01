@@ -9,3 +9,4 @@
   meshopt_decoder (MIT, Arseny Kapoulkine, https://github.com/zeux/meshoptimizer); ktx-parse and zstddec (MIT, Don McCurdy); basis_transcoder.js/.wasm
   (Apache-2.0, Binomial LLC, https://github.com/BinomialLLC/basis_universal).
 - Asset encoders used at build time only (not shipped): KTX-Software toktx (Apache-2.0, Khronos Group), glTF-Transform (MIT, Don McCurdy).
+- Cubic 11 pixel font v1.500 by ACh-K (art/px/qin-chibi/fonts/Cubic_11.ttf, converted from Cubic_11.woff2 in TakWolf/fusion-pixel-font assets/fonts/cubic-11), SIL Open Font License 1.1 with the notices in fonts/Cubic_11-OFL.txt (it builds on JF Dot M+H 12 and M+ BITMAP FONTS). Used to bake the eight poem characters of DG's ult into a map texture; the font file itself is not shipped in the game. https://github.com/ACh-K/Cubic-11

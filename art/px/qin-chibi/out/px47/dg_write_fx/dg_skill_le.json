@@ -1,0 +1,59 @@
+{
+ "map": "dg_skill_le_map.png",
+ "map_px": [
+  256,
+  48
+ ],
+ "margin": 16,
+ "life_s": 0.9,
+ "range_m": 4.0,
+ "lunge_s": 0.18,
+ "uniforms": {
+  "uW0": 0.001,
+  "uW1": 0.2,
+  "uD0": 0.5,
+  "uGlintTo": 0.23,
+  "uLeadW": 0.16,
+  "uLeadSwell": 0.3,
+  "uThrBody": 0.5,
+  "uThrTail": 0.5,
+  "uFlyFrom": 0.98,
+  "uDryGain": 0.52,
+  "uEdge": 0.25,
+  "uGapFrom": 0.24,
+  "uGap": 0.0,
+  "uTailField": 0.06,
+  "uDryTone": 0.2,
+  "uBleedFrom": 0.5,
+  "uBleedTo": 0.4,
+  "uFleckLife": 0.5,
+  "uFleckSpeed": 26.0,
+  "uFleckGrav": 5.0,
+  "uFleckSpread": 1.6,
+  "uFleckR0": 1.2,
+  "uFleckR1": 0.9,
+  "uSplashSpeed": 10.0,
+  "uInk": [
+   0.0,
+   0.00392156862745098,
+   0.0196078431372549
+  ],
+  "uMid": [
+   0.1843137254901961,
+   0.11764705882352941,
+   0.17647058823529413
+  ],
+  "uDryCol": [
+   0.3686274509803922,
+   0.25098039215686274,
+   0.2196078431372549
+  ],
+  "uGlint": [
+   0.9019607843137255,
+   0.9137254901960784,
+   0.9019607843137255
+  ],
+  "uSeed": 3.0
+ },
+ "note": "floor effect under the characters: uM0, uMx, uMy from the lunge start, aim and range (formula in dg_write_fx.py skill()); uP = time since the lunge began / life_s"
+}

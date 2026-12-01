@@ -4,7 +4,13 @@ READ FIRST: docs/OWNER-STANDARDS.md, docs/STANDARDS-GATE.md, CLAUDE.md, HANDOFF.
 Owner works from a phone. Short factual reports. Builds = an HTML FILE he opens in CHROME. One worker at a time.
 RULE (30 Nov, after two wrong "N of N" commits, ba98457 and d3e861d): never chain a commit after a check run. Run the check, READ its PASS/FAIL count, then write the commit message and the notes from that output. Art scripts exit non-zero on any FAIL: gate the commit on the exit code (check && commit).
 
-## PX46 design change (1 Dec 08:58; read this block first)
+## PX47 (1 Dec 09:02 onward; read this block first)
+- OWNER 09:02: "yes to all" on PX46's A, B, C (ult = 永 in eight strokes with the poem; five cards +12 % x3; skill = Map Dagger restyled). Do NOT ask again.
+- PX47 DONE, NOT approved, shown: tools/dg_write_fx.py, out/px47 (skill 勒 as one map laid along the lunge by the shader; ult 永 with 壮士一去兮不复还), WRITE FX CHECKS 18 of 18. shaders/ink_stroke.frag gained uM0, uMx, uMy (PX45 output byte-identical after it). Font: art/px/qin-chibi/fonts (Cubic 11, OFL), CREDITS.md line added. STUDY.md "PX47".
+- WAITING: his look at the skill and ult samples, and his call on the 永's place (in front of him as drawn, or centred on him with the top hidden). Then the game batch for the kit and the upgrade cards (docs/DG-KIT.md PX46), with the suite on CI.
+- Session tools: klad built in the foreground; headless WebGL = npm i gl pngjs + xvfb-run; fonttools needs pip brotli to read the woff2 (the .ttf is in the repo now).
+
+## PX46 design change (1 Dec 08:58)
 - OWNER 08:58: "change again let DG attack, skill ult to be calligraphy and poetry inspired. brush stroke for it. defeat suit only allow him to choose increase range and power or other". This REPLACES the skill pick from suits (29 Nov 13:1x) and the 2-skill rule (1 Dec 01:30): DG takes no suit skills; a fallen suit gives an upgrade pick. The "DG's 2-skill rule" game batch is CANCELLED.
 - Design note written, NOTHING BUILT: docs/DG-KIT.md top section "PX46" (永字八法 strokes, 荆轲's 易水歌; attack = three strokes in turn, skill = Map Dagger written as 勒, ult = 永 in eight strokes with the poem's eight characters; five upgrade cards, +12 %, 3 times each). WAITING: his answers A, B, C at the end of that note. Then one art sample each (勒, 永), then the game batch.
 - Still waiting: his look at the PX45 round 4 brushstroke. Still to do after: the other eight champions' attacks, the suits' glyph flash, pixelfx effects.

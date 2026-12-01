@@ -37,6 +37,9 @@ const N = fx.steps.length, out = new PNG({ width: C * N, height: C * fx.views.le
 gl.viewport(0, 0, C, C); gl.disable(gl.BLEND);
 fx.views.forEach((v, r) => {
   gl.uniform4f(U('uRect'), v.rect[0], v.rect[1], v.rect[2], v.rect[3]); gl.uniform2f(U('uTip'), v.tip[0], v.tip[1]); gl.uniform2f(U('uDir'), v.dir[0], v.dir[1]); gl.uniform2f(U('uStart'), v.start[0], v.start[1]);
+  const M = v.m || [0, 0, 1 / C, 0, 0, 1 / C];
+  gl.uniform2f(U('uM0'), M[0], M[1]); gl.uniform2f(U('uMx'), M[2], M[3]); gl.uniform2f(U('uMy'), M[4], M[5]);
+  if (v.uniforms) for (const [k, val] of Object.entries(v.uniforms)) gl.uniform1f(U(k), val);
   fx.steps.forEach((p, c) => {
     gl.uniform1f(U('uP'), p); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.readPixels(0, 0, C, C, gl.RGBA, gl.UNSIGNED_BYTE, pix);
