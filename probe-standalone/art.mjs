@@ -27,6 +27,14 @@ async function route(name, block, touch) {
     await page.evaluate(() => __game.setSeed(12345));
     if (touch) await page.tap('#mode .sel__btn'); else await page.keyboard.press('Digit1');
     await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+    // GB5 (owner 1 Dec 12:51 story lines locked): DG's run opens on her line, then his; the player taps or presses Space through them.
+    if (!block) {
+      const shown = await page.waitForFunction(() => __game.talk && __game.talk().on, null, { timeout: 60000 }).then(() => true, () => false);
+      const t1 = shown ? await page.evaluate(() => __game.talk()) : null;
+      for (let i = 0; i < 2; i++) { if (touch) await page.tap('#talk .talk__line'); else await page.keyboard.press('Space'); await page.waitForTimeout(300); }
+      const t2 = await page.evaluate(() => (__game.talk ? __game.talk() : null));
+      line(shown && t1.key === 'st_entry_k' && !!t2 && !t2.on, `${name} story entry lines shown and tapped through`, `shown ${shown} first ${t1 && t1.key} after ${t2 && t2.on}`);
+    }
     await page.waitForTimeout(4000);
     const l = await page.evaluate(() => __game.load());
     const led = l.led || {};
@@ -39,10 +47,15 @@ async function route(name, block, touch) {
     // multiple of the buffer). Was: DG's sprite (PX1).
     if (!block) { const px = await page.evaluate(() => (__game.px ? __game.px() : null)), rig = await page.evaluate(() => { const c = __game.chars(), s = __game.state(); return c.dgRig ? { on: c.dgRig.on, d: Math.hypot(c.dgRig.x - s.x, c.dgRig.z - s.z) } : null; });
       console.log(`INFO ${name} px ${JSON.stringify(px)}`);
-      line(!!px && px.on && !px.dg.on && !!rig && rig.on && rig.d < 0.05 && px.cssW === px.bw * px.k, `${name} DG 3D model shown in the pixel view`, px ? `k ${px.k} buffer ${px.bw}x${px.bh} sprite ${px.dg.on} rig ${JSON.stringify(rig)}` : 'no px hook');
+      // GB1 (owner 30 Nov art reset, 1 Dec 13:09): DG is his PXS 8-direction sprite (no 3D rig, no 2-frame sprite); the champions' atlases and
+      // effect sheets all loaded.
+      line(!!px && px.on && !!px.pxs && px.pxs.on && px.pxs.vis && px.pxs.n === 1 && !px.dg.on && !rig && px.castFailed.length === 0 && px.cssW === px.bw * px.k, `${name} DG PXS sprite shown in the pixel view, cast atlases loaded`, px ? `k ${px.k} buffer ${px.bw}x${px.bh} pxs ${JSON.stringify({ on: px.pxs.on, vis: px.pxs.vis, n: px.pxs.n })} old ${px.dg.on} rig ${JSON.stringify(rig)} castFailed ${px.castFailed}` : 'no px hook');
+      const fx = await page.evaluate(() => (__game.fxp ? __game.fxp() : null)), ink = await page.evaluate(() => __game.dg().ink);
+      line(!!fx && fx.on && fx.failed.length === 0 && ink.on && ink.failed === '', `${name} attack effects and ink strokes loaded`, `fx ${fx && fx.on} failed ${fx && fx.failed} ink ${ink.on} ${ink.failed}`);
       // Batch PX2: DG's run (no school select), his kit with Q/W/R empty, the HUD line DG, nine champions, the dash button shown.
       const d = await page.evaluate(() => (__game.dg ? Object.assign(__game.dg(), { sel: __game.schools().selecting }) : null));
-      line(!!d && d.on && d.kit === 'dg' && !d.sel && d.slots.every((x) => x === '') && d.hud === 'DG' && d.botN === 9 && d.dashBtn === 'flex', `${name} DG run from the menu (no select, empty Q/W/R, HUD DG, 9 champions)`,
+      // GB3 (docs/DG-KIT.md PX46): no Q or W (hidden), R = his ult.
+      line(!!d && d.on && d.kit === 'dg' && !d.sel && d.slots.join() === ',,dg_ult' && d.btn[0] === 'none' && d.btn[1] === 'none' && d.hud === 'DG' && d.botN === 9 && d.dashBtn === 'flex', `${name} DG run from the menu (no select, Q/W hidden, R ult, HUD DG, 9 champions)`,
         d ? `on ${d.on} kit ${d.kit} sel ${d.sel} slots ${d.slots.join('/')} hud ${d.hud} champions ${d.botN} room ${d.room} dash ${d.dashBtn}` : 'no dg hook'); }
     const nOk = Object.values(ok).reduce((a, b) => a + b, 0), nBad = Object.values(bad).reduce((a, b) => a + b, 0);
     if (!block) line((ok.png || 0) > 0 && (ok.glb || 0) > 0 && nBad === 0, `${name} art loads`, `png ${ok.png || 0}, glb ${ok.glb || 0}, ok ${nOk}, bad ${nBad}`);

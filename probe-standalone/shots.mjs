@@ -12,6 +12,9 @@ await page.waitForFunction(() => __game.modes().open, null, { timeout: 60000 });
 await page.evaluate(() => __game.setSeed(12345));
 await page.keyboard.press('Digit1');
 await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
+// GB5: the run opens on her line and his; Space through them (a hall's lines in the shots below are left up: they show the box).
+await page.waitForFunction(() => __game.talk && __game.talk().on, null, { timeout: 30000 }).catch(() => {});
+for (let i = 0; i < 2; i++) { await page.keyboard.press('Space'); await page.waitForTimeout(200); }
 const frames = (n) => page.evaluate((n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
 const shot = async (name) => { await frames(30); const b = await page.screenshot({ type: 'jpeg', quality: 80 }); console.log(`IMG ${name} ${b.toString('base64')}`); };
 // Face the camera (south) before each shot with the setFace hook (the Map Dagger lunge was on cooldown in the hall, so DG showed his back).
