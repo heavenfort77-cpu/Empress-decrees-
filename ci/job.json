@@ -1,1 +1,1 @@
-{"mode": "cmd", "label": "gb5-standalone-bc68c4c", "cmd": "node probe-standalone/art.mjs probe-standalone/game.html results; node probe-standalone/shots.mjs probe-standalone/game.html"}
+{"mode": "cmd", "label": "gb5-standalone-01a085e", "cmd": "node probe-standalone/art.mjs probe-standalone/game.html results; node probe-standalone/shots.mjs probe-standalone/game.html"}
