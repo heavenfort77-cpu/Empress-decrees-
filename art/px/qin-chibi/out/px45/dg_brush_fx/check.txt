@@ -1,0 +1,18 @@
+PASS GLSL (3 variants): shader compiled and linked on ANGLE; uniforms not found in the program: none; 8 views x 15 steps drawn
+PASS map textures: 3 of 768 x 384 px (max 1024 each)
+PASS shader output: 0 semi-transparent pixels
+PASS shader output colours: 4 used, 0 outside the four in CONFIG
+PASS effect pixels on a cell edge: 0 of 360 cells
+PASS the stroke is fullest inside the hit frame (0.29-0.56) in all 24 variant views: fullest at 0.50-0.57
+PASS nothing is drawn during the wind-up, and at most 0 pixels are left on the last step (max 6)
+PASS east at its fullest: 58 / 58 / 65 px long (min 38), 282 / 277 / 279 pixels (min 150)
+PASS not a slab (east, per variant): head / waist 3.1 / 3.3 / 3.2 (min 2.0); length / mean thickness 9.5 / 9.6 / 11.8 (min 8.0)
+PASS streak gap in the waist (east, per variant): 3.0 / 3.0 / 3.0 px wide (min 2.0)
+PASS split tail (east, per variant): 3 strands, 3.0 px apart / 2 strands, 3.0 px apart / 3 strands, 3.0 px apart (min 2 strands, 2.0 px)
+PASS largest fleck (east, per variant): 46 / 42 / 49 pixels (min 9)
+PASS pressed head on his body: at most 20 % (max 20 %); start moved forward in east 1 px, east 2 px, south 16 px, south-east 2 px, south-east 3 px, south-west 14 px, south-west 15 px, west 1 px; elsewhere it starts 0.7 px from the dagger's tip at worst (max 5)
+PASS variants differ (east, fullest step, every pair): 92 / 79 / 88 % of pixels (min 30)
+PASS the drying ink shows on 3 steps and the bleed edge tone on 10 steps (min 3 each)
+PASS the steel glint shows on 2 step(s), all while the stroke is being written
+PASS gifs: every decoded frame equals the composite: True
+BRUSH FX CHECKS 17 of 17 PASS

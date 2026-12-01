@@ -1,0 +1,11 @@
+PASS cub awake south: 28 x 53 px, colours 39, single 32%, ink edge 100%
+PASS cub awake south-east: 51 x 50 px, colours 40, single 37%, ink edge 100%
+PASS cub awake east: 68 x 46 px, colours 38, single 37%, ink edge 100%
+PASS cub awake north-east: 51 x 54 px, colours 35, single 36%, ink edge 100%
+PASS cub awake north: 28 x 55 px, colours 34, single 36%, ink edge 100%
+PASS cub awake north-west: 51 x 52 px, colours 37, single 38%, ink edge 100%
+PASS cub awake west: 68 x 46 px, colours 37, single 39%, ink edge 100%
+PASS cub awake south-west: 51 x 52 px, colours 39, single 37%, ink edge 100%
+PASS walk: 12 frames x 8 directions, 96 of 96 frames pass; at least 3 paws down in every frame; a planted paw slides 3.00 px per frame = the body's advance per frame; 90 ms per frame (cycle time and duty factor measured on tigers, Day and Jayne 2007)
+PASS gifs equal their frames
+CUB CHECKS 10 of 10

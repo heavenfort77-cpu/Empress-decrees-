@@ -1,0 +1,9 @@
+PASS dg_brush: 0 semi-transparent pixels
+PASS dg_brush colours: 2 (ink and wash, each snapped to that view's own sprite colours; max 4)
+PASS dg_brush: no stroke pixel on a cell edge
+PASS dg_brush length on the hit frame: east 28 px, west 28 px (min 20); all views 20-28 px
+PASS dg_brush starts at the dagger's tip: nearest stroke pixel 0.7 px from it at worst (max 5)
+PASS dg_brush stages: in all 8 views the strike and the remains have fewer pixels than the full stroke, and the remains are not empty
+PASS dg_brush timing: same 5 frames and 450 ms as dg_attack (interval 0.45 s)
+PASS dg_brush gifs: every decoded frame equals the sheet: True
+BRUSH CHECKS 8 of 8 PASS

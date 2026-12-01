@@ -1,0 +1,103 @@
+// PXS: the pixel sprite layer (game batch GB1, docs/GAME-BATCH-PLAN.md; owner 30 Nov: all characters as pixel art, 1 Dec 13:09 "do it all").
+// One InstancedMesh of quads per atlas = one draw call per atlas, whatever the number of units. Per instance: the world anchor (the feet), the
+// cell in the atlas, a mirror flag and a tint (mode, amount). The vertex shader projects the anchor, snaps it to whole buffer pixels and lays the
+// cell at its own size in buffer pixels (one sheet pixel = one buffer pixel at every camera distance), with the depth pulled toward the camera by
+// bias metres so a wall right behind the unit does not cut it. alphaTest 0.5, no blending, nearest filtering.
+import * as THREE from 'three';
+
+// Buffer size shared by every atlas (set from the pixel view on fit and resize).
+export const BUF = { value: new THREE.Vector2(1, 1) };
+
+const VS = `
+attribute vec3 iAnchor;
+attribute float iCell;
+attribute vec3 iFx;
+uniform vec2 uBuf;
+uniform vec2 uCell;
+uniform vec2 uGrid;
+uniform vec2 uPivot;
+uniform float uBias;
+varying vec2 vUv;
+varying vec2 vTint;
+void main() {
+  vec4 mv = viewMatrix * vec4(iAnchor, 1.0);
+  vec4 clip = projectionMatrix * mv;
+  vec2 px = floor((clip.xy / clip.w * 0.5 + 0.5) * uBuf + 0.5);
+  vec2 c = position.xy;
+  vec2 p = px + (c - uPivot) * uCell;
+  vec4 b = projectionMatrix * vec4(mv.xy, mv.z + uBias, 1.0);
+  gl_Position = vec4((p / uBuf * 2.0 - 1.0) * clip.w, b.z / b.w * clip.w, clip.w);
+  float col = mod(iCell, uGrid.x);
+  float row = floor(iCell / uGrid.x + 0.001);
+  float u = iFx.x > 0.5 ? 1.0 - c.x : c.x;
+  vUv = vec2((col + u) / uGrid.x, 1.0 - (row + 1.0 - c.y) / uGrid.y);
+  vTint = iFx.yz;
+}`;
+const FS = `
+uniform sampler2D map;
+uniform vec3 uGold;
+varying vec2 vUv;
+varying vec2 vTint;
+void main() {
+  vec4 t = texture2D(map, vUv);
+  if (t.a < 0.5) discard;
+  vec3 c = t.rgb;
+  if (vTint.x > 0.5 && vTint.x < 1.5) c = mix(c, vec3(1.0), vTint.y);
+  else if (vTint.x > 1.5) c = mix(c, uGold * (0.35 + dot(c, vec3(0.299, 0.587, 0.114)) * 1.6), vTint.y);
+  gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+// A quad from (0,0) to (1,1): x right, y up; the pivot (uPivot, in cells) is the anchor's place in the cell.
+const QUAD = (() => {
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0], 3));
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  return g;
+})();
+
+// tex: a THREE.Texture of the whole atlas (nearest, no mipmaps, flipY as loaded by the caller); o: { cols, rows, cellW, cellH, max, pivot, bias, gold }.
+export function makeAtlas(tex, o) {
+  const max = o.max, g = QUAD.clone();
+  const aA = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const aC = new THREE.InstancedBufferAttribute(new Float32Array(max), 1).setUsage(THREE.DynamicDrawUsage);
+  const aF = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('iAnchor', aA); g.setAttribute('iCell', aC); g.setAttribute('iFx', aF);
+  g.instanceCount = 0;
+  // Never culled by the frustum test on its own shape (the quads are laid in the shader): the sphere covers the whole play space instead.
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1e4);
+  g.boundingBox = new THREE.Box3(new THREE.Vector3(-1e4, -1e4, -1e4), new THREE.Vector3(1e4, 1e4, 1e4));
+  const gold = o.gold || [1.0, 0.78, 0.3];
+  const m = new THREE.ShaderMaterial({
+    vertexShader: VS, fragmentShader: FS, toneMapped: false,
+    uniforms: {
+      map: { value: tex }, uBuf: BUF, uCell: { value: new THREE.Vector2(o.cellW, o.cellH) }, uGrid: { value: new THREE.Vector2(o.cols, o.rows) },
+      uPivot: { value: new THREE.Vector2(o.pivot ? o.pivot[0] : 0.5, o.pivot ? o.pivot[1] : 0) }, uBias: { value: o.bias || 0 },
+      uGold: { value: new THREE.Color(gold[0], gold[1], gold[2]) },
+    },
+  });
+  const mesh = new THREE.Mesh(g, m); mesh.matrixAutoUpdate = false; mesh.visible = false; mesh.name = 'pxs_' + (o.name || 'atlas');
+  const A = { mesh, tex, max, n: 0, cols: o.cols, rows: o.rows, cellW: o.cellW, cellH: o.cellH, aA, aC, aF, ov: 0 };
+  return A;
+}
+// PERFRAME-BEGIN
+// Per drawn frame: begin, put each shown unit, end (uploads the three small arrays once).
+export function begin(A) { A.n = 0; }
+// x, y, z = feet in world metres; cell = index in the atlas (row-major); flip 1 = mirrored; mode 0 none, 1 white, 2 gold; amt 0-1.
+export function put(A, x, y, z, cell, flip, mode, amt) {
+  if (A.n >= A.max) { A.ov++; return -1; }
+  const i = A.n++, a = A.aA.array, f = A.aF.array;
+  a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; A.aC.array[i] = cell; f[i * 3] = flip; f[i * 3 + 1] = mode; f[i * 3 + 2] = amt;
+  return i;
+}
+export function end(A) {
+  const g = A.mesh.geometry; g.instanceCount = A.n; A.mesh.visible = A.n > 0;
+  if (A.n > 0) { A.aA.addUpdateRange(0, A.n * 3); A.aA.needsUpdate = true; A.aC.addUpdateRange(0, A.n); A.aC.needsUpdate = true; A.aF.addUpdateRange(0, A.n * 3); A.aF.needsUpdate = true; }
+}
+// 8-way row from a facing (fx, fz) and the camera's yaw (rows S, SE, E, NE, N, NW, W, SW; S = toward the camera, +z when the yaw is 0).
+export function dir8(fx, fz, yaw) {
+  const a = Math.atan2(fx, fz) - yaw;
+  return ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
+}
+// PERFRAME-END
+export function dispose(A) { A.mesh.geometry.dispose(); A.mesh.material.dispose(); A.tex.dispose(); }

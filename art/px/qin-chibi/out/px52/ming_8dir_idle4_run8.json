@@ -1,0 +1,44 @@
+{
+ "frame": [
+  64,
+  64
+ ],
+ "rows": [
+  "south",
+  "south-east",
+  "east",
+  "north-east",
+  "north",
+  "north-west",
+  "west",
+  "south-west"
+ ],
+ "cols": {
+  "idle": [
+   0,
+   3
+  ],
+  "run": [
+   4,
+   11
+  ]
+ },
+ "idle_ms": 250,
+ "run_ms": 68,
+ "cad": 3.7,
+ "lean": 0.05,
+ "bob": 0.04,
+ "lean_px": [
+  1,
+  0
+ ],
+ "dip": [
+  0,
+  1,
+  0,
+  0
+ ],
+ "source": "out/px17/ming_8dir_1x.png",
+ "timing_guess": false,
+ "notes": []
+}

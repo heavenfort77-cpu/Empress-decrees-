@@ -1,0 +1,19 @@
+{
+ "frame": 64,
+ "rows": [
+  "south",
+  "south-east",
+  "east",
+  "north-east",
+  "north",
+  "north-west",
+  "west",
+  "south-west"
+ ],
+ "tags": [
+  "press",
+  "drag",
+  "lift"
+ ],
+ "note": "rows = directions, columns = frames"
+}

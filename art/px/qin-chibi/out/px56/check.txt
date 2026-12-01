@@ -1,0 +1,7 @@
+PASS mo silhouette: alpha identical to his sprite in all 8 views
+PASS mo colours: 27 colours for the whole 8-view sheet (was 99); per view 59->26, 64->27, 64->25, 60->25, 64->27, 64->27, 64->27, 64->26
+PASS mo lone pixels: single-pixel share per view 46->12%, 49->10%, 44->12%, 45->9%, 44->10%, 45->9%, 42->10%, 52->13%
+FAIL mo mask: face px turned to bronze / slit px per view: south 27/2, south-east 16/2, east 27/2, west 23/7, south-west 20/2; skin px left in the head [5, 3, 0, 0, 4]
+FAIL mo rivets: rivets per view [3, 3, 0, 1, 2, 1, 0, 1]
+PASS dg tip: tip px per view [6, 3, 13, 7, 11, 6, 13, 3] (north views drawn only where clear of his body); his own colours only: True
+CLEANUP CHECKS 4 of 6

@@ -26,9 +26,11 @@ export async function px19Checks(g, check, page, browser, URL0) {
 
   // Game changed on purpose (owner 29 Nov 21:04, PX11): DG is his 3D model (check 1966); the sprite is drawn only when his model file fails. So
   // 1901-1904 run in their own page with assets/models/suits/dg.glb blocked: the sprite fallback.
+  // Game changed on purpose (GB1, owner 30 Nov art reset + 1 Dec 13:09): DG is his PXS 8-direction sheet (1905-1907); his 2-frame sprite is the
+  // fallback when that sheet fails, so 1901-1904 block assets/px/dg_8dir.png (dg.glb is no longer loaded: DG_KIT.model 'sprite').
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage(), perr = [];
   pg.on('pageerror', (x) => perr.push(String(x).slice(0, 160)));
-  await pg.route('**/assets/models/suits/dg.glb', (r) => r.abort());
+  await pg.route('**/assets/px/dg_8dir.png', (r) => r.abort());
   await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
   // DG's run as the player starts it (menu key 1), as checks 1963/1964 do.
   await pg.evaluate(() => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); });
@@ -41,8 +43,8 @@ export async function px19Checks(g, check, page, browser, URL0) {
   // his 3D rig absent, his ground shadow (playerBlob) at PIXEL.blobR (moved here from 1960: the sprite's size), no page error.
   const fb = await gp(() => ({ d: __game.px().dg, rig: __game.chars().dgRig, failed: __game.chars().failed, dgFail: __game.chars().dgFail, run: __game.dg().on }));
   const d = fb.d;
-  check('1901 DG model file blocked: only his model is missed (no other character fails), the sprite fallback is on and shown in his run, built under the card, no suit rig or 3D rig, ground shadow at blobR',
-    fb.run && d.on && d.failed === '' && d.vis && !d.rigOn && d.shown >= 1 && fb.rig === null && fb.dgFail === true && fb.failed.length === 0
+  check('1901 DG PXS sheet blocked: no character fails, the 2-frame sprite fallback is on and shown in his run, built under the card, no suit rig or 3D rig, ground shadow at blobR',
+    fb.run && d.on && d.failed === '' && d.vis && !d.rigOn && d.shown >= 1 && fb.rig === null && fb.failed.length === 0
     && d.blob && Math.abs(d.blobR - C.blobR) < 1e-6 && perr.length === 0, JSON.stringify({ fb, perr }));
 
   // 1902 Whole pixels at every camera distance: over 24 drawn moves in 8 directions (the framing changes distance), DG is exactly dgW x dgH
@@ -70,6 +72,73 @@ export async function px19Checks(g, check, page, browser, URL0) {
   const moved = await pg.waitForFunction((f0) => __game.px().dg.f !== f0, f0, { timeout: Math.max(10000, C.dgFrameS * 6000) }).then(() => true, () => false);
   check('1904 DG idle frame advances on drawn time', moved, JSON.stringify({ f0, f1: (await gp(() => __game.px())).dg.f }));
   await ctx.close();
+  await pxsDgChecks(check, browser, URL0);
+}
+
+// Game batch GB1 checks (1905-1907): DG as a PXS sprite (CONFIG.PXS.dg, src/pxs.js; docs/GAME-BATCH-PLAN.md), in its own page.
+async function pxsDgChecks(check, browser, URL0) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage(), perr = [];
+  pg.on('pageerror', (x) => perr.push(String(x).slice(0, 160)));
+  await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  const start = () => { const G = __game; G.setSeed(12345); G.setBots(8); G.setLayout('full'); G.setSelectOn(true); G.setMode('rumble'); G.reset(); G.openMode(); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' })); };
+  await pg.evaluate(start); await idle(pg);
+  const gp = (f, a) => pg.evaluate(f, a);
+  const pframes = () => pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await pframes();
+  const C = await gp(() => __game.config.PXS.dg);
+
+  // 1905 DG in his run is one PXS instance in one atlas mesh in the scene, built under the card from his 8-direction sheet; the 2-frame sprite and
+  // his 3D rig are not built; his ground shadow (playerBlob) is at blobR; no page error.
+  const a = await gp(() => { const x = __game.px(), c = __game.chars(); return { p: x.pxs, old: x.dg.on, rig: c.dgRig, failed: c.failed, blob: x.dg.blob, blobR: x.dg.blobR, want: __game.config.PIXEL.blobR, run: __game.dg().on }; });
+  check('1905 DG as a PXS sprite: on, shown in his run, one instance in one atlas draw, built under the card; no 2-frame sprite, no 3D rig; ground shadow at blobR',
+    a.run && a.p.on && a.p.failed === '' && a.p.vis && a.p.shown >= 1 && a.p.n === 1 && a.p.drawn && a.p.inScene && a.p.ov === 0 && !a.old && a.rig === null
+    && a.failed.length === 0 && a.blob && Math.abs(a.blobR - a.want) < 1e-6 && perr.length === 0, JSON.stringify({ a, perr }));
+
+  // 1906 Eight moves, one per direction: the row is the one his facing names (S, SE, E, NE, N, NW, W, SW; the camera looks from the south), and the
+  // buffer under his cell (anchor snapped to whole pixels, cell laid from the pivot) shows exactly the sheet's cell: every opaque sheet pixel
+  // within 2 of 255 per channel in at least 98 % of them (a wall in front could hide a few), at whole-pixel coordinates.
+  const sheet = await gp(async (url) => { const b = await (await fetch(url)).blob(), bm = await createImageBitmap(b), c = new OffscreenCanvas(bm.width, bm.height), x = c.getContext('2d'); x.drawImage(bm, 0, 0); return { w: bm.width, d: Array.from(x.getImageData(0, 0, bm.width, bm.height).data) }; }, C.sheet);
+  const bad6 = [], rows = [];
+  for (let i = 0; i < 8; i++) {
+    const ang = i * Math.PI / 4;
+    const r = await gp(async (ang) => {
+      const G = __game; G.setHp(1e9); G.setMove(Math.cos(ang) * 0.8, Math.sin(ang) * 0.8); G.step(12); G.clearMove(); G.step(30);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      G.pxRead(0, 0, 1, 1); const p = G.px().pxs; return { p, buf: G.pxRead(p.left, p.bottom, p.cellPx, p.cellPx) };
+    }, ang);
+    const p = r.p, want = ((Math.round(Math.atan2(Math.cos(ang), Math.sin(ang)) / (Math.PI / 4)) % 8) + 8) % 8;
+    const cx = (p.cell % p.cols) * p.cellPx, cy = Math.floor(p.cell / p.cols) * p.cellPx; let op = 0, same = 0, foot = -1;
+    for (let y = 0; y < p.cellPx; y++) for (let x = 0; x < p.cellPx; x++) {
+      const si = ((cy + y) * sheet.w + cx + x) * 4; if (sheet.d[si + 3] < 128) continue; op++; foot = y;
+      const bi = ((p.cellPx - 1 - y) * p.cellPx + x) * 4;
+      if (Math.abs(r.buf[bi] - sheet.d[si]) <= 2 && Math.abs(r.buf[bi + 1] - sheet.d[si + 1]) <= 2 && Math.abs(r.buf[bi + 2] - sheet.d[si + 2]) <= 2) same++;
+    }
+    const whole = Number.isInteger(p.left) && Number.isInteger(p.bottom), row = Math.floor(p.cell / p.cols);
+    rows.push(row);
+    // Feet on the ground point: the pivot puts the anchor on the bottom edge of the cell's lowest opaque row (measured from the sheet).
+    const feet = Math.abs(C.pivot[1] * p.cellPx - (p.cellPx - 1 - foot)) < 1e-6;
+    if (p.dir !== want || row !== want || !whole || !feet || op < 200 || same / op < 0.98) bad6.push({ i, want, dir: p.dir, row, left: p.left, bottom: p.bottom, op, foot, match: +(same / Math.max(1, op)).toFixed(3) });
+  }
+  check('1906 DG PXS: 8 moves, the row is his facing (S..SW), his cell drawn at whole buffer pixels shows the sheet cell exactly (>= 98 % of opaque pixels), feet on the anchor',
+    bad6.length === 0 && new Set(rows).size === 8, JSON.stringify({ bad6: bad6.slice(0, 3), rows }));
+
+  // 1907 The run follows distance, the idle follows drawn time, a new run starts afresh: moving 16 drawn frames gives run frames that advance one
+  // per runM metres (by distance, never the clock: no game time passes in the moves); standing gives idle and its frame advances
+  // within the cap; a new run in the same page starts on idle frame 0 with no distance carried.
+  // One evaluate (no drawn frame of the game's own between the moves): teleport, then one draw as render() does (placeView, chrFrame).
+  const b = await gp((runM) => {
+    const G = __game, s0 = G.state(); G.setHp(1e9); let okRun = true, lastF = -1, adv = 0;
+    for (let k = 0; k < 16; k++) { G.teleport(s0.x + (k + 1) * runM * 0.5, s0.z); G.pxRead(0, 0, 1, 1); const p = G.px().pxs; if (p.anim !== 'run') okRun = false; if (p.f !== lastF) { adv++; lastF = p.f; } }
+    return { okRun, adv };
+  }, C.runM);
+  await pframes(); await pframes();
+  const f0 = (await gp(() => __game.px().pxs)).f;
+  const idleMoved = await pg.waitForFunction((f0) => { const p = __game.px().pxs; return p.anim === 'idle' && p.f !== f0; }, f0, { timeout: Math.max(10000, C.idleMs * 30) }).then(() => true, () => false);
+  await gp(start); await idle(pg); await gp(() => __game.pxRead(0, 0, 1, 1));
+  const c = await gp(() => __game.px().pxs);
+  await ctx.close();
+  check('1907 DG PXS: run frames follow distance (16 half-runM moves = 8 frame changes, all run), idle advances on drawn time, a new run starts on idle frame 0',
+    b.okRun && b.adv >= 7 && b.adv <= 9 && idleMoved && c.anim === 'idle' && c.f === 0 && c.vis && perr.length === 0, JSON.stringify({ b, f0, idleMoved, c, perr }));
 }
 
 // Batch PX3 check (1960): the Qin Court Pixel room textures (owner 29 Nov 14:57: style approved) and one ground shadow under DG.
@@ -86,9 +155,9 @@ export async function px3Checks(g, check, page) {
   const a = await g(() => { const G = __game, x = G.px(), l = G.load(); return { tex: x.tex, own: x.dg.ownShadow, blob: x.dg.blob, blobR: x.dg.blobR, wantR: G.config.PIXEL.blobR, palace: l.palace, fmt: l.led.fmt, failed: l.led.failed, map: G.config.PIXEL.tex.map }; });
   const pxK = ['palFloor', 'palWall', 'palStone', 'palTiles', 'palEarth', 'palEarthCore', 'palMural'];
   const isPx = (t) => !!t && t.w === 96 && t.h === 96 && t.mag && !t.compressed;
-  check('1960 pixel room textures: hall floor/wall + kit floors, earth, corridor walls = 96 px PNG, nearest, all loaded; pillar/door painted; one ground shadow (playerBlob, no DG.shadow; 0.6 m, the suits\' size, under his 3D model)',
+  check('1960 pixel room textures: hall floor/wall + kit floors, earth, corridor walls = 96 px PNG, nearest, all loaded; pillar/door painted; one ground shadow (playerBlob, no DG.shadow; at PIXEL.blobR under his PXS sprite, GB1)',
     a.palace === 'ready' && a.failed.length === 0 && pxK.every((k) => isPx(a.tex[k])) && !isPx(a.tex.palPillar) && !isPx(a.tex.palDoor) && !!a.tex.palPillar
-    && a.fmt.includes('hall_floor:px') && a.fmt.includes('hall_wall:px') && !a.own && a.blob && Math.abs(a.blobR - 0.6) < 1e-6, JSON.stringify(a));
+    && a.fmt.includes('hall_floor:px') && a.fmt.includes('hall_wall:px') && !a.own && a.blob && Math.abs(a.blobR - a.wantR) < 1e-6, JSON.stringify(a));
   await page.route('**/assets/px/tex/floor_red.png', (r) => r.abort());
   await g(toRumble); await g(toPalace);
   await page.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });

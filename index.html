@@ -139,6 +139,7 @@ import { IN as AUD_IN, INT_CONFIG, stepIntensity, resetIntensity } from './src/f
 import { buildOptions } from './src/audio/options.js';
 import { UNIT_ITEM, GUARD_ITEM } from './src/fx/fxmap.js';
 import * as CHR from './src/chars.js';
+import * as PXS from './src/pxs.js';
 import * as PA from './src/palace_art.js';
 import { GLTFLoader } from './lib/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/jsm/libs/meshopt_decoder.module.js';
@@ -823,6 +824,37 @@ const CONFIG = {
       map: { hall_floor: 'floor_red', hall_wall: 'wall_plaster', mural_wall: 'wall_plaster', stone_paving: 'floor_stone', floor_tiles: 'floor_stone', rammed_earth: 'earth', rammed_earth_core: 'earth' },
     },
   },
+  // Pixel sprite layer (game batch GB1, docs/GAME-BATCH-PLAN.md; owner 30 Nov art reset: every character as pixel art; src/pxs.js): one draw
+  // call per atlas, the cell laid at its own size in buffer pixels with the anchor snapped to whole pixels (as DG's sprite since PX1).
+  PXS: {
+    // Switch: on = the kinds below with on true are drawn as pixel sprites; off = the 3D rigs and DG's 2-frame sprite as before GB1.
+    on: true,
+    // Depth pulled toward the camera, m, so a wall right behind a unit does not cut its sprite (the value of PIXEL.depthBias).
+    bias: 1.2,
+    // DG's 8-direction sheet (art/px/qin-chibi/tools/dg_move8.py, out/px13/dg_8dir_idle4_run8_1x.png): 64 px cells, rows S, SE, E, NE, N, NW,
+    // W, SW; columns idle 0-3 then run 0-7. A sheet that fails to load after LOAD.retry retries leaves DG on his 2-frame sprite (PIXEL.dgSheet).
+    dg: {
+      // DG as a PXS sprite.
+      on: true,
+      // Sheet file.
+      sheet: 'assets/px/dg_8dir.png',
+      // Columns and rows of cells in the sheet.
+      cols: 12, rows: 8,
+      // Cell size, px.
+      cell: 64,
+      // Anchor (the feet) in the cell: x as a fraction of the width from the left, y as a fraction of the height from the bottom (feet end on
+      // row 62 of 64 in all eight rows: 1 px below them).
+      pivot: [0.5, 1 / 64],
+      // First column and frame count of the idle and the run.
+      idle: [0, 4], run: [4, 8],
+      // Milliseconds per idle frame (art/px/qin-chibi/STUDY.md PX13: 250 ms).
+      idleMs: 250,
+      // Metres travelled per run frame: the run follows distance, not the clock (PX32 rule); 66 ms per frame at the Mid speed 6 m/s = 0.4 m.
+      runM: 0.4,
+      // Moved less than this in a drawn frame, m: he stands (idle).
+      standM: 0.004,
+    },
+  },
   // The assassin run (batch PX2, docs/DG-KIT.md; owner 29 Nov 13:01: the menu shows only the Burning Palace, DG is not one of the nine suits).
   ASSASSIN: {
     // Feature switch: on = the player's flow is DG in the palace (no school pick) with the champion skill pick; off = the mode menu and school select as before PX2.
@@ -850,8 +882,9 @@ const CONFIG = {
     strike: { key: 'KeyE', type: 'dash', range: 4, radius: 1.2, dmg: 35, cd: 8, delay: 0, dash: true, dashS: 0.18, pierce: true, botNear: 4 },
     // DG's body (PX9, owner 29 Nov 19:14, option A: everything 3D in the pixel view): 'sprite' = the pixel sprite (DG v4), '3d' = his 3D model
     // (assets/models/suits/dg.glb from art/tools/suit_blender.py, on the suits' skeleton and clips). Owner 29 Nov 21:04: the 3D model approved as the
-    // in-game DG (PX10 sample). If his model file fails to load, the sprite is drawn instead (the fallback).
-    model: '3d',
+    // in-game DG (PX10 sample). If his model file fails to load, the sprite is drawn instead (the fallback). Owner 30 Nov 09:11 art reset: all
+    // art as pixel art (the 3D DG stays until the in-game batch replaces it); GB1 (owner 1 Dec 13:09 "do it all"): 'sprite' = his PXS sheet.
+    model: 'sprite',
     // Touch Map Dagger button position: right, bottom px (left of the dash button).
     strikeBtnPos: [252, 22],
     // Credit window (owner 29 Nov 13:1x, docs/DG-KIT.md rule 5): a champion that dies within this many seconds of DG's last damage on it gives a pick.
@@ -8111,6 +8144,61 @@ function dgPlace(g, s, dt, vis) {
   spr.center.set(0.5 + (px - Math.round(px)) / C.dgW, (py - Math.round(py)) / C.dgH);
 }
 // PERFRAME-END
+// ===================== GB1: DG as a PXS sprite (CONFIG.PXS.dg, src/pxs.js) =====================
+// His 8-direction idle 4 + run 8 sheet in one atlas (one draw). Loaded with the characters, built and compiled under the card; a sheet that
+// still fails after the retries leaves PXD off and DG on his 2-frame sprite (dgBuild), so he is never invisible.
+const PXD = { tex: null, A: null, on: false, failed: '', vis: false, shown: 0, t: 0, f: 0, anim: 'idle', dir: 0, cell: 0, runD: 0, lx: 0, lz: 0, yaw: 0, ax: 0, ay: 0, az: 0 };
+const pxsDirV = new THREE.Vector3();
+// A sheet as a nearest-filtered texture (no mipmaps), fetched with CONFIG.LOAD.retry retries.
+function pxsTex(url) {
+  const one = () => fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); });
+  const tries = (n) => one().catch((e) => (n > 0 ? tries(n - 1) : Promise.reject(e)));
+  return tries(CONFIG.LOAD.retry).then((b) => createImageBitmap(b, { imageOrientation: 'flipY' })).then((bm) => {
+    const t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+    t.generateMipmaps = false; t.needsUpdate = true; return t;
+  });
+}
+function pxsDgFetch() { const C = CONFIG.PXS.dg; return pxsTex(C.sheet).then((t) => { PXD.tex = t; }, () => { PXD.failed = C.sheet; }); }
+// Under the card: the atlas, its material compiled and its texture uploaded with one instance in view, then emptied.
+function pxsDgBuild() {
+  const C = CONFIG.PXS.dg; if (!PXD.tex) return;
+  const A = PXS.makeAtlas(PXD.tex, { cols: C.cols, rows: C.rows, cellW: C.cell, cellH: C.cell, max: 1, pivot: C.pivot, bias: CONFIG.PXS.bias, name: 'dg' });
+  A.mesh.onAfterRender = rigTick; scene.add(A.mesh); PXD.A = A;
+  // His ground shadow is the player's blob, sized to his sprite (as dgBuild, PX3).
+  playerBlob.scale.set(CONFIG.PIXEL.blobR / 0.6, 1, CONFIG.PIXEL.blobR / 0.6);
+  renderer.initTexture(PXD.tex);
+  PXS.begin(A); PXS.put(A, camera.position.x, 0, camera.position.z - 5, 0, 0, 0, 0); PXS.end(A);
+  renderer.compile(scene, camera);
+  PXS.begin(A); PXS.end(A);
+  PXD.on = true;
+}
+// A new run: the sprite's animation starts afresh (idle, frame 0, no distance carried over).
+function pxsDgReset() { PXD.vis = false; PXD.t = 0; PXD.f = 0; PXD.anim = 'idle'; PXD.runD = 0; }
+// PERFRAME-BEGIN
+// Start of chrFrame: the camera's yaw for the 8-way rows (0 = looking toward -z, the palace camera from the south), every atlas emptied.
+function pxsFrameBegin() { camera.getWorldDirection(pxsDirV); PXD.yaw = Math.atan2(-pxsDirV.x, -pxsDirV.z); if (PXD.A) PXS.begin(PXD.A); }
+// End of chrFrame: each atlas uploads its instances once.
+function pxsFrameEnd() { if (PXD.A) PXS.end(PXD.A); }
+// Once per drawn frame for the player: row from his facing, run frame from the distance he moved, idle frame from drawn time.
+function pxsDgPlace(g, s, dt, vis) {
+  const C = CONFIG.PXS.dg;
+  if (!vis) { PXD.vis = false; return; }
+  const x = g.position.x, z = g.position.z;
+  if (!PXD.vis) { PXD.vis = true; PXD.shown++; PXD.lx = x; PXD.lz = z; }
+  const mv = Math.hypot(x - PXD.lx, z - PXD.lz); PXD.lx = x; PXD.lz = z;
+  PXD.dir = PXS.dir8(s.faceX, s.faceZ, PXD.yaw);
+  if (mv > C.standM && !s.dead) {
+    if (PXD.anim !== 'run') { PXD.anim = 'run'; PXD.runD = 0; }
+    PXD.runD += mv; PXD.f = Math.floor(PXD.runD / C.runM) % C.run[1]; PXD.cell = PXD.dir * C.cols + C.run[0] + PXD.f;
+  } else {
+    if (PXD.anim !== 'idle') { PXD.anim = 'idle'; PXD.t = 0; PXD.f = 0; }
+    PXD.t += dt * 1000; while (PXD.t >= C.idleMs) { PXD.t -= C.idleMs; PXD.f = (PXD.f + 1) % C.idle[1]; }
+    PXD.cell = PXD.dir * C.cols + C.idle[0] + PXD.f;
+  }
+  PXD.ax = x; PXD.ay = g.position.y; PXD.az = z;
+  PXS.put(PXD.A, x, g.position.y, z, PXD.cell, 0, 0, 0);
+}
+// PERFRAME-END
 function chrFetch() {
   const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), gl = {}, fail = CHRS.failed;
   // PX11: DG's model is optional (loaded only for model '3d'): a miss sets CHRS.dgFail and DG is drawn as his sprite; it never fails the characters.
@@ -8127,6 +8215,8 @@ function chrFetch() {
     const t = f.t; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); t.flipY = false; t.needsUpdate = true; CHRS.tex[n] = t;
   }));
   jobs.push(fetch(CHR.CHR.suitInfo).then((r) => r.json()).then((j) => { CHRS.info = {}; for (const s of j) CHRS.info[s.id] = s; }, () => fail.push('suits_info')));
+  // GB1: DG's PXS sheet first; his 2-frame sheet is fetched too, as the fallback when the PXS sheet fails.
+  if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg && CONFIG.PXS.on && CONFIG.PXS.dg.on) jobs.push(pxsDgFetch());
   if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg) jobs.push(dgFetch());
   return Promise.all(jobs).then(() => { CHRS.gl = gl; });
 }
@@ -8170,6 +8260,7 @@ function chrSpawn() {
   try { pcsBuild(); } catch (e) { PCS.failed.push('build'); }
   // PX9: DG's 3D model (CONFIG.DG_KIT.model '3d') is one more suit rig; the sprite is then not built.
   if (CONFIG.DG_KIT.model === '3d' && T.suit_dg) { CHRS.dgRig = CHR.spawnRig(T.suit_dg, { lodK: k }); CHRS.rigs.push(CHRS.dgRig); }
+  else if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg && PXD.tex) { try { pxsDgBuild(); } catch (e) { PXD.on = false; PXD.failed = 'build'; } if (!PXD.on) { try { dgBuild(); } catch (e) { DG.on = false; DG.failed = 'build'; } } }
   else if (CONFIG.PIXEL.on && CONFIG.PIXEL.dg) { try { dgBuild(); } catch (e) { DG.on = false; DG.failed = 'build'; } }
 }
 // Warm-up under the card: every rig level and both material states drawn once, every crowd batch drawn, then all hidden again.
@@ -8212,7 +8303,7 @@ function chrOlCount(r) { const n = { face: 0, faceOl: 0, ol: 0 }; r.root.travers
 // PX9: in DG's run with his 3D model, the player's rig is CHRS.dgRig.
 function dg3d() { return G.dgOn && !!CHRS.dgRig; }
 // PX11: a new run starts with the suit rigs and DG's rig hidden (scene change); chrFrame shows the ones in sight, each picking its LOD afresh.
-function chrResetShown() { for (const k in CHRS.suit) if (CHRS.suit[k].on) CHRS.suit[k].hide(); if (CHRS.dgRig && CHRS.dgRig.on) CHRS.dgRig.hide(); }
+function chrResetShown() { pxsDgReset(); for (const k in CHRS.suit) if (CHRS.suit[k].on) CHRS.suit[k].hide(); if (CHRS.dgRig && CHRS.dgRig.on) CHRS.dgRig.hide(); }
 function chrSuitClip(s, name) { if (!CHRS.ready) return; const r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school]; if (r) r.play(name); }
 function chrUnitClip(u, k) { if (!CHRS.ready || !u.rig) return; const a = u.rig.actions; u.rig.play(a[k] ? k : a.attack ? 'attack' : a.pounce ? 'pounce' : 'move'); }
 // PERFRAME-BEGIN
@@ -8237,10 +8328,11 @@ function palOcclude() {
 // Once per drawn frame after placeView: suits, hunt units and cubs, giants placed from the game's own positions; animation only on screen (chars.js).
 function chrFrame(dt) {
   if (!CHRS.ready) return;
-  CHR.beginFrame(camera);
+  CHR.beginFrame(camera); pxsFrameBegin();
   for (let i = 0; i < SUITS.length; i++) {
     const s = SUITS[i], r = s === P && dg3d() ? CHRS.dgRig : CHRS.suit[s.school];
     // DG (batch PX2: in his own run he has no school, so no rig; in a suit run his school's rig stays hidden under the sprite).
+    if (s === P && PXD.on) { if (r && r.on && !G.dgOn) r.hide(); pxsDgPlace(playerGroup, s, dt, !!playerGroup.parent && playerGroup.visible !== false); continue; }
     if (s === P && DG.on) { if (r && r.on && !G.dgOn) r.hide(); dgPlace(playerGroup, s, dt, !!playerGroup.parent && playerGroup.visible !== false); continue; }
     if (!r) continue;
     const g = s === P ? playerGroup : s.group, vis = !!g.parent && g.visible !== false && (s === P || s.seen);
@@ -8284,6 +8376,7 @@ function chrFrame(dt) {
     r.place(g.x, 0, g.z, Math.sin(g.ry), Math.cos(g.ry));
     r.update(dt);
   }
+  pxsFrameEnd();
 }
 // PERFRAME-END
 // Palace art: src/palace_art.js (docs/HOOKS-17de.md), built under card P on the plan in use and applied all at once; Royal Rumble takes it away
@@ -8647,7 +8740,7 @@ function pxFit() {
   renderer.setPixelRatio(1); renderer.setSize(PXV.w, PXV.h, false);
   const s = renderer.domElement.style; s.width = PXV.w * k + 'px'; s.height = PXV.h * k + 'px';
   camera.aspect = PXV.w / PXV.h; camera.updateProjectionMatrix();
-  CHR.setOutlineSize(PXV.w, PXV.h, 1);
+  CHR.setOutlineSize(PXV.w, PXV.h, 1); PXS.BUF.value.set(PXV.w, PXV.h);
 }
 function applyTier(name, card) {
   tier = name; const t = CONFIG.TIER[name]; FX.fxSetTier(name);
@@ -9223,6 +9316,11 @@ window.__game = {
   loadBusy: () => !!LD.jobs,
   pickMode(m) { pickMode(m); },
   tierInPlay(name) { applyTier(name, true); },
+  // GB1 (checks only): draw one frame as render() does and read a rectangle of the drawing buffer (x, y from the bottom-left, buffer pixels) as RGBA bytes.
+  pxRead(x, y, w, h) {
+    placeView(1); chrFrame(0); palOcclude(); renderer.render(scene, camera);
+    const gl = renderer.getContext(), b = new Uint8Array(w * h * 4); gl.readPixels(x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); return Array.from(b);
+  },
   // Batch PX1 (read-only): the pixel view (k, buffer size, canvas CSS size, antialias) and DG's sprite (on, shown, frame, flip, size in buffer
   // pixels from its scale, the anchor's buffer position after the snap, the player's suit rig hidden).
   px() {
@@ -9236,6 +9334,15 @@ window.__game = {
     }
     // PX3: ground shadows under the player (DG's own is gone; playerBlob stays) and the room textures per material (index materials and the art kit's).
     let blobIn = false; for (let q = playerBlob; q; q = q.parent) if (q === scene) blobIn = true;
+    // GB1: DG as a PXS sprite: state, row, frame, cell, the instance count, and where the shader lays his cell (anchor snapped to whole buffer
+    // pixels, cell laid from the pivot) in buffer pixels, bottom-left origin.
+    const C9 = CONFIG.PXS.dg, A9 = PXD.A;
+    o.pxs = { on: PXD.on, failed: PXD.failed, vis: PXD.vis, shown: PXD.shown, dir: PXD.dir, f: PXD.f, anim: PXD.anim, cell: PXD.cell, n: A9 ? A9.n : 0, ov: A9 ? A9.ov : 0,
+      drawn: !!A9 && A9.mesh.visible, inScene: !!A9 && A9.mesh.parent === scene, cellPx: C9.cell, cols: C9.cols, sheet: C9.sheet, buf: [PXS.BUF.value.x, PXS.BUF.value.y] };
+    if (A9 && PXD.vis) {
+      const v = new THREE.Vector3(PXD.ax, PXD.ay, PXD.az).project(camera), ax = Math.floor((v.x * 0.5 + 0.5) * PXV.w + 0.5), ay = Math.floor((v.y * 0.5 + 0.5) * PXV.h + 0.5);
+      o.pxs.left = ax - C9.pivot[0] * C9.cell; o.pxs.bottom = ay - C9.pivot[1] * C9.cell;
+    }
     o.dg.ownShadow = 'shadow' in DG; o.dg.blob = playerBlob.visible && blobIn; o.dg.blobR = playerBlob.scale.x * 0.6;
     const kit = LD.art && LD.art.kit, tm = (m) => (m && m.map ? { w: m.map.image.width, h: m.map.image.height, mag: m.map.magFilter === THREE.NearestFilter, compressed: !!m.map.isCompressedTexture } : null);
     o.tex = { palFloor: tm(M.palFloor), palWall: tm(M.palWall), palPillar: tm(M.palPillar), palDoor: tm(M.palDoor) };

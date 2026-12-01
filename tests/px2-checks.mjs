@@ -228,6 +228,8 @@ export async function px6Checks(g, check, page, browser, URL0) {
   // Game changed on purpose (PX11, owner 29 Nov 21:04): DG is his 3D model; the sprite (and so its sheet) is used when the model file fails.
   await pg.route('**/assets/models/suits/dg.glb', (r) => r.abort());
   await pg.route('**/assets/px/dg_idle.png', (r) => r.abort());
+  // GB1 (game changed on purpose): DG is his PXS sheet; the 2-frame sprite (and so its inline copy) is the fallback when that sheet fails too.
+  await pg.route('**/assets/px/dg_8dir.png', (r) => r.abort());
   await pg.goto(URL0, { timeout: 120000 }); await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
   await pg.evaluate(start); await pg.waitForFunction(() => !__game.loadBusy(), null, { timeout: 180000 });
   await pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));

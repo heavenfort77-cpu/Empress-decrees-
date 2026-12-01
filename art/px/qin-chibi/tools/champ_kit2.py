@@ -296,7 +296,21 @@ def make_body(P, base_key, spec):
                 keep[max(l, lo - pad):min(r, hi + pad) + 1] = True
             a[y, ~keep] = 0
         k = dilate(erode(a[..., 3] > 0)) & (a[..., 3] > 0); a[~k] = 0
-    a = remap(a, a[..., 3] > 0, ROLES[base_key], spec.get('body_map', {}))
+    al_ = a[..., 3] > 0
+    if spec.get('split'):
+        # a robe of two halves split at the centre seam (owner 1 Dec 09:53, 阴阳: half black, half white; the dark orb in the right hand
+        # against the white half, the light orb in the left hand against the black half). The character's right half takes the
+        # 'right' map. Seen from the side only the near half shows; turned, the seam sits off centre toward the turn.
+        fx, fy = spec['_fx'], spec['_fy']; rx = -fy; xs_ = np.arange(64)[None, :].repeat(64, 0)
+        sh = np.where(al_[chin - 2:chin + 9].any(0))[0]; R = (sh.max() - sh.min()) / 2 + 1 if len(sh) else 12; cx0 = P['cx']
+        if abs(rx) < 0.3: right = np.full((64, 64), fx > 0)
+        else:
+            seam = cx0 + fx * R if fy >= 0 else cx0 - fx * R; right = (xs_ + 0.5 - seam) * np.sign(rx) > 0
+        rmask = al_ & right
+        a_r = remap(a, rmask, ROLES[base_key], dict(spec.get('body_map', {}), **spec['split']))
+        a = remap(a, al_ & ~right, ROLES[base_key], spec.get('body_map', {})); a[rmask] = a_r[rmask]
+    else:
+        a = remap(a, al_, ROLES[base_key], spec.get('body_map', {}))
     cx = int(round(P['cx']))
     for off in sorted(spec.get('slim', ()), key=lambda o: -abs(o)):
         c = cx + off
@@ -304,7 +318,9 @@ def make_body(P, base_key, spec):
         else: a[chin - 3:, c:63] = a[chin - 3:, c + 1:64].copy(); a[chin - 3:, 63] = 0
     return a
 
-def build(bases, name, k):
+def build(bases, name, k, xform=None, raw=False):
+    # xform (PX48 attacks): called with the weapon layers (front, back) and the pose numbers before they are stamped; returns new
+    # (front, back). None = the standing sprite, unchanged.
     S = dict(CHARS[name]); yaw = math.radians(45 * k); fx, fy = math.sin(yaw), math.cos(yaw); S['_fy'] = fy; S['_fx'] = fx
     rx, ry = -fy, fx                                              # the character's right on screen, and how near the viewer it is
     B = bases[S['body']].parts(k); hb = S.get('head') or S['body']; H = bases[hb].parts(k)
@@ -387,6 +403,7 @@ def build(bases, name, k):
         for side, rampn in (('R', 'lac_black'), ('L', 'offwhite')):
             hxp, hyp, dep = hands[side]; out_ = rx if side == 'R' else -rx
             p = layer(); disc(p, hxp + out_ * 2 + fx * 3, hyp - 8, 3, RAMPS[rampn]); stamp(tgt(dep), inked(p))
+    if xform: front, back = xform(front, back, dict(hands=hands, rx=rx, ry=ry, fx=fx, fy=fy, ground=ground, cx=cx, chin=B['chin'], hy=hy))
     out = layer(); stamp(out, back)
     if fy < -0.3 and c in ('plume',): pass
     stamp(out, body)
@@ -395,6 +412,12 @@ def build(bases, name, k):
     stamp(out, hd)
     if not crest_behind: stamp(out, cr)
     stamp(out, front)
+    if raw: return out, B, hd
+    return finish(out, B, hd), B
+
+def finish(out, B, hd):
+    # the outline pass and the one-piece cut on the stacked sprite (split out of build in PX48 so attack frames get the same pass)
+    out = out.copy(); cx = B['cx']; ground = B['ground']
     al = out[..., 3] > 0; edge = al & ~erode(al)
     for y, x in zip(*np.where(edge)):
         if lum(out[y, x, :3]) > 30: out[y, x, :3] = CONFIG['INK']
@@ -409,13 +432,13 @@ def build(bases, name, k):
                 yy, xx = y + ddy, x + ddx
                 if 0 <= yy < 64 and 0 <= xx < 64 and al[yy, xx] and not seen[yy, xx]: seen[yy, xx] = True; st.append((yy, xx))
     out[~seen] = 0; out[ground + 1:] = 0
-    return out, B
+    return out
 
 # ---------- the cast as data ----------
 CHARS = {
     'ru':   dict(title='儒甲 君子', body='fa', head='dao', cut_topknot=True, crest='board', head_dy=-2, face=('moustache_beard',),
                  body_map={'plate': 'lac_brown', 'metal': 'gold', 'cloth': 'ochre', 'gold': 'gold', 'belt': 'ochre'}, weapons=[('bow', 'L')]),
-    'yy':   dict(title='阴阳甲 太极', body='dao', head='fa', crest='disc', orbs=True,
+    'yy':   dict(title='阴阳甲 太极', body='dao', head='fa', crest='disc', orbs=True, split={'robe': 'offwhite', 'plate': 'silver'},
                  body_map={'robe': 'blacksilk', 'plate': 'lac_black'}, head_map={'plate': 'lac_black', 'metal': 'silver', 'gold': 'silver', 'cloth': 'silver'}),
     'za':   dict(title='杂甲 门客', body='fa', head='dao', cut_topknot=True, trim=True, head_dy=-1, crest='cap', face=('amber_eyes',), head_map={'hair': 'paleblue'},
                  body_map={'plate': 'lac_brown', 'metal': 'gold', 'cloth': 'paleblue', 'gold': 'gold', 'belt': 'paleblue'}, weapons=[('orb', 'R', 'paleblue')]),

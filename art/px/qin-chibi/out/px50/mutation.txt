@@ -1,0 +1,9 @@
+CAUGHT effects | exit 1 | FAIL lines: FAIL effects
+CAUGHT timing | exit 1 | FAIL lines: FAIL timing
+CAUGHT contact | exit 1 | FAIL lines: FAIL contact
+CAUGHT spark | exit 1 | FAIL lines: FAIL spark
+CAUGHT tint | exit 1 | FAIL lines: FAIL tint; FAIL glyph over flash
+CAUGHT glyph over flash | exit 1 | FAIL lines: FAIL glyph over flash
+CAUGHT glyph | exit 1 | FAIL lines: FAIL glyph
+CAUGHT gif | exit 1 | FAIL lines: FAIL gif
+PX50 MUTATIONS 8 of 8 caught by the named check

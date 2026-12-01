@@ -1,0 +1,22 @@
+PASS skill GLSL: shader compiled and linked on ANGLE; uniforms not found in the program: none; 5 views x 18 steps drawn
+PASS skill: 0 semi-transparent pixels
+PASS skill colours: 4 used, 0 outside the four in CONFIG
+PASS skill map 512 x 96 px (max 1024), one map for every aim and range
+PASS skill: 0 cells with a pixel on the cell edge; at most 0 pixels left on the last step (max 6)
+PASS skill length on screen (largest ink piece) against the lunge plus the reach of the stab (4 m): east 168/173 px, south 112/115 px, north-east 144/147 px, aim-20 164/167 px, east-long 220/225 px (within 8)
+PASS skill 勒 shape (east): ink rows per tenth 8.2 6.4 4.0 4.0 4.8 4.7 4.0 4.6 7.2 8.5; waist 4.7 (min 4.0); head 1.7 x and stop 1.8 x the waist (min 1.6)
+PASS skill streak gap, widest across the waist: east 2.0 px, north-east 3.2 px, aim-20 2.2 px (min 2.0)
+PASS skill is fullest after the lunge and before the drying: 0.47-0.47 (lunge ends 0.20)
+PASS skill aimed at the camera: 65 % of the ink shows beside his body at its fullest (min 35 %)
+PASS skill gifs: every decoded frame equals the composite: True
+PASS ult GLSL: shader compiled and linked on ANGLE; uniforms not found in the program: none; 1 views x 30 steps drawn
+PASS ult: 0 semi-transparent pixels
+PASS ult colours: 4 used, 0 outside the four in CONFIG
+PASS ult map 224 x 224 px (max 1024)
+PASS ult: 0 steps with a pixel on the cell edge; 0 pixels left on the last step (max 6)
+PASS ult strokes appear in writing order, each at least half written by step: 侧 1 勒 4 努 6 趯 8 策 10 掠 13 啄 15 磔 18 (of 30; must rise, and the steps between strokes may differ by at most 2: even pace)
+PASS ult characters are written one per stroke, each done no later than one step after its stroke: 壮 2/2 士 5/4 一 7/7 去 9/9 兮 11/11 不 14/13 复 16/16 还 19/19
+PASS ult is fullest at 0.75 (writing ends 0.67) with all 8 characters and 2676 pixels
+PASS ult writing pose: he faces south, south-east, south-west by stroke (s s s s west west east east)
+PASS ult gif: every decoded frame equals the composite: True
+WRITE FX CHECKS 21 of 21 PASS

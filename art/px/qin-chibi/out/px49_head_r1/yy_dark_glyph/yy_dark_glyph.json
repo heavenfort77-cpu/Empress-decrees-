@@ -1,0 +1,65 @@
+{
+ "char": "\u9634",
+ "cell": 32,
+ "frames": 5,
+ "tags": [
+  "pop",
+  "hold",
+  "rise",
+  "break",
+  "dust"
+ ],
+ "ms": [
+  60,
+  100,
+  100,
+  80,
+  60
+ ],
+ "spawn_frame": 1,
+ "rows": [
+  "south",
+  "south-east",
+  "east",
+  "north-east",
+  "north",
+  "north-west",
+  "west",
+  "south-west"
+ ],
+ "anchor": [
+  [
+   14,
+   -29
+  ],
+  [
+   13,
+   -29
+  ],
+  [
+   17,
+   -29
+  ],
+  [
+   18,
+   -30
+  ],
+  [
+   16,
+   -30
+  ],
+  [
+   14,
+   -29
+  ],
+  [
+   13,
+   -29
+  ],
+  [
+   14,
+   -29
+  ]
+ ],
+ "note": "one row, direction-independent; anchor = cell top-left relative to the 64 px attack cell, per row of the attack sheet"
+}

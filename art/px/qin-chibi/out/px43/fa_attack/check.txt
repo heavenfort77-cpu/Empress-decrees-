@@ -1,0 +1,6 @@
+PASS fa_attack frames: 40 of 40 pass dg_move8's checks (ground row, never above the source, off the frame sides, no semi-alpha, only the sprite's own colours, one attached piece); every last frame is the standing sprite
+PASS fa_attack blade found and cut in 6 of 6 views that show it
+PASS fa_attack timing: the frames last 800 ms; the kit's attack interval is 0.80 s (index.html)
+PASS fa_attack strike reads: 73 % of the side view changes from the wind-up to the strike (min 10 %)
+PASS fa_attack gifs: every decoded frame equals the sheet: True
+ATTACK CHECKS 5 of 5 PASS
