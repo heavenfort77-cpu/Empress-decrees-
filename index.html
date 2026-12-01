@@ -8791,6 +8791,8 @@ function pxuPlace(q, K, x, y, z, fx, fz, dt, asleep, atkName, tellT, wind, hp, r
   else {
     // A windup that starts this frame (rising edge) starts the attack frames, also over the tail of the last one.
     if (atkName && q.st !== 1 && C.attacks && K.atk[atkName]) { q.atk0 = G.time - tellT; q.atkA = K.atk[atkName]; q.wind = wind; }
+    // The windup ended this frame (the move resolved): the strike frame shows now, whatever drawn time the windup frames had.
+    if (!atkName && q.st === 1 && q.atk0 >= 0 && G.time - q.atk0 < q.wind) q.atk0 = G.time - q.wind;
     q.st = atkName ? 1 : 0;
     if (q.atk0 >= 0) {
       const a = q.atkA, e = G.time - q.atk0; let f = -1;

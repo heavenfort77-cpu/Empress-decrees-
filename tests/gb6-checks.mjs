@@ -18,15 +18,17 @@ const SETUP = () => {
     for (let k = 0; k < r.length; k++) r[k] = d[k * 4];
     return (__gb6.pages[i] = { w: bm.width, r });
   };
-  // Draw one frame, then per drawn unit (filter by key test) its match ratio, opaque count and state.
+  // Draw one frame, then per drawn unit (filter by key test) its match ratio, opaque count and state. Every page is decoded before the draw: the
+  // draw, the state read and the pixel read run with no await between them (an await lets the browser show the frame and clear the buffer).
   window.__gb6Shot = async (want) => {
-    const m = await __gb6Meta(), G = __game; G.pxRead(0, 0, 1, 1);
+    const m = await __gb6Meta(), G = __game; for (let i = 0; i < m.pages.length; i++) await __gb6Page(i);
+    G.pxRead(0, 0, 1, 1);
     const x = G.px(), gl = document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl'), out = [];
     for (const u of x.units) {
       if (want && !want(u)) continue;
       const o = { key: u.key, cell: u.cell, mode: u.mode, anim: u.anim, f: u.f, atk: u.atk, rigOn: u.rigOn, at: u.at, r: 0, op: 0 };
       if (u.at && u.at[2] > 0) {
-        const [left, bottom, w, h, px, py, pg] = u.at, P = await __gb6Page(pg), buf = new Uint8Array(w * h * 4);
+        const [left, bottom, w, h, px, py, pg] = u.at, P = __gb6.pages[pg], buf = new Uint8Array(w * h * 4);
         gl.readPixels(left, bottom, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
         let op = 0, same = 0;
         for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
@@ -116,7 +118,7 @@ export async function gb6Checks(g, check, page, browser, URL0) {
   check('1982 GB6 attack frames: 卒 and gold man show only windup frames (rising) through the game windup, the strike frame or later once the move resolves',
     zuW.length >= 10 && zuW.every((r) => r[1] >= 0 && r[1] < c.zuStrike) && mono(c.zu) && zuW[zuW.length - 1][1] === c.zuStrike - 1 && zuAfter && zuAfter[1] >= c.zuStrike
     && gW.length >= 30 && gW.every((r) => r[1] >= 0 && r[1] < c.goldStrike) && mono(c.gold) && gAfter && Math.max(gAfter[1], gAfter[2]) >= c.goldStrike,
-    JSON.stringify({ zu: c.zu.slice(-6), zuN: zuW.length, gold: c.gold.slice(-6), gN: gW.length, zs: c.zuStrike, gs: c.goldStrike }));
+    JSON.stringify({ zu: c.zu.map((r) => r.join('')).join(' '), gold: c.gold.map((r) => r.slice(0, 2).join('')).join(' '), zs: c.zuStrike, gs: c.goldStrike }));
 
   // 1983 Gold men on the bridge (8 asleep + 4 awake, as check 1005): every giant in view is its sprite (rig hidden); the asleep ones show their
   // asleep cells (patina pages), the awake ones not; the best-placed asleep and awake man each match their page cell (>= 98 %).
@@ -141,7 +143,7 @@ export async function gb6Checks(g, check, page, browser, URL0) {
     G.setSeed(12345); G.setBots(0); G.reset(); G.setHp(1e9); G.startHunt(); G.step(2);
     const s0 = G.state(); G.placeUnit(0, s0.x + 6, s0.z); G.step(1);
     const t = await __gb6Shot((u) => u.key === 'tiger'); o.tiger = t.units.map((u) => ({ r: +u.r.toFixed(3), rig: u.rigOn, op: u.op }));
-    G.hitUnit(0, 1); const tint = [];
+    G.hitUnit(0, 50); const tint = [];
     for (let i = 0; i < 6; i++) { const q = (await __gb6Shot((u) => u.key === 'tiger')).units[0]; tint.push(q ? q.mode : -1); G.step(1); }
     o.tint = tint; o.step = G.config.STEP;
     G.reset(); G.setHp(1e9); const sp = G.spots;
